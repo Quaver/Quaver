@@ -67,7 +67,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 }).ToArray()
             };
 
-            return NavigationBarGradientTexture.Create(options, width, 1) ??
+            return GradientTexture.Create(options, width, 1) ??
                    CreateSolidTexture(Color.Transparent);
         }
 
