@@ -26,6 +26,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         protected virtual bool UsesInteractionOverlay => false;
         protected virtual bool ChangesWidthWhenSelected => true;
         protected virtual float RightInset => 0;
+        protected virtual int RowHeight => Config.Height;
         protected bool IsHovered => Button.IsHovered;
 
         private NineSliceSprite Background { get; }
@@ -37,7 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private float BoundContentWidth { get; set; }
         private bool ContentBound { get; set; }
 
-        public override int HEIGHT => Config.Height + List.RowGap;
+        public override int HEIGHT => RowHeight + List.Config.Gap;
 
         protected SelectionListRow(MapsetList list, SelectionListEntry item, int index, SkinV2SelectionRowConfig config) : base(list, item, index)
         {
@@ -67,7 +68,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             List.AttachRow(this);
             var contentWidth = V2Scrollbar.GetContentWidth(List);
 
-            if (sameItem && BoundContentWidth == contentWidth && Height == Config.Height)
+            if (sameItem && BoundContentWidth == contentWidth && Height == RowHeight)
             {
                 UpdateRowLayout(Math.Min(Width, GetRowWidth()));
                 return;
@@ -87,7 +88,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             UpdateRowContent(sameItem);
 
             TargetWidth = GetRowWidth();
-            Size = new ScalableVector2(TargetWidth, Config.Height);
+            Size = new ScalableVector2(TargetWidth, RowHeight);
 
             UpdateRowLayout(TargetWidth);
         }

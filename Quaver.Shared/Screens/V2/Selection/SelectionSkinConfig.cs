@@ -1,9 +1,16 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
 
 namespace Quaver.Shared.Screens.V2.Selection
 {
+    public enum SkinV2SelectionMapsetDisplayStyle
+    {
+        PartialBanner,
+        FullBackground
+    }
+
     public sealed class SkinV2SelectionConfig
     {
         [Required, ConfigEditable]
@@ -16,28 +23,36 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Required] public SkinV2SelectionLeftPanelConfig LeftPanel { get; set; } = new();
         [Required] public SkinV2SelectionLeaderboardConfig Leaderboard { get; set; } = new();
         [Required] public SkinV2SelectionModifiersConfig Modifiers { get; set; } = new();
-        [Required] public SkinV2SelectionRowConfig Mapset { get; set; } = new()
+        [Required] public SkinV2SelectionMapsetRowConfig Mapset { get; set; } = new()
         {
             Width = 955,
             SelectedWidth = 955,
-            Height = 100,
+            Height = 98,
             TitleFont = SkinV2FontWeightsConfig.Bold,
             TitleFontSize = 22,
             BackgroundColor = "#181D25FF",
-            HoveredBackgroundColor = "#222C3AFF",
-            SelectedOverlayColor = "#394458FF"
+            HoveredBackgroundColor = "#222C3AFF"
         };
-        [Required] public SkinV2SelectionRowConfig Difficulty { get; set; } = new() { Width = 935, SelectedWidth = 935, Height = 60, TitleFontSize = 20, BackgroundColor = "#181D25FF" };
+        [Required] public SkinV2SelectionRowConfig Difficulty { get; set; } = new()
+        {
+            Width = 935,
+            SelectedWidth = 935,
+            Height = 60,
+            TitleFontSize = 20,
+            BackgroundColor = "#181D25FF",
+            HoveredBackgroundColor = "#364E67FF",
+            SelectedBackgroundColor = "#6B83B2FF"
+        };
         [Required] public SkinV2SelectionDetailsConfig Details { get; set; } = new();
     }
 
     public sealed class SkinV2SelectionLayoutConfig
     {
-        [Range(0, 2048)] public float HorizontalPadding { get; set; } = SkinV2Spacing.SpacingXl;
+        [Range(0, 2048)] public float HorizontalPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
         [Range(0, 2048)] public float VerticalPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
         [Range(0, 2048)] public float FooterGap { get; set; } = SkinV2Spacing.Spacing2Xs;
         [Range(0, 2048)] public float ContentGap { get; set; } = SkinV2Spacing.SpacingXl;
-        [Range(1, 4096)] public float LeftPanelWidth { get; set; } = 725;
+        [Range(1, 4096)] public float LeftPanelWidth { get; set; } = 665;
         [Range(1, 4096)] public float RightPanelWidth { get; set; } = 1040;
         [Range(0, 256)] public float FilterListGap { get; set; } = 10;
     }
@@ -50,6 +65,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public float ExpandButtonSize { get; set; } = 40;
         [Range(0, 256)] public float ExpandButtonRightInset { get; set; } = 10;
         [Range(1, 256)] public float ExpandIconSize { get; set; } = 30;
+        [Range(1, 1024)] public float SortDropdownWidth { get; set; } = 254;
         [Range(0, 10000)] public int ExpansionMilliseconds { get; set; } = 180;
         [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26313BFF";
         [ConfigEditable, SkinColor] public string ExpandButtonColor { get; set; } = "#161D26FF";
@@ -123,7 +139,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(0, 128)] public float CornerRadius { get; set; } = 6;
         [Range(0, 256)] public float LabelPadding { get; set; } = 10;
         [Range(0, 256)] public float ControlPadding { get; set; } = 10;
-        [Range(1, 1024)] public float SpeedTrackWidth { get; set; } = 290;
+        [Range(1, 1024)] public float SpeedTrackWidth { get; set; } = 230;
         [Range(1, 256)] public float SpeedTrackHeight { get; set; } = 22;
         [Range(1, 512)] public float ResetButtonWidth { get; set; } = 205;
         [SkinFont] public string Font { get; set; } = SkinV2FontWeightsConfig.Bold;
@@ -137,6 +153,15 @@ namespace Quaver.Shared.Screens.V2.Selection
     public sealed class SkinV2SelectionListConfig
     {
         [Range(0, 128)] public int Gap { get; set; } = 10;
+        [Range(40, 512)] public int SingleDifficultyRowHeight { get; set; } = 110;
+        [Range(1, 256)] public int SingleDifficultyContentHeight { get; set; } = 40;
+        [Range(0, 256)] public int SingleDifficultyTopInset { get; set; } = 12;
+        [Range(0, 256)] public int SingleDifficultyHeaderGap { get; set; } = 10;
+        [Range(0, 256)] public int SingleDifficultyBottomInset { get; set; } = 10;
+        [Range(1, 256)] public int SingleDifficultyGradeSize { get; set; } = 30;
+        [Range(1, 256)] public int SingleDifficultyPillHeight { get; set; } = 30;
+        [Range(0, 256)] public int SingleDifficultyLeftPadding { get; set; } = 5;
+        [Range(0, 256)] public int SingleDifficultyContentInset { get; set; } = 10;
         [Range(1, 8192)] public int ScrollSpeed { get; set; } = 320;
         [Range(1, 10000)] public int ScrollMilliseconds { get; set; } = 400;
         [Range(1, 64)] public int OverscanRows { get; set; } = 4;
@@ -145,7 +170,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string ExpandedMapsetBackgroundColor { get; set; } = "#273038FF";
     }
 
-    public sealed class SkinV2SelectionRowConfig
+    public class SkinV2SelectionRowConfig
     {
         [Range(1, 4096)] public int Width { get; set; } = 900;
         [Range(1, 4096)] public int SelectedWidth { get; set; } = 950;
@@ -156,7 +181,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [SkinFont] public string TitleFont { get; set; } = SkinV2FontWeightsConfig.Bold;
         [Range(1, 256)] public int TitleFontSize { get; set; } = SkinV2FontSizesConfig.TextLg;
         [Range(1, 256)] public int ArtistFontSize { get; set; } = 18;
-        [Range(1, 256)] public int CreatorFontSize { get; set; } = 14;
+        [Range(1, 256)] public int CreatorFontSize { get; set; } = 16;
         [Range(1, 256)] public float PillHeight { get; set; } = 30;
         [Range(1, 4096)] public float PillMinimumWidth { get; set; } = 90;
         [Range(0, 256)] public float PillGap { get; set; } = 8;
@@ -168,7 +193,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(0, 256)] public float DifficultyGradeGap { get; set; } = 10;
         [Range(1, 4096)] public float DifficultyPillMinimumWidth { get; set; } = 90;
         [Range(0, 256)] public float DifficultyPillHorizontalPadding { get; set; } = 20;
-        [Range(1, 256)] public int DifficultyPillFontSize { get; set; } = 14;
+        [Range(1, 256)] public int DifficultyPillFontSize { get; set; } = 16;
         [Range(0, 256)] public float DifficultyContentGap { get; set; } = 12;
         [Range(0, 256)] public float DifficultyStatsGap { get; set; } = 24;
         [Range(0, 256)] public float DifficultyStatGroupGap { get; set; } = 15;
@@ -186,13 +211,61 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#162333FF";
         [ConfigEditable, SkinColor] public string HoveredBackgroundColor { get; set; } = "#263C55FF";
         [ConfigEditable, SkinColor] public string SelectedBackgroundColor { get; set; } = "#44618CFF";
-        [ConfigEditable, SkinColor] public string SelectedOverlayColor { get; set; } = "#394458FF";
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string SecondaryTextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string CreatorTextColor { get; set; } = "#F2C94CFF";
         [ConfigEditable, SkinColor] public string PillTextColor { get; set; } = "#FFFFFFFF";
-        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#111820F2";
+        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#273038FF";
         [ConfigEditable, SkinColor] public string DifficultyStatColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string BannerStatPillColor { get; set; } = "#111820E6";
+    }
+
+    public sealed class SkinV2SelectionMapsetRowConfig : SkinV2SelectionRowConfig
+    {
+        [ConfigEditable, EnumDataType(typeof(SkinV2SelectionMapsetDisplayStyle))]
+        public SkinV2SelectionMapsetDisplayStyle DisplayStyle { get; set; } =
+            SkinV2SelectionMapsetDisplayStyle.FullBackground;
+        [Range(1, 4096)] public int PartialBannerWidth { get; set; } = 360;
+        [Range(1, 4096)] public int PartialBannerHeight { get; set; } = 80;
+        [Range(0, 256)] public int PartialBannerRightInset { get; set; } = 10;
+        [Range(0, 128)] public float PartialBannerCornerRadius { get; set; } = 6;
+        [Range(1, 256)] public float PartialBannerStatPillHeight { get; set; } = 30;
+        [Range(0, 256)] public int LeftBorderWidth { get; set; } = 10;
+        [Range(0, 256)] public int ContentStripGap { get; set; } = 15;
+        [ConfigEditable, SkinColor] public string LeftBorderColor { get; set; } = "#181D25FF";
+        [ConfigEditable, SkinColor] public string SelectedLeftBorderColor { get; set; } = "#6B83B2FF";
+        [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig NormalGradient { get; set; } =
+            new("#181D25F5", "#181D25D9", "#181D2559", "#181D2540");
+        [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig HoveredGradient { get; set; } =
+            new("#222C3AF5", "#222C3AE3", "#222C3A7D", "#222C3A66");
+        [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig SelectedGradient { get; set; } =
+            new("#394458FF", "#394458E3", "#3944587D", "#3944585C");
+    }
+
+    public sealed class SkinV2SelectionRowGradientConfig
+    {
+        [SkinV2GradientStops]
+        public List<SkinV2GradientStopConfig> Stops { get; set; } = new()
+        {
+            new SkinV2GradientStopConfig(0, "#FFFFFFFF"),
+            new SkinV2GradientStopConfig(1, "#FFFFFF00")
+        };
+
+        public SkinV2SelectionRowGradientConfig()
+        {
+        }
+
+        public SkinV2SelectionRowGradientConfig(string start, string firstMiddle,
+            string secondMiddle, string end)
+        {
+            Stops = new List<SkinV2GradientStopConfig>
+            {
+                new(0, start),
+                new(0.35f, firstMiddle),
+                new(0.85f, secondMiddle),
+                new(1, end)
+            };
+        }
     }
 
     public sealed class SkinV2SelectionDetailsConfig

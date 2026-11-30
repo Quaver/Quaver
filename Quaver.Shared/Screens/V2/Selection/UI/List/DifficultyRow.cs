@@ -29,22 +29,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private FlexContainer BadgeLayout { get; }
         private FlexContainer StatsLayout { get; }
         private FlexContainer LongNoteStatLayout { get; }
-        private FlexContainer NotesPerSecondStatLayout { get; }
         private FlexContainer DurationStatLayout { get; }
         private FlexContainer BpmStatLayout { get; }
         private Sprite GradeSprite { get; }
         private RoundedButton DifficultyPill { get; }
         private MarqueeSpriteText Title { get; }
         private Sprite LongNoteIcon { get; }
-        private Sprite NotesPerSecondIcon { get; }
         private Sprite DurationIcon { get; }
         private Sprite BpmIcon { get; }
         private SpriteTextPlus LongNoteValue { get; }
-        private SpriteTextPlus NotesPerSecondValue { get; }
         private SpriteTextPlus DurationValue { get; }
         private SpriteTextPlus BpmValue { get; }
 
-        internal DifficultyRow(MapsetList list, SelectionListEntry item, int index) : base(list, item, index, list.DifficultyRowConfig)
+        internal DifficultyRow(MapsetList list, SelectionListEntry item, int index) : base(list, item, index, list.DifficultyConfig)
         {
             Layout = new FlexContainer
             {
@@ -80,7 +77,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             };
 
             LongNoteStatLayout = CreateStatLayout();
-            NotesPerSecondStatLayout = CreateStatLayout();
             DurationStatLayout = CreateStatLayout();
             BpmStatLayout = CreateStatLayout();
 
@@ -112,9 +108,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             LongNoteIcon = CreateStatIcon(LongNoteStatLayout, UserInterface.SelectionLongNotePercentage);
             LongNoteValue = CreateStatValue(LongNoteStatLayout);
 
-            NotesPerSecondIcon = CreateStatIcon(NotesPerSecondStatLayout, UserInterface.SelectionNotesPerSecond);
-            NotesPerSecondValue = CreateStatValue(NotesPerSecondStatLayout);
-
             DurationIcon = CreateStatIcon(DurationStatLayout, CapsuleIcons.Get(CapsuleIcon.Time));
             DurationValue = CreateStatValue(DurationStatLayout);
 
@@ -130,7 +123,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BadgeLayout.SetItemOptions(DifficultyPill, new FlexItemOptions { Shrink = 0 });
 
             StatsLayout.SetItemOptions(LongNoteStatLayout, new FlexItemOptions { Shrink = 0 });
-            StatsLayout.SetItemOptions(NotesPerSecondStatLayout, new FlexItemOptions { Shrink = 0 });
         }
 
         protected override void UpdateRowContent(bool sameItem)
@@ -145,16 +137,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             var statColor = SkinV2Color.Parse(Config.DifficultyStatColor);
             var iconSize = Config.DifficultyStatIconSize;
-            LongNoteIcon.Size = NotesPerSecondIcon.Size = DurationIcon.Size = BpmIcon.Size = new ScalableVector2(iconSize, iconSize);
-            LongNoteIcon.Tint = NotesPerSecondIcon.Tint = DurationIcon.Tint = BpmIcon.Tint = statColor;
+            LongNoteIcon.Size = DurationIcon.Size = BpmIcon.Size = new ScalableVector2(iconSize, iconSize);
+            LongNoteIcon.Tint = DurationIcon.Tint = BpmIcon.Tint = statColor;
 
-            LongNoteValue.FontSize = NotesPerSecondValue.FontSize = DurationValue.FontSize = BpmValue.FontSize = Config.DifficultyStatFontSize;
-            LongNoteValue.Tint = NotesPerSecondValue.Tint = DurationValue.Tint = BpmValue.Tint = statColor;
+            LongNoteValue.FontSize = DurationValue.FontSize = BpmValue.FontSize = Config.DifficultyStatFontSize;
+            LongNoteValue.Tint = DurationValue.Tint = BpmValue.Tint = statColor;
 
-            LongNoteStatLayout.ColumnGap = NotesPerSecondStatLayout.ColumnGap = DurationStatLayout.ColumnGap = BpmStatLayout.ColumnGap = Config.DifficultyStatItemGap;
+            LongNoteStatLayout.ColumnGap = DurationStatLayout.ColumnGap = BpmStatLayout.ColumnGap = Config.DifficultyStatItemGap;
 
             ConfigureStatColumn(LongNoteStatLayout, List.DifficultyLongNoteStatWidth, 0);
-            ConfigureStatColumn(NotesPerSecondStatLayout, List.DifficultyNotesPerSecondStatWidth, 0);
 
             if (List.ShowDifficultyTimingStats)
             {
@@ -237,10 +228,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             DifficultyPill.SetLabel(FontManager.GetWobbleFont(Config.TitleFont), Item.Difficulty.DifficultyFromMods(ModManager.Mods).ToString("0.00", CultureInfo.InvariantCulture), Config.DifficultyPillFontSize, color);
+            DifficultyPill.Icon.Tint = color;
             DifficultyPill.Width = Math.Max(Config.DifficultyPillMinimumWidth, DifficultyPill.Icon.Width + 8 + DifficultyPill.Label.Width + Config.DifficultyPillHorizontalPadding);
 
             LongNoteValue.Text = GetLongNoteStatText(Item.Difficulty);
-            NotesPerSecondValue.Text = GetNotesPerSecondStatText(Item.Difficulty);
 
             if (List.ShowDifficultyTimingStats)
             {
@@ -300,8 +291,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         }
 
         internal static string GetLongNoteStatText(Map map) => $"{map.LNPercentage.ToString("0.#", CultureInfo.InvariantCulture)}%";
-
-        internal static string GetNotesPerSecondStatText(Map map) => $"{map.NotesPerSecond.ToString("0", CultureInfo.InvariantCulture)} NPS";
 
         internal static string GetDurationStatText(Map map)
         {

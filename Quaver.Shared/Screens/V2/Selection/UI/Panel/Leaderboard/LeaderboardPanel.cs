@@ -7,6 +7,7 @@ using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
+using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
@@ -21,6 +22,7 @@ using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
+using Wobble.Graphics.Sprites.Text;
 using Wobble.Managers;
 using Wobble.Scheduling;
 
@@ -33,6 +35,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
         private RoundedButton LeftControl { get; }
+        private FlexContainer LeftControlLayout { get; }
+        private SpriteTextPlus TheaterLabel { get; }
+        private Bindable<bool> TheaterEnabled { get; } = new(false);
+        private ToggleV2 TheaterToggle { get; }
         private V2Dropdown<LeaderboardType> TypeDropdown { get; }
         private LeaderboardList Scores { get; }
         private LeaderboardFooter Footer { get; }
@@ -59,6 +65,36 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 IsClickable = false,
                 IsInteractionEnabled = false
             };
+
+            LeftControlLayout = new FlexContainer
+            {
+                Parent = LeftControl,
+                Position = new ScalableVector2(Config.Padding, 0),
+                Size = new ScalableVector2(
+                    Math.Max(1, Config.LeftControlWidth - Config.Padding * 2),
+                    Config.HeaderHeight),
+                Direction = FlexDirection.Row,
+                AlignItems = FlexAlignItems.Center,
+                JustifyContent = FlexJustifyContent.SpaceBetween
+            };
+
+            // ===== temp =====
+            TheaterLabel = new SpriteTextPlus(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), "Theater", 18)
+            {
+                Parent = LeftControlLayout,
+                Tint = SkinV2Color.Parse("#FFFFFFFF"),
+                UsePreviousSpriteBatchOptions = true
+            };
+
+            TheaterToggle = new ToggleV2(TheaterEnabled)
+            {
+                Parent = LeftControlLayout
+            };
+
+            LeftControlLayout.SetItemOptions(TheaterLabel, new FlexItemOptions { Shrink = 0 });
+            LeftControlLayout.SetItemOptions(TheaterToggle, new FlexItemOptions { Shrink = 0 });
+            LeftControlLayout.RefreshLayout();
+            // ===== temp =====
 
             TypeDropdown = new V2Dropdown<LeaderboardType>(Config.TypeDropdownWidth, ConfigManager.LeaderboardSection, CreateLeaderboardEntries(), FontManager.GetWobbleFont(Config.Font), CreateDropdownStyle(), overlayHost)
             {
@@ -128,7 +164,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         /// </summary>
         private void RequestScores()
         {
-            Scores.SetScores(new List<Score>());
+            Scores.SetScores(new List<Score>(), false);
             Footer.SetScores(default);
 
             LoadingWheel.ClearAnimations();
@@ -222,6 +258,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private void OnSizeChanged(object sender, ScalableVector2 size)
         {
             LeftControl.Position = new ScalableVector2(Config.Padding, Config.Padding);
+            LeftControlLayout.Size = new ScalableVector2(
+                Math.Max(1, LeftControl.Width - Config.Padding * 2),
+                LeftControl.Height);
+            LeftControlLayout.RefreshLayout();
+
             TypeDropdown.Position = new ScalableVector2(
                 Math.Max(Config.Padding, Width - Config.Padding - Config.TypeDropdownWidth),
                 Config.Padding);

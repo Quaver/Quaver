@@ -43,6 +43,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         public override QuaverScreenType Type { get; } = QuaverScreenType.Select;
 
         internal List<Mapset> AvailableMapsets { get; private set; }
+        internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultySorted();
 
         internal event Action LibraryChanged;
 
@@ -79,6 +80,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapDeleted += OnLibraryChanged;
             MapManager.MapUpdated += OnLibraryChanged;
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
+            ConfigManager.SelectOrderMapsetsBy.ValueChanged += OnSortChanged;
 
             if (IsMultiplayer)
                 OnlineManager.Client?.SetGameCurrentlySelectingMap(true);
@@ -158,8 +160,18 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void RefreshLibrary()
         {
-            AvailableMapsets = MapManager.Mapsets
-                .Where(set => set.Maps != null && set.Maps.Count > 0).ToList();
+            var mapsets = MapManager.Mapsets
+                .Where(set => set.Maps != null && set.Maps.Count > 0)
+                .Select(set => new Mapset
+                {
+                    Directory = set.Directory,
+                    Maps = set.Maps.ToList(),
+                    PreferredMap = set.PreferredMap
+                }).ToList();
+
+            var allModes = new Bindable<GameMode>(0);
+            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, true, allModes, ConfigManager.SelectOrderMapsetsBy);
+            allModes.Dispose();
 
             var selected = MapManager.Selected.Value;
             var current = selected == null ? null : AvailableMapsets.SelectMany(set => set.Maps)
@@ -176,7 +188,11 @@ namespace Quaver.Shared.Screens.V2.Selection
                 MapManager.Selected.Value = null;
         }
 
-        private void OnLibraryChanged(object sender, EventArgs args)
+        private void OnLibraryChanged(object sender, EventArgs args) => ScheduleLibraryRefresh();
+
+        private void OnSortChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) => ScheduleLibraryRefresh();
+
+        private void ScheduleLibraryRefresh()
         {
             if (LibraryRefreshScheduled || Destroyed || Exiting)
                 return;
@@ -331,6 +347,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapDeleted -= OnLibraryChanged;
             MapManager.MapUpdated -= OnLibraryChanged;
             MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
+            ConfigManager.SelectOrderMapsetsBy.ValueChanged -= OnSortChanged;
 
             ScreenExiting -= OnScreenExiting;
 

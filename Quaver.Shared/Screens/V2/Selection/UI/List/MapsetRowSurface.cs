@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.Shared.Screens.V2.UI;
@@ -6,6 +7,7 @@ using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
+using Wobble.Graphics.UI.Navigation;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.List
 {
@@ -19,21 +21,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Texture2D NormalGradient { get; }
         private Texture2D HoveredGradient { get; }
         private Texture2D SelectedGradient { get; }
+        private Color LeftBorderColor { get; }
+        private Color SelectedLeftBorderColor { get; }
 
-        internal MapsetRowSurfaceCache(SkinV2SelectionRowConfig config)
+        internal MapsetRowSurfaceCache(SkinV2SelectionMapsetRowConfig config, int height, int leftBorderWidth)
         {
-            Cache = new RoundedTextureCache(config.Width, config.Height, config.CornerRadius, true);
+            Cache = new RoundedTextureCache(config.Width, height, config.CornerRadius, true, leftBorderWidth);
             Background = CreateSolidTexture(SkinV2Color.Parse(config.BackgroundColor));
-            NormalGradient = CreateGradient(config.Width, SkinV2Color.Parse(config.BackgroundColor));
-            HoveredGradient = CreateGradient(config.Width, SkinV2Color.Parse(config.HoveredBackgroundColor));
-            SelectedGradient = CreateGradient(config.Width, SkinV2Color.Parse(config.SelectedOverlayColor));
+            NormalGradient = CreateGradient(config.Width, config.NormalGradient);
+            HoveredGradient = CreateGradient(config.Width, config.HoveredGradient);
+            SelectedGradient = CreateGradient(config.Width, config.SelectedGradient);
+            LeftBorderColor = SkinV2Color.Parse(config.LeftBorderColor);
+            SelectedLeftBorderColor = SkinV2Color.Parse(config.SelectedLeftBorderColor);
         }
 
         internal SurfaceKey GetKey(Texture2D banner, bool hovered, bool selected) => new(
             banner == null || banner.IsDisposed ? Background : banner,
-            selected ? SelectedGradient : hovered ? HoveredGradient : NormalGradient);
+            selected ? SelectedGradient : hovered ? HoveredGradient : NormalGradient,
+            selected ? SelectedLeftBorderColor : LeftBorderColor);
 
-        internal void Bind(Sprite sprite, SurfaceKey key) => Cache.Bind(sprite, key.Source, key.Overlay);
+        internal void Bind(Sprite sprite, SurfaceKey key) =>
+            Cache.Bind(sprite, key.Source, key.Overlay, key.LeftBorderColor);
 
         internal void Unbind(Sprite sprite) => Cache.Unbind(sprite);
 
@@ -46,24 +54,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SelectedGradient.Dispose();
         }
 
-        /// <summary>
-        ///     Creates the small horizontal fade that is composited before the rounded mask
-        /// </summary>
-        private static Texture2D CreateGradient(int configuredWidth, Color color)
+        private static Texture2D CreateGradient(int width, SkinV2SelectionRowGradientConfig config)
         {
-            var width = Math.Max(1, configuredWidth);
-            var pixels = new Color[width];
-
-            for (var x = 0; x < width; x++)
+            var options = new NavigationBarGradientOptions
             {
-                var opacity = width == 1 ? 1 : 1 - x / (width - 1f);
-                pixels[x] = Color.FromNonPremultiplied(color.R, color.G, color.B,
-                    (byte)(color.A * opacity));
-            }
+                Type = NavigationBarGradientType.Linear,
+                AngleDegrees = 0,
+                Stops = config.Stops.Select(stop => new NavigationBarGradientStop
+                {
+                    Position = stop.Position,
+                    Color = SkinV2Color.Parse(stop.Color)
+                }).ToArray()
+            };
 
-            var texture = new Texture2D(GameBase.Game.GraphicsDevice, width, 1, false, SurfaceFormat.Color);
-            texture.SetData(pixels);
-            return texture;
+            return NavigationBarGradientTexture.Create(options, width, 1) ??
+                   CreateSolidTexture(Color.Transparent);
         }
 
         private static Texture2D CreateSolidTexture(Color color)
@@ -73,7 +78,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return texture;
         }
 
-        internal readonly record struct SurfaceKey(Texture2D Source, Texture2D Overlay);
+        internal readonly record struct SurfaceKey(Texture2D Source, Texture2D Overlay, Color LeftBorderColor);
     }
 
     /// <summary>
@@ -81,7 +86,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     /// </summary>
     internal sealed class MapsetRowSurface : IDisposable
     {
-        private MapsetRowSurfaceCache Cache { get; }
+        private MapsetRowSurfaceCache Cache { get; set; }
         private Sprite[] Sprites { get; }
         private int CurrentIndex { get; set; } = -1;
         private int PendingIndex { get; set; } = -1;
@@ -108,6 +113,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 CreateSprite(parent),
                 CreateSprite(parent)
             };
+        }
+
+        /// <summary>
+        ///     Changes the output dimensions used by this row without creating another set of sprites
+        /// </summary>
+        internal void SetCache(MapsetRowSurfaceCache cache)
+        {
+            if (Cache == cache)
+                return;
+
+            Reset();
+            Cache = cache;
         }
 
         /// <summary>

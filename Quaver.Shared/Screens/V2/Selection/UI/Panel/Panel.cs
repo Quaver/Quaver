@@ -46,8 +46,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
         private Container MapPreviewContent { get; }
-        private LeaderboardPanel LeaderboardPanel { get; }
-        private ModifiersPanel ModifiersPanel { get; }
+        private SkinV2SelectionLeaderboardConfig LeaderboardConfig { get; }
+        private SkinV2SelectionModifiersConfig ModifiersConfig { get; }
+        private Container OverlayHost { get; }
+        private LeaderboardPanel LeaderboardPanel { get; set; }
+        private ModifiersPanel ModifiersPanel { get; set; }
 
         internal Panel(Bindable<SelectContainerPanel> activePanel,
             SkinV2SelectionLeftPanelConfig config,
@@ -56,6 +59,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             ActivePanel = activePanel;
             Config = config;
+            LeaderboardConfig = leaderboardConfig;
+            ModifiersConfig = modifiersConfig;
+            OverlayHost = overlayHost;
 
             Layout = new FlexContainer
             {
@@ -112,19 +118,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             Footer.SizeChanged += OnFooterSizeChanged;
             LeaderboardFooterContent = new Container { Parent = Footer };
             ModifiersFooterContent = new Container { Parent = Footer };
-
-            LeaderboardPanel = new LeaderboardPanel(leaderboardConfig, overlayHost, LeaderboardFooterContent)
-            {
-                Parent = LeaderboardContent,
-                Size = LeaderboardContent.Size
-            };
-
-            ModifiersPanel = new ModifiersPanel(modifiersConfig, overlayHost,
-                ModifiersFooterContent)
-            {
-                Parent = ModifiersContent,
-                Size = ModifiersContent.Size
-            };
 
             SizeChanged += OnSizeChanged;
             ActivePanel.ValueChanged += OnActivePanelChanged;
@@ -250,8 +243,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             LeaderboardContent.Size = size;
             ModifiersContent.Size = size;
             MapPreviewContent.Size = size;
-            LeaderboardPanel.Size = size;
-            ModifiersPanel.Size = size;
+            if (LeaderboardPanel != null)
+                LeaderboardPanel.Size = size;
+            if (ModifiersPanel != null)
+                ModifiersPanel.Size = size;
         }
 
         private void OnFooterSizeChanged(object sender, ScalableVector2 size)
@@ -271,13 +266,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var modifiersSelected = ActivePanel.Value == SelectContainerPanel.Modifiers;
             var mapPreviewSelected = ActivePanel.Value == SelectContainerPanel.MapPreview;
 
+            if (leaderboardSelected)
+                EnsureLeaderboardPanel();
+            else if (modifiersSelected)
+                EnsureModifiersPanel();
+
             LeaderboardButton.Tint = SkinV2Color.Parse(leaderboardSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
             ModifiersButton.Tint = SkinV2Color.Parse(modifiersSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
             MapViewButton.Tint = SkinV2Color.Parse(mapPreviewSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
 
             LeaderboardContent.Visible = leaderboardSelected;
             LeaderboardContent.UpdateWhenInvisible = leaderboardSelected;
-            LeaderboardPanel.SetActive(leaderboardSelected);
+            LeaderboardPanel?.SetActive(leaderboardSelected);
 
             ModifiersContent.Visible = modifiersSelected;
             ModifiersContent.UpdateWhenInvisible = modifiersSelected;
@@ -306,6 +306,38 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             ModifiersFooterContent.UpdateWhenInvisible = modifiersSelected;
 
             Layout.RefreshLayout();
+        }
+
+        /// <summary>
+        ///     Delays score fetching and leaderboard row creation until the tab is opened
+        /// </summary>
+        private void EnsureLeaderboardPanel()
+        {
+            if (LeaderboardPanel != null)
+                return;
+
+            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, OverlayHost,
+                LeaderboardFooterContent)
+            {
+                Parent = LeaderboardContent,
+                Size = LeaderboardContent.Size
+            };
+        }
+
+        /// <summary>
+        ///     Delays modifier controls and their text surfaces until the tab is opened
+        /// </summary>
+        private void EnsureModifiersPanel()
+        {
+            if (ModifiersPanel != null)
+                return;
+
+            ModifiersPanel = new ModifiersPanel(ModifiersConfig, OverlayHost,
+                ModifiersFooterContent)
+            {
+                Parent = ModifiersContent,
+                Size = ModifiersContent.Size
+            };
         }
 
         public override void Destroy()

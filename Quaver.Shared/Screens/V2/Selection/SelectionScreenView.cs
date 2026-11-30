@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Assets;
+using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
+using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.V2.Selection.UI.List;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel;
@@ -44,6 +46,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private Container FilterContainer { get; set; }
         private NineSliceSprite FilterBackground { get; set; }
         private RoundedButton FilterExpandButton { get; set; }
+        private V2Dropdown<OrderMapsetsBy> SortDropdown { get; set; }
         private Container ListRegion { get; set; }
         private MapsetList List { get; set; }
         private SpriteTextPlus EmptyState { get; set; }
@@ -164,7 +167,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             CreateFilterContainer();
             LastWidth = LastHeight = -1;
             UpdateResponsiveLayout();
-            List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value);
+            List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
         }
 
@@ -224,6 +227,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             };
 
             SetFilterExpansionIcon();
+            CreateSortDropdown();
             FilterContainer.SizeChanged += (sender, size) => FilterBackground.Size = size;
         }
 
@@ -231,6 +235,10 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             FilterExpanded = !FilterExpanded;
             SetFilterExpansionIcon();
+            SortDropdown.Visible = FilterExpanded;
+            SortDropdown.UpdateWhenInvisible = FilterExpanded;
+            if (!FilterExpanded)
+                SortDropdown.CloseImmediately();
 
             FilterContainer.ClearAnimations(AnimationProperty.Height);
             FilterContainer.ChangeHeightTo((int) Math.Round(FilterExpanded ? Config.Filter.ExpandedHeight : Config.Filter.Height), Easing.OutCubic, Config.Filter.ExpansionMilliseconds);
@@ -241,6 +249,77 @@ namespace Quaver.Shared.Screens.V2.Selection
             var icon = FilterExpanded ? GlobalIcon.LessOptions : GlobalIcon.MoreOptions;
             FilterExpandButton.SetIcon(GlobalIcons.Get(icon), new Vector2(Config.Filter.ExpandIconSize));
             FilterExpandButton.Icon.Tint = SkinV2Color.Parse(Config.Filter.ExpandIconColor);
+        }
+
+        private void CreateSortDropdown()
+        {
+            SortDropdown = new V2Dropdown<OrderMapsetsBy>(Config.Filter.SortDropdownWidth,
+                ConfigManager.SelectOrderMapsetsBy, CreateSortEntries(),
+                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateSortDropdownStyle(),
+                DropdownOverlay, GlobalIcons.Get(GlobalIcon.ReverseSortAscending))
+            {
+                Parent = FilterContainer,
+                Alignment = Alignment.TopRight,
+                X = -Config.Filter.ExpandButtonRightInset,
+                Y = Config.Filter.ExpandedHeight - Config.Filter.ExpandButtonRightInset - Config.Filter.ExpandButtonSize,
+                Size = new ScalableVector2(Config.Filter.SortDropdownWidth, Config.Filter.ExpandButtonSize),
+                Visible = FilterExpanded,
+                UpdateWhenInvisible = false
+            };
+        }
+
+        private static IReadOnlyList<DropdownEntry<OrderMapsetsBy>> CreateSortEntries() =>
+            new List<DropdownEntry<OrderMapsetsBy>>
+            {
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Artist, SelectionLocalization.Get("Artist")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Title, SelectionLocalization.Get("Title")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Creator, SelectionLocalization.Get("Creator")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.DateAdded, SelectionLocalization.Get("Date Added")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Status, SelectionLocalization.Get("Ranked Status")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.BPM, SelectionLocalization.Get("BPM")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.TimesPlayed, SelectionLocalization.Get("Times Played")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.RecentlyPlayed, SelectionLocalization.Get("Recently Played")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Game, SelectionLocalization.Get("Game")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Length, SelectionLocalization.Get("Length")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Source, SelectionLocalization.Get("Source")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Difficulty, SelectionLocalization.Get("Difficulty")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.OnlineGrade, SelectionLocalization.Get("Online Grade")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.LongNotePercentage, SelectionLocalization.Get("Long Note %")),
+                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.NotesPerSecond, SelectionLocalization.Get("Notes Per Sec."))
+            };
+
+        private SkinV2DropdownConfig CreateSortDropdownStyle()
+        {
+            var shared = RootConfig.Shared.Dropdown;
+            return new SkinV2DropdownConfig
+            {
+                Height = Config.Filter.ExpandButtonSize,
+                ItemHeight = Config.Filter.ExpandButtonSize,
+                HorizontalPadding = Config.Filter.ExpandButtonRightInset,
+                MenuGap = shared.MenuGap,
+                ItemSpacing = shared.ItemSpacing,
+                CornerRadius = Config.Filter.CornerRadius,
+                IconSize = Config.Filter.ExpandIconSize,
+                ChevronWidth = shared.ChevronWidth,
+                ChevronHeight = shared.ChevronHeight,
+                DividerInset = shared.DividerInset,
+                DividerThickness = shared.DividerThickness,
+                DefaultMaxVisibleItems = shared.DefaultMaxVisibleItems,
+                ScrollbarWidth = shared.ScrollbarWidth,
+                AnimationDurationMilliseconds = shared.AnimationDurationMilliseconds,
+                Font = SkinV2FontWeightsConfig.Bold,
+                FontSize = SkinV2FontSizesConfig.TextLg,
+                TriggerColor = Config.Filter.ExpandButtonColor,
+                ItemColor = shared.ItemColor,
+                HoverColor = shared.HoverColor,
+                SelectedItemColor = shared.SelectedItemColor,
+                TextColor = shared.TextColor,
+                SelectedTextColor = shared.SelectedTextColor,
+                IconColor = shared.IconColor,
+                DividerColor = shared.DividerColor,
+                ScrollbarColor = shared.ScrollbarColor,
+                ScrollbarTrackColor = shared.ScrollbarTrackColor
+            };
         }
 
         private void UpdateResponsiveLayout()
@@ -256,7 +335,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             PreviewRoot.Size = ContentRoot.Size = Background.Size = DropdownOverlay.Size = Container.Size;
 
             var navigation = RootConfig.Shared.Navigation;
-            var barHeight = navigation.Button.Size + navigation.EdgePadding * 2;
+            var barHeight = navigation.GetBarHeight();
             var horizontalPadding = Math.Min(Config.Layout.HorizontalPadding, width / 4f);
             var verticalPadding = Config.Layout.VerticalPadding;
 
@@ -280,7 +359,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void OnLibraryChanged()
         {
-            List.SetMapsets(SelectionScreen.AvailableMapsets, MapManager.Selected.Value);
+            List.SetMapsets(SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
         }
 

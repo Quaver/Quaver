@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             AheadStatsLayout = CreateHeaderLayout(AheadStatsSurface);
             AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, Config.TextColor);
 
-            PersonalBestRow = new LeaderboardList(Config, false, false)
+            PersonalBestRow = new LeaderboardList(Config, false, false, 1, false)
             {
                 Parent = this
             };
@@ -84,7 +84,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             NoPersonalBest = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), SelectionLocalization.Get("No Personal Best Set"), Config.FontSize)
             {
                 Parent = this,
-                Alignment = Alignment.MidCenter,
                 Tint = SkinV2Color.Parse(Config.TextColor),
                 UsePreviousSpriteBatchOptions = true
             };
@@ -108,8 +107,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             NoPersonalBest.UpdateWhenInvisible = !hasPersonalBest;
 
             PersonalBestRow.SetScores(personalBest == null ? new List<Score>() : new List<Score> { personalBest });
-            PersonalBestRow.Visible = hasPersonalBest;
-            PersonalBestRow.UpdateWhenInvisible = hasPersonalBest;
+            PersonalBestRow.Visible = true;
+            PersonalBestRow.UpdateWhenInvisible = true;
 
             var rankIndex = personalBest == null ? -1 : scores.FindIndex(score => SameScore(score, personalBest));
             var hasPosition = rankIndex >= 0;
@@ -217,6 +216,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             PersonalBestRow.Position = new ScalableVector2(
                 Config.Padding,
                 Config.Padding + Config.HeaderHeight + Config.Gap);
+
+            NoPersonalBest.Position = new ScalableVector2(
+                PersonalBestRow.X + (PersonalBestRow.Width - NoPersonalBest.Width) / 2f,
+                PersonalBestRow.Y + (PersonalBestRow.Height - NoPersonalBest.Height) / 2f);
         }
 
         private RoundedButton CreateLabelSurface(string text, float minimumWidth, string color)

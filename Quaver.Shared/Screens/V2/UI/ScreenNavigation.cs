@@ -459,7 +459,7 @@ namespace Quaver.Shared.Screens.V2.UI
         }
 
         private NavigationBar CreateBar(Alignment alignment, SkinV2NavigationBarConfig config) => new NavigationBar(
-            WindowManager.Width, Config.Button.Size + Config.EdgePadding * 2, Color.Transparent)
+            WindowManager.Width, Config.GetBarHeight(), Color.Transparent)
         {
             Parent = this,
             Alignment = alignment,

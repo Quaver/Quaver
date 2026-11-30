@@ -25,10 +25,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     internal sealed class MapsetList : PoolableScrollContainer<SelectionListEntry>
     {
         private const int ExpansionAnimationMilliseconds = 240;
+        private const int MaximumCachedBanners = 64;
 
-        private SkinV2SelectionListConfig Config { get; }
-        private SkinV2SelectionRowConfig MapsetConfig { get; }
-        private SkinV2SelectionRowConfig DifficultyConfig { get; }
+        internal SkinV2SelectionListConfig Config { get; }
+        internal SkinV2SelectionMapsetRowConfig MapsetConfig { get; }
+        internal SkinV2SelectionRowConfig DifficultyConfig { get; }
         private Texture2D MapsetBackground { get; }
         private Texture2D DifficultyBackground { get; }
         private Func<bool> CanHandleInput { get; }
@@ -44,26 +45,49 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private List<SelectionListEntry> VisibleEntries { get; } = new();
         private List<MapsetRow> MapsetRows { get; } = new();
         private List<DifficultyRow> DifficultyRows { get; } = new();
-        private Dictionary<string, Texture2D> MapsetBanners { get; } = new();
+        private List<MapsetRow> ReusableMapsetRows { get; } = new();
+        private List<DifficultyRow> ReusableDifficultyRows { get; } = new();
+        private List<SelectionListRow> ActiveRows { get; } = new();
+        private Dictionary<BannerKey, Texture2D> MapsetBanners { get; } = new();
+        private Dictionary<BannerKey, long> MapsetBannerLastUsed { get; } = new();
+        private long BannerUseCounter { get; set; }
         private int VisibleRowCount { get; set; }
         private int MapsetPoolCapacity { get; set; }
         private int DifficultyPoolCapacity { get; set; }
         private List<Mapset> FinishedExpansions { get; } = new();
-        private HashSet<string> PendingBanners { get; } = new();
+        private HashSet<BannerKey> PendingBanners { get; } = new();
 
         internal MapsetRowSurfaceCache MapsetSurfaceCache { get; }
-        internal SkinV2SelectionRowConfig MapsetRowConfig => MapsetConfig;
-        internal SkinV2SelectionRowConfig DifficultyRowConfig => DifficultyConfig;
+        internal MapsetRowSurfaceCache SingleDifficultyMapsetSurfaceCache { get; }
+        internal RoundedTextureCache PartialBannerCache { get; }
+        internal bool UsesSingleDifficultyRows { get; private set; }
+        internal bool UsesPartialBannerRows => !UsesSingleDifficultyRows &&
+            MapsetConfig.DisplayStyle == SkinV2SelectionMapsetDisplayStyle.PartialBanner;
+        internal bool UsesFullBackgroundRows => !UsesPartialBannerRows;
+        internal bool PrefersMapsetBanner => UsesPartialBannerRows;
+        internal int MapsetRowHeight => UsesSingleDifficultyRows ? Config.SingleDifficultyRowHeight : MapsetConfig.Height;
+        internal int MapsetLeftBorderWidth => Math.Max(0, Math.Min(MapsetConfig.Width - 1, MapsetConfig.LeftBorderWidth));
+        internal int MapsetContentLeftInset => MapsetLeftBorderWidth + MapsetConfig.ContentStripGap;
+        internal int MapsetBannerWidth => MapsetConfig.Width - MapsetLeftBorderWidth;
+        internal int MapsetImageWidth => UsesPartialBannerRows
+            ? MapsetConfig.PartialBannerWidth
+            : MapsetBannerWidth;
+        internal int MapsetImageHeight => UsesPartialBannerRows
+            ? MapsetConfig.PartialBannerHeight
+            : MapsetRowHeight;
+        internal int SingleDifficultyRowLeftInset => MapsetLeftBorderWidth +
+                                                     Config.SingleDifficultyContentInset;
+        internal int SingleDifficultyHeaderHeight => Math.Max(0, MapsetRowHeight -
+            Config.SingleDifficultyTopInset - Config.SingleDifficultyHeaderGap -
+            Config.SingleDifficultyContentHeight - Config.SingleDifficultyBottomInset);
         internal bool IsInitialized { get; private set; }
         internal bool CanInteract => IsInitialized && CanHandleInput() && AvailableItems.Count > 0;
-        internal int RowGap => Config.Gap;
         internal float DifficultyLongNoteStatWidth { get; private set; }
-        internal float DifficultyNotesPerSecondStatWidth { get; private set; }
         internal float DifficultyDurationStatWidth { get; private set; }
         internal float DifficultyBpmStatWidth { get; private set; }
         internal bool ShowDifficultyTimingStats { get; private set; }
 
-        internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
+        internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
             Func<bool> canHandleInput, Action<Mapset> selectMapset, Action<Map> selectMap)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
@@ -71,7 +95,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             MapsetConfig = mapsetConfig;
 
             MapsetBackground = CreateRowBackground(mapsetConfig);
-            MapsetSurfaceCache = new MapsetRowSurfaceCache(mapsetConfig);
+            MapsetSurfaceCache = new MapsetRowSurfaceCache(mapsetConfig, mapsetConfig.Height, MapsetLeftBorderWidth);
+            SingleDifficultyMapsetSurfaceCache = new MapsetRowSurfaceCache(mapsetConfig, config.SingleDifficultyRowHeight, MapsetLeftBorderWidth);
+            PartialBannerCache = new RoundedTextureCache(mapsetConfig.PartialBannerWidth, mapsetConfig.PartialBannerHeight, mapsetConfig.PartialBannerCornerRadius, true);
 
             DifficultyConfig = difficultyConfig;
             DifficultyBackground = difficultyConfig.CornerRadius == mapsetConfig.CornerRadius ? MapsetBackground : CreateRowBackground(difficultyConfig);
@@ -104,22 +130,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
         }
 
-        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected)
+        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows)
         {
             if (IsInitialized)
                 throw new InvalidOperationException("The mapset list has already been initialized.");
 
             Size = viewportSize;
-            SetMapsets(mapsets, selected);
+            SetMapsets(mapsets, selected, usesSingleDifficultyRows);
             IsInitialized = true;
         }
 
-        internal void SetMapsets(List<Mapset> mapsets, Map selected)
+        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows)
         {
+            UsesSingleDifficultyRows = usesSingleDifficultyRows;
             Mapsets = mapsets;
             SelectedMap = selected;
             SelectedMapset = FindMapset(selected);
-            if (ExpandedMapset != SelectedMapset || !Mapsets.Contains(ExpandedMapset))
+            if (UsesSingleDifficultyRows || ExpandedMapset != SelectedMapset || !Mapsets.Contains(ExpandedMapset))
                 ExpandedMapset = null;
 
             ClearExpansions();
@@ -130,6 +157,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 MapsetIndices.Add(mapsets[i], i);
                 AvailableItems.Add(new SelectionListEntry(mapsets[i]));
             }
+
+            if (UsesSingleDifficultyRows)
+                UpdateDifficultyStatWidths(Mapsets.SelectMany(mapset => mapset.Maps), true);
 
             if (ExpandedMapset != null)
             {
@@ -184,8 +214,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (mapset == null || string.IsNullOrEmpty(mapset.Directory))
                 return null;
 
-            return MapsetBanners.TryGetValue(mapset.Directory, out var banner) &&
-                   banner != null && !banner.IsDisposed ? banner : null;
+            var key = new BannerKey(mapset.Directory, MapsetImageWidth, MapsetImageHeight, PrefersMapsetBanner);
+            if (!MapsetBanners.TryGetValue(key, out var banner))
+                return null;
+
+            if (banner == null || banner.IsDisposed)
+            {
+                MapsetBanners.Remove(key);
+                MapsetBannerLastUsed.Remove(key);
+                return null;
+            }
+
+            MapsetBannerLastUsed[key] = ++BannerUseCounter;
+            return banner;
         }
 
         internal Texture2D RequestBanner(Mapset mapset)
@@ -194,13 +235,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (banner != null)
                 return banner;
 
-            if (mapset != null && !string.IsNullOrEmpty(mapset.Directory) && PendingBanners.Add(mapset.Directory))
-                BackgroundHelper.LoadMapsetBanner(mapset, MapsetConfig.Width, MapsetConfig.Height, OnBannerLoaded);
+            if (mapset != null && !string.IsNullOrEmpty(mapset.Directory))
+            {
+                var width = MapsetImageWidth;
+                var height = MapsetImageHeight;
+                var preferMapsetBanner = PrefersMapsetBanner;
+                var key = new BannerKey(mapset.Directory, width, height, preferMapsetBanner);
+                if (PendingBanners.Add(key))
+                {
+                    Action<Texture2D, Mapset> loaded = (loadedBanner, loadedMapset) => OnBannerLoaded(loadedBanner, loadedMapset, width, height, preferMapsetBanner);
+
+                    if (preferMapsetBanner)
+                        BackgroundHelper.LoadMapsetBanner(mapset, width, height, loaded);
+                    else
+                        BackgroundHelper.LoadMapsetBackground(mapset, width, height, loaded);
+                }
+            }
 
             return null;
         }
 
-        private void OnBannerLoaded(Texture2D banner, Mapset mapset)
+        private void OnBannerLoaded(Texture2D banner, Mapset mapset, int width, int height, bool preferMapsetBanner)
         {
             if (mapset == null)
                 return;
@@ -211,7 +266,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return;
             }
 
-            var directory = mapset.Directory;
+            var key = new BannerKey(mapset.Directory, width, height, preferMapsetBanner);
             AddScheduledUpdate(() =>
             {
                 if (IsDisposed)
@@ -220,23 +275,67 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                     return;
                 }
 
-                PendingBanners.Remove(directory);
+                PendingBanners.Remove(key);
                 if (banner == null || banner.IsDisposed)
                     return;
 
-                if (MapsetBanners.TryGetValue(directory, out var existing))
+                if (MapsetBanners.TryGetValue(key, out var existing))
                 {
-                    if (existing != banner)
-                        DisposeBanner(banner);
+                    if (existing == null || existing.IsDisposed)
+                    {
+                        MapsetBanners[key] = banner;
+                        MapsetBannerLastUsed[key] = ++BannerUseCounter;
+                    }
+                    else
+                    {
+                        if (existing != banner)
+                            DisposeBanner(banner);
 
-                    banner = existing;
+                        banner = existing;
+                        MapsetBannerLastUsed[key] = ++BannerUseCounter;
+                    }
                 }
                 else
-                    MapsetBanners.Add(directory, banner);
+                {
+                    MapsetBanners.Add(key, banner);
+                    MapsetBannerLastUsed[key] = ++BannerUseCounter;
+                }
 
                 foreach (var row in MapsetRows)
-                    row.SetBanner(directory, banner);
+                    row.SetBanner(key.Directory, key.Width, key.Height, key.PreferMapsetBanner, banner);
+
+                RemoveOldestBannerCache();
             });
+        }
+
+        private void RemoveOldestBannerCache()
+        {
+            while (MapsetBanners.Count > MaximumCachedBanners)
+            {
+                BannerKey? oldestKey = null;
+                var oldestUse = long.MaxValue;
+                foreach (var entry in MapsetBanners)
+                {
+                    if (MapsetRows.Any(row => row.UsesBanner(entry.Value)))
+                        continue;
+
+                    var lastUsed = MapsetBannerLastUsed.GetValueOrDefault(entry.Key);
+                    if (lastUsed >= oldestUse)
+                        continue;
+
+                    oldestKey = entry.Key;
+                    oldestUse = lastUsed;
+                }
+
+                if (oldestKey == null)
+                    return;
+
+                var key = oldestKey.Value;
+                var banner = MapsetBanners[key];
+                MapsetBanners.Remove(key);
+                MapsetBannerLastUsed.Remove(key);
+                DisposeBanner(banner);
+            }
         }
 
         private static void DisposeBanner(Texture2D banner)
@@ -256,7 +355,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (IsDisposed)
                 return;
 
-            UpdateDifficultyStatWidths(ExpandedMapset);
+            if (UsesSingleDifficultyRows)
+                UpdateDifficultyStatWidths(Mapsets.SelectMany(mapset => mapset.Maps), true);
+            else
+                UpdateDifficultyStatWidths(ExpandedMapset?.Maps, false);
 
             foreach (var row in MapsetRows)
                 row.RefreshDynamicContent();
@@ -265,9 +367,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 row.RefreshDynamicContent();
         });
 
-        private void UpdateDifficultyStatWidths(Mapset mapset)
+        private void UpdateDifficultyStatWidths(IEnumerable<Map> source, bool forceTimingStats)
         {
-            if (mapset?.Maps == null || mapset.Maps.Count == 0)
+            var maps = source as IReadOnlyList<Map> ?? source?.ToList();
+            if (maps == null || maps.Count == 0)
                 return;
 
             var font = FontManager.GetWobbleFont(DifficultyConfig.Font);
@@ -276,21 +379,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             try
             {
-                ShowDifficultyTimingStats = mapset.Maps.Select(map => map.SongLength).Distinct().Count() > 1 ||
-                                            mapset.Maps.Select(map => map.Bpm).Distinct().Count() > 1;
-                
-                var longNoteValueWidth = mapset.Maps.Max(map => font.Store.MeasureString(DifficultyRow.GetLongNoteStatText(map)).X);
-                var notesPerSecondValueWidth = mapset.Maps.Max(map => font.Store.MeasureString(DifficultyRow.GetNotesPerSecondStatText(map)).X);
+                ShowDifficultyTimingStats = forceTimingStats ||
+                                            MapsetRow.HasVariousSongLengths(maps) ||
+                                            maps.Select(DifficultyRow.GetBpmStatText).Distinct().Count() > 1;
+
+                var longNoteValueWidth = font.Store.MeasureString(GetLongestStatText(maps, DifficultyRow.GetLongNoteStatText)).X;
                 
                 DifficultyLongNoteStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(longNoteValueWidth);
-                DifficultyNotesPerSecondStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(notesPerSecondValueWidth);
                 
                 if (ShowDifficultyTimingStats)
                 {
-                    var durationValueWidth = mapset.Maps.Max(map => font.Store.MeasureString(DifficultyRow.GetDurationStatText(map)).X);
+                    var durationValueWidth = font.Store.MeasureString(GetLongestStatText(maps, DifficultyRow.GetDurationStatText)).X;
                     DifficultyDurationStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(durationValueWidth);
                     
-                    var bpmValueWidth = mapset.Maps.Max(map => font.Store.MeasureString(DifficultyRow.GetBpmStatText(map)).X);
+                    var bpmValueWidth = font.Store.MeasureString(
+                        GetLongestStatText(maps, DifficultyRow.GetBpmStatText)).X;
                     DifficultyBpmStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(bpmValueWidth);
                 }
             }
@@ -298,6 +401,22 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             {
                 font.FontSize = previousFontSize;
             }
+        }
+
+        /// <summary>
+        ///     Finds the widest formatted numeric value without measuring every map in the library
+        /// </summary>
+        private static string GetLongestStatText(IReadOnlyList<Map> maps, Func<Map, string> selector)
+        {
+            var longest = "";
+            for (var i = 0; i < maps.Count; i++)
+            {
+                var value = selector(maps[i]);
+                if (value.Length > longest.Length)
+                    longest = value;
+            }
+
+            return longest;
         }
 
         private static Texture2D CreateRowBackground(SkinV2SelectionRowConfig config)
@@ -311,7 +430,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal bool IsSelected(SelectionListEntry entry) => entry.IsDifficulty ? entry.Difficulty == SelectedMap : entry.Mapset == SelectedMapset;
 
         internal bool IsInteractive(SelectionListEntry entry) =>
-            !entry.IsDifficulty || entry.Mapset == ExpandedMapset && Expansions[entry.Mapset].Animation == null;
+            !entry.IsDifficulty || !UsesSingleDifficultyRows && entry.Mapset == ExpandedMapset && Expansions[entry.Mapset].Animation == null;
 
         internal void Select(SelectionListEntry entry)
         {
@@ -322,6 +441,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             {
                 SelectMap(entry.Difficulty);
                 if (entry.Difficulty == SelectedMap)
+                    ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
+            }
+            else if (UsesSingleDifficultyRows)
+            {
+                var map = entry.Mapset.Maps.FirstOrDefault();
+                if (map != null)
+                    SelectMap(map);
+
+                if (map == SelectedMap)
                     ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
             }
             else if (entry.Mapset == SelectedMapset)
@@ -348,7 +476,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal bool TryMoveDifficultySelection(int direction)
         {
-            if (!CanInteract || ExpandedMapset == null || ExpandedMapset != SelectedMapset)
+            if (UsesSingleDifficultyRows || !CanInteract || ExpandedMapset == null || ExpandedMapset != SelectedMapset)
                 return false;
 
             if (Expansions[ExpandedMapset].Animation != null)
@@ -372,7 +500,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         protected override float GetItemOffset(int index)
         {
-            var offset = (float)index * (MapsetConfig.Height + RowGap);
+            var offset = (float)index * (MapsetRowHeight + Config.Gap);
             foreach (var expansion in Expansions.Values)
             {
                 if (expansion.MapsetIndex < index)
@@ -412,12 +540,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         public override void RecalculateContainerHeight(bool usePoolCount = false)
         {
-            var contentHeight = Math.Max(0, (float)Mapsets.Count * (MapsetConfig.Height + RowGap) - RowGap);
+            var contentHeight = Math.Max(0, (float)Mapsets.Count * (MapsetRowHeight + Config.Gap) - Config.Gap);
             foreach (var expansion in Expansions.Values)
             {
                 contentHeight += expansion.Height;
                 var overlap = MapsetConfig.CornerRadius;
-                expansion.Viewport.Y = GetItemOffset(expansion.MapsetIndex) + MapsetConfig.Height - overlap;
+                expansion.Viewport.Y = GetItemOffset(expansion.MapsetIndex) + MapsetRowHeight - overlap;
                 expansion.Viewport.Width = Width;
                 expansion.Viewport.Height = overlap + Math.Max(0, expansion.Height);
                 expansion.Viewport.Visible = expansion.Height > 0;
@@ -436,7 +564,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private int FindMapsetIndex(Mapset mapset) => mapset != null && MapsetIndices.TryGetValue(mapset, out var index) ? index : -1;
 
         private float GetExpandedMapsetHeight(Mapset mapset) =>
-            mapset.Maps.Count * (DifficultyConfig.Height + RowGap) + RowGap;
+            mapset.Maps.Count * (DifficultyConfig.Height + Config.Gap) + Config.Gap;
 
         /// <summary>
         ///     Opens the requested mapset and collapses every other active expansion
@@ -444,7 +572,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private void SetExpandedMapset(Mapset mapset)
         {
             ExpandedMapset = mapset;
-            UpdateDifficultyStatWidths(mapset);
+            UpdateDifficultyStatWidths(mapset?.Maps, false);
 
             if (mapset != null && !Expansions.ContainsKey(mapset))
                 Expansions.Add(mapset, new MapsetExpansion(MapsetIndices[mapset], ContentContainer,
@@ -550,9 +678,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (row is DifficultyRow)
             {
                 var expansion = Expansions[row.Item.Mapset];
-                var offset = row.Item.DifficultyIndex * (DifficultyConfig.Height + RowGap);
-                alpha = MathHelper.Clamp((expansion.Height - offset) / (DifficultyConfig.Height + RowGap), 0, 1);
-                row.Y = MapsetConfig.CornerRadius + RowGap + offset - DifficultyConfig.Height * (1 - alpha);
+                var offset = row.Item.DifficultyIndex * (DifficultyConfig.Height + Config.Gap);
+                alpha = MathHelper.Clamp((expansion.Height - offset) / (DifficultyConfig.Height + Config.Gap), 0, 1);
+                row.Y = MapsetConfig.CornerRadius + Config.Gap + offset - DifficultyConfig.Height * (1 - alpha);
             }
             else
                 row.Y = GetItemOffset(row.Index);
@@ -571,11 +699,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return 0;
 
             var offset = GetItemOffset(index);
-            var height = MapsetConfig.Height;
+            var height = MapsetRowHeight;
             var difficulty = ExpandedMapset == SelectedMapset ? SelectedMapset.Maps.IndexOf(SelectedMap) : -1;
             if (difficulty >= 0)
             {
-                offset += MapsetConfig.Height + RowGap + difficulty * (DifficultyConfig.Height + RowGap);
+                offset += MapsetRowHeight + Config.Gap + difficulty * (DifficultyConfig.Height + Config.Gap);
                 height = DifficultyConfig.Height;
             }
 
@@ -592,7 +720,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return ContentContainer.Y;
 
             var offset = GetItemOffset(index);
-            return MathHelper.Clamp(Height / 2f - offset - MapsetConfig.Height / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
+            return MathHelper.Clamp(Height / 2f - offset - MapsetRowHeight / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
         }
 
         /// <summary>
@@ -617,8 +745,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             ContentContainer.Width = Width;
             var overscanRows = Math.Max(2, Config.OverscanRows) + 2;
-            MapsetPoolCapacity = Math.Max(1, (int) Math.Ceiling(Height / Math.Max(1, MapsetConfig.Height + RowGap)) + overscanRows);
-            DifficultyPoolCapacity = Math.Max(1, (int) Math.Ceiling(Height / Math.Max(1, DifficultyConfig.Height + RowGap)) + overscanRows);
+            MapsetPoolCapacity = Math.Max(1, (int) Math.Ceiling(Height / Math.Max(1, MapsetRowHeight + Config.Gap)) + overscanRows);
+            DifficultyPoolCapacity = Math.Max(1, (int) Math.Ceiling(Height / Math.Max(1, DifficultyConfig.Height + Config.Gap)) + overscanRows);
             PoolSize = MapsetPoolCapacity + DifficultyPoolCapacity;
             
             RecalculateContainerHeight();
@@ -637,7 +765,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (Mapsets.Count == 0)
                 return;
 
-            var minimumStride = Math.Max(1, Math.Min(MapsetConfig.Height, DifficultyConfig.Height) + RowGap);
+            var minimumStride = Math.Max(1, Math.Min(MapsetRowHeight, DifficultyConfig.Height) + Config.Gap);
             var overscan = Math.Max(2, Config.OverscanRows) / 2 * minimumStride;
             var top = -ContentContainer.Y - overscan;
             var bottom = -ContentContainer.Y + Height + overscan;
@@ -649,7 +777,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 if (offset > bottom)
                     break;
 
-                if (offset + MapsetConfig.Height >= top)
+                if (offset + MapsetRowHeight >= top)
                     VisibleEntries.Add(AvailableItems[i]);
 
                 if (!Expansions.TryGetValue(Mapsets[i], out var expansion) || expansion.Viewport.Height <= 0)
@@ -659,8 +787,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 if (groupTop > bottom || groupTop + expansion.Viewport.Height < top)
                     continue;
 
-                var stride = DifficultyConfig.Height + RowGap;
-                var difficultyTop = groupTop + MapsetConfig.CornerRadius + RowGap;
+                var stride = DifficultyConfig.Height + Config.Gap;
+                var difficultyTop = groupTop + MapsetConfig.CornerRadius + Config.Gap;
 
                 var first = Math.Max(0, (int)Math.Floor((top - difficultyTop) / stride));
                 var last = Math.Min(Mapsets[i].Maps.Count - 1, 
@@ -690,73 +818,100 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return;
             }
 
-            var availableMapsetRows = new List<MapsetRow>(MapsetRows);
-            var availableDifficultyRows = new List<DifficultyRow>(DifficultyRows);
-            var activeRows = new SelectionListRow[VisibleEntries.Count];
+            ReusableMapsetRows.Clear();
+            ReusableMapsetRows.AddRange(MapsetRows);
+            ReusableDifficultyRows.Clear();
+            ReusableDifficultyRows.AddRange(DifficultyRows);
+
+            ActiveRows.Clear();
+            for (var i = 0; i < VisibleEntries.Count; i++)
+                ActiveRows.Add(null);
 
             // Preserve rows already bound to the same entry so width and selection animations keep running
             for (var i = 0; i < VisibleEntries.Count; i++)
             {
                 var item = VisibleEntries[i];
                 SelectionListRow row = item.IsDifficulty
-                    ? TakeMatchingRow(availableDifficultyRows, item)
-                    : TakeMatchingRow(availableMapsetRows, item);
+                    ? TakeMatchingRow(ReusableDifficultyRows, item)
+                    : TakeMatchingRow(ReusableMapsetRows, item);
 
-                activeRows[i] = row;
+                ActiveRows[i] = row;
+                if (!force && row != null)
+                {
+                    row.SetActive(true);
+                    PositionRow(row);
+                }
             }
 
             for (var i = 0; i < VisibleEntries.Count; i++)
             {
-                if (activeRows[i] != null)
+                if (ActiveRows[i] != null)
                     continue;
 
                 var item = VisibleEntries[i];
                 if (item.IsDifficulty)
                 {
-                    activeRows[i] = availableDifficultyRows.Count > 0
-                        ? TakeFirst(availableDifficultyRows)
+                    ActiveRows[i] = ReusableDifficultyRows.Count > 0
+                        ? TakeFirst(ReusableDifficultyRows)
                         : CreateDifficultyRow(item);
                 }
                 else
                 {
-                    activeRows[i] = availableMapsetRows.Count > 0
-                        ? TakeFirst(availableMapsetRows)
+                    ActiveRows[i] = ReusableMapsetRows.Count > 0
+                        ? TakeFirst(ReusableMapsetRows)
                         : CreateMapsetRow(item);
+                }
+
+                if (!force)
+                {
+                    ActiveRows[i].SetActive(true);
+                    ActiveRows[i].UpdateContent(item, MapsetIndices[item.Mapset]);
                 }
             }
 
-            for (var i = 0; i < activeRows.Length; i++)
+            if (force)
             {
-                var item = VisibleEntries[i];
-                var row = activeRows[i];
-                row.SetActive(true);
-                row.UpdateContent(item, MapsetIndices[item.Mapset]);
+                for (var i = 0; i < ActiveRows.Count; i++)
+                {
+                    var item = VisibleEntries[i];
+                    var row = ActiveRows[i];
+                    row.SetActive(true);
+                    row.UpdateContent(item, MapsetIndices[item.Mapset]);
+                }
             }
 
-            DeactivateRows(availableMapsetRows);
-            DeactivateRows(availableDifficultyRows);
+            DeactivateRows(ReusableMapsetRows);
+            DeactivateRows(ReusableDifficultyRows);
 
-            TrimPool(MapsetRows, availableMapsetRows, MapsetPoolCapacity);
-            TrimPool(DifficultyRows, availableDifficultyRows, DifficultyPoolCapacity);
+            TrimPool(MapsetRows, ReusableMapsetRows, MapsetPoolCapacity);
+            TrimPool(DifficultyRows, ReusableDifficultyRows, DifficultyPoolCapacity);
 
-            Pool = new List<PoolableSprite<SelectionListEntry>>(MapsetRows.Count + DifficultyRows.Count);
-            Pool.AddRange(activeRows);
-            Pool.AddRange(availableMapsetRows);
-            Pool.AddRange(availableDifficultyRows);
+            Pool ??= new List<PoolableSprite<SelectionListEntry>>();
+            Pool.Clear();
+            var poolCount = MapsetRows.Count + DifficultyRows.Count;
+            if (Pool.Capacity < poolCount)
+                Pool.Capacity = poolCount;
+
+            Pool.AddRange(ActiveRows);
+            Pool.AddRange(ReusableMapsetRows);
+            Pool.AddRange(ReusableDifficultyRows);
 
             VisibleRowCount = VisibleEntries.Count;
         }
 
         private T TakeMatchingRow<T>(List<T> rows, SelectionListEntry item) where T : SelectionListRow
         {
-            var index = rows.FindIndex(row => row.Item.HasSameItem(item));
-            if (index < 0)
-                return null;
+            for (var i = 0; i < rows.Count; i++)
+            {
+                if (!rows[i].Item.HasSameItem(item))
+                    continue;
 
-            var row = rows[index];
-            rows.RemoveAt(index);
+                var row = rows[i];
+                rows.RemoveAt(i);
+                return row;
+            }
 
-            return row;
+            return null;
         }
 
         private static T TakeFirst<T>(List<T> rows)
@@ -857,11 +1012,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             base.Destroy();
 
             MapsetSurfaceCache.Dispose();
+            SingleDifficultyMapsetSurfaceCache.Dispose();
+            PartialBannerCache.Dispose();
 
             foreach (var banner in MapsetBanners.Values.Distinct())
                 DisposeBanner(banner);
 
             MapsetBanners.Clear();
+            MapsetBannerLastUsed.Clear();
         }
+
+        private readonly record struct BannerKey(string Directory, int Width, int Height, bool PreferMapsetBanner);
     }
 }

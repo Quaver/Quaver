@@ -633,11 +633,16 @@ namespace Quaver.Shared.Screens.V2.UI
     public sealed class SkinV2NavigationConfig
     {
         /// <summary>
+        ///     Returns the height shared by the top and bottom navigation bars.
+        /// </summary>
+        public float GetBarHeight() => Button.Size + EdgePadding * 2;
+
+        /// <summary>
         ///     Shared inset around navbar buttons. This controls horizontal edge padding and,
         ///     together with the configured button size, the vertical bar padding.
         /// </summary>
         [Range(0, 2048)]
-        public float EdgePadding { get; set; } = SkinV2Spacing.SpacingXs;
+        public float EdgePadding { get; set; } = SkinV2Spacing.Spacing2Xs;
 
         [Range(0, 2048)]
         public float ItemSpacing { get; set; } = SkinV2Spacing.SpacingXs;

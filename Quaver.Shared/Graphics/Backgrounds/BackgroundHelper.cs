@@ -231,6 +231,21 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// </summary>
         public static void LoadMapsetBanner(Mapset mapset, int width, int height, Action<Texture2D, Mapset> loaded)
         {
+            QueueMapsetImage(mapset, width, height, loaded, true);
+        }
+
+        /// <summary>
+        ///     Loads a mapset image using its first map background, ignoring custom banners
+        /// </summary>
+        public static void LoadMapsetBackground(Mapset mapset, int width, int height,
+            Action<Texture2D, Mapset> loaded)
+        {
+            QueueMapsetImage(mapset, width, height, loaded, false);
+        }
+
+        private static void QueueMapsetImage(Mapset mapset, int width, int height,
+            Action<Texture2D, Mapset> loaded, bool useMapsetBanner)
+        {
             if (mapset == null)
                 throw new ArgumentNullException(nameof(mapset));
 
@@ -243,7 +258,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (loaded == null)
                 throw new ArgumentNullException(nameof(loaded));
 
-            MapsetBannersToLoad.Add(new MapsetBannerRequest(mapset, width, height, loaded));
+            MapsetBannersToLoad.Add(new MapsetBannerRequest(mapset, width, height, loaded, useMapsetBanner));
         }
 
         /// <summary>
@@ -298,9 +313,9 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 var request = MapsetBannersToLoad[i];
                 var mapset = request.Mapset;
 
-                var path = MapManager.GetMapsetBannerPath(mapset);
+                var path = request.UseMapsetBanner ? MapManager.GetMapsetBannerPath(mapset) : "";
 
-                // Give map backgrounds second priority
+                // Use the map background as a fallback, or as the requested primary source
                 if (!File.Exists(path))
                     path = mapset.Maps.Count > 0 ? MapManager.GetBackgroundPath(mapset.Maps.First()) : "";
 
@@ -518,13 +533,15 @@ namespace Quaver.Shared.Graphics.Backgrounds
             public int Width { get; }
             public int Height { get; }
             public Action<Texture2D, Mapset> Loaded { get; }
+            public bool UseMapsetBanner { get; }
 
-            public MapsetBannerRequest(Mapset mapset, int width, int height, Action<Texture2D, Mapset> loaded)
+            public MapsetBannerRequest(Mapset mapset, int width, int height, Action<Texture2D, Mapset> loaded, bool useMapsetBanner)
             {
                 Mapset = mapset;
                 Width = width;
                 Height = height;
                 Loaded = loaded;
+                UseMapsetBanner = useMapsetBanner;
             }
         }
 
