@@ -40,10 +40,17 @@ namespace Quaver.Shared.Screens.V2.Selection
     /// </summary>
     internal sealed class SelectionScreen : SkinV2Screen, IHasLeftPanel, ISelectionScreenState
     {
+        private const double DifficultyFilterDebounceMilliseconds = 200;
+
         public override QuaverScreenType Type { get; } = QuaverScreenType.Select;
 
         internal List<Mapset> AvailableMapsets { get; private set; }
         internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultySorted();
+        internal Bindable<string> SearchQuery { get; } = new(string.Empty);
+        internal BindableFloat MinimumDifficulty { get; } = new(0, 0, 99.99f);
+        internal BindableFloat MaximumDifficulty { get; } = new(99.99f, 0, 99.99f);
+        internal Bindable<SelectionMapOriginFilter> MapOrigin { get; } = new(SelectionMapOriginFilter.All);
+        private Bindable<GameMode> UnfilteredGameMode { get; } = new((GameMode) 0);
 
         internal event Action LibraryChanged;
 
@@ -56,6 +63,11 @@ namespace Quaver.Shared.Screens.V2.Selection
         private bool IsMultiplayer { get; }
         private SelectJukebox Jukebox { get; }
         private GlobalInputScopeToken InputToken { get; }
+        private Random Rng { get; } = new();
+        private Stack<Map> RngHistory { get; } = new();
+        private double DifficultyFilterRefreshTimeRemaining { get; set; } = -1;
+        private float AppliedMinimumDifficulty { get; set; }
+        private float AppliedMaximumDifficulty { get; set; }
         private bool LibraryRefreshScheduled { get; set; }
         private bool Destroyed { get; set; }
 
@@ -71,6 +83,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (ModManager.IsActivated(ModIdentifier.Paused))
                 ModManager.RemoveMod(ModIdentifier.Paused);
 
+            AppliedMinimumDifficulty = MinimumDifficulty.Value;
+            AppliedMaximumDifficulty = MaximumDifficulty.Value;
+
             RefreshLibrary();
             Jukebox = new SelectJukebox(this);
             View = new SelectionScreenView(this);
@@ -81,6 +96,11 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapUpdated += OnLibraryChanged;
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
             ConfigManager.SelectOrderMapsetsBy.ValueChanged += OnSortChanged;
+            ConfigManager.SelectFilterGameModeBy.ValueChanged += OnKeymodeChanged;
+            SearchQuery.ValueChanged += OnSearchQueryChanged;
+            MinimumDifficulty.ValueChanged += OnDifficultyRangeChanged;
+            MaximumDifficulty.ValueChanged += OnDifficultyRangeChanged;
+            MapOrigin.ValueChanged += OnMapOriginChanged;
 
             if (IsMultiplayer)
                 OnlineManager.Client?.SetGameCurrentlySelectingMap(true);
@@ -124,6 +144,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                     MoveSelection(-1);
             }
 
+            UpdateDifficultyFilterDebounce(gameTime);
             Jukebox.Update(gameTime);
             base.Update(gameTime);
         }
@@ -141,6 +162,38 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (CanHandleInput && map != null && AvailableMapsets.Any(set => set.Maps.Contains(map)))
                 MapManager.Selected.Value = map;
+        }
+
+        /// <summary>
+        ///     Selects a random mapset and difficulty while remembering the current selection
+        /// </summary>
+        internal void SelectRandomMap()
+        {
+            if (!CanHandleInput || AvailableMapsets.Count == 0)
+                return;
+
+            var mapset = AvailableMapsets[Rng.Next(AvailableMapsets.Count)];
+            if (mapset.Maps.Count == 0)
+                return;
+
+            RngHistory.Push(MapManager.Selected.Value);
+            SelectMap(mapset.Maps[Rng.Next(mapset.Maps.Count)]);
+        }
+
+        /// <summary>
+        ///     Restores the selection that preceded the latest random choice
+        /// </summary>
+        private void SelectPreviousRandomMap()
+        {
+            while (RngHistory.Count > 0)
+            {
+                var map = RngHistory.Pop();
+                if (!AvailableMapsets.Any(set => set.Maps.Contains(map)))
+                    continue;
+
+                SelectMap(map);
+                return;
+            }
         }
 
         internal void HandleBackAction()
@@ -169,9 +222,11 @@ namespace Quaver.Shared.Screens.V2.Selection
                     PreferredMap = set.PreferredMap
                 }).ToList();
 
-            var allModes = new Bindable<GameMode>(0);
-            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, true, allModes, ConfigManager.SelectOrderMapsetsBy);
-            allModes.Dispose();
+            mapsets = MapsetHelper.SearchMapsets(mapsets, SearchQuery.Value, out var searchFilters);
+            ApplyExtendedFilters(mapsets, searchFilters);
+
+            var gameModeFilter = searchFilters.Contains(SearchFilterOption.Keys) ? UnfilteredGameMode : ConfigManager.SelectFilterGameModeBy;
+            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, true, gameModeFilter, ConfigManager.SelectOrderMapsetsBy);
 
             var selected = MapManager.Selected.Value;
             var current = selected == null ? null : AvailableMapsets.SelectMany(set => set.Maps)
@@ -191,6 +246,73 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnLibraryChanged(object sender, EventArgs args) => ScheduleLibraryRefresh();
 
         private void OnSortChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) => ScheduleLibraryRefresh();
+
+        private void OnKeymodeChanged(object sender, BindableValueChangedEventArgs<GameMode> args) =>
+            ScheduleLibraryRefresh();
+
+        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) =>
+            ScheduleLibraryRefresh();
+
+        private void OnDifficultyRangeChanged(object sender, BindableValueChangedEventArgs<float> args) =>
+            DifficultyFilterRefreshTimeRemaining = DifficultyFilterDebounceMilliseconds;
+
+        private void OnMapOriginChanged(object sender,
+            BindableValueChangedEventArgs<SelectionMapOriginFilter> args) =>
+            ScheduleLibraryRefresh();
+
+        private void ApplyExtendedFilters(List<Mapset> mapsets, HashSet<SearchFilterOption> searchFilters)
+        {
+            var searchFiltersDifficulty = searchFilters.Contains(SearchFilterOption.Difficulty);
+            var filterMinimum = !searchFiltersDifficulty && AppliedMinimumDifficulty > MinimumDifficulty.MinValue;
+            var filterMaximum = !searchFiltersDifficulty && AppliedMaximumDifficulty < MaximumDifficulty.MaxValue;
+            var filterOrigin = !searchFilters.Contains(SearchFilterOption.Game) && MapOrigin.Value != SelectionMapOriginFilter.All;
+            if (!filterMinimum && !filterMaximum && !filterOrigin)
+                return;
+
+            foreach (var mapset in mapsets)
+            {
+                mapset.Maps.RemoveAll(map =>
+                {
+                    if (filterOrigin && !MatchesMapOrigin(map.Game))
+                        return true;
+
+                    if (!filterMinimum && !filterMaximum)
+                        return false;
+
+                    var difficulty = map.DifficultyFromMods(ModManager.Mods);
+                    return filterMinimum && difficulty < AppliedMinimumDifficulty ||
+                           filterMaximum && difficulty > AppliedMaximumDifficulty;
+                });
+            }
+
+            mapsets.RemoveAll(mapset => mapset.Maps.Count == 0);
+        }
+
+        private bool MatchesMapOrigin(MapGame game) => MapOrigin.Value switch
+        {
+            SelectionMapOriginFilter.Quaver => game == MapGame.Quaver,
+            SelectionMapOriginFilter.Osu => game == MapGame.Osu,
+            SelectionMapOriginFilter.Etterna => game == MapGame.Etterna,
+            _ => true
+        };
+
+        /// <summary>
+        ///     Applies difficulty filtering only after its slider values have stopped changing
+        /// </summary>
+        private void UpdateDifficultyFilterDebounce(GameTime gameTime)
+        {
+            if (DifficultyFilterRefreshTimeRemaining < 0)
+                return;
+
+            DifficultyFilterRefreshTimeRemaining -= gameTime.ElapsedGameTime.TotalMilliseconds;
+            if (DifficultyFilterRefreshTimeRemaining > 0)
+                return;
+
+            DifficultyFilterRefreshTimeRemaining = -1;
+            AppliedMinimumDifficulty = MinimumDifficulty.Value;
+            AppliedMaximumDifficulty = MaximumDifficulty.Value;
+            ScheduleLibraryRefresh();
+        }
 
         private void ScheduleLibraryRefresh()
         {
@@ -334,6 +456,13 @@ namespace Quaver.Shared.Screens.V2.Selection
                     case GlobalKeybindActions.NavigateSelect:
                         screen.ExitToGameplay();
                         return GlobalInputHandleResult.Consumed;
+                    case GlobalKeybindActions.SelectionSelectRandomMap:
+                        if (action.HasFlag(GlobalKeybindActions.Reverse))
+                            screen.SelectPreviousRandomMap();
+                        else
+                            screen.SelectRandomMap();
+
+                        return GlobalInputHandleResult.Consumed;
                     default:
                         return GlobalInputHandleResult.Pass;
                 }
@@ -348,6 +477,11 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapUpdated -= OnLibraryChanged;
             MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
             ConfigManager.SelectOrderMapsetsBy.ValueChanged -= OnSortChanged;
+            ConfigManager.SelectFilterGameModeBy.ValueChanged -= OnKeymodeChanged;
+            SearchQuery.ValueChanged -= OnSearchQueryChanged;
+            MinimumDifficulty.ValueChanged -= OnDifficultyRangeChanged;
+            MaximumDifficulty.ValueChanged -= OnDifficultyRangeChanged;
+            MapOrigin.ValueChanged -= OnMapOriginChanged;
 
             ScreenExiting -= OnScreenExiting;
 
@@ -355,9 +489,21 @@ namespace Quaver.Shared.Screens.V2.Selection
             InputToken.Dispose();
             Jukebox.Destroy();
             ActiveLeftPanel.Dispose();
+            SearchQuery.Dispose();
+            MinimumDifficulty.Dispose();
+            MaximumDifficulty.Dispose();
+            MapOrigin.Dispose();
+            UnfilteredGameMode.Dispose();
             SkinManager.StopWatching();
 
             base.Destroy();
         }
+    }
+    internal enum SelectionMapOriginFilter
+    {
+        All,
+        Quaver,
+        Osu,
+        Etterna
     }
 }

@@ -252,9 +252,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Avatar.Position = new ScalableVector2(x, rowY + (Height - Avatar.Height) / 2f);
             x += Avatar.Width + Config.Gap;
 
-            var detailsHeight = Config.FlagSize + Config.Gap + Config.ModifierIconHeight;
+            var detailsHeight = Config.FlagSize + Config.ModifierIconHeight;
             var identityY = rowY + (Height - detailsHeight) / 2f;
-            var metadataY = identityY + Config.FlagSize + Config.Gap;
+            var metadataY = identityY + Config.FlagSize;
 
             Flag.Position = new ScalableVector2(x, identityY);
             var identityX = x + Flag.Width + 5;

@@ -1,11 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
-using Quaver.Shared.Assets;
-using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
-using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Screens.Selection;
+using Quaver.Shared.Screens.V2.Selection.UI.Filter;
 using Quaver.Shared.Screens.V2.Selection.UI.List;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel;
 using Quaver.Shared.Screens.V2.SkinEditor;
@@ -15,10 +14,6 @@ using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
-using Wobble.Graphics.Animations;
-using Wobble.Graphics.Buttons;
-using Wobble.Graphics.Shaders;
-using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Navigation;
 using Wobble.Managers;
@@ -43,17 +38,13 @@ namespace Quaver.Shared.Screens.V2.Selection
         private Container DropdownOverlay { get; set; }
         private Panel LeftPanel { get; set; }
         private Container RightPanel { get; set; }
-        private Container FilterContainer { get; set; }
-        private NineSliceSprite FilterBackground { get; set; }
-        private RoundedButton FilterExpandButton { get; set; }
-        private V2Dropdown<OrderMapsetsBy> SortDropdown { get; set; }
+        private SelectionFilterPanel FilterPanel { get; set; }
         private Container ListRegion { get; set; }
         private MapsetList List { get; set; }
         private SpriteTextPlus EmptyState { get; set; }
         private float LastWidth { get; set; } = -1;
         private float LastHeight { get; set; } = -1;
         private bool Destroyed { get; set; }
-        private bool FilterExpanded { get; set; }
         private bool EditorLayoutActive { get; set; }
         private float EditorLeftWidth { get; set; }
         private float EditorRightWidth { get; set; }
@@ -152,7 +143,9 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             ListRegion = new Container { Parent = RightPanel };
             
-            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty, () => SelectionScreen.CanHandleInput && (FilterContainer == null || !FilterContainer.IsHovered()), SelectionScreen.SelectMapset, SelectionScreen.SelectMap)
+            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty,
+                () => SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered()),
+                SelectionScreen.SelectMapset, SelectionScreen.SelectMap)
             {
                 Parent = ListRegion
             };
@@ -164,7 +157,13 @@ namespace Quaver.Shared.Screens.V2.Selection
                 Tint = SkinV2Color.Parse(Config.Details.SecondaryTextColor)
             };
 
-            CreateFilterContainer();
+            FilterPanel = new SelectionFilterPanel(Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, 
+                SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap)
+            {
+                Parent = RightPanel
+            };
+
+            UpdateFilterMapCount();
             LastWidth = LastHeight = -1;
             UpdateResponsiveLayout();
             List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
@@ -184,7 +183,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             {
                 new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Selection.Background", Background),
                 new("selection-left-panel", LocalizationManager.Get("Screen_V2_SelectionScreen"), "Screens.Selection.LeftPanel", LeftPanel),
-                new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", FilterContainer),
+                new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", FilterPanel),
                 new("selection-list", LocalizationManager.Get("Screen_Download_Mapsets"), "Screens.Selection.List", List),
                 new("selection-mapset", LocalizationManager.Get("Screen_Download_Mapsets"), "Screens.Selection.Mapset", List),
                 new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), "Screens.Selection.Difficulty", List)
@@ -193,134 +192,6 @@ namespace Quaver.Shared.Screens.V2.Selection
         }
 
         internal bool TryMoveDifficultySelection(int direction) => List.TryMoveDifficultySelection(direction);
-
-        private void CreateFilterContainer()
-        {
-            FilterContainer = new Container
-            {
-                Parent = RightPanel,
-                Size = new ScalableVector2(Config.Layout.RightPanelWidth, Config.Filter.Height)
-            };
-
-            var margin = (int) Math.Ceiling(Config.Filter.CornerRadius);
-            var textureSize = Math.Max(2, margin * 2 + 2);
-            FilterBackground = new NineSliceSprite
-            {
-                Parent = FilterContainer,
-                Size = FilterContainer.Size,
-                Image = RoundedRectTextureCache.Get(textureSize, textureSize, new RoundedRectCornerRadii(Config.Filter.CornerRadius, 0, 0, Config.Filter.CornerRadius)),
-                Margins = new SliceMargins(margin),
-                Tint = SkinV2Color.Parse(Config.Filter.BackgroundColor),
-                UsePreviousSpriteBatchOptions = true
-            };
-
-            FilterExpandButton = new RoundedButton((sender, args) => ToggleFilterExpansion())
-            {
-                Parent = FilterContainer,
-                Alignment = Alignment.TopRight,
-                X = -Config.Filter.ExpandButtonRightInset,
-                Y = (Config.Filter.Height - Config.Filter.ExpandButtonSize) / 2f,
-                Size = new ScalableVector2(Config.Filter.ExpandButtonSize, Config.Filter.ExpandButtonSize),
-                CornerRadius = Config.Filter.CornerRadius,
-                Tint = SkinV2Color.Parse(Config.Filter.ExpandButtonColor),
-                UsePreviousSpriteBatchOptions = true
-            };
-
-            SetFilterExpansionIcon();
-            CreateSortDropdown();
-            FilterContainer.SizeChanged += (sender, size) => FilterBackground.Size = size;
-        }
-
-        private void ToggleFilterExpansion()
-        {
-            FilterExpanded = !FilterExpanded;
-            SetFilterExpansionIcon();
-            SortDropdown.Visible = FilterExpanded;
-            SortDropdown.UpdateWhenInvisible = FilterExpanded;
-            if (!FilterExpanded)
-                SortDropdown.CloseImmediately();
-
-            FilterContainer.ClearAnimations(AnimationProperty.Height);
-            FilterContainer.ChangeHeightTo((int) Math.Round(FilterExpanded ? Config.Filter.ExpandedHeight : Config.Filter.Height), Easing.OutCubic, Config.Filter.ExpansionMilliseconds);
-        }
-
-        private void SetFilterExpansionIcon()
-        {
-            var icon = FilterExpanded ? GlobalIcon.LessOptions : GlobalIcon.MoreOptions;
-            FilterExpandButton.SetIcon(GlobalIcons.Get(icon), new Vector2(Config.Filter.ExpandIconSize));
-            FilterExpandButton.Icon.Tint = SkinV2Color.Parse(Config.Filter.ExpandIconColor);
-        }
-
-        private void CreateSortDropdown()
-        {
-            SortDropdown = new V2Dropdown<OrderMapsetsBy>(Config.Filter.SortDropdownWidth,
-                ConfigManager.SelectOrderMapsetsBy, CreateSortEntries(),
-                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateSortDropdownStyle(),
-                DropdownOverlay, GlobalIcons.Get(GlobalIcon.ReverseSortAscending))
-            {
-                Parent = FilterContainer,
-                Alignment = Alignment.TopRight,
-                X = -Config.Filter.ExpandButtonRightInset,
-                Y = Config.Filter.ExpandedHeight - Config.Filter.ExpandButtonRightInset - Config.Filter.ExpandButtonSize,
-                Size = new ScalableVector2(Config.Filter.SortDropdownWidth, Config.Filter.ExpandButtonSize),
-                Visible = FilterExpanded,
-                UpdateWhenInvisible = false
-            };
-        }
-
-        private static IReadOnlyList<DropdownEntry<OrderMapsetsBy>> CreateSortEntries() =>
-            new List<DropdownEntry<OrderMapsetsBy>>
-            {
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Artist, SelectionLocalization.Get("Artist")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Title, SelectionLocalization.Get("Title")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Creator, SelectionLocalization.Get("Creator")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.DateAdded, SelectionLocalization.Get("Date Added")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Status, SelectionLocalization.Get("Ranked Status")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.BPM, SelectionLocalization.Get("BPM")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.TimesPlayed, SelectionLocalization.Get("Times Played")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.RecentlyPlayed, SelectionLocalization.Get("Recently Played")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Game, SelectionLocalization.Get("Game")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Length, SelectionLocalization.Get("Length")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Source, SelectionLocalization.Get("Source")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.Difficulty, SelectionLocalization.Get("Difficulty")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.OnlineGrade, SelectionLocalization.Get("Online Grade")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.LongNotePercentage, SelectionLocalization.Get("Long Note %")),
-                new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.NotesPerSecond, SelectionLocalization.Get("Notes Per Sec."))
-            };
-
-        private SkinV2DropdownConfig CreateSortDropdownStyle()
-        {
-            var shared = RootConfig.Shared.Dropdown;
-            return new SkinV2DropdownConfig
-            {
-                Height = Config.Filter.ExpandButtonSize,
-                ItemHeight = Config.Filter.ExpandButtonSize,
-                HorizontalPadding = Config.Filter.ExpandButtonRightInset,
-                MenuGap = shared.MenuGap,
-                ItemSpacing = shared.ItemSpacing,
-                CornerRadius = Config.Filter.CornerRadius,
-                IconSize = Config.Filter.ExpandIconSize,
-                ChevronWidth = shared.ChevronWidth,
-                ChevronHeight = shared.ChevronHeight,
-                DividerInset = shared.DividerInset,
-                DividerThickness = shared.DividerThickness,
-                DefaultMaxVisibleItems = shared.DefaultMaxVisibleItems,
-                ScrollbarWidth = shared.ScrollbarWidth,
-                AnimationDurationMilliseconds = shared.AnimationDurationMilliseconds,
-                Font = SkinV2FontWeightsConfig.Bold,
-                FontSize = SkinV2FontSizesConfig.TextLg,
-                TriggerColor = Config.Filter.ExpandButtonColor,
-                ItemColor = shared.ItemColor,
-                HoverColor = shared.HoverColor,
-                SelectedItemColor = shared.SelectedItemColor,
-                TextColor = shared.TextColor,
-                SelectedTextColor = shared.SelectedTextColor,
-                IconColor = shared.IconColor,
-                DividerColor = shared.DividerColor,
-                ScrollbarColor = shared.ScrollbarColor,
-                ScrollbarTrackColor = shared.ScrollbarTrackColor
-            };
-        }
 
         private void UpdateResponsiveLayout()
         {
@@ -346,7 +217,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             Columns.ColumnGap = Math.Min(Config.Layout.ContentGap, Columns.Width / 4f);
             Columns.RefreshLayout();
 
-            FilterContainer.Size = new ScalableVector2(RightPanel.Width + horizontalPadding, FilterExpanded ? Config.Filter.ExpandedHeight : Config.Filter.Height);
+            FilterPanel.Resize(RightPanel.Width + horizontalPadding);
             ListRegion.Position = new ScalableVector2(0, Config.Filter.Height + Config.Layout.FilterListGap);
             ListRegion.Size = new ScalableVector2(RightPanel.Width, Math.Max(1, RightPanel.Height - ListRegion.Y));
             List.Size = new ScalableVector2(ListRegion.Width + horizontalPadding, ListRegion.Height);
@@ -361,7 +232,10 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             List.SetMapsets(SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
+            UpdateFilterMapCount();
         }
+
+        private void UpdateFilterMapCount() => FilterPanel.SetMapCount(SelectionScreen.AvailableMapsets.Sum(set => set.Maps?.Count ?? 0));
 
         private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
         {

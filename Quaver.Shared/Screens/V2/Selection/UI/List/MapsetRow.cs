@@ -32,6 +32,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private MarqueeSpriteText Creator { get; }
         private FlexContainer SingleDifficultyHeaderLayout { get; }
         private FlexContainer SingleDifficultyTextLayout { get; }
+        private Container SingleDifficultyTitleHost { get; }
+        private Container SingleDifficultyCreatorHost { get; }
         private FlexContainer PillLayout { get; }
         private FlexContainer TopPillLayout { get; }
         private FlexContainer BottomPillLayout { get; }
@@ -97,6 +99,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 Direction = FlexDirection.Column,
                 AlignItems = FlexAlignItems.FlexStart,
                 JustifyContent = FlexJustifyContent.SpaceBetween
+            };
+
+            SingleDifficultyTitleHost = new Container
+            {
+                Parent = SingleDifficultyTextLayout
+            };
+
+            SingleDifficultyCreatorHost = new Container
+            {
+                Parent = SingleDifficultyTextLayout
             };
 
             PillLayout = new FlexContainer
@@ -249,9 +261,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Creator.Visible = !string.IsNullOrEmpty(Creator.TextSprite.Text);
 
             var headerHeight = List.SingleDifficultyHeaderHeight;
+            SingleDifficultyTitleHost.Size = new ScalableVector2(textWidth,
+                Title.TextSprite.CapHeight);
+            SingleDifficultyCreatorHost.Size = new ScalableVector2(textWidth,
+                Creator.Visible ? Creator.TextSprite.CapHeight : 0);
+            SingleDifficultyCreatorHost.Visible = Creator.Visible;
+
+            Title.Position = new ScalableVector2(0, -Title.TextSprite.CapTopOffset);
+            Title.Size = new ScalableVector2(textWidth, Title.TextSprite.Height);
+            Creator.Position = new ScalableVector2(0, -Creator.TextSprite.CapTopOffset);
+            Creator.Size = new ScalableVector2(textWidth, Creator.TextSprite.Height);
+
             SingleDifficultyTextLayout.Size = new ScalableVector2(textWidth, headerHeight);
-            SingleDifficultyTextLayout.SetItemOptions(Title, new FlexItemOptions { Basis = Title.TextSprite.CapHeight, Shrink = 0 });
-            SingleDifficultyTextLayout.SetItemOptions(Creator, new FlexItemOptions { Basis = Creator.Visible ? Creator.TextSprite.CapHeight : 0, Shrink = 0 });
+            SingleDifficultyTextLayout.SetItemOptions(SingleDifficultyTitleHost, new FlexItemOptions { Basis = Title.TextSprite.CapHeight, Shrink = 0 });
+            SingleDifficultyTextLayout.SetItemOptions(SingleDifficultyCreatorHost, new FlexItemOptions { Basis = Creator.Visible ? Creator.TextSprite.CapHeight : 0, Shrink = 0 });
 
             SingleDifficultyHeaderLayout.ColumnGap = pillGap;
             SingleDifficultyHeaderLayout.Position = new ScalableVector2(leftPadding, List.Config.SingleDifficultyTopInset);
@@ -275,11 +298,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             if (List.UsesSingleDifficultyRows)
             {
-                if (Title.Parent != SingleDifficultyTextLayout)
-                    Title.Parent = SingleDifficultyTextLayout;
+                if (Title.Parent != SingleDifficultyTitleHost)
+                    Title.Parent = SingleDifficultyTitleHost;
 
-                if (Creator.Parent != SingleDifficultyTextLayout)
-                    Creator.Parent = SingleDifficultyTextLayout;
+                if (Creator.Parent != SingleDifficultyCreatorHost)
+                    Creator.Parent = SingleDifficultyCreatorHost;
 
                 if (PillLayout.Parent != SingleDifficultyHeaderLayout)
                     PillLayout.Parent = SingleDifficultyHeaderLayout;

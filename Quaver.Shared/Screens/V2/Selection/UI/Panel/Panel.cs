@@ -1,15 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
+using Quaver.Shared.Config;
+using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Modifiers.Mods;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.UI;
+using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers;
+using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
@@ -40,9 +45,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private Container ModifiersFooterContent { get; }
         private RoundedButton LeaderboardButton { get; }
         private RoundedButton ModifiersButton { get; }
+        private V2Dropdown<LeaderboardType> LeaderboardTypeDropdown { get; }
+        private RoundedButton TheaterButton { get; }
         private RoundedButton MapViewButton { get; }
         private float ModifiersButtonBaseWidth { get; }
         private List<Sprite> ModifierIcons { get; } = new();
+        private bool TheaterEnabled { get; set; }
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
         private Container MapPreviewContent { get; }
@@ -82,12 +90,30 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 ColumnGap = Config.ButtonGap
             };
 
-            LeaderboardButton = CreateTabButton(SelectionLocalization.Get("Leaderboard"), SelectContainerPanel.Leaderboard);
+            LeaderboardButton = CreateTabButton("Leaderboard", SelectContainerPanel.Leaderboard);
             ModifiersButton = CreateTabButton(SelectionLocalization.Get("Modifiers"), SelectContainerPanel.Modifiers);
             ModifiersButtonBaseWidth = ModifiersButton.Width;
             ModifiersButton.WidthMode = ButtonSizeMode.Fixed;
+
+            LeaderboardTypeDropdown = new V2Dropdown<LeaderboardType>(LeaderboardConfig.TypeDropdownWidth, ConfigManager.LeaderboardSection,
+                CreateLeaderboardEntries(), FontManager.GetWobbleFont(LeaderboardConfig.Font), CreateLeaderboardDropdownStyle(), OverlayHost)
+            {
+                Parent = Header,
+                Alignment = Alignment.MidRight,
+                Size = new ScalableVector2(LeaderboardConfig.TypeDropdownWidth, LeaderboardConfig.HeaderHeight)
+            };
             RefreshModifierIcons();
-            
+
+            TheaterButton = new RoundedButton(OnTheaterButtonClicked)
+            {
+                Parent = Header,
+                Alignment = Alignment.MidRight,
+                Size = new ScalableVector2(MapViewButtonSize, MapViewButtonSize),
+                CornerRadius = Config.CornerRadius,
+                PerformHoverFade = false
+            };
+            TheaterButton.SetIcon(GlobalIcons.Get(GlobalIcon.Theatre), new Vector2(MapViewButtonSize, MapViewButtonSize));
+
             MapViewButton = new RoundedButton((sender, args) => ActivePanel.Value = SelectContainerPanel.MapPreview)
             {
                 Parent = Header,
@@ -157,19 +183,31 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var modifiers = ModManager.GetModsList(ModManager.Mods);
             var iconWidth = GlobalGameplayAssets.ModDisplaySize.X;
             var iconHeight = GlobalGameplayAssets.ModDisplaySize.Y;
+            Sprite rateIcon = null;
 
             for (var i = 0; i < modifiers.Count; i++)
             {
+                var modifier = modifiers[i];
                 var icon = new Sprite
                 {
                     Parent = ModifiersButton,
                     Alignment = Alignment.MidLeft,
                     Size = new ScalableVector2(iconWidth, iconHeight),
-                    Region = GetModifierIcon(modifiers[i]),
+                    Region = GetModifierIcon(modifier),
                     UsePreviousSpriteBatchOptions = true,
                     Alpha = 1
                 };
                 ModifierIcons.Add(icon);
+
+                if (ModManager.CurrentModifiersList.Find(x => x.ModIdentifier == modifier) is ModSpeed)
+                    rateIcon = icon;
+            }
+
+            // Always keep the rate icon on top
+            if (rateIcon != null)
+            {
+                ModifiersButton.Children.Remove(rateIcon);
+                ModifiersButton.Children.Add(rateIcon);
             }
 
             LayoutModifierIcons();
@@ -182,25 +220,60 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             var count = ModifierIcons.Count;
             var iconWidth = GlobalGameplayAssets.ModDisplaySize.X;
-            
+            var showIcons = count > 0 && ActivePanel.Value != SelectContainerPanel.Modifiers;
+            var leadingControlWidth = ActivePanel.Value == SelectContainerPanel.Leaderboard
+                ? LeaderboardTypeDropdown.Width
+                : LeaderboardButton.Width;
+
+            ModifiersButton.Label.Visible = !showIcons;
+            foreach (var icon in ModifierIcons)
+                icon.Visible = showIcons;
+
             var defaultIconStep = iconWidth - 6;
-            var desiredIconsWidth = count == 0 ? 0 : iconWidth + defaultIconStep * (count - 1) + Config.ButtonHorizontalPadding;
-            
-            var desiredButtonWidth = ModifiersButtonBaseWidth + desiredIconsWidth;
-            var maximumButtonWidth = HeaderLayout.Width > 0 ? Math.Max(ModifiersButtonBaseWidth, HeaderLayout.Width - LeaderboardButton.Width - Config.ButtonGap) : desiredButtonWidth;
+            var desiredIconsWidth = count == 0 ? 0 : iconWidth + defaultIconStep * (count - 1);
+            var desiredButtonWidth = showIcons
+                ? desiredIconsWidth + Config.ButtonHorizontalPadding * 2
+                : ModifiersButtonBaseWidth;
+
+            var maximumButtonWidth = HeaderLayout.Width > 0 ? Math.Max(ModifiersButtonBaseWidth, HeaderLayout.Width - leadingControlWidth - Config.ButtonGap) : desiredButtonWidth;
             var buttonWidth = Math.Min(desiredButtonWidth, maximumButtonWidth);
-            
-            var availableIconWidth = Math.Max(0, buttonWidth - ModifiersButtonBaseWidth - Config.ButtonHorizontalPadding);
+
+            var availableIconWidth = Math.Max(0, buttonWidth - Config.ButtonHorizontalPadding * 2);
             var iconStep = count <= 1 ? 0 : Math.Min(defaultIconStep, Math.Max(0, (availableIconWidth - iconWidth) / (count - 1)));
 
             for (var i = 0; i < count; i++)
-                ModifierIcons[i].X = ModifiersButtonBaseWidth + iconStep * i;
+                ModifierIcons[i].X = Config.ButtonHorizontalPadding + iconStep * i;
 
             ModifiersButton.Width = buttonWidth;
             HeaderLayout.SetItemOptions(ModifiersButton, new FlexItemOptions { Basis = ModifiersButton.Width, Shrink = 0 });
 
             HeaderLayout.RefreshLayout();
         }
+
+        private static IReadOnlyList<DropdownEntry<LeaderboardType>> CreateLeaderboardEntries() =>
+            Enum.GetValues(typeof(LeaderboardType)).Cast<LeaderboardType>()
+                .Select(type => (DropdownEntry<LeaderboardType>) new DropdownOption<LeaderboardType>(type, SelectionLocalization.Get(type.ToString())))
+                .ToList();
+
+        private SkinV2DropdownConfig CreateLeaderboardDropdownStyle() => new()
+        {
+            Height = LeaderboardConfig.HeaderHeight,
+            ItemHeight = LeaderboardConfig.HeaderHeight,
+            HorizontalPadding = LeaderboardConfig.Padding,
+            CornerRadius = LeaderboardConfig.CornerRadius,
+            Font = LeaderboardConfig.Font,
+            FontSize = LeaderboardConfig.FontSize,
+            TriggerColor = Config.SelectedButtonColor,
+            ItemColor = LeaderboardConfig.ComponentColor,
+            HoverColor = LeaderboardConfig.HoverColor,
+            SelectedItemColor = LeaderboardConfig.SelectedColor,
+            TextColor = LeaderboardConfig.TextColor,
+            SelectedTextColor = LeaderboardConfig.TextColor,
+            IconColor = LeaderboardConfig.TextColor,
+            ScrollbarWidth = LeaderboardConfig.ScrollbarWidth,
+            ScrollbarColor = LeaderboardConfig.ScrollbarColor,
+            ScrollbarTrackColor = LeaderboardConfig.ScrollbarTrackColor
+        };
 
         /// <summary>
         ///     Returns the active atlas icon for a modifier
@@ -232,10 +305,25 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private void OnSizeChanged(object sender, ScalableVector2 size)
         {
             Layout.Size = size;
-            HeaderLayout.Size = new ScalableVector2(Math.Max(1, Width - Config.Padding * 2 - MapViewButtonSize - Config.ButtonGap), Config.HeaderHeight);
+            LayoutHeaderControls();
+            Layout.RefreshLayout();
+        }
+
+        private void LayoutHeaderControls()
+        {
+            var leaderboardSelected = ActivePanel.Value == SelectContainerPanel.Leaderboard;
+            MapViewButton.X = -Config.Padding;
+            TheaterButton.X = -(Config.Padding + MapViewButtonSize + Config.ButtonGap);
+
+            var reservedWidth = MapViewButtonSize + Config.ButtonGap;
+            if (leaderboardSelected)
+                reservedWidth += MapViewButtonSize + Config.ButtonGap;
+
+            HeaderLayout.Size = new ScalableVector2(
+                Math.Max(1, Width - Config.Padding * 2 - reservedWidth),
+                Config.HeaderHeight);
 
             LayoutModifierIcons();
-            Layout.RefreshLayout();
         }
 
         private void OnContentSizeChanged(object sender, ScalableVector2 size)
@@ -260,6 +348,24 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private void OnModsChanged(object sender, ModsChangedEventArgs args) => RefreshModifierIcons();
 
+        private void OnTheaterButtonClicked(object sender, EventArgs args)
+        {
+            TheaterEnabled = !TheaterEnabled;
+            RefreshHeaderButtonTints();
+        }
+
+        private void RefreshHeaderButtonTints()
+        {
+            var leaderboardSelected = ActivePanel.Value == SelectContainerPanel.Leaderboard;
+            var modifiersSelected = ActivePanel.Value == SelectContainerPanel.Modifiers;
+            var mapPreviewSelected = ActivePanel.Value == SelectContainerPanel.MapPreview;
+
+            LeaderboardButton.Tint = SkinV2Color.Parse(leaderboardSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+            ModifiersButton.Tint = SkinV2Color.Parse(modifiersSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+            TheaterButton.Tint = SkinV2Color.Parse(TheaterEnabled ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+            MapViewButton.Tint = SkinV2Color.Parse(mapPreviewSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+        }
+
         private void RefreshSelectedPanel()
         {
             var leaderboardSelected = ActivePanel.Value == SelectContainerPanel.Leaderboard;
@@ -271,9 +377,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             else if (modifiersSelected)
                 EnsureModifiersPanel();
 
-            LeaderboardButton.Tint = SkinV2Color.Parse(leaderboardSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
-            ModifiersButton.Tint = SkinV2Color.Parse(modifiersSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
-            MapViewButton.Tint = SkinV2Color.Parse(mapPreviewSelected ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+            RefreshHeaderButtonTints();
+
+            UpdateLeaderboardHeaderControl(leaderboardSelected);
+
+            LeaderboardTypeDropdown.Visible = leaderboardSelected;
+            LeaderboardTypeDropdown.UpdateWhenInvisible = leaderboardSelected;
+            LeaderboardButton.Visible = !leaderboardSelected;
+            LeaderboardButton.UpdateWhenInvisible = !leaderboardSelected;
+            TheaterButton.Visible = leaderboardSelected;
+            TheaterButton.UpdateWhenInvisible = leaderboardSelected;
+
+            if (!leaderboardSelected && LeaderboardTypeDropdown.Opened)
+                LeaderboardTypeDropdown.CloseImmediatelyFromRegistry();
+
+            LayoutHeaderControls();
 
             LeaderboardContent.Visible = leaderboardSelected;
             LeaderboardContent.UpdateWhenInvisible = leaderboardSelected;
@@ -285,7 +403,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             MapPreviewContent.Visible = mapPreviewSelected;
             MapPreviewContent.UpdateWhenInvisible = mapPreviewSelected;
 
-            var footerHeight = leaderboardSelected
+            var leaderboardFooterVisible = leaderboardSelected && LeaderboardPanel?.HasPersonalBest == true;
+            var footerHeight = leaderboardFooterVisible
                 ? Config.LeaderboardFooterHeight
                 : modifiersSelected ? Config.ModifiersFooterHeight : 0;
             var footerVisible = footerHeight > 0;
@@ -299,13 +418,39 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             Footer.Visible = footerVisible;
             Footer.UpdateWhenInvisible = footerVisible;
 
-            LeaderboardFooterContent.Visible = leaderboardSelected;
-            LeaderboardFooterContent.UpdateWhenInvisible = leaderboardSelected;
+            LeaderboardFooterContent.Visible = leaderboardFooterVisible;
+            LeaderboardFooterContent.UpdateWhenInvisible = leaderboardFooterVisible;
 
             ModifiersFooterContent.Visible = modifiersSelected;
             ModifiersFooterContent.UpdateWhenInvisible = modifiersSelected;
 
             Layout.RefreshLayout();
+        }
+
+        /// <summary>
+        ///     Replaces the leaderboard tab button with its type dropdown while selected
+        /// </summary>
+        private void UpdateLeaderboardHeaderControl(bool leaderboardSelected)
+        {
+            if (leaderboardSelected)
+            {
+                if (LeaderboardButton.Parent == HeaderLayout)
+                    LeaderboardButton.Parent = Header;
+
+                if (LeaderboardTypeDropdown.Parent != HeaderLayout)
+                    LeaderboardTypeDropdown.Parent = HeaderLayout;
+
+                HeaderLayout.SetItemOptions(LeaderboardTypeDropdown, new FlexItemOptions { Basis = LeaderboardConfig.TypeDropdownWidth, Shrink = 0, Order = -1 });
+                return;
+            }
+
+            if (LeaderboardTypeDropdown.Parent == HeaderLayout)
+                LeaderboardTypeDropdown.Parent = Header;
+
+            if (LeaderboardButton.Parent != HeaderLayout)
+                LeaderboardButton.Parent = HeaderLayout;
+
+            HeaderLayout.SetItemOptions(LeaderboardButton, new FlexItemOptions { Basis = LeaderboardButton.Width, Shrink = 0, Order = -1 });
         }
 
         /// <summary>
@@ -316,13 +461,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             if (LeaderboardPanel != null)
                 return;
 
-            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, OverlayHost,
+            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig,
                 LeaderboardFooterContent)
             {
                 Parent = LeaderboardContent,
                 Size = LeaderboardContent.Size
             };
+            LeaderboardPanel.PersonalBestAvailabilityChanged += OnPersonalBestAvailabilityChanged;
         }
+
+        private void OnPersonalBestAvailabilityChanged(bool hasPersonalBest) => RefreshSelectedPanel();
 
         /// <summary>
         ///     Delays modifier controls and their text surfaces until the tab is opened
@@ -344,6 +492,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             ActivePanel.ValueChanged -= OnActivePanelChanged;
             ModManager.ModsChanged -= OnModsChanged;
+
+            if (LeaderboardPanel != null)
+                LeaderboardPanel.PersonalBestAvailabilityChanged -= OnPersonalBestAvailabilityChanged;
 
             base.Destroy();
         }

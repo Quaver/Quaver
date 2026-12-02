@@ -839,7 +839,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 if (!force && row != null)
                 {
                     row.SetActive(true);
-                    PositionRow(row);
+                    AttachRow(row);
                 }
             }
 

@@ -60,23 +60,41 @@ namespace Quaver.Shared.Screens.V2.Selection
     public sealed class SkinV2SelectionFilterConfig
     {
         [Range(1, 512)] public float Height { get; set; } = 60;
-        [Range(1, 1024)] public float ExpandedHeight { get; set; } = 130;
         [Range(0, 128)] public float CornerRadius { get; set; } = 6;
         [Range(1, 256)] public float ExpandButtonSize { get; set; } = 40;
         [Range(0, 256)] public float ExpandButtonRightInset { get; set; } = 10;
+        [Range(0, 256)] public float RowGap { get; set; } = 10;
         [Range(1, 256)] public float ExpandIconSize { get; set; } = 30;
+        [Range(1, 1024)] public float SearchWidth { get; set; } = 492;
+        [Range(1, 128)] public int SearchFontSize { get; set; } = 18;
+        [Range(1, 128)] public float SearchIconSize { get; set; } = 22;
+        [Range(1, 128)] public float SearchHelpIconSize { get; set; } = 32;
+        [Range(2, 1024)] public float GroupToggleWidth { get; set; } = 204;
+        [Range(1, 1024)] public float KeymodeDropdownWidth { get; set; } = 204;
+        [Range(1, 1024)] public float DifficultyRangeWidth { get; set; } = 542;
+        [Range(1, 512)] public float DifficultyInputWidth { get; set; } = 80;
+        [Range(1, 1024)] public float GameDropdownWidth { get; set; } = 204;
+        [Range(1, 256)] public float RangeTrackHeight { get; set; } = 30;
+        [Range(1, 256)] public float RangeThumbWidth { get; set; } = 16;
+        [Range(1, 256)] public float RangeThumbHeight { get; set; } = 40;
         [Range(1, 1024)] public float SortDropdownWidth { get; set; } = 254;
         [Range(0, 10000)] public int ExpansionMilliseconds { get; set; } = 180;
         [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26313BFF";
         [ConfigEditable, SkinColor] public string ExpandButtonColor { get; set; } = "#161D26FF";
         [ConfigEditable, SkinColor] public string ExpandIconColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string SearchTextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string SearchPlaceholderColor { get; set; } = "#6B83B2FF";
+        [ConfigEditable, SkinColor] public string SelectedControlColor { get; set; } = "#6B83B2FF";
+        [ConfigEditable, SkinColor] public string RangeTrackColor { get; set; } = "#161D26FF";
+        [ConfigEditable, SkinColor] public string RangeSelectedColor { get; set; } = "#6B83B2FF";
+        [ConfigEditable, SkinColor] public string RangeThumbColor { get; set; } = "#FFFFFFFF";
     }
 
     public sealed class SkinV2SelectionLeftPanelConfig
     {
         [Range(1, 512)] public float HeaderHeight { get; set; } = 60;
         [Range(1, 2048)] public float LeaderboardContentHeight { get; set; } = 700;
-        [Range(1, 512)] public float LeaderboardFooterHeight { get; set; } = 140;
+        [Range(1, 512)] public float LeaderboardFooterHeight { get; set; } = 130;
         [Range(1, 512)] public float ModifiersFooterHeight { get; set; } = 60;
         [Range(0, 256)] public float Gap { get; set; } = 10;
         [Range(0, 256)] public float Padding { get; set; } = 10;
@@ -99,8 +117,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(0, 256)] public float Padding { get; set; } = 10;
         [Range(0, 256)] public float Gap { get; set; } = 10;
         [Range(1, 512)] public float HeaderHeight { get; set; } = 40;
-        [Range(1, 512)] public float RowHeight { get; set; } = 70;
-        [Range(1, 2048)] public float LeftControlWidth { get; set; } = 300;
+        [Range(1, 512)] public float RowHeight { get; set; } = 60;
         [Range(1, 2048)] public float TypeDropdownWidth { get; set; } = 204;
         [Range(1, 256)] public float GradeSize { get; set; } = 40;
         [Range(1, 256)] public float AvatarSize { get; set; } = 50;

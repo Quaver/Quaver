@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using Quaver.Server.Client;
 using Quaver.Shared.Config;
@@ -8,7 +7,6 @@ using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
 using Quaver.Shared.Graphics.Form;
-using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
@@ -21,9 +19,6 @@ using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
-using Wobble.Graphics.Buttons;
-using Wobble.Graphics.Sprites.Text;
-using Wobble.Managers;
 using Wobble.Scheduling;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
@@ -34,18 +29,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     internal sealed class LeaderboardPanel : Container
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
-        private RoundedButton LeftControl { get; }
-        private FlexContainer LeftControlLayout { get; }
-        private SpriteTextPlus TheaterLabel { get; }
-        private Bindable<bool> TheaterEnabled { get; } = new(false);
-        private ToggleV2 TheaterToggle { get; }
-        private V2Dropdown<LeaderboardType> TypeDropdown { get; }
         private LeaderboardList Scores { get; }
         private LeaderboardFooter Footer { get; }
         private LoadingWheel LoadingWheel { get; }
         private TaskHandler<Map, FetchedScoreStore> FetchScoreTask { get; }
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container overlayHost, Container footerHost)
+        internal bool HasPersonalBest { get; private set; }
+        internal event Action<bool> PersonalBestAvailabilityChanged;
+
+        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost)
         {
             Config = config;
             Footer = new LeaderboardFooter(Config)
@@ -54,53 +46,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 Size = footerHost.Size
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
-
-            LeftControl = new RoundedButton
-            {
-                Parent = this,
-                Size = new ScalableVector2(Config.LeftControlWidth, Config.HeaderHeight),
-                CornerRadius = Config.CornerRadius,
-                Tint = SkinV2Color.Parse(Config.ComponentColor),
-                PerformHoverFade = false,
-                IsClickable = false,
-                IsInteractionEnabled = false
-            };
-
-            LeftControlLayout = new FlexContainer
-            {
-                Parent = LeftControl,
-                Position = new ScalableVector2(Config.Padding, 0),
-                Size = new ScalableVector2(
-                    Math.Max(1, Config.LeftControlWidth - Config.Padding * 2),
-                    Config.HeaderHeight),
-                Direction = FlexDirection.Row,
-                AlignItems = FlexAlignItems.Center,
-                JustifyContent = FlexJustifyContent.SpaceBetween
-            };
-
-            // ===== temp =====
-            TheaterLabel = new SpriteTextPlus(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), "Theater", 18)
-            {
-                Parent = LeftControlLayout,
-                Tint = SkinV2Color.Parse("#FFFFFFFF"),
-                UsePreviousSpriteBatchOptions = true
-            };
-
-            TheaterToggle = new ToggleV2(TheaterEnabled)
-            {
-                Parent = LeftControlLayout
-            };
-
-            LeftControlLayout.SetItemOptions(TheaterLabel, new FlexItemOptions { Shrink = 0 });
-            LeftControlLayout.SetItemOptions(TheaterToggle, new FlexItemOptions { Shrink = 0 });
-            LeftControlLayout.RefreshLayout();
-            // ===== temp =====
-
-            TypeDropdown = new V2Dropdown<LeaderboardType>(Config.TypeDropdownWidth, ConfigManager.LeaderboardSection, CreateLeaderboardEntries(), FontManager.GetWobbleFont(Config.Font), CreateDropdownStyle(), overlayHost)
-            {
-                Parent = this,
-                Size = new ScalableVector2(Config.TypeDropdownWidth, Config.HeaderHeight)
-            };
 
             Scores = new LeaderboardList(Config)
             {
@@ -134,36 +79,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         /// </summary>
         internal void SetActive(bool active) => Scores.SetActive(active);
 
-        private static IReadOnlyList<DropdownEntry<LeaderboardType>> CreateLeaderboardEntries() =>
-            Enum.GetValues(typeof(LeaderboardType)).Cast<LeaderboardType>()
-                .Select(type => (DropdownEntry<LeaderboardType>) new DropdownOption<LeaderboardType>(type, SelectionLocalization.Get(type.ToString())))
-                .ToList();
-
-        private SkinV2DropdownConfig CreateDropdownStyle() => new()
-        {
-            Height = Config.HeaderHeight,
-            ItemHeight = Config.HeaderHeight,
-            HorizontalPadding = Config.Padding,
-            CornerRadius = Config.CornerRadius,
-            Font = Config.Font,
-            FontSize = Config.FontSize,
-            TriggerColor = Config.ComponentColor,
-            ItemColor = Config.ComponentColor,
-            HoverColor = Config.HoverColor,
-            SelectedItemColor = Config.SelectedColor,
-            TextColor = Config.TextColor,
-            SelectedTextColor = Config.TextColor,
-            IconColor = Config.TextColor,
-            ScrollbarWidth = Config.ScrollbarWidth,
-            ScrollbarColor = Config.ScrollbarColor,
-            ScrollbarTrackColor = Config.ScrollbarTrackColor
-        };
-
         /// <summary>
         ///     Clears the old rows and starts the delayed score fetch
         /// </summary>
         private void RequestScores()
         {
+            SetHasPersonalBest(false);
             Scores.SetScores(new List<Score>(), false);
             Footer.SetScores(default);
 
@@ -214,7 +135,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
                 Scores.SetScores(args.Result.Scores ?? new List<Score>());
                 Footer.SetScores(args.Result);
+                SetHasPersonalBest(args.Result.PersonalBest != null);
             });
+
+        private void SetHasPersonalBest(bool hasPersonalBest)
+        {
+            if (HasPersonalBest == hasPersonalBest)
+                return;
+
+            HasPersonalBest = hasPersonalBest;
+            PersonalBestAvailabilityChanged?.Invoke(hasPersonalBest);
+        }
 
         private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => RequestScores();
 
@@ -253,21 +184,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private void OnFooterSizeChanged(object sender, ScalableVector2 size) => Footer.Size = size;
 
         /// <summary>
-        ///     Updates the header controls and score rows positions
+        ///     Updates score rows after the content panel changes size
         /// </summary>
         private void OnSizeChanged(object sender, ScalableVector2 size)
         {
-            LeftControl.Position = new ScalableVector2(Config.Padding, Config.Padding);
-            LeftControlLayout.Size = new ScalableVector2(
-                Math.Max(1, LeftControl.Width - Config.Padding * 2),
-                LeftControl.Height);
-            LeftControlLayout.RefreshLayout();
-
-            TypeDropdown.Position = new ScalableVector2(
-                Math.Max(Config.Padding, Width - Config.Padding - Config.TypeDropdownWidth),
-                Config.Padding);
-
-            var scoresY = Config.Padding + Config.HeaderHeight + Config.Gap;
+            var scoresY = Config.Padding;
             Scores.Position = new ScalableVector2(Config.Padding, scoresY);
 
             var scoresWidth = Math.Max(1, Width - Config.Padding);
@@ -299,6 +220,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (Footer.Parent != null)
                 Footer.Parent.SizeChanged -= OnFooterSizeChanged;
 
+            PersonalBestAvailabilityChanged = null;
             base.Destroy();
         }
     }

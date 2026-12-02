@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal LeaderboardRowsView RowsView { get; }
         internal bool ShowRank { get; }
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, bool usesScrollbar = true, bool showRank = true, int minimumVisibleRows = 8, bool supportsEmptyMessage = true)
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, bool usesScrollbar = true, bool showRank = true, int minimumVisibleRows = 10, bool supportsEmptyMessage = true)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
@@ -66,7 +66,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             CreatePool();
             RowsView.Resize(ContentContainer.Size);
 
-            RefreshEmptyRows();
+            RefreshPlaceholdersAndEmptyState();
         }
 
         public override void Update(GameTime gameTime)
@@ -108,12 +108,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             RecalculateContainerHeight();
             RowsView.Resize(ContentContainer.Size);
-            RefreshEmptyRows();
+            RefreshPlaceholdersAndEmptyState();
         }
 
         public override void RecalculateContainerHeight(bool usePoolCount = false)
         {
-            var count = Math.Max(usePoolCount ? Pool.Count : AvailableItems.Count, MinimumVisibleRows);
+            var itemCount = usePoolCount ? Pool.Count : AvailableItems.Count;
+            var count = AvailableItems.Count == 0 ? 0 : Math.Max(itemCount, MinimumVisibleRows);
             var height = count == 0 ? Height : Config.RowHeight * count + Config.Gap * Math.Max(0, count - 1);
 
             ContentContainer.Height = Math.Max(Height, height);
@@ -145,40 +146,42 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             CreatePool();
             RowsView.Resize(ContentContainer.Size);
-            RefreshEmptyRows();
+            RefreshPlaceholdersAndEmptyState();
         }
 
         /// <summary>
-        ///     Fills unused visible leaderboard
+        ///     Pads non-empty leaderboards to their minimum row count
         /// </summary>
-        private void RefreshEmptyRows()
+        private void RefreshPlaceholdersAndEmptyState()
         {
             foreach (var row in EmptyRows)
                 row.Destroy();
             EmptyRows.Clear();
 
-            var firstEmptyIndex = AvailableItems.Count;
-            for (var i = firstEmptyIndex; i < MinimumVisibleRows; i++)
+            if (AvailableItems.Count > 0)
             {
-                EmptyRows.Add(new Sprite
+                for (var i = AvailableItems.Count; i < MinimumVisibleRows; i++)
                 {
-                    Parent = RowsView.BackgroundLayer,
-                    Position = new ScalableVector2(0, i * ItemStride),
-                    Size = new ScalableVector2(ContentContainer.Width, Config.RowHeight),
-                    Image = RoundedRectTextureCache.Get(ContentContainer.Width, Config.RowHeight, Config.CornerRadius),
-                    Tint = SkinV2Color.Parse(Config.ComponentColor),
-                    UsePreviousSpriteBatchOptions = true
-                });
+                    EmptyRows.Add(new Sprite
+                    {
+                        Parent = RowsView.BackgroundLayer,
+                        Position = new ScalableVector2(0, i * ItemStride),
+                        Size = new ScalableVector2(ContentContainer.Width, Config.RowHeight),
+                        Image = RoundedRectTextureCache.Get(ContentContainer.Width, Config.RowHeight, Config.CornerRadius),
+                        Tint = SkinV2Color.Parse(Config.ComponentColor),
+                        UsePreviousSpriteBatchOptions = true
+                    });
+                }
             }
 
-            EmptyMessage.Visible = SupportsEmptyMessage && DisplayEmptyMessage && AvailableItems.Count == 0 && MinimumVisibleRows >= 4;
+            EmptyMessage.Visible = SupportsEmptyMessage && DisplayEmptyMessage && AvailableItems.Count == 0;
             EmptyMessage.UpdateWhenInvisible = EmptyMessage.Visible;
             if (!EmptyMessage.Visible)
                 return;
 
             EmptyMessage.Position = new ScalableVector2(
                 (ContentContainer.Width - EmptyMessage.Width) / 2f,
-                ItemStride * 3 + (Config.RowHeight - EmptyMessage.Height) / 2f);
+                (Height - EmptyMessage.Height) / 2f);
         }
 
         private static int CalculatePoolSize(float height, float rowHeight, float rowGap) => Math.Max(1, (int) Math.Ceiling(Math.Max(1, height) / Math.Max(1, rowHeight + rowGap)) + 2);

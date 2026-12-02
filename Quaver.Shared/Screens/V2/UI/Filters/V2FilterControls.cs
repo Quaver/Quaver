@@ -48,7 +48,11 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
     internal abstract class V2FilterTextbox : Textbox
     {
+        private const float DisabledOpacity = 0.4f;
+
         private V2FilterFieldStyle Style { get; }
+        private float ExternalAlpha { get; set; } = 1;
+        private bool InteractionEnabled { get; set; } = true;
 
         protected V2FilterTextbox(ScalableVector2 size, WobbleFontStore font,
             V2FilterFieldStyle style, int fontSize, string initialText, string placeholder)
@@ -65,11 +69,41 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         public override void Update(GameTime gameTime)
         {
+            ApplyInteractionState();
             base.Update(gameTime);
             InputText.Tint = string.IsNullOrEmpty(RawText)
                 ? Style.PlaceholderColor
                 : Style.TextColor;
-            InputText.Alpha = 1;
+            InputText.Alpha = GetVisualAlpha();
+        }
+
+        internal void SetExternalAlpha(float alpha)
+        {
+            ExternalAlpha = MathHelper.Clamp(alpha, 0, 1);
+            ApplyInteractionState();
+        }
+
+        internal void SetInteractionEnabled(bool enabled)
+        {
+            InteractionEnabled = enabled;
+            if (!enabled)
+                Focused = false;
+
+            ApplyInteractionState();
+        }
+
+        private float GetVisualAlpha() => ExternalAlpha * (InteractionEnabled ? 1 : DisabledOpacity);
+
+        private void ApplyInteractionState()
+        {
+            var acceptsInput = InteractionEnabled && ExternalAlpha > 0.001f;
+            Button.IsInteractionEnabled = acceptsInput;
+            Button.IsClickable = acceptsInput;
+
+            var alpha = GetVisualAlpha();
+            Alpha = alpha;
+            InputText.Alpha = alpha;
+            Cursor.Alpha = alpha;
         }
 
         protected override void OnRectangleRecalculated()
@@ -102,16 +136,21 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         private SpriteTextPlus ResultsText { get; }
 
+        private RoundedButton ResultsActionButton { get; }
+
         private RoundedButton ClearButton { get; }
 
         private float ResultsTextInset { get; }
+        private float ResultsActionGap { get; }
         private float IconSize { get; }
 
-        public V2FilterSearchTextbox(Bindable<string> query, string placeholder, WobbleFontStore font, int fontSize, V2FilterFieldStyle style, float width, bool showClearButton = false)
+        public V2FilterSearchTextbox(Bindable<string> query, string placeholder, WobbleFontStore font, int fontSize, V2FilterFieldStyle style, 
+            float width, bool showClearButton = false, Action resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize, query.Value, placeholder)
         {
             Query = query;
             ResultsTextInset = style.SearchIconInset;
+            ResultsActionGap = resultsActionGap;
             IconSize = style.SearchIconInset * 2 + style.SearchIconSize;
             InputText.X = 0;
             new Sprite
@@ -141,6 +180,29 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 Tint = style.PlaceholderColor,
                 UsePreviousSpriteBatchOptions = true
             };
+
+            if (resultsAction != null)
+            {
+                var actionIconSize = resultsActionIconSize > 0
+                    ? resultsActionIconSize
+                    : style.SearchIconSize;
+
+                ResultsActionButton = new RoundedButton((sender, args) => resultsAction())
+                {
+                    Parent = this,
+                    Alignment = Alignment.MidRight,
+                    X = -ResultsTextInset,
+                    Size = new ScalableVector2(actionIconSize, actionIconSize),
+                    CornerRadius = actionIconSize / 2f,
+                    Tint = Color.Transparent,
+                    Depth = -100,
+                    UsePreviousSpriteBatchOptions = true
+                };
+                ResultsActionButton.SetIcon(GlobalIcons.Get(GlobalIcon.QuestionMark), new Vector2(actionIconSize));
+                ResultsActionButton.Icon.Tint = style.PlaceholderColor;
+                ResultsText.X -= ResultsActionButton.Width + ResultsActionGap;
+            }
+
             if (showClearButton)
             {
                 ClearButton = new RoundedButton((sender, args) => Query.Value = string.Empty)
@@ -197,6 +259,9 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         {
             var reservedWidth = ResultsText.Width + ResultsTextInset * 2;
 
+            if (ResultsActionButton != null)
+                reservedWidth += ResultsActionButton.Width + ResultsActionGap;
+
             if (ClearButton != null)
             {
                 ClearButton.Visible = !string.IsNullOrEmpty(Query.Value);
@@ -248,13 +313,14 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private Func<float, float> Normalize { get; }
         private string Format { get; }
         private Func<float, bool> ShowInfinity { get; }
+        private Func<float, Color> ValueColor { get; }
         private bool HasValue { get; set; }
         private bool WasFocused { get; set; }
 
         public V2FilterNumericTextbox(BindableFloat value, string placeholder,
             WobbleFontStore font, int fontSize, V2FilterFieldStyle style, float width,
             string format = "0.##", bool showInitialValue = false,
-            Func<float, float> normalize = null, Func<float, bool> showInfinity = null)
+            Func<float, float> normalize = null, Func<float, bool> showInfinity = null, Func<float, Color> valueColor = null)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize,
                 showInitialValue ? FormatValue(value.Value, format, showInfinity) : string.Empty,
                 placeholder)
@@ -263,6 +329,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             Normalize = normalize;
             Format = format;
             ShowInfinity = showInfinity;
+            ValueColor = valueColor;
             HasValue = showInitialValue;
             AllowedCharacters = NumericCharacters;
             MaxCharacters = 8;
@@ -288,6 +355,9 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
             WasFocused = Focused;
             base.Update(gameTime);
+
+            if (ValueColor != null)
+                InputText.Tint = ValueColor(Value.Value);
         }
 
         public override void Destroy()
@@ -329,6 +399,8 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
     internal sealed class V2FilterRangeSlider : Container
     {
+        private const float DisabledOpacity = 0.4f;
+
         private BindableFloat Minimum { get; }
         private BindableFloat Maximum { get; }
         private V2FilterRangeStyle Style { get; }
@@ -336,6 +408,8 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private Sprite SelectedTrack { get; }
         private RangeThumb MinimumThumb { get; }
         private RangeThumb MaximumThumb { get; }
+        private float ExternalAlpha { get; set; } = 1;
+        private bool InteractionEnabled { get; set; } = true;
 
         public V2FilterRangeSlider(BindableFloat minimum, BindableFloat maximum,
             V2FilterRangeStyle style)
@@ -376,6 +450,33 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             Minimum.ValueChanged -= OnValueChanged;
             Maximum.ValueChanged -= OnValueChanged;
             base.Destroy();
+        }
+
+        internal void SetExternalAlpha(float alpha)
+        {
+            ExternalAlpha = MathHelper.Clamp(alpha, 0, 1);
+            ApplyInteractionState();
+        }
+
+        internal void SetInteractionEnabled(bool enabled)
+        {
+            InteractionEnabled = enabled;
+            ApplyInteractionState();
+        }
+
+        private void ApplyInteractionState()
+        {
+            var acceptsInput = InteractionEnabled && ExternalAlpha > 0.001f;
+            MinimumThumb.IsInteractionEnabled = acceptsInput;
+            MinimumThumb.IsClickable = acceptsInput;
+            MaximumThumb.IsInteractionEnabled = acceptsInput;
+            MaximumThumb.IsClickable = acceptsInput;
+
+            var alpha = ExternalAlpha * (InteractionEnabled ? 1 : DisabledOpacity);
+            Track.Alpha = alpha;
+            SelectedTrack.Alpha = alpha;
+            MinimumThumb.Alpha = alpha;
+            MaximumThumb.Alpha = alpha;
         }
 
         protected override void OnRectangleRecalculated()
