@@ -119,6 +119,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
     public class V2Dropdown<T> : V2DropdownBase
     {
         private const int MinimumMenuHeight = 1;
+        private const float DisabledOpacity = 0.4f;
         // ButtonManager resolves overlapping buttons from the lowest depth first. Keep transient
         // menu rows ahead of controls underneath the menu, even when their rectangles overlap.
         private const int OpenMenuButtonDepth = int.MinValue;
@@ -168,6 +169,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
 
         private float ExternalAlpha { get; set; } = 1;
+
+        private bool InteractionEnabled { get; set; } = true;
 
         private TextureRegion? SummaryIcon { get; set; }
 
@@ -266,9 +269,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
             if (Trigger != null)
             {
-                Trigger.ExternalAlpha = ExternalAlpha;
-                Trigger.IsInteractionEnabled = ExternalAlpha > 0.001f && !IsClosing;
-                Trigger.IsClickable = ExternalAlpha > 0.001f && !IsClosing;
+                ApplyTriggerInteractionState();
             }
 
             if (Menu == null)
@@ -323,7 +324,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         public void Open()
         {
-            if (Opened || !DialogManager.IsInputAllowed(OverlayHost) || ExternalAlpha <= 0.001f)
+            if (Opened || !InteractionEnabled || !DialogManager.IsInputAllowed(OverlayHost) ||
+                ExternalAlpha <= 0.001f)
                 return;
 
             V2DropdownRegistry.Activate(this);
@@ -437,8 +439,16 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             if (ExternalAlpha <= 0.001f && Menu != null)
                 CloseImmediatelyInternal();
 
-            if (Trigger != null)
-                Trigger.ExternalAlpha = ExternalAlpha;
+            ApplyTriggerInteractionState();
+        }
+
+        public void SetInteractionEnabled(bool enabled)
+        {
+            InteractionEnabled = enabled;
+            if (!enabled && Menu != null)
+                CloseImmediatelyInternal();
+
+            ApplyTriggerInteractionState();
         }
 
         internal override void SetExternalAlphaInternal(float alpha) => SetExternalAlpha(alpha);
@@ -467,10 +477,21 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private void OnTriggerClicked(object sender, EventArgs args)
         {
-            if (ExternalAlpha <= 0.001f)
+            if (!InteractionEnabled || ExternalAlpha <= 0.001f)
                 return;
 
             ToggleMenu();
+        }
+
+        private void ApplyTriggerInteractionState()
+        {
+            if (Trigger == null)
+                return;
+
+            var acceptsInput = InteractionEnabled && ExternalAlpha > 0.001f && !IsClosing;
+            Trigger.ExternalAlpha = ExternalAlpha * (InteractionEnabled ? 1 : DisabledOpacity);
+            Trigger.IsInteractionEnabled = acceptsInput;
+            Trigger.IsClickable = acceptsInput;
         }
 
         private void OnValueChanged(object sender, BindableValueChangedEventArgs<T> args)
@@ -619,11 +640,12 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             }
 
             Close(0);
-            var previousValue = Value.Value;
+            if (EqualityComparer<T>.Default.Equals(Value.Value, option.Value))
+                return;
+
             Value.Value = option.Value;
             OptionSelected?.Invoke(this, new DropdownOptionEventArgs<T>(option));
-            if (!EqualityComparer<T>.Default.Equals(previousValue, Value.Value))
-                NotifyValueEdited();
+            NotifyValueEdited();
         }
 
         private void RefreshTrigger()
@@ -1017,6 +1039,9 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 base.Update(gameTime);
                 HoverAlpha = Alpha;
                 Alpha = HoverAlpha * ExternalAlpha;
+                MarqueeLabel.TextSprite.Alpha = ExternalAlpha;
+                SelectedIcon.Alpha = ExternalAlpha;
+                Chevron.Alpha = ExternalAlpha;
                 MarqueeLabel.IsActive = IsHovered && ExternalAlpha > 0.001f;
                 if (Config != null)
                     LayoutContent(Config);

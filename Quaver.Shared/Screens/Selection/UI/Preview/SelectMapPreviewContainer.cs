@@ -98,14 +98,25 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         protected int DelayTime { get; set; } = 350;
 
         /// <summary>
+        ///     Optional vertical correction applied to the gameplay field only
         /// </summary>
-        public SelectMapPreviewContainer(Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel, int height,
-            IAudioTrack track = null, Qua qua = null)
+        private float PlayfieldOffsetY { get; }
+
+        /// <summary>
+        ///     Optional horizontal correction applied to the difficulty seek bar
+        /// </summary>
+        private float SeekBarOffsetX { get; }
+
+        /// <summary>
+        /// </summary>
+        public SelectMapPreviewContainer(Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel, int height, IAudioTrack track = null, Qua qua = null, float playfieldOffsetY = 0, float seekBarOffsetX = 0)
         {
             IsPlayTesting = isPlayTesting;
             ActiveLeftPanel = activeLeftPanel;
             Qua = qua;
-            Track = track;
+            SetTrack(track);
+            PlayfieldOffsetY = playfieldOffsetY;
+            SeekBarOffsetX = seekBarOffsetX;
             Size = new ScalableVector2(564, height);
             Alpha = 0f;
 
@@ -123,8 +134,6 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
             ModManager.ModsChanged += OnModsChanged;
 
-            if (Track != null)
-                Track.Seeked += OnTrackSeeked;
         }
 
         /// <inheritdoc />
@@ -150,8 +159,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
             ModManager.ModsChanged -= OnModsChanged;
 
-            if (Track != null)
-                Track.Seeked -= OnTrackSeeked;
+            SetTrack(null);
 
             LoadGameplayScreenTask?.Dispose();
             DestroyLoadedGameplayScreen();
@@ -264,7 +272,9 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
                 var scroll = ConfigManager.ScrollDirections[screen.Map.Mode];
 
-                const int filterPanelHeight = 88;
+                // The V1 preview is parented directly to the screen, while V2 places it inside the left panel
+                // We use its actual screen offset so the gameplay stage remains in the same vertical position
+                var previewTop = AbsolutePosition.Y;
 
                 // Multiplier for preview to move the top half of the elements downwards by 11/15, as that is the amount that is covered by UI.
                 const float previewMultiplier = 11 / 15f;
@@ -273,10 +283,11 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                 {
                     case ScrollDirection.Up:
                         playfield.Container.Alignment = Alignment.TopLeft;
-                        playfield.Stage.HitError.Y -= filterPanelHeight + MenuBorder.HEIGHT;
+                        playfield.Container.Y = PlayfieldOffsetY;
+                        playfield.Stage.HitError.Y -= previewTop;
                         for (var i = 0; i < playfield.Stage.JudgementHitBursts.Count; i++)
-                            playfield.Stage.JudgementHitBursts[i].OriginalPosY -= filterPanelHeight + MenuBorder.HEIGHT;
-                        playfield.Stage.ComboDisplay.OriginalPosY -= filterPanelHeight + MenuBorder.HEIGHT;
+                            playfield.Stage.JudgementHitBursts[i].OriginalPosY -= previewTop;
+                        playfield.Stage.ComboDisplay.OriginalPosY -= previewTop;
 
                         if (playfield.Stage.HitError.Y < 0)
                             playfield.Stage.HitError.Y *= previewMultiplier;
@@ -288,7 +299,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                         if (playfield.Stage.ComboDisplay.OriginalPosY < 0)
                             playfield.Stage.ComboDisplay.OriginalPosY *= previewMultiplier;
 
-                        playfield.Stage.HitBubbles.Y -= filterPanelHeight + MenuBorder.HEIGHT;
+                        playfield.Stage.HitBubbles.Y -= previewTop;
                         if (playfield.Stage.HitBubbles.Y < 0)
                             playfield.Stage.HitBubbles.Y *= previewMultiplier;
 
@@ -296,7 +307,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                         break;
                     default:
                         playfield.Container.Alignment = Alignment.BotLeft;
-                        playfield.Container.Y = -MenuBorder.HEIGHT - Y;
+                        playfield.Container.Y = -MenuBorder.HEIGHT - previewTop + PlayfieldOffsetY;
 
                         if (playfield.Stage.HitError.Y < 0)
                             playfield.Stage.HitError.Y *= previewMultiplier;
@@ -357,8 +368,8 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                     if (SeekBar != null)
                         SeekBar.Track = AudioEngine.Track;
 
-                    Track = AudioEngine.Track;
-                    TrackInPreviousFrame = Track;
+                    SetTrack(AudioEngine.Track);
+                    TrackInPreviousFrame = AudioEngine.Track;
 
                     LoadedGameplayScreen?.HandleReplaySeeking();
                 }
@@ -474,7 +485,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             SeekBar = new DifficultySeekBar(qua, ModManager.Mods, new ScalableVector2(56, Height), 200)
             {
                 Alignment = Alignment.BotRight,
-                X = stageRightWidth - 8,
+                X = stageRightWidth - 8 + SeekBarOffsetX,
                 Tint = ColorHelper.HexToColor("#181818"),
                 SetChildrenAlpha = true,
             };
@@ -585,6 +596,23 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                 screen.Ruleset.Playfield.Container.Parent = null;
 
             screen.Destroy();
+        }
+
+        /// <summary>
+        ///     Replaces the preview track while keeping seek notifications attached to the active audio instance
+        /// </summary>
+        private void SetTrack(IAudioTrack track)
+        {
+            if (ReferenceEquals(Track, track))
+                return;
+
+            if (Track != null)
+                Track.Seeked -= OnTrackSeeked;
+
+            Track = track;
+
+            if (Track != null)
+                Track.Seeked += OnTrackSeeked;
         }
 
         /// <summary>
