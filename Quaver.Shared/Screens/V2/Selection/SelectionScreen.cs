@@ -328,16 +328,26 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void RefreshLibrary()
         {
-            var mapsets = MapManager.Mapsets
-                .Where(set => set.Maps != null && set.Maps.Count > 0)
-                .Select(set => new Mapset
-                {
-                    Directory = set.Directory,
-                    Maps = set.Maps.ToList(),
-                    PreferredMap = set.PreferredMap
-                }).ToList();
+            var sourceMapsets = MapManager.Mapsets.Where(set => set.Maps != null && set.Maps.Count > 0);
+            List<Mapset> mapsets;
+            HashSet<SearchFilterOption> searchFilters;
 
-            mapsets = MapsetHelper.SearchMapsets(mapsets, SearchQuery.Value, out var searchFilters);
+            if (string.IsNullOrWhiteSpace(SearchQuery.Value))
+            {
+                searchFilters = new HashSet<SearchFilterOption>();
+                mapsets = sourceMapsets
+                    .Select(set => new Mapset
+                    {
+                        Directory = set.Directory,
+                        Maps = set.Maps.ToList(),
+                        PreferredMap = set.PreferredMap
+                    }).ToList();
+            }
+            else
+            {
+                mapsets = MapsetHelper.SearchMapsets(sourceMapsets, SearchQuery.Value, out searchFilters);
+            }
+
             ApplyExtendedFilters(mapsets, searchFilters);
 
             var gameModeFilter = searchFilters.Contains(SearchFilterOption.Keys) ? UnfilteredGameMode : ConfigManager.SelectFilterGameModeBy;
