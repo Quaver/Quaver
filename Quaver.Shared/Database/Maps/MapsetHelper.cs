@@ -263,24 +263,14 @@ namespace Quaver.Shared.Database.Maps
             if (orderMapsetsBy == null)
                 orderMapsetsBy = ConfigManager.SelectOrderMapsetsBy;
 
-            var mapsetsToRemove = new List<Mapset>();
-
-            switch (gameMode?.Value)
+            if (gameMode != null && gameMode.Value != 0)
             {
-                case 0:
-                    break;
-                default:
-                    mapsets.ForEach(x =>
-                        {
-                        x.Maps.RemoveAll(y => y.Mode != gameMode?.Value);
+                var targetMode = gameMode.Value;
+                foreach (var mapset in mapsets)
+                    mapset.Maps.RemoveAll(y => y.Mode != targetMode);
 
-                        if (x.Maps.Count == 0)
-                            mapsetsToRemove.Add(x);
-                    });
-                    break;
+                mapsets.RemoveAll(x => x.Maps.Count == 0);
             }
-
-            mapsetsToRemove.ForEach(x => mapsets.Remove(x));
 
             switch (orderMapsetsBy?.Value)
             {
