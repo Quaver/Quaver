@@ -141,8 +141,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                     Position = new ScalableVector2(0, i * rowHeight),
                     Size = new ScalableVector2(width, rowHeight)
                 };
-                AddCenteredText(row, entries[i].Symbol, 10, 0, SkinV2FontSizesConfig.TextSm, PrimaryTextColor);
-                AddCenteredText(row, entries[i].Description, 42, 0, SkinV2FontSizesConfig.TextSm, SecondaryTextColor);
+                AddCenteredText(row, entries[i].Symbol, 10, SkinV2FontSizesConfig.TextSm, PrimaryTextColor);
+                AddCenteredText(row, entries[i].Description, 42, SkinV2FontSizesConfig.TextSm, SecondaryTextColor);
             }
         }
 
@@ -157,10 +157,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 Tint = RowColor
             };
 
-            AddCenteredText(background, row.Filter, 10, 0, SkinV2FontSizesConfig.TextBase, PrimaryTextColor);
-            AddCenteredText(background, row.Flags, 140, 0, SkinV2FontSizesConfig.TextBase, SecondaryTextColor);
-            AddCenteredText(background, row.Arguments, 295, 0, SkinV2FontSizesConfig.TextBase, SecondaryTextColor);
-            AddCenteredText(background, row.Example, 520, 0, SkinV2FontSizesConfig.TextBase, SecondaryTextColor);
+            AddCenteredText(background, row.Filter, 10, SkinV2FontSizesConfig.TextBase, PrimaryTextColor);
+            AddCenteredText(background, row.Flags, 140, SkinV2FontSizesConfig.TextBase, SecondaryTextColor);
+            AddCenteredText(background, row.Arguments, 295, SkinV2FontSizesConfig.TextBase, SecondaryTextColor);
+            AddCenteredText(background, row.Example, 520, SkinV2FontSizesConfig.TextBase, SecondaryTextColor);
         }
 
         private static SpriteTextPlus AddText(Drawable parent, string text, float x, float y, int fontSize, Color color) => 
@@ -172,12 +172,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             UsePreviousSpriteBatchOptions = true
         };
 
-        private static SpriteTextPlus AddCenteredText(Drawable parent, string text, float x, float y, int fontSize, Color color)
+        private static SpriteTextPlus AddCenteredText(Drawable parent, string text, float x, int fontSize, Color color)
         {
-            var label = AddText(parent, text, x, y, fontSize, color);
+            var label = AddText(parent, text, x, 0, fontSize, color);
             label.Alignment = Alignment.MidLeft;
             label.X = x;
-            label.Y = y;
+            label.Y = 0;
             label.TextAlignment = TextAlignment.Left;
             return label;
         }

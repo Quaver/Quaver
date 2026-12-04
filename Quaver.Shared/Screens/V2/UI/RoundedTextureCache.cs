@@ -17,8 +17,8 @@ namespace Quaver.Shared.Screens.V2.UI
     {
         private const int MaximumCachedTextures = 64;
 
-        public int Width { get; } = width;
-        public int Height { get; } = height;
+        private int Width { get; } = width;
+        private int Height { get; } = height;
 
         private float Radius { get; } = radius;
         private bool CropToFill { get; } = cropToFill;

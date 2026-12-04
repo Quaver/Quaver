@@ -31,13 +31,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private const float ExpandedContentRevealStart = 0.2f;
 
         private SkinV2SelectionFilterConfig Config { get; }
-        private SkinV2DropdownConfig SharedDropdownConfig { get; }
-        private Container OverlayHost { get; }
         private Bindable<string> SearchQuery { get; }
+        private Func<bool> CanAutoFocusSearch { get; }
         private NineSliceSprite Background { get; }
-        private RoundedButton RandomButton { get; }
         private V2FilterSearchTextbox SearchBox { get; }
-        private FlexContainer GroupToggle { get; }
         private RoundedButton MapsetsButton { get; }
         private RoundedButton PlaylistsButton { get; }
         private V2Dropdown<GameMode> KeymodeDropdown { get; }
@@ -51,16 +48,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private float ExpandedHeight => SortDropdown.Y + SortDropdown.Height + Config.ExpandButtonRightInset;
 
-        internal bool Expanded { get; private set; }
-        private bool PlaylistsSelected { get; set; }
+        private bool Expanded { get; set; }
+        private bool FocusSearchWhenAvailable { get; set; } = true;
+        private bool PlaylistsSelected => ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists;
 
         internal SelectionFilterPanel(SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, 
-            BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap)
+            BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch)
         {
             Config = config;
-            SharedDropdownConfig = sharedDropdownConfig;
-            OverlayHost = overlayHost;
             SearchQuery = searchQuery;
+            CanAutoFocusSearch = canAutoFocusSearch;
             Size = new ScalableVector2(1, Config.Height);
 
             var margin = (int) Math.Ceiling(Config.CornerRadius);
@@ -75,7 +72,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 UsePreviousSpriteBatchOptions = true
             };
 
-            RandomButton = new RoundedButton((sender, args) => selectRandomMap())
+            var randomButton = new RoundedButton((sender, args) => selectRandomMap())
             {
                 Parent = this,
                 X = Config.ExpandButtonRightInset,
@@ -85,18 +82,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 Tint = SkinV2Color.Parse(Config.ExpandButtonColor),
                 UsePreviousSpriteBatchOptions = true
             };
-            RandomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandIconSize));
-            RandomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
+            randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandIconSize));
+            randomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
 
             SearchBox = new V2FilterSearchTextbox(searchQuery, LocalizationManager.Get("Screen_Download_SearchMaps"), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize, 
                 CreateSearchStyle(), Config.SearchWidth, resultsAction: SelectionSearchHelpDialog.Show, resultsActionIconSize: Config.SearchHelpIconSize, resultsActionGap: Config.RowGap)
             {
                 Parent = this,
-                X = RandomButton.X + RandomButton.Width + Config.RowGap,
+                X = randomButton.X + randomButton.Width + Config.RowGap,
                 Y = Config.ExpandButtonRightInset
             };
 
-            GroupToggle = new FlexContainer
+            var groupToggle = new FlexContainer
             {
                 Parent = this,
                 Position = new ScalableVector2( SearchBox.X + SearchBox.Width + Config.RowGap, Config.ExpandButtonRightInset),
@@ -108,20 +105,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             };
 
             var groupButtonWidth = Config.GroupToggleWidth / 2f;
-            MapsetsButton = CreateGroupButton(LocalizationManager.Get("Screen_Download_Mapsets"), false, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius));
-            GroupToggle.SetItemOptions(MapsetsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
+            MapsetsButton = CreateGroupButton(groupToggle, LocalizationManager.Get("Screen_Download_Mapsets"), false, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius));
+            groupToggle.SetItemOptions(MapsetsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
 
-            PlaylistsButton = CreateGroupButton(LocalizationManager.Get("Screen_Selection_Playlists"), true, new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0));
-            GroupToggle.SetItemOptions(PlaylistsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
+            PlaylistsButton = CreateGroupButton(groupToggle, LocalizationManager.Get("Screen_Selection_Playlists"), true, new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0));
+            groupToggle.SetItemOptions(PlaylistsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
 
             UpdateGroupButtonTints();
-            GroupToggle.RefreshLayout();
+            groupToggle.RefreshLayout();
 
             KeymodeDropdown = new V2Dropdown<GameMode>(Config.KeymodeDropdownWidth, ConfigManager.SelectFilterGameModeBy, CreateKeymodeEntries(),
-                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(), OverlayHost)
+                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(sharedDropdownConfig), overlayHost)
             {
                 Parent = this,
-                Position = new ScalableVector2(GroupToggle.X + GroupToggle.Width + Config.RowGap, Config.ExpandButtonRightInset),
+                Position = new ScalableVector2(groupToggle.X + groupToggle.Width + Config.RowGap, Config.ExpandButtonRightInset),
                 Size = new ScalableVector2(Config.KeymodeDropdownWidth, Config.ExpandButtonSize)
             };
 
@@ -138,7 +135,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             };
 
             SortDropdown = new V2Dropdown<OrderMapsetsBy>(Config.SortDropdownWidth, ConfigManager.SelectOrderMapsetsBy, CreateSortEntries(),
-                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(), OverlayHost, GlobalIcons.Get(GlobalIcon.ReverseSortAscending))
+                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(sharedDropdownConfig), overlayHost, GlobalIcons.Get(GlobalIcon.ReverseSortAscending))
             {
                 Parent = this,
                 Alignment = Alignment.TopRight,
@@ -158,7 +155,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             SetDifficultyRangeAlpha(0);
 
             GameDropdown = new V2Dropdown<SelectionMapOriginFilter>(Config.GameDropdownWidth, mapOrigin, CreateGameEntries(),
-                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(), OverlayHost)
+                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(sharedDropdownConfig), overlayHost)
             {
                 Parent = this,
                 Position = new ScalableVector2(DifficultyRange.X + DifficultyRange.Width + Config.RowGap, SortDropdown.Y),
@@ -172,18 +169,42 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             UpdateSearchOwnedControls(SearchQuery.Value);
 
             SearchQuery.ValueChanged += OnSearchQueryChanged;
+            ConfigManager.SelectGroupMapsetsBy.ValueChanged += OnGroupChanged;
             SizeChanged += OnSizeChanged;
         }
 
         public override void Update(GameTime gameTime)
         {
             base.Update(gameTime);
+            UpdateSearchFocus();
             UpdateExpandedContentVisibility();
         }
 
         internal void Resize(float width) => Width = Math.Max(1, width);
 
         internal void SetMapCount(int count) => SearchBox.SetResultsText($"{count:N0} {LocalizationManager.Get("Screen_Main_Menu_Maps")}");
+
+        /// <summary>
+        ///     Keeps search ready for typing while allowing the difficulty inputs and dialogs to own text input
+        /// </summary>
+        private void UpdateSearchFocus()
+        {
+            var focusSearch = CanAutoFocusSearch() && !MinimumDifficultyInput.Focused && !MaximumDifficultyInput.Focused;
+
+            SearchBox.AlwaysFocused = focusSearch;
+            if (!focusSearch)
+            {
+                SearchBox.Focused = false;
+                FocusSearchWhenAvailable = true;
+                return;
+            }
+
+            if (!FocusSearchWhenAvailable)
+                return;
+
+            SearchBox.FocusAtEnd();
+            FocusSearchWhenAvailable = false;
+        }
 
         private void ToggleExpansion()
         {
@@ -221,15 +242,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             ExpandButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
         }
 
-        private RoundedButton CreateGroupButton(string label, bool playlists, RoundedRectCornerRadii cornerRadii)
+        private RoundedButton CreateGroupButton(Container parent, string label, bool playlists, RoundedRectCornerRadii cornerRadii)
         {
             var button = new RoundedButton((sender, args) =>
             {
-                PlaylistsSelected = playlists;
-                UpdateGroupButtonTints();
+                ConfigManager.SelectGroupMapsetsBy.Value = playlists ? GroupMapsetsBy.Playlists : GroupMapsetsBy.None;
             })
             {
-                Parent = GroupToggle,
+                Parent = parent,
                 Size = new ScalableVector2(Config.GroupToggleWidth / 2f, Config.ExpandButtonSize),
                 CornerRadii = cornerRadii,
                 PerformHoverFade = true,
@@ -392,6 +412,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => UpdateSearchOwnedControls(args.Value);
 
+        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args) => UpdateGroupButtonTints();
+
         private V2FilterRangeStyle CreateRangeStyle(float width) => new()
         {
             Width = width,
@@ -405,34 +427,34 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             ThumbColor = SkinV2Color.Parse(Config.RangeThumbColor)
         };
 
-        private SkinV2DropdownConfig CreateDropdownStyle() => new()
+        private SkinV2DropdownConfig CreateDropdownStyle(SkinV2DropdownConfig sharedConfig) => new()
         {
             Height = Config.ExpandButtonSize,
             ItemHeight = Config.ExpandButtonSize,
             HorizontalPadding = Config.ExpandButtonRightInset,
-            MenuGap = SharedDropdownConfig.MenuGap,
-            ItemSpacing = SharedDropdownConfig.ItemSpacing,
+            MenuGap = sharedConfig.MenuGap,
+            ItemSpacing = sharedConfig.ItemSpacing,
             CornerRadius = Config.CornerRadius,
             IconSize = Config.ExpandIconSize,
-            ChevronWidth = SharedDropdownConfig.ChevronWidth,
-            ChevronHeight = SharedDropdownConfig.ChevronHeight,
-            DividerInset = SharedDropdownConfig.DividerInset,
-            DividerThickness = SharedDropdownConfig.DividerThickness,
-            DefaultMaxVisibleItems = SharedDropdownConfig.DefaultMaxVisibleItems,
-            ScrollbarWidth = SharedDropdownConfig.ScrollbarWidth,
-            AnimationDurationMilliseconds = SharedDropdownConfig.AnimationDurationMilliseconds,
+            ChevronWidth = sharedConfig.ChevronWidth,
+            ChevronHeight = sharedConfig.ChevronHeight,
+            DividerInset = sharedConfig.DividerInset,
+            DividerThickness = sharedConfig.DividerThickness,
+            DefaultMaxVisibleItems = sharedConfig.DefaultMaxVisibleItems,
+            ScrollbarWidth = sharedConfig.ScrollbarWidth,
+            AnimationDurationMilliseconds = sharedConfig.AnimationDurationMilliseconds,
             Font = SkinV2FontWeightsConfig.Bold,
             FontSize = SkinV2FontSizesConfig.TextLg,
             TriggerColor = Config.ExpandButtonColor,
-            ItemColor = SharedDropdownConfig.ItemColor,
-            HoverColor = SharedDropdownConfig.HoverColor,
-            SelectedItemColor = SharedDropdownConfig.SelectedItemColor,
-            TextColor = SharedDropdownConfig.TextColor,
-            SelectedTextColor = SharedDropdownConfig.SelectedTextColor,
-            IconColor = SharedDropdownConfig.IconColor,
-            DividerColor = SharedDropdownConfig.DividerColor,
-            ScrollbarColor = SharedDropdownConfig.ScrollbarColor,
-            ScrollbarTrackColor = SharedDropdownConfig.ScrollbarTrackColor
+            ItemColor = sharedConfig.ItemColor,
+            HoverColor = sharedConfig.HoverColor,
+            SelectedItemColor = sharedConfig.SelectedItemColor,
+            TextColor = sharedConfig.TextColor,
+            SelectedTextColor = sharedConfig.SelectedTextColor,
+            IconColor = sharedConfig.IconColor,
+            DividerColor = sharedConfig.DividerColor,
+            ScrollbarColor = sharedConfig.ScrollbarColor,
+            ScrollbarTrackColor = sharedConfig.ScrollbarTrackColor
         };
 
         private V2FilterFieldStyle CreateSearchStyle() => new()
@@ -452,6 +474,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         public override void Destroy()
         {
             SearchQuery.ValueChanged -= OnSearchQueryChanged;
+            ConfigManager.SelectGroupMapsetsBy.ValueChanged -= OnGroupChanged;
             SizeChanged -= OnSizeChanged;
 
             base.Destroy();

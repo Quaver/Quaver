@@ -33,7 +33,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
     internal sealed class ModifiersPanel : Container
     {
         private SkinV2SelectionModifiersConfig Config { get; }
-        private Container OverlayHost { get; }
         private ModifierRowsView RowsView { get; }
         private FlexContainer RankedHeader { get; }
         private ModifierSplitRow JudgementRow { get; }
@@ -41,12 +40,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         private List<ModifierToggleRow> RankedRows { get; }
         private FlexContainer UnrankedHeader { get; }
         private List<ModifierToggleRow> UnrankedRows { get; }
-        private RoundedButton ResetButton { get; }
-
         internal ModifiersPanel(SkinV2SelectionModifiersConfig config, Container overlayHost, Container footerHost)
         {
             Config = config;
-            OverlayHost = overlayHost;
             var rankedModifiers = new List<ModifierDefinition>
             {
                 new(new ModMirror()),
@@ -68,7 +64,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             RowsView = new ModifierRowsView(this, Config, rankedModifiers.Concat(unrankedModifiers).ToList());
 
             RankedHeader = CreateSectionHeader("Ranked", "These mods can be used for ranked scores");
-            JudgementRow = CreateJudgementRow();
+            JudgementRow = CreateJudgementRow(overlayHost);
             SpeedRow = CreateSpeedRow();
             RankedRows = rankedModifiers.Select(RowsView.CreateRow).ToList();
 
@@ -78,7 +74,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             JudgementWindowsDatabaseCache.Selected.ValueChanged += OnJudgementWindowChanged;
             ModManager.ModsChanged += OnPanelModsChanged;
 
-            ResetButton = new RoundedButton((sender, args) => ModManager.RemoveAllMods())
+            var resetButton = new RoundedButton((sender, args) => ModManager.RemoveAllMods())
             {
                 Parent = footerHost,
                 Alignment = Alignment.MidCenter,
@@ -87,7 +83,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 Tint = SkinV2Color.Parse(Config.RowColor),
                 PerformHoverFade = true
             };
-            ResetButton.SetLabel(FontManager.GetWobbleFont(Config.Font), "Reset Modifiers", Config.FontSize, Color.White);
+            resetButton.SetLabel(FontManager.GetWobbleFont(Config.Font), "Reset Modifiers", Config.FontSize, Color.White);
 
             SizeChanged += OnSizeChanged;
         }
@@ -97,14 +93,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
         private static string GetModifierTextKey(ModIdentifier identifier) => $"modifier:{identifier}";
 
-        private ModifierSplitRow CreateJudgementRow()
+        private ModifierSplitRow CreateJudgementRow(Container overlayHost)
         {
             var entries = JudgementWindowsDatabaseCache.Presets
                 .Select(window => (DropdownEntry<JudgementWindows>) new DropdownOption<JudgementWindows>(window, window.Name))
                 .ToList();
 
             var style = CreateDropdownStyle();
-            var dropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, OverlayHost)
+            var dropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, overlayHost)
             {
                 Size = new ScalableVector2(1, Config.RowHeight)
             };
@@ -193,7 +189,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
         private void OnPanelModsChanged(object sender, ModsChangedEventArgs args) => SpeedRow.SetBadge(GlobalGameplayAssets.GetRate(ModHelper.GetRateFromMods(ModManager.Mods)));
 
-        private static TextureRegion GetJudgementTexture(JudgementWindows windows)
+        internal static TextureRegion GetJudgementTexture(JudgementWindows windows)
         {
             if (windows == null || !windows.IsDefault)
                 return GlobalGameplayAssets.GetJudgement(GlobalJudgementWindow.Custom);
@@ -545,11 +541,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 TextName.TruncateWithEllipsis((int) available);
             }
 
-            internal void Destroy()
-            {
-                Badge.Destroy();
-                TextName.Destroy();
-            }
         }
 
         private sealed class ModifierSpeedControl : Container

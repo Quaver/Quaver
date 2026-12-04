@@ -10,7 +10,6 @@ using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
-using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Managers;
@@ -21,25 +20,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
         private bool UsesScrollbar { get; }
-        private int MinimumVisibleRows { get; }
         private bool SupportsEmptyMessage { get; }
         private bool DisplayEmptyMessage { get; set; }
         private bool IsActive { get; set; }
         private float ItemStride => Config.RowHeight + Config.Gap;
-        private List<Sprite> EmptyRows { get; } = new();
         private SpriteTextPlus EmptyMessage { get; }
 
         internal RoundedTextureCache AvatarCache { get; }
         internal LeaderboardRowsView RowsView { get; }
         internal bool ShowRank { get; }
+        internal bool IsScrollAreaHovered => UsesScrollbar && IsActive && IsHovered();
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, bool usesScrollbar = true, bool showRank = true, int minimumVisibleRows = 10, bool supportsEmptyMessage = true)
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
             UsesScrollbar = usesScrollbar;
             ShowRank = showRank;
-            MinimumVisibleRows = Math.Max(0, minimumVisibleRows);
             SupportsEmptyMessage = supportsEmptyMessage;
             DisplayEmptyMessage = supportsEmptyMessage;
             AvatarCache = new RoundedTextureCache((int) Config.AvatarSize, (int) Config.AvatarSize, Config.CornerRadius);
@@ -66,7 +63,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             CreatePool();
             RowsView.Resize(ContentContainer.Size);
 
-            RefreshPlaceholdersAndEmptyState();
+            RefreshEmptyState();
         }
 
         public override void Update(GameTime gameTime)
@@ -108,14 +105,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             RecalculateContainerHeight();
             RowsView.Resize(ContentContainer.Size);
-            RefreshPlaceholdersAndEmptyState();
+            RefreshEmptyState();
         }
 
         public override void RecalculateContainerHeight(bool usePoolCount = false)
         {
             var itemCount = usePoolCount ? Pool.Count : AvailableItems.Count;
-            var count = AvailableItems.Count == 0 ? 0 : Math.Max(itemCount, MinimumVisibleRows);
-            var height = count == 0 ? Height : Config.RowHeight * count + Config.Gap * Math.Max(0, count - 1);
+            var height = itemCount == 0 ? Height : Config.RowHeight * itemCount + Config.Gap * Math.Max(0, itemCount - 1);
 
             ContentContainer.Height = Math.Max(Height, height);
         }
@@ -146,34 +142,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             CreatePool();
             RowsView.Resize(ContentContainer.Size);
-            RefreshPlaceholdersAndEmptyState();
+            RefreshEmptyState();
         }
 
-        /// <summary>
-        ///     Pads non-empty leaderboards to their minimum row count
-        /// </summary>
-        private void RefreshPlaceholdersAndEmptyState()
+        private void RefreshEmptyState()
         {
-            foreach (var row in EmptyRows)
-                row.Destroy();
-            EmptyRows.Clear();
-
-            if (AvailableItems.Count > 0)
-            {
-                for (var i = AvailableItems.Count; i < MinimumVisibleRows; i++)
-                {
-                    EmptyRows.Add(new Sprite
-                    {
-                        Parent = RowsView.BackgroundLayer,
-                        Position = new ScalableVector2(0, i * ItemStride),
-                        Size = new ScalableVector2(ContentContainer.Width, Config.RowHeight),
-                        Image = RoundedRectTextureCache.Get(ContentContainer.Width, Config.RowHeight, Config.CornerRadius),
-                        Tint = SkinV2Color.Parse(Config.ComponentColor),
-                        UsePreviousSpriteBatchOptions = true
-                    });
-                }
-            }
-
             EmptyMessage.Visible = SupportsEmptyMessage && DisplayEmptyMessage && AvailableItems.Count == 0;
             EmptyMessage.UpdateWhenInvisible = EmptyMessage.Visible;
             if (!EmptyMessage.Visible)

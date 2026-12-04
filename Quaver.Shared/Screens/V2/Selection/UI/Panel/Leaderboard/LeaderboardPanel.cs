@@ -35,6 +35,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private TaskHandler<Map, FetchedScoreStore> FetchScoreTask { get; }
 
         internal bool HasPersonalBest { get; private set; }
+        internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
         internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost)

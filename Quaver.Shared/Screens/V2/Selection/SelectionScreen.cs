@@ -17,12 +17,15 @@ using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Graphics.Transitions;
 using Quaver.Shared.Input.Global;
 using Quaver.Shared.Modifiers;
+using Quaver.Shared.Modifiers.Mods;
 using Quaver.Shared.Online;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens.Loading;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.Components;
 using Quaver.Shared.Screens.Selection.UI;
+using Quaver.Shared.Screens.Selection.UI.Dialogs;
+using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI.Mapsets;
 using Quaver.Shared.Screens.Tournament;
 using Quaver.Shared.Screens.V2.SkinEditor;
@@ -47,9 +50,10 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal List<Mapset> AvailableMapsets { get; private set; }
         internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultySorted();
         internal Bindable<string> SearchQuery { get; } = new(string.Empty);
-        internal BindableFloat MinimumDifficulty { get; } = new(0, 0, 99.99f);
-        internal BindableFloat MaximumDifficulty { get; } = new(99.99f, 0, 99.99f);
-        internal Bindable<SelectionMapOriginFilter> MapOrigin { get; } = new(SelectionMapOriginFilter.All);
+        internal BindableFloat MinimumDifficulty { get; } = new(ConfigManager.SelectMinimumDifficulty.Value, 0, 99.99f);
+        internal BindableFloat MaximumDifficulty { get; } = new(ConfigManager.SelectMaximumDifficulty.Value, 0, 99.99f);
+        internal Bindable<SelectionMapOriginFilter> MapOrigin => ConfigManager.SelectMapOrigin;
+        internal Bindable<bool> IsPlayTestingInPreview { get; } = new(false);
         private Bindable<GameMode> UnfilteredGameMode { get; } = new((GameMode) 0);
 
         internal event Action LibraryChanged;
@@ -127,26 +131,63 @@ namespace Quaver.Shared.Screens.V2.Selection
         public override void Update(GameTime gameTime)
         {
             if (CanHandleInput)
-            {
-                if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
-                {
-                    if (!((SelectionScreenView)View).TryMoveDifficultySelection(1))
-                        MoveSelection(1);
-                }
-                else if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
-                {
-                    if (!((SelectionScreenView)View).TryMoveDifficultySelection(-1))
-                        MoveSelection(-1);
-                }
-                else if (KeyboardManager.IsUniqueKeyPress(Keys.Right))
-                    MoveSelection(1);
-                else if (KeyboardManager.IsUniqueKeyPress(Keys.Left))
-                    MoveSelection(-1);
-            }
+                HandleKeyboardInput();
 
             UpdateDifficultyFilterDebounce(gameTime);
             Jukebox.Update(gameTime);
             base.Update(gameTime);
+        }
+
+        /// <summary>
+        ///     Handles Song Select navigation
+        /// </summary>
+        private void HandleKeyboardInput()
+        {
+            if (KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.PageDown))
+                MoveSingleDifficultySelection(1);
+            else if (KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.PageUp))
+                MoveSingleDifficultySelection(-1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
+                MoveSelection(1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
+                MoveSelection(-1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Right))
+                MoveDifficultySelection(1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Left))
+                MoveDifficultySelection(-1);
+
+            if (ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard)
+                HandleKeyPressTab();
+        }
+
+        /// <summary>
+        ///     Handles when the user presses the tab key
+        /// </summary>
+        public static void HandleKeyPressTab()
+        {
+            if (!KeyboardManager.IsUniqueKeyPress(Keys.Tab))
+                return;
+
+            var index = (int)ConfigManager.LeaderboardSection.Value;
+            var length = Enum.GetNames(typeof(LeaderboardType)).Length;
+
+            int newIndex;
+            if (KeyboardManager.IsShiftDown())
+            {
+                if (index - 1 >= 0)
+                    newIndex = index - 1;
+                else
+                    newIndex = length - 1;
+            }
+            else
+            {
+                if (index + 1 < length)
+                    newIndex = index + 1;
+                else
+                    newIndex = 0;
+            }
+
+            ConfigManager.LeaderboardSection.Value = (LeaderboardType)newIndex;
         }
 
         public override UserClientStatus GetClientStatus() => new UserClientStatus(ClientStatus.Selecting, -1, string.Empty, 0, string.Empty, 0);
@@ -209,6 +250,80 @@ namespace Quaver.Shared.Screens.V2.Selection
             var next = index < 0 ? 0 : index + direction;
             if (next >= 0 && next < AvailableMapsets.Count)
                 SelectMapset(AvailableMapsets[next]);
+        }
+
+        /// <summary>
+        ///     Selects another difficulty from the same mapset when every difficulty is shown as its own row
+        /// </summary>
+        private void MoveSingleDifficultySelection(int direction)
+        {
+            if (!UsesSingleDifficultyRows || AvailableMapsets.Count == 0)
+                return;
+
+            var selected = MapManager.Selected.Value;
+            if (selected == null)
+                return;
+
+            var selectedIndex = AvailableMapsets.FindIndex(set => set.Maps.Contains(selected));
+            if (selectedIndex < 0)
+                return;
+
+            for (var offset = 1; offset < AvailableMapsets.Count; offset++)
+            {
+                var index = (selectedIndex + direction * offset) % AvailableMapsets.Count;
+                if (index < 0)
+                    index += AvailableMapsets.Count;
+
+                var map = AvailableMapsets[index].Maps.FirstOrDefault(candidate => candidate.Mapset == selected.Mapset);
+                if (map == null || map == selected)
+                    continue;
+
+                SelectMap(map);
+                return;
+            }
+        }
+
+        private void MoveDifficultySelection(int direction)
+        {
+            if (((SelectionScreenView) View).TryMoveDifficultySelection(direction))
+                return;
+
+            if (UsesSingleDifficultyRows)
+                MoveSingleDifficultySelection(direction);
+            else
+                MoveSelection(direction);
+        }
+
+        private void ToggleLeftPanel(SelectContainerPanel panel) =>
+            ActiveLeftPanel.Value = ActiveLeftPanel.Value == panel ? SelectContainerPanel.Leaderboard : panel;
+
+        private void HandleRefreshAction()
+        {
+            if (!KeyboardManager.IsCtrlDown())
+                DialogManager.Show(new RefreshDialog());
+        }
+
+        /// <summary>
+        ///     Gets the adjacent rate value.
+        ///
+        ///     For example, if the current rate is 1.0x, the adjacent value would be either 0.95x or 1.1x,
+        ///     depending on the argument.
+        /// </summary>
+        /// <param name="faster">If true, returns the higher rate, otherwise the lower rate.</param>
+        /// <param name="forceHalfRate"></param>
+        /// <returns></returns>
+        public static float GetNextRate(bool faster, bool forceHalfRate = false)
+        {
+            var current = ModHelper.GetRateFromMods(ModManager.Mods);
+            var adjustment = 0.1f;
+
+            // ReSharper disable once CompareOfFloatsByEqualityOperator
+            if (current < 1.0f || forceHalfRate || current == 1.0f && !faster)
+                adjustment = 0.05f;
+
+            var next = current + adjustment * (faster ? 1f : -1f);
+            next = Math.Clamp(next, ModSpeed.MinSpeed, ModSpeed.MaxSpeed);
+            return (float)Math.Round(next, 2);
         }
 
         private void RefreshLibrary()
@@ -311,7 +426,14 @@ namespace Quaver.Shared.Screens.V2.Selection
             DifficultyFilterRefreshTimeRemaining = -1;
             AppliedMinimumDifficulty = MinimumDifficulty.Value;
             AppliedMaximumDifficulty = MaximumDifficulty.Value;
+            PersistDifficultyRange();
             ScheduleLibraryRefresh();
+        }
+
+        private void PersistDifficultyRange()
+        {
+            ConfigManager.SelectMinimumDifficulty.Value = MinimumDifficulty.Value;
+            ConfigManager.SelectMaximumDifficulty.Value = MaximumDifficulty.Value;
         }
 
         private void ScheduleLibraryRefresh()
@@ -375,6 +497,17 @@ namespace Quaver.Shared.Screens.V2.Selection
             }
 
             Exit(() => QuaverScreenFactory.CreateMapLoading(new List<Score>()));
+        }
+
+        /// <summary>
+        ///     Opens a collapsed mapset before confirming its selected difficulty
+        /// </summary>
+        private void HandleNavigateSelectAction()
+        {
+            if (((SelectionScreenView) View).TryExpandSelectedMapset())
+                return;
+
+            ExitToGameplay();
         }
 
         private void ExitToMenu()
@@ -453,9 +586,15 @@ namespace Quaver.Shared.Screens.V2.Selection
                     case GlobalKeybindActions.Back:
                         screen.HandleBackAction();
                         return GlobalInputHandleResult.Consumed;
+
                     case GlobalKeybindActions.NavigateSelect:
-                        screen.ExitToGameplay();
+                        screen.HandleNavigateSelectAction();
                         return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.SelectionToggleModifiers:
+                        screen.ToggleLeftPanel(SelectContainerPanel.Modifiers);
+                        return GlobalInputHandleResult.Consumed;
+
                     case GlobalKeybindActions.SelectionSelectRandomMap:
                         if (action.HasFlag(GlobalKeybindActions.Reverse))
                             screen.SelectPreviousRandomMap();
@@ -463,6 +602,38 @@ namespace Quaver.Shared.Screens.V2.Selection
                             screen.SelectRandomMap();
 
                         return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.SelectionToggleMapPreview:
+                        screen.ToggleLeftPanel(SelectContainerPanel.MapPreview);
+                        return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.SelectionRefresh:
+                        screen.HandleRefreshAction();
+                        return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.IncreaseRate:
+                        ModManager.AddSpeedMods(GetNextRate(
+                            !action.HasFlag(GlobalKeybindActions.Reverse),
+                            action.HasFlag(GlobalKeybindActions.Small)));
+
+                        return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.TogglePitch:
+                        ConfigManager.Pitched.Value = !ConfigManager.Pitched.Value;
+                        return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.RemoveMods:
+                        ModManager.RemoveAllMods();
+                        return GlobalInputHandleResult.Consumed;
+
+                    case GlobalKeybindActions.ToggleMirror:
+                        if (ModManager.IsActivated(ModIdentifier.Mirror))
+                            ModManager.RemoveMod(ModIdentifier.Mirror);
+                        else
+                            ModManager.AddMod(ModIdentifier.Mirror);
+
+                        return GlobalInputHandleResult.Consumed;
+
                     default:
                         return GlobalInputHandleResult.Pass;
                 }
@@ -489,21 +660,15 @@ namespace Quaver.Shared.Screens.V2.Selection
             InputToken.Dispose();
             Jukebox.Destroy();
             ActiveLeftPanel.Dispose();
+            IsPlayTestingInPreview.Dispose();
             SearchQuery.Dispose();
+            PersistDifficultyRange();
             MinimumDifficulty.Dispose();
             MaximumDifficulty.Dispose();
-            MapOrigin.Dispose();
             UnfilteredGameMode.Dispose();
             SkinManager.StopWatching();
 
             base.Destroy();
         }
-    }
-    internal enum SelectionMapOriginFilter
-    {
-        All,
-        Quaver,
-        Osu,
-        Etterna
     }
 }

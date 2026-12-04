@@ -555,32 +555,4 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         }
     }
 
-    /// <summary>
-    ///     Keeps a filter panel's visibility fade separate from RoundedButton's hover fade.
-    /// </summary>
-    internal sealed class V2FilterButton : RoundedButton
-    {
-        private float HoverAlpha { get; set; } = 1;
-        private float ExpansionAlpha { get; set; } = 1;
-
-        public V2FilterButton(EventHandler clickAction = null) : base(clickAction)
-        {
-        }
-
-        public void SetExpansionAlpha(float alpha)
-        {
-            ExpansionAlpha = MathHelper.Clamp(alpha, 0, 1);
-            ApplyCombinedAlpha();
-        }
-
-        public override void Update(GameTime gameTime)
-        {
-            Alpha = HoverAlpha;
-            base.Update(gameTime);
-            HoverAlpha = Alpha;
-            ApplyCombinedAlpha();
-        }
-
-        private void ApplyCombinedAlpha() => Alpha = HoverAlpha * ExpansionAlpha;
-    }
 }

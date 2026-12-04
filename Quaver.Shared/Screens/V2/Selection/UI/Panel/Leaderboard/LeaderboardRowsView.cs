@@ -112,21 +112,41 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 return string.Empty;
 
             var difference = DateTime.Now - date;
-            if (difference.TotalDays > 365)
+            if (difference.TotalDays >= 365)
                 return $"{(int) (difference.TotalDays / 365)}y";
-            if (difference.TotalDays > 30)
+            if (difference.TotalDays >= 30)
                 return $"{(int) (difference.TotalDays / 30)}mo";
-            if (difference.TotalDays > 7)
+            if (difference.TotalDays >= 7)
                 return $"{(int) (difference.TotalDays / 7)}w";
-            if (difference.TotalDays > 0)
+            if (difference.TotalDays >= 1)
                 return $"{(int) difference.TotalDays}d";
-            if (difference.TotalHours > 0)
+            if (difference.TotalHours >= 1)
                 return $"{(int) difference.TotalHours}h";
-            if (difference.TotalMinutes > 0)
+            if (difference.TotalMinutes >= 1)
                 return $"{(int) difference.TotalMinutes}m";
 
             var seconds = (int) difference.TotalSeconds;
             return seconds <= 0 ? "now" : $"{seconds}s";
+        }
+
+        /// <summary>
+        ///     Formats a score's date
+        /// </summary>
+        internal static string FormatExactTime(string value)
+        {
+            if (!DateTime.TryParse(value, out var date))
+                return string.Empty;
+
+            return date.ToString("dddd dd MMMM yyyy HH:mm", LocalizationManager.CurrentCulture);
+        }
+
+        internal static bool IsRecentScore(string value)
+        {
+            if (!DateTime.TryParse(value, out var date))
+                return false;
+
+            var age = DateTime.Now - date;
+            return age >= TimeSpan.Zero && age < TimeSpan.FromDays(1);
         }
 
         public void Dispose()

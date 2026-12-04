@@ -5,7 +5,6 @@ using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Assets;
 using Wobble.Graphics;
-using Wobble.Graphics.Animations;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Buttons;
@@ -18,13 +17,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     /// </summary>
     internal abstract class SelectionListRow : PoolableSprite<SelectionListEntry>
     {
-        private const int SelectionAnimationMilliseconds = 180;
-
         protected MapsetList List { get; }
         protected SkinV2SelectionRowConfig Config { get; }
         protected virtual bool DrawsCustomBackground => false;
         protected virtual bool UsesInteractionOverlay => false;
-        protected virtual bool ChangesWidthWhenSelected => true;
         protected virtual float RightInset => 0;
         protected virtual int RowHeight => Config.Height;
         protected bool IsHovered => Button.IsHovered;
@@ -34,7 +30,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Color NormalColor { get; set; }
         private Color HoverColor { get; set; }
         private Color SelectedColor { get; set; }
-        private int TargetWidth { get; set; }
         private float BoundContentWidth { get; set; }
         private bool ContentBound { get; set; }
 
@@ -76,7 +71,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             ContentBound = true;
             BoundContentWidth = contentWidth;
-            ClearAnimations();
             Button.ResetInteractionState();
 
             NormalColor = SkinV2Color.Parse(Config.BackgroundColor);
@@ -87,10 +81,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             UpdateRowContent(sameItem);
 
-            TargetWidth = GetRowWidth();
-            Size = new ScalableVector2(TargetWidth, RowHeight);
+            var rowWidth = GetRowWidth();
+            Size = new ScalableVector2(rowWidth, RowHeight);
 
-            UpdateRowLayout(TargetWidth);
+            // Update the layout once more so that the content using measured dimensions is positioned properly
+            UpdateRowLayout(rowWidth);
         }
 
         protected abstract void UpdateRowContent(bool sameItem);
@@ -103,11 +98,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal abstract void RefreshDynamicContent();
 
-        private int GetRowWidth()
-        {
-            var width = ChangesWidthWhenSelected && List.IsSelected(Item) ? Config.SelectedWidth : Config.Width;
-            return Math.Min(width, (int) V2Scrollbar.GetContentWidth(List));
-        }
+        private int GetRowWidth() => Math.Min(Config.Width, (int) V2Scrollbar.GetContentWidth(List));
 
         private void OnSizeChanged(object sender, ScalableVector2 size)
         {
@@ -126,18 +117,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (!Visible)
                 return;
 
-            var targetWidth = GetRowWidth();
-            if (TargetWidth != targetWidth)
-            {
-                TargetWidth = targetWidth;
-                ClearAnimations();
-                UpdateRowLayout(Math.Min(Width, TargetWidth));
-
-                if (Width != TargetWidth)
-                    ChangeWidthTo(TargetWidth, Easing.OutCubic, SelectionAnimationMilliseconds);
-            }
-
-            Button.IsInteractionEnabled = List.CanInteract && List.IsInteractive(Item);
+            Button.IsInteractionEnabled = List.CanInteractWithPointer && List.IsInteractive(Item);
             Background.Tint = DrawsCustomBackground
                 ? Color.Transparent
                 : UsesInteractionOverlay ? NormalColor
@@ -197,7 +177,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         private sealed class RowButton(MapsetList list, SelectionListRow row) : ImageButton(WobbleAssets.WhiteBox)
         {
-            protected override bool IsMouseInClickArea() => list.CanInteract && list.IsInteractive(row.Item) && list.IsHovered() && base.IsMouseInClickArea();
+            protected override bool IsMouseInClickArea() => list.CanInteractWithPointer && list.IsInteractive(row.Item) && list.IsHovered() && base.IsMouseInClickArea();
 
             public override void DrawToSpriteBatch()
             {

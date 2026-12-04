@@ -33,6 +33,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Texture2D MapsetBackground { get; }
         private Texture2D DifficultyBackground { get; }
         private Func<bool> CanHandleInput { get; }
+        private Func<bool> CanHandlePointerInput { get; }
         private Action<Mapset> SelectMapset { get; }
         private Action<Map> SelectMap { get; }
         private List<Mapset> Mapsets { get; set; } = new();
@@ -82,13 +83,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Config.SingleDifficultyContentHeight - Config.SingleDifficultyBottomInset);
         internal bool IsInitialized { get; private set; }
         internal bool CanInteract => IsInitialized && CanHandleInput() && AvailableItems.Count > 0;
+        internal bool CanInteractWithPointer => CanInteract && CanHandlePointerInput();
         internal float DifficultyLongNoteStatWidth { get; private set; }
         internal float DifficultyDurationStatWidth { get; private set; }
         internal float DifficultyBpmStatWidth { get; private set; }
         internal bool ShowDifficultyTimingStats { get; private set; }
 
         internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
-            Func<bool> canHandleInput, Action<Mapset> selectMapset, Action<Map> selectMap)
+            Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
@@ -103,6 +105,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             DifficultyBackground = difficultyConfig.CornerRadius == mapsetConfig.CornerRadius ? MapsetBackground : CreateRowBackground(difficultyConfig);
 
             CanHandleInput = canHandleInput;
+            CanHandlePointerInput = canHandlePointerInput;
             SelectMapset = selectMapset;
             SelectMap = selectMap;
 
@@ -122,7 +125,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return;
 
             UpdateExpansions(gameTime);
-            InputEnabled = CanInteract && IsHovered();
+            InputEnabled = CanInteract;
             base.Update(gameTime);
         }
 
@@ -204,8 +207,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 HandlePoolShifting();
             }
         }
-
-        internal SkinV2SelectionRowConfig GetRowConfig(SelectionListEntry entry) => entry.IsDifficulty ? DifficultyConfig : MapsetConfig;
 
         internal Texture2D GetRowBackground(SelectionListEntry entry) => entry.IsDifficulty ? DifficultyBackground : MapsetBackground;
 
@@ -476,17 +477,35 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal bool TryMoveDifficultySelection(int direction)
         {
-            if (UsesSingleDifficultyRows || !CanInteract || ExpandedMapset == null || ExpandedMapset != SelectedMapset)
+            if (UsesSingleDifficultyRows || !IsInitialized || AvailableItems.Count == 0 ||
+                SelectedMapset == null || ExpandedMapset != SelectedMapset)
                 return false;
 
-            if (Expansions[ExpandedMapset].Animation != null)
+            if (Expansions.TryGetValue(ExpandedMapset, out var expansion) &&
+                expansion.Animation != null)
                 return true;
 
-            var index = ExpandedMapset.Maps.IndexOf(SelectedMap);
+            var index = SelectedMapset.Maps.IndexOf(SelectedMap);
             var next = index + direction;
-            if (index >= 0 && next >= 0 && next < ExpandedMapset.Maps.Count)
-                SelectMap(ExpandedMapset.Maps[next]);
+            if (index >= 0 && next >= 0 && next < SelectedMapset.Maps.Count)
+                SelectMap(SelectedMapset.Maps[next]);
 
+            return true;
+        }
+
+        /// <summary>
+        ///     Opens the selected mapset before keyboard confirmation can start its selected difficulty
+        /// </summary>
+        internal bool TryExpandSelectedMapset()
+        {
+            // SelectionScreen has already validated keyboard input. Do not use CanInteract here,
+            // because it also includes pointer/scroll hover areas such as the leaderboard  panel
+            if (UsesSingleDifficultyRows || !IsInitialized || AvailableItems.Count == 0 || SelectedMapset == null || ExpandedMapset == SelectedMapset)
+                return false;
+
+            SetScrollImmediately(ContentContainer.Y);
+            SetExpandedMapset(SelectedMapset);
+            ScrollTo(GetMapsetScrollPosition(SelectedMapset), Config.ScrollMilliseconds);
             return true;
         }
 

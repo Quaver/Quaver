@@ -33,6 +33,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     /// </summary>
     internal sealed class LeaderboardRow : PoolableSprite<Score>
     {
+        private const float DetailLineGap = 4;
+
         private LeaderboardList List { get; }
         private LeaderboardRowsView View => List.RowsView;
         private SkinV2SelectionLeaderboardConfig Config { get; }
@@ -45,6 +47,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private SharedTextAtlasSprite Username { get; }
         private Sprite Clock { get; }
         private SharedTextAtlasSprite Time { get; }
+        private TooltipOptions TimeTooltip { get; } = new();
+        private IDisposable TimeTooltipRegistration { get; }
         private SharedTextAtlasSprite PerformanceRating { get; }
         private SharedTextAtlasSprite ComboAccuracy { get; }
         private Sprite BeatabilityBar { get; }
@@ -115,6 +119,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             };
 
             Time = CreateText(LeaderboardTextField.Time, SkinV2Color.Parse(Config.MetadataColor));
+            TimeTooltipRegistration = Time.AddTooltip(TimeTooltip);
+
             PerformanceRating = CreateText(LeaderboardTextField.Rating, SkinV2Color.Parse(Config.RatingColor));
             ComboAccuracy = CreateText(LeaderboardTextField.ComboAccuracy, SkinV2Color.Parse(Config.TextColor));
 
@@ -150,6 +156,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             Item = item;
             Index = index;
+
+            TimeTooltip.Text = LeaderboardRowsView.FormatExactTime(item.DateTime);
+            var timeColor = SkinV2Color.Parse(LeaderboardRowsView.IsRecentScore(item.DateTime) ? Config.RecentScoreColor : Config.MetadataColor);
+            Time.Tint = timeColor;
+            Clock.Tint = timeColor;
 
             UpdateTextKeys();
             Grade.Image = GetGradeTexture(item);
@@ -243,7 +254,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (List.ShowRank)
             {
                 PositionText(Rank, x, rowY, Height);
-                x += Rank.LayoutWidth + Config.Gap;
+                x += Config.RankWidth + Config.Gap;
             }
 
             Grade.Position = new ScalableVector2(x, rowY + (Height - Grade.Height) / 2f);
@@ -252,9 +263,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Avatar.Position = new ScalableVector2(x, rowY + (Height - Avatar.Height) / 2f);
             x += Avatar.Width + Config.Gap;
 
-            var detailsHeight = Config.FlagSize + Config.ModifierIconHeight;
+            var detailsHeight = Config.FlagSize + DetailLineGap + Config.ModifierIconHeight;
             var identityY = rowY + (Height - detailsHeight) / 2f;
-            var metadataY = identityY + Config.FlagSize;
+            var metadataY = identityY + Config.FlagSize + DetailLineGap;
 
             Flag.Position = new ScalableVector2(x, identityY);
             var identityX = x + Flag.Width + 5;
@@ -431,6 +442,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             ModManager.ModsChanged -= OnModsChanged;
 
             BeatabilityTooltipRegistration?.Dispose();
+            TimeTooltipRegistration?.Dispose();
+
             List.AvatarCache.Unbind(Avatar);
 
             foreach (var icon in ModifierIcons)

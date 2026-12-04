@@ -640,11 +640,12 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             }
 
             Close(0);
-            var previousValue = Value.Value;
+            if (EqualityComparer<T>.Default.Equals(Value.Value, option.Value))
+                return;
+
             Value.Value = option.Value;
             OptionSelected?.Invoke(this, new DropdownOptionEventArgs<T>(option));
-            if (!EqualityComparer<T>.Default.Equals(previousValue, Value.Value))
-                NotifyValueEdited();
+            NotifyValueEdited();
         }
 
         private void RefreshTrigger()

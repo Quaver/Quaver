@@ -26,7 +26,6 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Required] public SkinV2SelectionMapsetRowConfig Mapset { get; set; } = new()
         {
             Width = 955,
-            SelectedWidth = 955,
             Height = 98,
             TitleFont = SkinV2FontWeightsConfig.Bold,
             TitleFontSize = 22,
@@ -36,7 +35,6 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Required] public SkinV2SelectionRowConfig Difficulty { get; set; } = new()
         {
             Width = 935,
-            SelectedWidth = 935,
             Height = 60,
             TitleFontSize = 20,
             BackgroundColor = "#181D25FF",
@@ -122,6 +120,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public float GradeSize { get; set; } = 40;
         [Range(1, 256)] public float AvatarSize { get; set; } = 50;
         [Range(1, 256)] public float FlagSize { get; set; } = 24;
+        [Range(1, 256)] public float RankWidth { get; set; } = 40;
         [Range(1, 256)] public float ModifierIconWidth { get; set; } = 45;
         [Range(1, 256)] public float ModifierIconHeight { get; set; } = 18;
         [Range(1, 256)] public float BeatabilityBarWidth { get; set; } = 5;
@@ -139,6 +138,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string SelectedColor { get; set; } = "#6B83B2FF";
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string MetadataColor { get; set; } = "#A3B2CDFF";
+        [ConfigEditable, SkinColor] public string RecentScoreColor { get; set; } = "#6EF7F7FF";
         [ConfigEditable, SkinColor] public string RatingColor { get; set; } = "#F2C94CFF";
         [ConfigEditable, SkinColor] public string BeatableColor { get; set; } = "#5DC7F9FF";
         [ConfigEditable, SkinColor] public string UnbeatableColor { get; set; } = "#FF3A6FFF";
@@ -190,7 +190,6 @@ namespace Quaver.Shared.Screens.V2.Selection
     public class SkinV2SelectionRowConfig
     {
         [Range(1, 4096)] public int Width { get; set; } = 900;
-        [Range(1, 4096)] public int SelectedWidth { get; set; } = 950;
         [Range(40, 512)] public int Height { get; set; } = 80;
         [Range(0, 128)] public float CornerRadius { get; set; } = 6;
         [Range(0, 128)] public float Padding { get; set; } = SkinV2Spacing.SpacingBase;
@@ -219,12 +218,10 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public float DifficultyStatIconSize { get; set; } = 24;
         [Range(1, 256)] public int DifficultyStatFontSize { get; set; } = 18;
         [Range(1, 256)] public float BannerStatPillHeight { get; set; } = 30;
-        [Range(0, 256)] public float BannerStatPillGap { get; set; } = 8;
         [Range(0, 256)] public float BannerStatPillPadding { get; set; } = 16;
         [Range(0, 256)] public float BannerStatInset { get; set; } = 8;
         [Range(1, 256)] public float BannerStatIconSize { get; set; } = 18;
         [Range(1, 256)] public int BannerStatFontSize { get; set; } = 14;
-        [Range(0, 10000)] public int BannerStatFadeMilliseconds { get; set; } = 180;
         [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#162333FF";
         [ConfigEditable, SkinColor] public string HoveredBackgroundColor { get; set; } = "#263C55FF";
         [ConfigEditable, SkinColor] public string SelectedBackgroundColor { get; set; } = "#44618CFF";
@@ -287,13 +284,8 @@ namespace Quaver.Shared.Screens.V2.Selection
 
     public sealed class SkinV2SelectionDetailsConfig
     {
-        [Range(0, 128)] public float Padding { get; set; } = SkinV2Spacing.SpacingXl;
-        [Range(0, 128)] public float Gap { get; set; } = SkinV2Spacing.SpacingBase;
         [SkinFont] public string Font { get; set; } = SkinV2FontWeightsConfig.SemiBold;
-        [Range(1, 256)] public int TitleFontSize { get; set; } = SkinV2FontSizesConfig.TextXl;
         [Range(1, 256)] public int FontSize { get; set; } = SkinV2FontSizesConfig.TextBase;
-        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#111B28FF";
-        [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string SecondaryTextColor { get; set; } = "#B8C4D1FF";
     }
 }

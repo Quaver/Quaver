@@ -345,6 +345,21 @@ namespace Quaver.Shared.Config
         internal static Bindable<GameMode> SelectFilterGameModeBy { get; private set; }
 
         /// <summary>
+        ///     The minimum difficulty displayed in song select
+        /// </summary>
+        internal static BindableFloat SelectMinimumDifficulty { get; private set; }
+
+        /// <summary>
+        ///     The maximum difficulty displayed in song select
+        /// </summary>
+        internal static BindableFloat SelectMaximumDifficulty { get; private set; }
+
+        /// <summary>
+        ///     The map origin displayed in song select
+        /// </summary>
+        internal static Bindable<SelectionMapOriginFilter> SelectMapOrigin { get; private set; }
+
+        /// <summary>
         ///     The currently selected game mode.
         /// </summary>
         internal static Bindable<GameMode> SelectedGameMode { get; private set; }
@@ -1256,6 +1271,9 @@ namespace Quaver.Shared.Config
             EnableBattleRoyaleBackgroundFlashing = ReadValue(@"EnableBattleRoyaleBackgroundFlashing", true, data);
             EnableBattleRoyaleAlerts = ReadValue(@"EnableBattleRoyaleAlerts", true, data);
             SelectFilterGameModeBy = ReadValue(@"SelectFilterGameModeBy", (GameMode)0, data);
+            SelectMinimumDifficulty = ReadFloat(@"SelectMinimumDifficulty", 0, 0, 99.99f, data);
+            SelectMaximumDifficulty = ReadFloat(@"SelectMaximumDifficulty", 99.99f, 0, 99.99f, data);
+            SelectMapOrigin = ReadValue(@"SelectMapOrigin", SelectionMapOriginFilter.All, data);
             DisplayUnbeatableScoresDuringGameplay = ReadValue(@"DisplayUnbeatableScoresDuringGameplay", true, data);
             ShowSpectators = ReadValue(@"ShowSpectators", true, data);
             JudgementWindows = ReadValue("JudgementWindows", "", data);
@@ -1403,6 +1421,17 @@ namespace Quaver.Shared.Config
         {
             var binded = new BindableInt(name, defaultVal, min, max);
             binded.Value = int.TryParse(ini[name], out var value) ? value : defaultVal;
+            binded.ValueChanged += AutoSaveConfiguration;
+            return binded;
+        }
+
+        /// <summary>
+        ///     Reads a float
+        /// </summary>
+        private static BindableFloat ReadFloat(string name, float defaultVal, float min, float max, KeyDataCollection ini)
+        {
+            var binded = new BindableFloat(name, defaultVal, min, max);
+            binded.Value = float.TryParse(ini[name], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ? value : defaultVal;
             binded.ValueChanged += AutoSaveConfiguration;
             return binded;
         }

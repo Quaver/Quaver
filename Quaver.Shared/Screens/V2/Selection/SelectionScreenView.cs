@@ -131,8 +131,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 JustifyContent = FlexJustifyContent.SpaceBetween
             };
             DropdownOverlay = new Container { Parent = ContentRoot };
-            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, Config.LeftPanel,
-                Config.Leaderboard, Config.Modifiers, DropdownOverlay)
+            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.Modifiers, DropdownOverlay)
             {
                 Parent = Columns
             };
@@ -144,6 +143,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             ListRegion = new Container { Parent = RightPanel };
             
             List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty,
+                () => SelectionScreen.CanHandleInput && !LeftPanel.IsLeaderboardScrollHovered,
                 () => SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered()),
                 SelectionScreen.SelectMapset, SelectionScreen.SelectMap)
             {
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             };
 
             FilterPanel = new SelectionFilterPanel(Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, 
-                SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap)
+                SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap, () => SelectionScreen.CanHandleInput)
             {
                 Parent = RightPanel
             };
@@ -192,6 +192,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         }
 
         internal bool TryMoveDifficultySelection(int direction) => List.TryMoveDifficultySelection(direction);
+
+        internal bool TryExpandSelectedMapset() => List.TryExpandSelectedMapset();
 
         private void UpdateResponsiveLayout()
         {

@@ -56,7 +56,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private bool ShowsPartialBanner => ShowsBanner && List.UsesPartialBannerRows;
         protected override bool DrawsCustomBackground => Surface.Visible;
         protected override bool UsesInteractionOverlay => true;
-        protected override bool ChangesWidthWhenSelected => false;
         protected override int RowHeight => List.MapsetRowHeight;
 
         internal MapsetRow(MapsetList list, SelectionListEntry item, int index) : base(list, item, index, list.MapsetConfig)

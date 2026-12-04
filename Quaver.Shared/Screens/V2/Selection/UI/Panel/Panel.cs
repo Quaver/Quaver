@@ -4,14 +4,17 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using Quaver.API.Enums;
 using Quaver.API.Helpers;
+using Quaver.API.Maps.Processors.Scoring;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
+using Quaver.Shared.Database.Judgements;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Modifiers.Mods;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
+using Quaver.Shared.Screens.Selection.UI.Preview;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers;
 using Quaver.Shared.Screens.V2.UI;
@@ -31,6 +34,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
     internal sealed class Panel : Container
     {
         private const float MapViewButtonSize = 40;
+        private const float MapPreviewPlayfieldOffsetY = -20;
+        private const float MapPreviewSeekBarOffsetX = -25;
 
         private Bindable<SelectContainerPanel> ActivePanel { get; }
         private SkinV2SelectionLeftPanelConfig Config { get; }
@@ -39,12 +44,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private Container HeaderGap { get; }
         private FlexContainer HeaderLayout { get; }
         private Container Content { get; }
+        private NineSliceSprite ContentBackground { get; }
         private Container FooterGap { get; }
         private Container Footer { get; }
         private Container LeaderboardFooterContent { get; }
         private Container ModifiersFooterContent { get; }
         private RoundedButton LeaderboardButton { get; }
         private RoundedButton ModifiersButton { get; }
+        private RoundedButton ResetModifiersButton { get; }
         private V2Dropdown<LeaderboardType> LeaderboardTypeDropdown { get; }
         private RoundedButton TheaterButton { get; }
         private RoundedButton MapViewButton { get; }
@@ -53,19 +60,24 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private bool TheaterEnabled { get; set; }
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
-        private Container MapPreviewContent { get; }
+        private Bindable<bool> IsPlayTestingInPreview { get; }
+        private HorizontalClippingContainer MapPreviewClip { get; set; }
+        private SelectMapPreviewContainer MapPreviewContent { get; set; }
         private SkinV2SelectionLeaderboardConfig LeaderboardConfig { get; }
         private SkinV2SelectionModifiersConfig ModifiersConfig { get; }
         private Container OverlayHost { get; }
         private LeaderboardPanel LeaderboardPanel { get; set; }
         private ModifiersPanel ModifiersPanel { get; set; }
 
-        internal Panel(Bindable<SelectContainerPanel> activePanel,
+        internal bool IsLeaderboardScrollHovered => LeaderboardPanel?.IsScrollAreaHovered == true;
+
+        internal Panel(Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
             SkinV2SelectionLeftPanelConfig config,
             SkinV2SelectionLeaderboardConfig leaderboardConfig,
             SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost)
         {
             ActivePanel = activePanel;
+            IsPlayTestingInPreview = isPlayTestingInPreview;
             Config = config;
             LeaderboardConfig = leaderboardConfig;
             ModifiersConfig = modifiersConfig;
@@ -77,7 +89,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Direction = FlexDirection.Column,
                 AlignItems = FlexAlignItems.Stretch
             };
-            Header = CreatePanel(Layout, Config.HeaderColor);
+            Header = CreatePanel(Layout, Config.HeaderColor, out _);
             Layout.SetItemOptions(Header, new FlexItemOptions { Basis = Config.HeaderHeight, Shrink = 0 });
 
             HeaderLayout = new FlexContainer
@@ -92,7 +104,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             LeaderboardButton = CreateTabButton("Leaderboard", SelectContainerPanel.Leaderboard);
             ModifiersButton = CreateTabButton(SelectionLocalization.Get("Modifiers"), SelectContainerPanel.Modifiers);
-            ModifiersButtonBaseWidth = ModifiersButton.Width;
+            ResetModifiersButton = new RoundedButton((sender, args) => ModManager.RemoveAllMods())
+            {
+                Parent = ModifiersButton,
+                Alignment = Alignment.MidRight,
+                Size = new ScalableVector2(Config.ButtonHeight, Config.ButtonHeight),
+                CornerRadius = Config.CornerRadius,
+                Tint = Color.Transparent,
+                PerformHoverFade = false,
+                Depth = -100
+            };
+            ResetModifiersButton.SetIcon(GlobalIcons.Get(GlobalIcon.Reset), new Vector2(Config.ButtonHeight - Config.ButtonHorizontalPadding));
+            ResetModifiersButton.Icon.Tint = SkinV2Color.Parse(Config.TextColor);
+
+            ModifiersButtonBaseWidth = ModifiersButton.Width + ResetModifiersButton.Width;
+            ModifiersButton.Width = ModifiersButtonBaseWidth;
             ModifiersButton.WidthMode = ButtonSizeMode.Fixed;
 
             LeaderboardTypeDropdown = new V2Dropdown<LeaderboardType>(LeaderboardConfig.TypeDropdownWidth, ConfigManager.LeaderboardSection,
@@ -128,18 +154,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             HeaderGap = new Container { Parent = Layout };
             Layout.SetItemOptions(HeaderGap, new FlexItemOptions { Basis = Config.Gap, Shrink = 0 });
 
-            Content = CreatePanel(Layout, Config.ContentColor);
+            Content = CreatePanel(Layout, Config.ContentColor, out var contentBackground);
+            ContentBackground = contentBackground;
             Layout.SetItemOptions(Content, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
             Content.SizeChanged += OnContentSizeChanged;
 
             LeaderboardContent = new Container { Parent = Content };
             ModifiersContent = new Container { Parent = Content };
-            MapPreviewContent = new Container { Parent = Content };
 
             FooterGap = new Container { Parent = Layout };
             Layout.SetItemOptions(FooterGap, new FlexItemOptions { Basis = 0, Shrink = 0 });
 
-            Footer = CreatePanel(Layout, Config.FooterColor);
+            Footer = CreatePanel(Layout, Config.FooterColor, out _);
             Layout.SetItemOptions(Footer, new FlexItemOptions { Basis = 0, Shrink = 0 });
             Footer.SizeChanged += OnFooterSizeChanged;
             LeaderboardFooterContent = new Container { Parent = Footer };
@@ -148,6 +174,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             SizeChanged += OnSizeChanged;
             ActivePanel.ValueChanged += OnActivePanelChanged;
             ModManager.ModsChanged += OnModsChanged;
+            JudgementWindowsDatabaseCache.Selected.ValueChanged += OnJudgementWindowChanged;
 
             RefreshSelectedPanel();
         }
@@ -185,6 +212,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var iconHeight = GlobalGameplayAssets.ModDisplaySize.Y;
             Sprite rateIcon = null;
 
+            ModifierIcons.Add(new Sprite
+            {
+                Parent = ModifiersButton,
+                Alignment = Alignment.MidLeft,
+                Size = new ScalableVector2(GlobalGameplayAssets.JudgementDisplaySize.X, GlobalGameplayAssets.JudgementDisplaySize.Y),
+                Region = ModifiersPanel.GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value),
+                UsePreviousSpriteBatchOptions = true,
+                Alpha = 1
+            });
+
             for (var i = 0; i < modifiers.Count; i++)
             {
                 var modifier = modifiers[i];
@@ -220,29 +257,25 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             var count = ModifierIcons.Count;
             var iconWidth = GlobalGameplayAssets.ModDisplaySize.X;
-            var showIcons = count > 0 && ActivePanel.Value != SelectContainerPanel.Modifiers;
             var leadingControlWidth = ActivePanel.Value == SelectContainerPanel.Leaderboard
                 ? LeaderboardTypeDropdown.Width
                 : LeaderboardButton.Width;
 
-            ModifiersButton.Label.Visible = !showIcons;
-            foreach (var icon in ModifierIcons)
-                icon.Visible = showIcons;
+            ModifiersButton.Label.Visible = true;
 
             var defaultIconStep = iconWidth - 6;
-            var desiredIconsWidth = count == 0 ? 0 : iconWidth + defaultIconStep * (count - 1);
-            var desiredButtonWidth = showIcons
-                ? desiredIconsWidth + Config.ButtonHorizontalPadding * 2
-                : ModifiersButtonBaseWidth;
+            var iconStart = Config.ButtonHorizontalPadding + ModifiersButton.Label.Width + Config.ButtonGap;
+            var desiredIconsWidth = ModifierIcons[count - 1].Width + defaultIconStep * (count - 1);
+            var desiredButtonWidth = iconStart + desiredIconsWidth + Config.ButtonHorizontalPadding + ResetModifiersButton.Width;
 
             var maximumButtonWidth = HeaderLayout.Width > 0 ? Math.Max(ModifiersButtonBaseWidth, HeaderLayout.Width - leadingControlWidth - Config.ButtonGap) : desiredButtonWidth;
             var buttonWidth = Math.Min(desiredButtonWidth, maximumButtonWidth);
 
-            var availableIconWidth = Math.Max(0, buttonWidth - Config.ButtonHorizontalPadding * 2);
-            var iconStep = count <= 1 ? 0 : Math.Min(defaultIconStep, Math.Max(0, (availableIconWidth - iconWidth) / (count - 1)));
+            var availableIconWidth = Math.Max(0, buttonWidth - iconStart - Config.ButtonHorizontalPadding - ResetModifiersButton.Width);
+            var iconStep = count <= 1 ? 0 : Math.Min(defaultIconStep, Math.Max(0, (availableIconWidth - ModifierIcons[count - 1].Width) / (count - 1)));
 
             for (var i = 0; i < count; i++)
-                ModifierIcons[i].X = Config.ButtonHorizontalPadding + iconStep * i;
+                ModifierIcons[i].X = iconStart + iconStep * i;
 
             ModifiersButton.Width = buttonWidth;
             HeaderLayout.SetItemOptions(ModifiersButton, new FlexItemOptions { Basis = ModifiersButton.Width, Shrink = 0 });
@@ -284,12 +317,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             return modifier is ModSpeed ? GlobalGameplayAssets.GetRate(ModHelper.GetRateFromMods(ModManager.Mods)) : GlobalGameplayAssets.GetMod(identifier);
         }
 
-        private Container CreatePanel(FlexContainer parent, string color)
+        private Container CreatePanel(FlexContainer parent, string color, out NineSliceSprite background)
         {
             var panel = new Container { Parent = parent };
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
-            var background = new NineSliceSprite
+            var panelBackground = new NineSliceSprite
             {
                 Parent = panel,
                 Image = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius),
@@ -297,7 +330,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Tint = SkinV2Color.Parse(color),
                 UsePreviousSpriteBatchOptions = true
             };
-            panel.SizeChanged += (sender, size) => background.Size = size;
+            panel.SizeChanged += (sender, size) => panelBackground.Size = size;
+            background = panelBackground;
 
             return panel;
         }
@@ -330,7 +364,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             LeaderboardContent.Size = size;
             ModifiersContent.Size = size;
-            MapPreviewContent.Size = size;
+            if (MapPreviewClip != null)
+                MapPreviewClip.Size = size;
+            if (MapPreviewContent != null)
+                MapPreviewContent.Size = size;
             if (LeaderboardPanel != null)
                 LeaderboardPanel.Size = size;
             if (ModifiersPanel != null)
@@ -347,6 +384,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             BindableValueChangedEventArgs<SelectContainerPanel> args) => RefreshSelectedPanel();
 
         private void OnModsChanged(object sender, ModsChangedEventArgs args) => RefreshModifierIcons();
+
+        private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) => RefreshModifierIcons();
 
         private void OnTheaterButtonClicked(object sender, EventArgs args)
         {
@@ -376,6 +415,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 EnsureLeaderboardPanel();
             else if (modifiersSelected)
                 EnsureModifiersPanel();
+            else if (mapPreviewSelected)
+                EnsureMapPreviewPanel();
 
             RefreshHeaderButtonTints();
 
@@ -400,8 +441,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             ModifiersContent.Visible = modifiersSelected;
             ModifiersContent.UpdateWhenInvisible = modifiersSelected;
 
-            MapPreviewContent.Visible = mapPreviewSelected;
-            MapPreviewContent.UpdateWhenInvisible = mapPreviewSelected;
+            ContentBackground.Visible = !mapPreviewSelected;
+            ContentBackground.UpdateWhenInvisible = !mapPreviewSelected;
+            if (MapPreviewClip != null)
+            {
+                MapPreviewClip.Visible = mapPreviewSelected;
+                MapPreviewClip.UpdateWhenInvisible = mapPreviewSelected;
+            }
+            if (MapPreviewContent != null)
+            {
+                MapPreviewContent.Visible = mapPreviewSelected;
+                MapPreviewContent.UpdateWhenInvisible = mapPreviewSelected;
+            }
 
             var leaderboardFooterVisible = leaderboardSelected && LeaderboardPanel?.HasPersonalBest == true;
             var footerHeight = leaderboardFooterVisible
@@ -488,10 +539,33 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             };
         }
 
+        /// <summary>
+        ///     Reuses the V1 autoplay preview
+        /// </summary>
+        private void EnsureMapPreviewPanel()
+        {
+            if (MapPreviewContent != null)
+                return;
+
+            MapPreviewClip = new HorizontalClippingContainer
+            {
+                Parent = Content,
+                Size = Content.Size
+            };
+
+            MapPreviewContent = new SelectMapPreviewContainer(IsPlayTestingInPreview, ActivePanel, (int) Math.Max(1, Content.Height), 
+                playfieldOffsetY: MapPreviewPlayfieldOffsetY, seekBarOffsetX: MapPreviewSeekBarOffsetX)
+            {
+                Parent = MapPreviewClip,
+                Size = Content.Size
+            };
+        }
+
         public override void Destroy()
         {
             ActivePanel.ValueChanged -= OnActivePanelChanged;
             ModManager.ModsChanged -= OnModsChanged;
+            JudgementWindowsDatabaseCache.Selected.ValueChanged -= OnJudgementWindowChanged;
 
             if (LeaderboardPanel != null)
                 LeaderboardPanel.PersonalBestAvailabilityChanged -= OnPersonalBestAvailabilityChanged;

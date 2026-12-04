@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             AheadStatsLayout = CreateHeaderLayout(AheadStatsSurface);
             AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, Config.TextColor);
 
-            PersonalBestRow = new LeaderboardList(Config, false, false, 1, false)
+            PersonalBestRow = new LeaderboardList(Config, usesScrollbar: false, showRank: false, supportsEmptyMessage: false)
             {
                 Parent = this
             };
