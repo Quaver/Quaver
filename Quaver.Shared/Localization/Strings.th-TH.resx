@@ -1234,6 +1234,9 @@
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>เล่นต่อเมื่อล้มเหลว</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>เปอร์เซนต์การปรับ Scroll Velocity ตามความเร็ว</value>
   </data>
