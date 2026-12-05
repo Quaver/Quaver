@@ -1234,6 +1234,9 @@ Wenn die Map nicht fertig gespielt wurde, dann wird zusätzlich die Genauigkeit 
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>Nach Fehlschlagen weiterspielen</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>Scroll Velocity nach Geschwindigkeit normalisieren</value>
   </data>
