@@ -1234,6 +1234,9 @@
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>失败时继续游玩</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>音频变速时改变下落速度（百分比）</value>
   </data>
