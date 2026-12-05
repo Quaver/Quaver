@@ -1238,6 +1238,9 @@ als Uitstekend werden geraakt.</value>
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>Blijf Spelen Wanneer Gefaald</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>Normaliseer Scrolsnelheid In Verhouding Met Snelheidspercentage</value>
   </data>
