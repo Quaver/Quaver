@@ -1234,6 +1234,9 @@ Si la map n'a pas été terminée, le graphique affiche également la performanc
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>Continuer à Jouer malgré l'Echec</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>Normaliser la Vélocité de Défilement par le Pourcentage de Vitesse</value>
   </data>
