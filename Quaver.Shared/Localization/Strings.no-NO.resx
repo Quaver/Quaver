@@ -1234,6 +1234,9 @@ Hvis mappen ble ikke fullført, vil det i tillegg vise ytelsen dersom alle påf�
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>Fortsett å spille ved mislykket</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>Normaliser rullehastighet ved prosentvis rangering</value>
   </data>
