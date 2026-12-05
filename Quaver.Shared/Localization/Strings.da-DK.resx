@@ -1234,6 +1234,9 @@ Hvis mappet ikke blev fuldført, vil det også vise præstationen hvis alle efte
   <data name="Screen_Options_KeepPlayingUponFailing" xml:space="preserve">
     <value>Fortsæt med at spille når du fejler</value>
   </data>
+  <data name="Screen_Options_EnableExperimentalHealthUnranked" xml:space="preserve">
+    <value>Enable Experimental Health (Unranked)</value>
+  </data>
   <data name="Screen_Options_NormaliseScrollVelocityByRatePercentage" xml:space="preserve">
     <value>Normaliseringsgrad af scroll velocity efter hastighed</value>
   </data>
