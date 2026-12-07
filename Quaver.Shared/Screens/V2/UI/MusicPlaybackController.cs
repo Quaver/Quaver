@@ -9,7 +9,6 @@ using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Online;
-using Quaver.Shared.Screens;
 using Quaver.Shared.Screens.Music.Components;
 using Wobble;
 using Wobble.Bindables;
@@ -131,17 +130,19 @@ namespace Quaver.Shared.Screens.V2.UI
             MapManager.Selected.Value = mapset.Maps[Random.Next(0, mapset.Maps.Count)];
         }
 
-        public void Seek(double normalizedPosition)
+        public bool Seek(double normalizedPosition)
         {
             var track = AudioEngine.Track;
             if (track == null || track.IsDisposed || !CanControlListeningParty())
-                return;
+                return false;
 
             lock (track)
             {
                 track.Seek(Math.Max(0, Math.Min(1, normalizedPosition)) * track.Length);
                 OnlineManager.UpdateListeningPartyState(ListeningPartyAction.Seek);
             }
+
+            return true;
         }
 
         public void Destroy()

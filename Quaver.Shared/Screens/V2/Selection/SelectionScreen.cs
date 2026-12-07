@@ -45,13 +45,15 @@ namespace Quaver.Shared.Screens.V2.Selection
     {
         private const double DifficultyFilterDebounceMilliseconds = 200;
 
+        internal const float MinimumDifficultyGap = 0.1f;
+
         public override QuaverScreenType Type { get; } = QuaverScreenType.Select;
 
         internal List<Mapset> AvailableMapsets { get; private set; }
         internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultySorted();
         internal Bindable<string> SearchQuery { get; } = new(string.Empty);
-        internal BindableFloat MinimumDifficulty { get; } = new(ConfigManager.SelectMinimumDifficulty.Value, 0, 99.99f);
-        internal BindableFloat MaximumDifficulty { get; } = new(ConfigManager.SelectMaximumDifficulty.Value, 0, 99.99f);
+        internal BindableFloat MinimumDifficulty { get; } = new(0, 0, 99.99f);
+        internal BindableFloat MaximumDifficulty { get; } = new(99.99f, 0, 99.99f);
         internal Bindable<SelectionMapOriginFilter> MapOrigin => ConfigManager.SelectMapOrigin;
         internal Bindable<bool> IsPlayTestingInPreview { get; } = new(false);
         private Bindable<GameMode> UnfilteredGameMode { get; } = new((GameMode) 0);
@@ -73,6 +75,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         private float AppliedMinimumDifficulty { get; set; }
         private float AppliedMaximumDifficulty { get; set; }
         private bool LibraryRefreshScheduled { get; set; }
+        private bool DifficultyRefreshScheduled { get; set; }
+        internal bool IsRefreshingDifficultyFilter { get; private set; }
         private bool Destroyed { get; set; }
 
         protected override ISkinV2EditorHost SkinEditorHost => (SelectionScreenView)View;
@@ -288,10 +292,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (((SelectionScreenView) View).TryMoveDifficultySelection(direction))
                 return;
 
-            if (UsesSingleDifficultyRows)
-                MoveSingleDifficultySelection(direction);
-            else
-                MoveSelection(direction);
+            MoveSelection(direction);
         }
 
         private void ToggleLeftPanel(SelectContainerPanel panel) =>
@@ -436,19 +437,17 @@ namespace Quaver.Shared.Screens.V2.Selection
             DifficultyFilterRefreshTimeRemaining = -1;
             AppliedMinimumDifficulty = MinimumDifficulty.Value;
             AppliedMaximumDifficulty = MaximumDifficulty.Value;
-            PersistDifficultyRange();
-            ScheduleLibraryRefresh();
+            
+            ScheduleLibraryRefresh(true);
         }
 
-        private void PersistDifficultyRange()
+        private void ScheduleLibraryRefresh(bool difficultyChanged = false)
         {
-            ConfigManager.SelectMinimumDifficulty.Value = MinimumDifficulty.Value;
-            ConfigManager.SelectMaximumDifficulty.Value = MaximumDifficulty.Value;
-        }
+            if (Destroyed || Exiting)
+                return;
 
-        private void ScheduleLibraryRefresh()
-        {
-            if (LibraryRefreshScheduled || Destroyed || Exiting)
+            DifficultyRefreshScheduled |= difficultyChanged;
+            if (LibraryRefreshScheduled)
                 return;
 
             LibraryRefreshScheduled = true;
@@ -458,8 +457,17 @@ namespace Quaver.Shared.Screens.V2.Selection
                     return;
 
                 LibraryRefreshScheduled = false;
-                RefreshLibrary();
-                LibraryChanged?.Invoke();
+                IsRefreshingDifficultyFilter = DifficultyRefreshScheduled;
+                DifficultyRefreshScheduled = false;
+                try
+                {
+                    RefreshLibrary();
+                    LibraryChanged?.Invoke();
+                }
+                finally
+                {
+                    IsRefreshingDifficultyFilter = false;
+                }
             });
         }
 
@@ -672,7 +680,6 @@ namespace Quaver.Shared.Screens.V2.Selection
             ActiveLeftPanel.Dispose();
             IsPlayTestingInPreview.Dispose();
             SearchQuery.Dispose();
-            PersistDifficultyRange();
             MinimumDifficulty.Dispose();
             MaximumDifficulty.Dispose();
             UnfilteredGameMode.Dispose();

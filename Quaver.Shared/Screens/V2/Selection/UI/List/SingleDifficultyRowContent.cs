@@ -1,13 +1,9 @@
 using System;
 using System.Globalization;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
-using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -171,16 +167,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private void SetGrade(Map map)
         {
-            var texture = DifficultyRow.GetGradeTexture(map.OnlineGrade);
-            if (texture == null)
-            {
-                GradeSprite.Visible = false;
-                GradeSprite.Parent = this;
-                return;
-            }
-
             GradeSprite.Parent = BadgeLayout;
-            GradeSprite.Image = texture;
+            GradeSprite.Region = GlobalGameplayAssets.GetGrade(map.OnlineGrade);
             GradeSprite.Size = new ScalableVector2(List.Config.SingleDifficultyGradeSize, List.Config.SingleDifficultyGradeSize);
             GradeSprite.Alpha = 1;
             GradeSprite.Visible = true;

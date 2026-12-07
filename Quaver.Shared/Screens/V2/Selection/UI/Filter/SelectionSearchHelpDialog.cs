@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
     /// </summary>
     internal sealed class SelectionSearchHelpDialog : DialogScreen
     {
-        private const float PanelWidth = 770;
+        private const float PanelWidth = 780;
         private const float PanelHeight = 592;
         private const float Padding = 15;
         private const float CornerRadius = 6;

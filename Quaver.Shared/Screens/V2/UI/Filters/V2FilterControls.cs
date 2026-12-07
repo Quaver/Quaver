@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Assets;
-using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -403,6 +402,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         private BindableFloat Minimum { get; }
         private BindableFloat Maximum { get; }
+        private float MinimumSeparation { get; }
         private V2FilterRangeStyle Style { get; }
         private Sprite Track { get; }
         private Sprite SelectedTrack { get; }
@@ -411,11 +411,11 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private float ExternalAlpha { get; set; } = 1;
         private bool InteractionEnabled { get; set; } = true;
 
-        public V2FilterRangeSlider(BindableFloat minimum, BindableFloat maximum,
-            V2FilterRangeStyle style)
+        public V2FilterRangeSlider(BindableFloat minimum, BindableFloat maximum, V2FilterRangeStyle style, float minimumSeparation = 0)
         {
             Minimum = minimum;
             Maximum = maximum;
+            MinimumSeparation = Math.Max(0, minimumSeparation);
             Style = style;
             Size = new ScalableVector2(style.Width, style.ThumbHeight);
 
@@ -438,8 +438,10 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 Tint = style.SelectedTrackColor
             };
 
-            MinimumThumb = CreateThumb(value => SetMinimum(value));
-            MaximumThumb = CreateThumb(value => SetMaximum(value));
+            MinimumThumb = CreateThumb(value => SetMinimum(value), true);
+            MaximumThumb = CreateThumb(value => SetMaximum(value), false);
+            MinimumThumb.OtherThumb = MaximumThumb;
+            MaximumThumb.OtherThumb = MinimumThumb;
             Minimum.ValueChanged += OnValueChanged;
             Maximum.ValueChanged += OnValueChanged;
             RefreshPositions();
@@ -486,7 +488,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 RefreshPositions();
         }
 
-        private RangeThumb CreateThumb(Action<float> dragged) => new RangeThumb(dragged)
+        private RangeThumb CreateThumb(Action<float> dragged, bool isMinimum) => new RangeThumb(dragged, isMinimum)
         {
             Parent = this,
             Alignment = Alignment.MidLeft,
@@ -500,13 +502,13 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private void SetMinimum(float normalized)
         {
             var value = Minimum.MinValue + normalized * (Minimum.MaxValue - Minimum.MinValue);
-            Minimum.Value = Math.Min(value, Maximum.Value);
+            Minimum.Value = Math.Min(value, Maximum.Value - MinimumSeparation);
         }
 
         private void SetMaximum(float normalized)
         {
             var value = Maximum.MinValue + normalized * (Maximum.MaxValue - Maximum.MinValue);
-            Maximum.Value = Math.Max(value, Minimum.Value);
+            Maximum.Value = Math.Max(value, Minimum.Value + MinimumSeparation);
         }
 
         private void OnValueChanged(object sender, BindableValueChangedEventArgs<float> args) =>
@@ -528,8 +530,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             MaximumThumb.X = maximumPosition;
             SelectedTrack.X = minimumPosition + Style.ThumbWidth / 2f;
             SelectedTrack.Width = Math.Max(1, maximumPosition - minimumPosition);
-            SelectedTrack.Image = RoundedRectTextureCache.Get(SelectedTrack.Width,
-                Style.TrackHeight, Style.TrackCornerRadius);
+            SelectedTrack.Image = RoundedRectTextureCache.Get(SelectedTrack.Width, Style.TrackHeight, Style.TrackCornerRadius);
         }
 
         private static float Normalize(float value, float minimum, float maximum) =>
@@ -538,8 +539,27 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private sealed class RangeThumb : RoundedButton
         {
             private Action<float> Dragged { get; }
+            private bool IsMinimum { get; }
+            public RangeThumb OtherThumb { get; set; }
 
-            public RangeThumb(Action<float> dragged) => Dragged = dragged;
+            public RangeThumb(Action<float> dragged, bool isMinimum)
+            {
+                Dragged = dragged;
+                IsMinimum = isMinimum;
+            }
+
+            protected override bool IsMouseInClickArea()
+            {
+                if (!base.IsMouseInClickArea())
+                    return false;
+
+                if (OtherThumb == null || !ScreenRectangle.Intersects(OtherThumb.ScreenRectangle))
+                    return true;
+
+                // Split overlapping handles so both bounds remain draggable at small gaps
+                var middle = (ScreenRectangle.Center.X + OtherThumb.ScreenRectangle.Center.X) / 2f;
+                return IsMinimum ? MouseManager.CurrentState.X < middle : MouseManager.CurrentState.X >= middle;
+            }
 
             protected override void OnHeld(GameTime gameTime)
             {

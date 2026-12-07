@@ -52,6 +52,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private RoundedButton LeaderboardButton { get; }
         private RoundedButton ModifiersButton { get; }
         private RoundedButton ResetModifiersButton { get; }
+        private Container LeaderboardControl { get; }
         private V2Dropdown<LeaderboardType> LeaderboardTypeDropdown { get; }
         private RoundedButton TheaterButton { get; }
         private RoundedButton MapViewButton { get; }
@@ -117,28 +118,34 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             ResetModifiersButton.SetIcon(GlobalIcons.Get(GlobalIcon.Reset), new Vector2(Config.ButtonHeight - Config.ButtonHorizontalPadding));
             ResetModifiersButton.Icon.Tint = SkinV2Color.Parse(Config.TextColor);
 
-            ModifiersButtonBaseWidth = ModifiersButton.Width + ResetModifiersButton.Width;
+            ModifiersButtonBaseWidth = ModifiersButton.Width;
             ModifiersButton.Width = ModifiersButtonBaseWidth;
             ModifiersButton.WidthMode = ButtonSizeMode.Fixed;
+
+            LeaderboardControl = new Container
+            {
+                Parent = Header,
+                Size = new ScalableVector2(MapViewButtonSize + LeaderboardConfig.TypeDropdownWidth, LeaderboardConfig.HeaderHeight)
+            };
 
             LeaderboardTypeDropdown = new V2Dropdown<LeaderboardType>(LeaderboardConfig.TypeDropdownWidth, ConfigManager.LeaderboardSection,
                 CreateLeaderboardEntries(), FontManager.GetWobbleFont(LeaderboardConfig.Font), CreateLeaderboardDropdownStyle(), OverlayHost)
             {
-                Parent = Header,
-                Alignment = Alignment.MidRight,
+                Parent = LeaderboardControl,
+                Position = new ScalableVector2(MapViewButtonSize, 0),
                 Size = new ScalableVector2(LeaderboardConfig.TypeDropdownWidth, LeaderboardConfig.HeaderHeight)
             };
+            LeaderboardTypeDropdown.SetSquareLeftTriggerCorners(true);
             RefreshModifierIcons();
 
             TheaterButton = new RoundedButton(OnTheaterButtonClicked)
             {
-                Parent = Header,
-                Alignment = Alignment.MidRight,
-                Size = new ScalableVector2(MapViewButtonSize, MapViewButtonSize),
-                CornerRadius = Config.CornerRadius,
-                PerformHoverFade = false
+                Parent = LeaderboardControl,
+                Size = new ScalableVector2(MapViewButtonSize, LeaderboardConfig.HeaderHeight),
+                CornerRadii = new RoundedRectCornerRadii(LeaderboardConfig.CornerRadius, 0, 0, LeaderboardConfig.CornerRadius),
+                PerformHoverFade = true
             };
-            TheaterButton.SetIcon(GlobalIcons.Get(GlobalIcon.Theatre), new Vector2(MapViewButtonSize, MapViewButtonSize));
+            TheaterButton.SetIcon(GlobalIcons.Get(GlobalIcon.Theatre), new Vector2(Math.Min(MapViewButtonSize, LeaderboardConfig.HeaderHeight)));
 
             MapViewButton = new RoundedButton((sender, args) => ActivePanel.Value = SelectContainerPanel.MapPreview)
             {
@@ -212,15 +219,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var iconHeight = GlobalGameplayAssets.ModDisplaySize.Y;
             Sprite rateIcon = null;
 
-            ModifierIcons.Add(new Sprite
+            if (!ReferenceEquals(JudgementWindowsDatabaseCache.Selected.Value, JudgementWindowsDatabaseCache.Standard))
             {
-                Parent = ModifiersButton,
-                Alignment = Alignment.MidLeft,
-                Size = new ScalableVector2(GlobalGameplayAssets.JudgementDisplaySize.X, GlobalGameplayAssets.JudgementDisplaySize.Y),
-                Region = ModifiersPanel.GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value),
-                UsePreviousSpriteBatchOptions = true,
-                Alpha = 1
-            });
+                ModifierIcons.Add(new Sprite
+                {
+                    Parent = ModifiersButton,
+                    Alignment = Alignment.MidLeft,
+                    Size = new ScalableVector2(GlobalGameplayAssets.JudgementDisplaySize.X, GlobalGameplayAssets.JudgementDisplaySize.Y),
+                    Region = ModifiersPanel.GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value),
+                    UsePreviousSpriteBatchOptions = true,
+                    Alpha = 1
+                });
+            }
 
             for (var i = 0; i < modifiers.Count; i++)
             {
@@ -256,22 +266,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private void LayoutModifierIcons()
         {
             var count = ModifierIcons.Count;
+            var hasMods = ModManager.CurrentModifiersList.Count > 0;
             var iconWidth = GlobalGameplayAssets.ModDisplaySize.X;
             var leadingControlWidth = ActivePanel.Value == SelectContainerPanel.Leaderboard
-                ? LeaderboardTypeDropdown.Width
+                ? LeaderboardControl.Width
                 : LeaderboardButton.Width;
 
             ModifiersButton.Label.Visible = true;
+            ResetModifiersButton.Visible = hasMods;
+            ResetModifiersButton.IsInteractionEnabled = hasMods;
 
             var defaultIconStep = iconWidth - 6;
             var iconStart = Config.ButtonHorizontalPadding + ModifiersButton.Label.Width + Config.ButtonGap;
-            var desiredIconsWidth = ModifierIcons[count - 1].Width + defaultIconStep * (count - 1);
-            var desiredButtonWidth = iconStart + desiredIconsWidth + Config.ButtonHorizontalPadding + ResetModifiersButton.Width;
+            var desiredIconsWidth = count > 0 ? ModifierIcons[count - 1].Width + defaultIconStep * (count - 1) : 0;
+            var resetWidth = hasMods ? ResetModifiersButton.Width : 0;
+            var desiredButtonWidth = ModifiersButtonBaseWidth + (count > 0 ? Config.ButtonGap + desiredIconsWidth : 0) + resetWidth;
 
-            var maximumButtonWidth = HeaderLayout.Width > 0 ? Math.Max(ModifiersButtonBaseWidth, HeaderLayout.Width - leadingControlWidth - Config.ButtonGap) : desiredButtonWidth;
+            var minimumButtonWidth = ModifiersButtonBaseWidth + resetWidth;
+            var maximumButtonWidth = HeaderLayout.Width > 0 ? Math.Max(minimumButtonWidth, HeaderLayout.Width - leadingControlWidth - Config.ButtonGap) : desiredButtonWidth;
             var buttonWidth = Math.Min(desiredButtonWidth, maximumButtonWidth);
 
-            var availableIconWidth = Math.Max(0, buttonWidth - iconStart - Config.ButtonHorizontalPadding - ResetModifiersButton.Width);
+            var availableIconWidth = Math.Max(0, buttonWidth - iconStart - Config.ButtonHorizontalPadding - resetWidth);
             var iconStep = count <= 1 ? 0 : Math.Min(defaultIconStep, Math.Max(0, (availableIconWidth - ModifierIcons[count - 1].Width) / (count - 1)));
 
             for (var i = 0; i < count; i++)
@@ -345,13 +360,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private void LayoutHeaderControls()
         {
-            var leaderboardSelected = ActivePanel.Value == SelectContainerPanel.Leaderboard;
             MapViewButton.X = -Config.Padding;
-            TheaterButton.X = -(Config.Padding + MapViewButtonSize + Config.ButtonGap);
 
             var reservedWidth = MapViewButtonSize + Config.ButtonGap;
-            if (leaderboardSelected)
-                reservedWidth += MapViewButtonSize + Config.ButtonGap;
 
             HeaderLayout.Size = new ScalableVector2(
                 Math.Max(1, Width - Config.Padding * 2 - reservedWidth),
@@ -422,6 +433,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             UpdateLeaderboardHeaderControl(leaderboardSelected);
 
+            LeaderboardControl.Visible = leaderboardSelected;
+            LeaderboardControl.UpdateWhenInvisible = leaderboardSelected;
             LeaderboardTypeDropdown.Visible = leaderboardSelected;
             LeaderboardTypeDropdown.UpdateWhenInvisible = leaderboardSelected;
             LeaderboardButton.Visible = !leaderboardSelected;
@@ -488,15 +501,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 if (LeaderboardButton.Parent == HeaderLayout)
                     LeaderboardButton.Parent = Header;
 
-                if (LeaderboardTypeDropdown.Parent != HeaderLayout)
-                    LeaderboardTypeDropdown.Parent = HeaderLayout;
+                if (LeaderboardControl.Parent != HeaderLayout)
+                    LeaderboardControl.Parent = HeaderLayout;
 
-                HeaderLayout.SetItemOptions(LeaderboardTypeDropdown, new FlexItemOptions { Basis = LeaderboardConfig.TypeDropdownWidth, Shrink = 0, Order = -1 });
+                HeaderLayout.SetItemOptions(LeaderboardControl, new FlexItemOptions { Basis = LeaderboardControl.Width, Shrink = 0, Order = -1 });
                 return;
             }
 
-            if (LeaderboardTypeDropdown.Parent == HeaderLayout)
-                LeaderboardTypeDropdown.Parent = Header;
+            if (LeaderboardControl.Parent == HeaderLayout)
+                LeaderboardControl.Parent = Header;
 
             if (LeaderboardButton.Parent != HeaderLayout)
                 LeaderboardButton.Parent = HeaderLayout;

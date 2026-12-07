@@ -151,7 +151,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public float RowHeight { get; set; } = 40;
         [Range(0, 256)] public float RowGap { get; set; } = 10;
         [Range(0, 256)] public float HorizontalInset { get; set; } = 10;
-        [Range(1, 2048)] public float JudgementLabelWidth { get; set; } = 460;
+        [Range(1, 2048)] public float JudgementLabelWidth { get; set; } = 420;
         [Range(1, 2048)] public float SpeedLabelWidth { get; set; } = 303;
         [Range(0, 128)] public float CornerRadius { get; set; } = 6;
         [Range(0, 256)] public float LabelPadding { get; set; } = 10;
@@ -179,8 +179,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public int SingleDifficultyPillHeight { get; set; } = 30;
         [Range(0, 256)] public int SingleDifficultyLeftPadding { get; set; } = 5;
         [Range(0, 256)] public int SingleDifficultyContentInset { get; set; } = 10;
-        [Range(1, 8192)] public int ScrollSpeed { get; set; } = 320;
-        [Range(1, 10000)] public int ScrollMilliseconds { get; set; } = 400;
+        [Range(1, 8192)] public int ScrollSpeed { get; set; } = 220;
+        [Range(1, 10000)] public int ScrollMilliseconds { get; set; } = 1200;
         [Range(1, 64)] public int OverscanRows { get; set; } = 4;
         [Range(1, 64)] public float ScrollbarWidth { get; set; } = 10;
         [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#C5D3E7FF";

@@ -174,6 +174,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private TextureRegion? SummaryIcon { get; set; }
 
+        private bool SquareLeftTriggerCorners { get; set; }
+
         public DropdownSelectionMode SelectionMode { get; }
 
         public bool Opened { get; private set; }
@@ -416,6 +418,13 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         {
             SummaryIcon = icon;
             RefreshTrigger();
+        }
+
+        public void SetSquareLeftTriggerCorners(bool square)
+        {
+            SquareLeftTriggerCorners = square;
+            if (Trigger != null)
+                Trigger.CornerRadii = GetTriggerRadii();
         }
 
         public void SetSelected(T value, bool selected, bool invokeEvent = true)
@@ -802,12 +811,15 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private RoundedRectCornerRadii GetTriggerRadii()
         {
+            RoundedRectCornerRadii radii;
             if (!Opened && !IsClosing)
-                return RoundedRectCornerRadii.All(Config.CornerRadius);
+                radii = RoundedRectCornerRadii.All(Config.CornerRadius);
+            else
+                radii = OpensDown
+                    ? new RoundedRectCornerRadii(Config.CornerRadius, Config.CornerRadius, 0, 0)
+                    : new RoundedRectCornerRadii(0, 0, Config.CornerRadius, Config.CornerRadius);
 
-            return OpensDown
-                ? new RoundedRectCornerRadii(Config.CornerRadius, Config.CornerRadius, 0, 0)
-                : new RoundedRectCornerRadii(0, 0, Config.CornerRadius, Config.CornerRadius);
+            return SquareLeftTriggerCorners ? new RoundedRectCornerRadii(0, radii.TopRight, radii.BottomRight, 0) : radii;
         }
 
         private void FadeMenuTo(float alpha, int time)

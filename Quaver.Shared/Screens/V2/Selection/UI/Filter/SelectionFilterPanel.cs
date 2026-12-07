@@ -235,6 +235,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             ChangeHeightTo((int) Math.Round(Expanded ? ExpandedHeight : Config.Height), Easing.OutCubic, Config.ExpansionMilliseconds);
         }
 
+        internal void Collapse()
+        {
+            if (Expanded)
+                ToggleExpansion();
+        }
+
         private void SetExpansionIcon()
         {
             var icon = Expanded ? GlobalIcon.LessOptions : GlobalIcon.MoreOptions;
@@ -365,21 +371,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             var font = FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold);
 
             MinimumDifficultyInput = new V2FilterNumericTextbox(minimum, string.Empty, font, Config.SearchFontSize, fieldStyle, Config.DifficultyInputWidth,
-                "00.00", true, value => Math.Min(value, maximum.Value), valueColor: ColorHelper.DifficultyToColor)
+                "00.00", true, value => Math.Min(value, maximum.Value - SelectionScreen.MinimumDifficultyGap), valueColor: ColorHelper.DifficultyToColor)
             {
                 Parent = group
             };
             group.SetItemOptions(MinimumDifficultyInput, new FlexItemOptions { Basis = Config.DifficultyInputWidth, Shrink = 0 });
 
             var sliderWidth = Math.Max(1, Config.DifficultyRangeWidth - Config.DifficultyInputWidth * 2 - Config.RowGap * 2);
-            DifficultySlider = new V2FilterRangeSlider(minimum, maximum, CreateRangeStyle(sliderWidth))
+            DifficultySlider = new V2FilterRangeSlider(minimum, maximum, CreateRangeStyle(sliderWidth), SelectionScreen.MinimumDifficultyGap)
             {
                 Parent = group
             };
             group.SetItemOptions(DifficultySlider, new FlexItemOptions { Basis = sliderWidth, Shrink = 0 });
 
             MaximumDifficultyInput = new V2FilterNumericTextbox(maximum, string.Empty, font, Config.SearchFontSize, fieldStyle, Config.DifficultyInputWidth,
-                "00.00", true, value => Math.Max(value, minimum.Value), valueColor: ColorHelper.DifficultyToColor)
+                "00.00", true, value => Math.Max(value, minimum.Value + SelectionScreen.MinimumDifficultyGap), valueColor: ColorHelper.DifficultyToColor)
             {
                 Parent = group
             };

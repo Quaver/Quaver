@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Database.Maps;
@@ -8,6 +9,7 @@ using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
+using Wobble.Audio.Tracks;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -21,6 +23,10 @@ namespace Quaver.Shared.Screens.V2.UI
 {
     internal sealed class FooterMusicPlayer : Container
     {
+        private const double SeekThresholdMilliseconds = 200;
+        private const double ProgressAnimationMilliseconds = 250;
+        private const double TrackReadyTimeoutMilliseconds = 300;
+
         private SkinV2FooterMusicPlayerConfig Config { get; }
 
         private MusicPlaybackController Playback { get; }
@@ -67,6 +73,18 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private float LastProgressWidth { get; set; } = -1;
 
+        private IAudioTrack LastTrack { get; set; }
+        private double DisplayedProgress { get; set; }
+        private double ProgressAnimationStart { get; set; }
+        private double ProgressAnimationElapsed { get; set; }
+        private double TrackReadyElapsed { get; set; }
+        private double LastSeekTime { get; set; } = double.NaN;
+        private double? DraggedProgress { get; set; }
+        private bool ProgressAnimationPending { get; set; }
+        private bool ProgressAnimationActive { get; set; }
+        private bool WasProgressHeld { get; set; }
+        private bool SeekBlockedForDrag { get; set; }
+
         public FooterMusicPlayer(SkinStoreV2Lease skin, SkinV2FooterMusicPlayerConfig config,
             MusicPlaybackController playback, bool expanded, Action<Drawable> showQueue,
             Action<Drawable> showVolume)
@@ -107,7 +125,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var next = CreateIconButton(skin.LoadTexture(Config.Icons.Next, UserInterface.JukeboxForwardButton), new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight), Playback.Next);
 
-            ProgressButton = new RoundedButton((sender, args) => SeekFromMouse())
+            ProgressButton = new RoundedButton
             {
                 Parent = Controls,
                 Size = new ScalableVector2(Config.ProgressWidth, Config.ProgressHeight),
@@ -165,7 +183,8 @@ namespace Quaver.Shared.Screens.V2.UI
             base.Update(gameTime);
             UpdateMarqueeAlignment(Title);
             UpdateMarqueeAlignment(Artist);
-            UpdatePlaybackState();
+            UpdateProgressDrag();
+            UpdatePlaybackState(gameTime);
         }
 
         public override void Destroy()
@@ -279,14 +298,78 @@ namespace Quaver.Shared.Screens.V2.UI
         private float GetControlsY() => ShowsBanner
             ? Config.Padding + Config.BannerHeight + Config.SectionGap : Config.Padding;
 
-        private void UpdatePlaybackState()
+        private void UpdateProgressDrag()
+        {
+            var held = ProgressButton.IsHeld && (WasProgressHeld || ProgressButton.MouseButtonClicked == MouseButton.Left);
+            if (held && !WasProgressHeld)
+            {
+                LastSeekTime = double.NaN;
+                SeekBlockedForDrag = false;
+                ProgressAnimationPending = false;
+                ProgressAnimationActive = false;
+            }
+
+            if (held)
+                SeekFromMouse();
+            else if (WasProgressHeld && MouseManager.CurrentState.LeftButton == ButtonState.Released)
+                SeekFromMouse(true);
+
+            if (!held)
+                DraggedProgress = null;
+
+            WasProgressHeld = held;
+        }
+
+        private void UpdatePlaybackState(GameTime gameTime)
         {
             var track = AudioEngine.Track;
             var validTrack = track != null && !track.IsDisposed;
             var position = validTrack ? Math.Max(0, track.Position) : 0;
             var length = validTrack ? Math.Max(0, track.Length) : 0;
             var progress = length > 0 ? Math.Min(1, position / length) : 0;
-            var progressWidth = (float) (ProgressButton.Width * progress);
+
+            if (!ReferenceEquals(track, LastTrack))
+            {
+                LastTrack = track;
+                LastSeekTime = double.NaN;
+                ProgressAnimationPending = validTrack && LastProgressWidth >= 0 && !DraggedProgress.HasValue;
+                ProgressAnimationActive = false;
+                ProgressAnimationStart = DisplayedProgress;
+                ProgressAnimationElapsed = 0;
+                TrackReadyElapsed = 0;
+            }
+
+            if (DraggedProgress.HasValue)
+            {
+                ProgressAnimationPending = false;
+                ProgressAnimationActive = false;
+                DisplayedProgress = DraggedProgress.Value;
+                position = DisplayedProgress * length;
+            }
+            else if (ProgressAnimationPending)
+            {
+                TrackReadyElapsed += gameTime.ElapsedGameTime.TotalMilliseconds;
+                if (validTrack && (track.IsPlaying || position > 0 || TrackReadyElapsed >= TrackReadyTimeoutMilliseconds))
+                {
+                    ProgressAnimationPending = false;
+                    ProgressAnimationActive = true;
+                    ProgressAnimationElapsed = 0;
+                }
+            }
+
+            if (ProgressAnimationActive)
+            {
+                ProgressAnimationElapsed += gameTime.ElapsedGameTime.TotalMilliseconds;
+                var amount = Math.Min(1, ProgressAnimationElapsed / ProgressAnimationMilliseconds);
+                var eased = 1 - Math.Pow(1 - amount, 3);
+                DisplayedProgress = ProgressAnimationStart + (progress - ProgressAnimationStart) * eased;
+                if (amount >= 1)
+                    ProgressAnimationActive = false;
+            }
+            else if (!ProgressAnimationPending && !DraggedProgress.HasValue && (validTrack || MapManager.Selected?.Value == null || LastProgressWidth < 0))
+                DisplayedProgress = progress;
+
+            var progressWidth = (float) (ProgressButton.Width * DisplayedProgress);
 
             if (Math.Abs(progressWidth - LastProgressWidth) >= 0.5f)
             {
@@ -304,13 +387,31 @@ namespace Quaver.Shared.Screens.V2.UI
                 PlayButton.Icon.Image = icon;
         }
 
-        private void SeekFromMouse()
+        private void SeekFromMouse(bool finalSeek = false)
         {
-            if (ProgressButton.AbsoluteSize.X <= 0)
+            var track = AudioEngine.Track;
+            if (SeekBlockedForDrag || track == null || track.IsDisposed || track.Length <= 0 || ProgressButton.AbsoluteSize.X <= 0)
                 return;
 
-            var progress = (MouseManager.CurrentState.X - ProgressButton.AbsolutePosition.X) / ProgressButton.AbsoluteSize.X;
-            Playback.Seek(progress);
+            var progress = MathHelper.Clamp((MouseManager.CurrentState.X - ProgressButton.AbsolutePosition.X) / ProgressButton.AbsoluteSize.X, 0, 1);
+            var seekTime = progress * track.Length;
+            var minimumChange = finalSeek ? 1 : SeekThresholdMilliseconds;
+            if (!double.IsNaN(LastSeekTime) && Math.Abs(seekTime - LastSeekTime) < minimumChange)
+            {
+                DraggedProgress = progress;
+                return;
+            }
+
+            if (Playback.Seek(progress))
+            {
+                LastSeekTime = seekTime;
+                DraggedProgress = progress;
+            }
+            else
+            {
+                SeekBlockedForDrag = true;
+                DraggedProgress = null;
+            }
         }
 
         private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => UpdateBanner(args.Value);

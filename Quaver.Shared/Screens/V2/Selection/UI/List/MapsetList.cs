@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
@@ -15,6 +16,7 @@ using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
+using Wobble.Input;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.List
@@ -89,6 +91,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal float DifficultyBpmStatWidth { get; private set; }
         internal bool ShowDifficultyTimingStats { get; private set; }
 
+        internal event Action Scrolled;
+
         internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
@@ -126,7 +130,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             UpdateExpansions(gameTime);
             InputEnabled = CanInteract;
+            var previousTargetY = TargetY;
             base.Update(gameTime);
+            
+            var userScrolled = MouseManager.IsScrolling || IsScrollbarDragging || IsMiddleMouseDragging || KeyboardManager.IsUniqueKeyPress(Keys.PageUp) || KeyboardManager.IsUniqueKeyPress(Keys.PageDown);
+            if (userScrolled && Math.Abs(TargetY - previousTargetY) > 0.001f)
+                Scrolled?.Invoke();
         }
 
         public override void DrawToSpriteBatch()

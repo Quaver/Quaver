@@ -113,6 +113,9 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void BuildContent()
         {
+            if (List != null)
+                List.Scrolled -= OnListScrolled;
+            
             ContentRoot?.Destroy();
             ContentRoot = new Container { Parent = PreviewRoot };
             BackgroundClearColor = SkinV2Color.Parse(Config.Background.SolidColor);
@@ -167,6 +170,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             LastWidth = LastHeight = -1;
             UpdateResponsiveLayout();
             List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
+            List.Scrolled += OnListScrolled;
+            
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
         }
 
@@ -241,13 +246,20 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
         {
+            var changedByDifficultyFilter = SelectionScreen.IsRefreshingDifficultyFilter;
             Container.AddScheduledUpdate(() =>
             {
                 if (Destroyed)
                     return;
+                
+                if (!changedByDifficultyFilter)
+                    FilterPanel.Collapse();
+                
                 List.SetSelectedMap(MapManager.Selected.Value, true);
             });
         }
+
+        private void OnListScrolled() => FilterPanel.Collapse();
 
         private void UpdateEditorLayout()
         {
@@ -276,6 +288,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             Destroyed = true;
             SelectionScreen.LibraryChanged -= OnLibraryChanged;
             MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
+            
+            if (List != null)
+                List.Scrolled -= OnListScrolled;
 
             Container.Destroy();
             Skin.Dispose();

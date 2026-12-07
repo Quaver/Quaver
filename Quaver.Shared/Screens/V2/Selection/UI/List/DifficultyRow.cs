@@ -1,7 +1,5 @@
 using System;
 using System.Globalization;
-using Microsoft.Xna.Framework.Graphics;
-using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Maps;
@@ -202,21 +200,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private void UpdateDifficultyContent()
         {
-            var gradeTexture = GetGradeTexture(Item.Difficulty.OnlineGrade);
-            if (gradeTexture != null)
-            {
-                GradeSprite.Parent = BadgeLayout;
-                GradeSprite.Image = gradeTexture;
-                GradeSprite.Size = new ScalableVector2(Config.DifficultyGradeSize, Config.DifficultyGradeSize);
-                GradeSprite.Alpha = 1;
-                GradeSprite.Visible = true;
-                BadgeLayout.SetItemOptions(GradeSprite, new FlexItemOptions { Order = -1, Shrink = 0 });
-            }
-            else
-            {
-                GradeSprite.Visible = false;
-                GradeSprite.Parent = this;
-            }
+            GradeSprite.Parent = BadgeLayout;
+            GradeSprite.Region = GlobalGameplayAssets.GetGrade(Item.Difficulty.OnlineGrade);
+            GradeSprite.Size = new ScalableVector2(Config.DifficultyGradeSize, Config.DifficultyGradeSize);
+            GradeSprite.Alpha = 1;
+            GradeSprite.Visible = true;
+            BadgeLayout.SetItemOptions(GradeSprite, new FlexItemOptions { Order = -1, Shrink = 0 });
 
             var color = ColorHelper.DifficultyToColor((float) Item.Difficulty.DifficultyFromMods(ModManager.Mods));
             Title.TextSprite.Tint = color;
@@ -303,17 +292,5 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal static string GetBpmStatText(Map map) =>
             (map.Bpm * ModHelper.GetRateFromMods(ModManager.Mods)).ToString("0", CultureInfo.InvariantCulture);
 
-        internal static Texture2D GetGradeTexture(Grade grade) => grade switch
-        {
-            Grade.X => UserInterface.SelectionGradeX,
-            Grade.SS => UserInterface.SelectionGradeSs,
-            Grade.S => UserInterface.SelectionGradeS,
-            Grade.A => UserInterface.SelectionGradeA,
-            Grade.B => UserInterface.SelectionGradeB,
-            Grade.C => UserInterface.SelectionGradeC,
-            Grade.D => UserInterface.SelectionGradeD,
-            Grade.F => UserInterface.SelectionGradeF,
-            _ => null
-        };
     }
 }

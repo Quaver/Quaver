@@ -15,10 +15,8 @@ using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
-using Quaver.Shared.Screens.V2.Selection.UI.List;
 using Quaver.Shared.Skinning.V2;
 using Steamworks;
-using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
@@ -163,7 +161,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Clock.Tint = timeColor;
 
             UpdateTextKeys();
-            Grade.Image = GetGradeTexture(item);
+            Grade.Region = GetGradeRegion(item);
             UpdateAvatar();
             UpdateIdentity();
             UpdateModifiers();
@@ -253,7 +251,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Rank.SetDisplayed(List.ShowRank);
             if (List.ShowRank)
             {
-                PositionText(Rank, x, rowY, Height);
+                PositionText(Rank, x + (Config.RankWidth - Rank.LayoutWidth) / 2f, rowY, Height);
                 x += Config.RankWidth + Config.Gap;
             }
 
@@ -390,12 +388,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             });
         }
 
-        private static Texture2D GetGradeTexture(Score score)
+        private static TextureRegion GetGradeRegion(Score score)
         {
             var accuracy = LeaderboardRowsView.GetDisplayedAccuracy(score);
             var grade = score.Grade == API.Enums.Grade.F
                 ? API.Enums.Grade.F : GradeHelper.GetGradeFromAccuracy(accuracy);
-            return DifficultyRow.GetGradeTexture(grade) ?? UserInterface.Logo;
+            return GlobalGameplayAssets.GetGrade(grade);
         }
 
         private static Color ParseColor(string value, Color fallback)

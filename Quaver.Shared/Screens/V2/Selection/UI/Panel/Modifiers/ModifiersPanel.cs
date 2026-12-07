@@ -10,19 +10,22 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Judgements;
 using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Graphics.Form.Dropdowns;
-using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Modifiers.Mods;
 using Quaver.Shared.Online;
+using Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
+using Wobble.Assets;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
+using Wobble.Graphics.UI.Buttons;
+using Wobble.Graphics.UI.Dialogs;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
@@ -100,13 +103,34 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 .ToList();
 
             var style = CreateDropdownStyle();
+            var control = new Container { Size = new ScalableVector2(1, Config.RowHeight) };
             var dropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, overlayHost)
             {
+                Parent = control,
+                Position = new ScalableVector2(Config.RowHeight, 0),
                 Size = new ScalableVector2(1, Config.RowHeight)
             };
+            dropdown.SetSquareLeftTriggerCorners(true);
+
+            var wrench = FontAwesome.Get(FontAwesomeIcon.fa_open_wrench_tool_silhouette);
+            var wrenchButton = new RoundedButton((sender, args) =>
+            {
+                dropdown.CloseImmediately();
+                DialogManager.Show(new JudgementWindowDialog());
+            })
+            {
+                Parent = control,
+                Size = new ScalableVector2(Config.RowHeight, Config.RowHeight),
+                CornerRadii = new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius),
+                Tint = SkinV2Color.Parse(style.IconColor),
+                PerformHoverFade = true
+            };
+            wrenchButton.SetIcon(new TextureRegion(wrench, wrench.Bounds), new Vector2(style.IconSize));
+            wrenchButton.Icon.Tint = SkinV2Color.Parse(style.TriggerColor);
+            control.SizeChanged += (sender, size) => dropdown.Width = Math.Max(1, control.Width - Config.RowHeight);
 
             return new ModifierSplitRow(Config, GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value), GlobalGameplayAssets.JudgementDisplaySize, 
-                "Judgement Windows", SkinV2Color.Parse("#F2C94CFF"), Config.JudgementLabelWidth, dropdown)
+                "Judgement Windows", SkinV2Color.Parse("#F2C94CFF"), Config.JudgementLabelWidth, control)
             {
                 Parent = this
             };
@@ -390,6 +414,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             private SharedTextAtlasSprite Name { get; }
             private Bindable<bool> Enabled { get; }
             private ToggleV2 Toggle { get; }
+            private ModifierRowButton RowButton { get; }
             private bool Synchronizing { get; set; }
 
             internal ModifierToggleRow(SkinV2SelectionModifiersConfig config, ModifierRowsView view, ModifierDefinition definition)
@@ -427,8 +452,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 {
                     Parent = this
                 };
+                Toggle.IsClickable = false;
 
-                Toggle.ValueEdited += OnToggleEdited;
+                RowButton = new ModifierRowButton
+                {
+                    Parent = this,
+                    UsePreviousSpriteBatchOptions = true
+                };
+                RowButton.Clicked += OnRowClicked;
                 ModManager.ModsChanged += OnModsChanged;
             }
 
@@ -436,6 +467,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             {
                 Position = new ScalableVector2(x, y);
                 Size = new ScalableVector2(width, height);
+                RowButton.Size = Size;
 
                 Background.Position = Position;
                 Background.Size = Size;
@@ -453,7 +485,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                     y + (height - Toggle.Height) / 2f));
             }
 
-            private void OnToggleEdited(object sender, EventArgs args)
+            private void OnRowClicked(object sender, EventArgs args)
+            {
+                Enabled.Value = !Enabled.Value;
+                ApplyModifierChange();
+            }
+
+            private void ApplyModifierChange()
             {
                 if (Synchronizing)
                     return;
@@ -482,9 +520,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
             public override void Destroy()
             {
-                Toggle.ValueEdited -= OnToggleEdited;
+                RowButton.Clicked -= OnRowClicked;
                 ModManager.ModsChanged -= OnModsChanged;
 
+                RowButton.Destroy();
                 Toggle.Destroy();
                 Background.Destroy();
                 Badge.Destroy();
@@ -492,6 +531,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 Enabled.Dispose();
 
                 base.Destroy();
+            }
+
+            private sealed class ModifierRowButton : ImageButton
+            {
+                internal ModifierRowButton() : base(WobbleAssets.WhiteBox)
+                {
+                }
+
+                public override void DrawToSpriteBatch()
+                {
+                }
             }
         }
 
