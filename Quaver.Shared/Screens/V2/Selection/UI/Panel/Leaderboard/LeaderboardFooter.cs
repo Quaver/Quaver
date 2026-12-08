@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private LeaderboardList PersonalBestRow { get; }
         private SpriteTextPlus NoPersonalBest { get; }
 
-        internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config)
+        internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection)
         {
             Config = config;
 
@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             AheadStatsLayout = CreateHeaderLayout(AheadStatsSurface);
             AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, Config.TextColor);
 
-            PersonalBestRow = new LeaderboardList(Config, usesScrollbar: false, showRank: false, supportsEmptyMessage: false)
+            PersonalBestRow = new LeaderboardList(Config, theaterSelection, usesScrollbar: false, showRank: false, supportsEmptyMessage: false)
             {
                 Parent = this
             };
@@ -91,6 +91,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             SizeChanged += OnSizeChanged;
             SetScores(default);
         }
+
+        internal void SetActive(bool active) => PersonalBestRow.SetActive(active);
 
         /// <summary>
         ///     Rebinds the footer to the personal best returned by the selected leaderboard

@@ -38,17 +38,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost)
+        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost, LeaderboardTheaterSelection theaterSelection)
         {
             Config = config;
-            Footer = new LeaderboardFooter(Config)
+            Footer = new LeaderboardFooter(Config, theaterSelection)
             {
                 Parent = footerHost,
                 Size = footerHost.Size
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
 
-            Scores = new LeaderboardList(Config)
+            Scores = new LeaderboardList(Config, theaterSelection)
             {
                 Parent = this
             };
@@ -78,7 +78,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         /// <summary>
         ///     Enables leaderboard scrolling only while its tab is displayed
         /// </summary>
-        internal void SetActive(bool active) => Scores.SetActive(active);
+        internal void SetActive(bool active)
+        {
+            Scores.SetActive(active);
+            Footer.SetActive(active);
+        }
 
         /// <summary>
         ///     Clears the old rows and starts the delayed score fetch

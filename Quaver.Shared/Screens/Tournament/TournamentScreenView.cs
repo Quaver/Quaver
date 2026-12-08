@@ -10,12 +10,12 @@ using Quaver.Server.Client.Objects;
 using Quaver.Server.Client.Objects.Multiplayer;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
+using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Online;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Screens.Gameplay;
 using Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield;
-using Quaver.Shared.Screens.MultiplayerLobby;
 using Quaver.Shared.Screens.Tournament.Gameplay;
 using Quaver.Shared.Screens.Tournament.Overlay;
 using Wobble;
@@ -123,15 +123,40 @@ namespace Quaver.Shared.Screens.Tournament
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        public override void Destroy() => Container?.Destroy();
+        public override void Destroy()
+        {
+            BackgroundHelper.Loaded -= OnBackgroundLoaded;
+            Background?.Destroy();
+            Container?.Destroy();
+        }
 
         /// <summary>
         ///     Creates the <see cref="Background"/> for the map
         /// </summary>
-        private void CreateBackground() => Background = new BackgroundImage(BackgroundHelper.RawTexture,
-            100 - ConfigManager.BackgroundBrightness.Value, false)
+        private void CreateBackground()
         {
-        };
+            Background = new BackgroundImage(UserInterface.MenuBackgroundClear,
+                100 - ConfigManager.BackgroundBrightness.Value, false);
+
+            var map = MapManager.Selected.Value;
+            if (map == null)
+                return;
+
+            BackgroundHelper.Loaded += OnBackgroundLoaded;
+            BackgroundHelper.Load(map);
+        }
+
+        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs args)
+        {
+            if (args.Map != MapManager.Selected.Value || args.Texture == null || args.Texture.IsDisposed)
+                return;
+
+            Background.AddScheduledUpdate(() =>
+            {
+                if (!Background.IsDisposed && !args.Texture.IsDisposed && args.Map == MapManager.Selected.Value)
+                    Background.Image = args.Texture;
+            });
+        }
 
         /// <summary>
         ///     Sets the positions of each playfield

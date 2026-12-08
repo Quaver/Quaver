@@ -579,7 +579,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 expansion.Viewport.Visible = expansion.Height > 0;
 
                 var contentWidth = V2Scrollbar.GetContentWidth(this);
-                var backgroundWidth = Math.Min(MapsetConfig.Width, contentWidth);
+                var backgroundWidth = Math.Max(1, Math.Min(MapsetConfig.Width, contentWidth) - 1);
                 expansion.Background.Position = new ScalableVector2(contentWidth - backgroundWidth, 0);
                 expansion.Background.Size = new ScalableVector2(backgroundWidth, expansion.Viewport.Height);
             }

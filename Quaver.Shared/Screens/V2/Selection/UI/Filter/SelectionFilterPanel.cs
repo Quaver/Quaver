@@ -142,6 +142,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 X = -Config.ExpandButtonRightInset,
                 Y = ExpandButton.Y + ExpandButton.Height + Config.RowGap,
                 Size = new ScalableVector2(Config.SortDropdownWidth, Config.ExpandButtonSize),
+                MaxVisibleItems = 0,
                 Visible = false,
                 UpdateWhenInvisible = false
             };
@@ -452,7 +453,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             Font = SkinV2FontWeightsConfig.Bold,
             FontSize = SkinV2FontSizesConfig.TextLg,
             TriggerColor = Config.ExpandButtonColor,
-            ItemColor = sharedConfig.ItemColor,
+            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
             HoverColor = sharedConfig.HoverColor,
             SelectedItemColor = sharedConfig.SelectedItemColor,
             TextColor = sharedConfig.TextColor,

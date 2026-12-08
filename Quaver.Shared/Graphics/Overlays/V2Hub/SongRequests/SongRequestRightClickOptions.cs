@@ -21,7 +21,7 @@ public sealed class SongRequestRightClickOptions : V2Dropdown<SongRequestMenuAct
 
     public SongRequestRightClickOptions(SongRequest request, float width, SkinV2DropdownConfig config, Container overlayHost,
         Action<SongRequest> playRequest, Action<SongRequest> deleteRequest)
-        : base(width, GetOptions(request), FontManager.GetWobbleFont(Fonts.InterBold), config, overlayHost)
+        : base(width, GetOptions(request), FontManager.GetWobbleFont(config.Font), config, overlayHost)
     {
         Request = request;
         PlayRequest = playRequest;

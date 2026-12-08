@@ -19,6 +19,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     internal sealed class LeaderboardList : PoolableScrollContainer<Score>
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
+        internal LeaderboardTheaterSelection TheaterSelection { get; }
         private bool UsesScrollbar { get; }
         private bool SupportsEmptyMessage { get; }
         private bool DisplayEmptyMessage { get; set; }
@@ -30,11 +31,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal LeaderboardRowsView RowsView { get; }
         internal bool ShowRank { get; }
         internal bool IsScrollAreaHovered => UsesScrollbar && IsActive && IsHovered();
+        internal bool IsSelectionActive => IsActive && TheaterSelection.Enabled;
+        internal bool CanSelect => IsSelectionActive && IsHovered();
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true)
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
+            TheaterSelection = theaterSelection;
             UsesScrollbar = usesScrollbar;
             ShowRank = showRank;
             SupportsEmptyMessage = supportsEmptyMessage;
@@ -62,6 +66,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             CreatePool();
             RowsView.Resize(ContentContainer.Size);
+            TheaterSelection.Changed += OnTheaterSelectionChanged;
 
             RefreshEmptyState();
         }
@@ -72,7 +77,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             base.Update(gameTime);
         }
 
-        internal void SetActive(bool active) => IsActive = active;
+        internal void SetActive(bool active)
+        {
+            IsActive = active;
+            foreach (var row in Pool.OfType<LeaderboardRow>())
+            {
+                row.RefreshSelection();
+                if (!active)
+                    row.ResetSelectionInput();
+            }
+        }
 
         /// <summary>
         ///     Rebinds all of the rows to a fetched score list
@@ -124,6 +138,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         public override void Destroy()
         {
+            TheaterSelection.Changed -= OnTheaterSelectionChanged;
             base.Destroy();
 
             RowsView.Dispose();
@@ -155,6 +170,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             EmptyMessage.Position = new ScalableVector2(
                 (ContentContainer.Width - EmptyMessage.Width) / 2f,
                 (Height - EmptyMessage.Height) / 2f);
+        }
+
+        private void OnTheaterSelectionChanged()
+        {
+            foreach (var row in Pool.OfType<LeaderboardRow>())
+                row.RefreshSelection();
         }
 
         private static int CalculatePoolSize(float height, float rowHeight, float rowGap) => Math.Max(1, (int) Math.Ceiling(Math.Max(1, height) / Math.Max(1, rowHeight + rowGap)) + 2);

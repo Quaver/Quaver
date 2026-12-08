@@ -16,7 +16,6 @@ using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
-using Wobble;
 using Wobble.Assets;
 using Wobble.Bindables;
 using Wobble.Graphics;
@@ -201,7 +200,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             Font = Config.Font,
             FontSize = Config.FontSize,
             TriggerColor = Config.RowColor,
-            ItemColor = Config.RowColor,
+            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
             HoverColor = "#354451FF",
             SelectedItemColor = "#6B83B2FF",
             TextColor = "#F2C94CFF",

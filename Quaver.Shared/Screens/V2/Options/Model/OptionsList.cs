@@ -13,7 +13,6 @@ using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Input;
 using Quaver.Shared.Input.Global;
-using Quaver.Shared.Localization;
 using Quaver.Shared.Options;
 using Wobble;
 using Wobble.Bindables;
@@ -80,7 +79,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                     recorder.ValueEdited += (_, _) => RecordChanged(option.Id);
                     break;
                 case V2DropdownBase dropdown:
-                    dropdown.SetTriggerColorInternal(rowBackgroundColor);
                     dropdown.SetTextColorInternal(valueColor);
                     dropdown.ValueEdited += (_, _) => RecordChanged(option.Id);
                     break;

@@ -38,6 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private SkinV2SelectionLeaderboardConfig Config { get; }
         private Sprite Background { get; }
         private SharedTextAtlasSprite Rank { get; }
+        private CheckboxV2 SelectionCheckbox { get; }
         private Sprite Grade { get; }
         private Sprite Avatar { get; }
         private Sprite Flag { get; }
@@ -81,6 +82,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             };
 
             Rank = CreateText(LeaderboardTextField.Rank, SkinV2Color.Parse(Config.TextColor));
+
+            SelectionCheckbox = new CheckboxV2
+            {
+                Parent = View.SelectionLayer,
+                AutoToggle = false,
+                InputGate = () => List.CanSelect
+            };
+            SelectionCheckbox.Clicked += (sender, args) => List.TheaterSelection.Toggle(Item);
 
             Grade = new Sprite
             {
@@ -169,6 +178,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             LayoutVisuals();
         }
 
+        internal void RefreshSelection() => LayoutVisuals();
+
+        internal void ResetSelectionInput()
+        {
+            SelectionCheckbox.SetInteractionEnabled(false);
+        }
+
         private SharedTextAtlasSprite CreateText(LeaderboardTextField field, Color tint) =>
             new(View.TextAtlas, LeaderboardRowsView.GetTextKey(Index, field))
             {
@@ -248,10 +264,22 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Background.Position = Position;
 
             var x = rowX + Config.Gap;
-            Rank.SetDisplayed(List.ShowRank);
-            if (List.ShowRank)
+            var selectionEnabled = List.TheaterSelection.Enabled;
+            Rank.SetDisplayed(List.ShowRank && !selectionEnabled);
+            SelectionCheckbox.Visible = selectionEnabled;
+            SelectionCheckbox.SetInteractionEnabled(List.IsSelectionActive);
+            if (selectionEnabled)
             {
-                PositionText(Rank, x + (Config.RankWidth - Rank.LayoutWidth) / 2f, rowY, Height);
+                SelectionCheckbox.IsChecked = List.TheaterSelection.IsSelected(Item);
+                SelectionCheckbox.Position = new ScalableVector2(
+                    x + (Config.RankWidth - SelectionCheckbox.Width) / 2f,
+                    rowY + (Height - SelectionCheckbox.Height) / 2f);
+            }
+
+            if (List.ShowRank || selectionEnabled)
+            {
+                if (!selectionEnabled)
+                    PositionText(Rank, x + (Config.RankWidth - Rank.LayoutWidth) / 2f, rowY, Height);
                 x += Config.RankWidth + Config.Gap;
             }
 
@@ -450,6 +478,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             Background.Destroy();
             Rank.Destroy();
+            SelectionCheckbox.Destroy();
             Grade.Destroy();
             Avatar.Destroy();
             Flag.Destroy();

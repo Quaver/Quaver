@@ -42,6 +42,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal Container ClockLayer { get; }
         internal Container TextLayer { get; }
         internal Container BeatabilityLayer { get; }
+        internal Container SelectionLayer { get; }
 
         internal LeaderboardRowsView(Container parent, SkinV2SelectionLeaderboardConfig config)
         {
@@ -54,6 +55,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             ClockLayer = CreateLayer(parent);
             TextLayer = CreateLayer(parent);
             BeatabilityLayer = CreateLayer(parent);
+            SelectionLayer = CreateLayer(parent);
         }
 
         /// <summary>
@@ -96,6 +98,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             ClockLayer.Size = size;
             TextLayer.Size = size;
             BeatabilityLayer.Size = size;
+            SelectionLayer.Size = size;
         }
 
         internal static string GetTextKey(int index, LeaderboardTextField field) => $"{index}:{(int) field}";

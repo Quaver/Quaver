@@ -23,7 +23,6 @@ using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
-using Wobble.Graphics.UI.Buttons;
 using Wobble.Graphics.UI.Tooltips;
 using Wobble.Managers;
 
@@ -655,7 +654,25 @@ namespace Quaver.Shared.Screens.V2.Profile
             }
 
             const float menuWidth = 220;
-            MoreMenu = new UserRightClickOptions(User, menuWidth, Skin.Config.Shared.Dropdown, OverlayHost,
+            var sharedDropdown = Skin.Config.Shared.Dropdown;
+            var dropdownStyle = new SkinV2DropdownConfig
+            {
+                Height = 40,
+                ItemHeight = 40,
+                HorizontalPadding = 10,
+                CornerRadius = 6,
+                IconSize = 30,
+                Font = SkinV2FontWeightsConfig.Bold,
+                FontSize = 18,
+                TriggerColor = "#161D26FF",
+                ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+                HoverColor = "#174E76FF",
+                SelectedItemColor = "#256EAAFF",
+                TextColor = sharedDropdown.TextColor,
+                SelectedTextColor = sharedDropdown.SelectedTextColor,
+                IconColor = "#FFFFFFFF"
+            };
+            MoreMenu = new UserRightClickOptions(User, menuWidth, dropdownStyle, OverlayHost,
                 GetDedicatedActions())
             {
                 Parent = OverlayHost,

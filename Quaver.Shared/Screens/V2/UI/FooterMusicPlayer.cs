@@ -49,6 +49,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private FlexContainer Controls { get; }
 
+        private Container HiddenControls { get; }
+
         private RoundedButton PlayButton { get; }
 
         private RoundedButton VolumeButton { get; }
@@ -115,6 +117,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 AlignItems = FlexAlignItems.Center,
                 ColumnGap = Config.ControlGap
             };
+            HiddenControls = new Container { Parent = this, Visible = false };
 
             var previous = CreateIconButton(skin.LoadTexture(Config.Icons.Previous, UserInterface.JukeboxBackwardButtonV2), new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight), Playback.Previous);
 
@@ -170,8 +173,10 @@ namespace Quaver.Shared.Screens.V2.UI
             SetFixedControl(previous);
             SetFixedControl(PlayButton);
             SetFixedControl(next);
-            SetFixedControl(QueueButton);
-            SetFixedControl(VolumeButton);
+            SetFixedControl(QueueButton, 1);
+            SetFixedControl(VolumeButton, 2);
+            if (!Expanded)
+                QueueButton.Parent = HiddenControls;
             Controls.RefreshLayout();
 
             if (ShowsBanner)
@@ -205,6 +210,18 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var showedBanner = ShowsBanner;
             Expanded = expanded;
+            if (Expanded)
+            {
+                QueueButton.Parent = Controls;
+                SetFixedControl(QueueButton, 1);
+            }
+            else
+            {
+                QueueButton.ResetInteractionState();
+                QueueButton.Parent = HiddenControls;
+            }
+            Controls.RefreshLayout();
+
             if (showedBanner == ShowsBanner)
                 return;
 
@@ -293,7 +310,7 @@ namespace Quaver.Shared.Screens.V2.UI
             return button;
         }
 
-        private void SetFixedControl(Drawable control) => Controls.SetItemOptions(control, new FlexItemOptions { Basis = control.Width, Grow = 0, Shrink = 0 });
+        private void SetFixedControl(Drawable control, int order = 0) => Controls.SetItemOptions(control, new FlexItemOptions { Basis = control.Width, Grow = 0, Shrink = 0, Order = order });
 
         private float GetControlsY() => ShowsBanner
             ? Config.Padding + Config.BannerHeight + Config.SectionGap : Config.Padding;

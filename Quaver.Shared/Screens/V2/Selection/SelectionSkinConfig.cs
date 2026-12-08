@@ -68,7 +68,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 128)] public float SearchIconSize { get; set; } = 22;
         [Range(1, 128)] public float SearchHelpIconSize { get; set; } = 32;
         [Range(2, 1024)] public float GroupToggleWidth { get; set; } = 204;
-        [Range(1, 1024)] public float KeymodeDropdownWidth { get; set; } = 204;
+        [Range(1, 1024)] public float KeymodeDropdownWidth { get; set; } = 214;
         [Range(1, 1024)] public float DifficultyRangeWidth { get; set; } = 542;
         [Range(1, 512)] public float DifficultyInputWidth { get; set; } = 80;
         [Range(1, 1024)] public float GameDropdownWidth { get; set; } = 204;

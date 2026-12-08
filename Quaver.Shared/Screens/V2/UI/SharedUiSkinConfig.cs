@@ -542,7 +542,7 @@ namespace Quaver.Shared.Screens.V2.UI
     /// </summary>
     public sealed class SkinV2DropdownConfig
     {
-        public const string DefaultItemColor = "#273038FF";
+        public const string DefaultItemColor = "#4A607BFF";
 
         [Range(1, 8192)]
         public float Height { get; set; } = 34;
