@@ -52,6 +52,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 UsePreviousSpriteBatchOptions = true
             };
             Button.Clicked += OnClicked;
+            Button.RightClicked += OnRightClicked;
             SizeChanged += OnSizeChanged;
         }
 
@@ -160,6 +161,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private void OnClicked(object sender, EventArgs args) => List.Select(Item);
 
+        private void OnRightClicked(object sender, EventArgs args) => List.ShowContextMenu(Item);
+
         public override void DrawToSpriteBatch()
         {
         }
@@ -168,6 +171,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             SizeChanged -= OnSizeChanged;
             Button.Clicked -= OnClicked;
+            Button.RightClicked -= OnRightClicked;
 
             base.Destroy();
         }

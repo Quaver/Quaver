@@ -97,6 +97,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
     {
         private static V2DropdownBase ActiveDropdown { get; set; }
 
+        internal static bool HasActiveDropdown => ActiveDropdown != null;
+
         public static void Activate(V2DropdownBase dropdown)
         {
             if (ActiveDropdown != null && ActiveDropdown != dropdown)

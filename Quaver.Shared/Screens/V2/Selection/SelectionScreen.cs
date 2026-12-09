@@ -8,11 +8,13 @@ using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.Server.Client.Enums;
 using Quaver.Server.Client.Objects;
+using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Discord;
+using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Graphics.Transitions;
 using Quaver.Shared.Input.Global;
@@ -27,14 +29,22 @@ using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.Selection.UI.Dialogs;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI.Mapsets;
+using Quaver.Shared.Screens.Edit;
 using Quaver.Shared.Screens.Tournament;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
+using Quaver.Shared.Skinning.V2;
 using Wobble;
+using Wobble.Audio.Tracks;
 using Wobble.Bindables;
+using Wobble.Graphics.Animations;
+using Wobble.Graphics.UI;
 using Wobble.Graphics.UI.Dialogs;
+using Wobble.Graphics.UI.Navigation;
 using Wobble.Input;
+using Wobble.Logging;
 using Wobble.Managers;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.Selection
 {
@@ -78,6 +88,10 @@ namespace Quaver.Shared.Screens.V2.Selection
         private bool DifficultyRefreshScheduled { get; set; }
         internal bool IsRefreshingDifficultyFilter { get; private set; }
         private bool Destroyed { get; set; }
+        private NavigationBar SelectionBackground { get; set; }
+        private BackgroundImage MapBackground { get; set; }
+        private SkinV2SelectionBackgroundConfig BackgroundConfig { get; set; }
+        private Map RequestedBackgroundMap { get; set; }
 
         protected override ISkinV2EditorHost SkinEditorHost => (SelectionScreenView)View;
 
@@ -195,6 +209,92 @@ namespace Quaver.Shared.Screens.V2.Selection
         }
 
         public override UserClientStatus GetClientStatus() => new UserClientStatus(ClientStatus.Selecting, -1, string.Empty, 0, string.Empty, 0);
+
+        internal NavigationBar CreateSelectionBackground(SkinStoreV2Lease skin, SkinV2SelectionConfig config)
+        {
+            ReleaseSelectionBackground();
+
+            if (config.UseMapBackground)
+            {
+                config.Background.Type = SkinV2SelectionBackgroundType.MapBackground;
+                config.UseMapBackground = false;
+            }
+
+            SelectionBackground = new NavigationBar(WindowManager.Width, WindowManager.Height);
+            if (config.Background.Type != SkinV2SelectionBackgroundType.MapBackground)
+            {
+                SelectionBackground.Background = SkinV2Background.Create(skin, config.Background.ToStandardBackground());
+                return SelectionBackground;
+            }
+
+            SelectionBackground.Background = new NavigationBarBackgroundOptions
+            {
+                Type = NavigationBarBackgroundType.SolidColor,
+                SolidColor = Color.Transparent
+            };
+
+            MapBackground = new BackgroundImage(UserInterface.TrianglesWallpaper, 0, false)
+            {
+                Parent = SelectionBackground
+            };
+
+            BackgroundConfig = config.Background;
+            MapManager.Selected.ValueChanged += OnBackgroundMapChanged;
+            BackgroundHelper.Loaded += OnBackgroundLoaded;
+            RequestedBackgroundMap = MapManager.Selected.Value;
+            BackgroundHelper.Load(RequestedBackgroundMap);
+            return SelectionBackground;
+        }
+
+        internal void ReleaseSelectionBackground()
+        {
+            if (MapBackground != null)
+            {
+                MapManager.Selected.ValueChanged -= OnBackgroundMapChanged;
+                BackgroundHelper.Loaded -= OnBackgroundLoaded;
+            }
+
+            SelectionBackground = null;
+            MapBackground = null;
+            BackgroundConfig = null;
+            RequestedBackgroundMap = null;
+        }
+
+        private void OnBackgroundMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
+        {
+            var background = SelectionBackground;
+            if (background == null)
+                return;
+
+            background.AddScheduledUpdate(() =>
+            {
+                if (background.IsDisposed || !ReferenceEquals(SelectionBackground, background) ||
+                    ReferenceEquals(RequestedBackgroundMap, MapManager.Selected.Value))
+                    return;
+
+                RequestedBackgroundMap = MapManager.Selected.Value;
+                MapBackground.BrightnessSprite.ClearAnimations();
+                MapBackground.BrightnessSprite.FadeTo(1, Easing.Linear, 250);
+                BackgroundHelper.Load(RequestedBackgroundMap);
+            });
+        }
+
+        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs args)
+        {
+            var background = SelectionBackground;
+            var image = MapBackground;
+            var config = BackgroundConfig;
+            if (background == null || background.IsDisposed || image == null || config == null ||
+                args.Map != RequestedBackgroundMap || args.Map != MapManager.Selected.Value ||
+                args.Texture == null || args.Texture.IsDisposed)
+                return;
+
+            image.Image = args.Texture;
+            image.BrightnessSprite.ClearAnimations();
+
+            var brightness = Math.Clamp(config.MapBackgroundBrightness, 0, 100);
+            image.BrightnessSprite.FadeTo((100 - brightness) / 100f, Easing.Linear, 250);
+        }
 
         internal void SelectMapset(Mapset mapset)
         {
@@ -517,6 +617,46 @@ namespace Quaver.Shared.Screens.V2.Selection
             Exit(() => QuaverScreenFactory.CreateMapLoading(new List<Score>()));
         }
 
+        internal void ExitToEditor()
+        {
+            if (MapManager.Selected.Value == null)
+                return;
+
+            if (OnlineManager.CurrentGame != null)
+            {
+                NotificationManager.Show(NotificationLevel.Error, "You cannot use the editor while playing multiplayer.");
+                return;
+            }
+
+            if (AudioEngine.Track != null && !AudioEngine.Track.IsStopped)
+                AudioEngine.Track.Stop();
+
+            if (OnlineManager.IsSpectatingSomeone)
+                OnlineManager.Client?.StopSpectating();
+
+            try
+            {
+                IAudioTrack track;
+
+                try
+                {
+                    track = new AudioTrack(MapManager.GetAudioPath(MapManager.Selected.Value), false, false);
+                }
+                catch (Exception)
+                {
+                    track = new AudioTrackVirtual(MapManager.Selected.Value.SongLength + 5000);
+                }
+
+                ModManager.RemoveAllMods();
+                Exit(() => new EditScreen(MapManager.Selected.Value, track));
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, LogType.Runtime);
+                NotificationManager.Show(NotificationLevel.Error, "Failed to load the editor with this map!");
+            }
+        }
+
         /// <summary>
         ///     Opens a collapsed mapset before confirming its selected difficulty
         /// </summary>
@@ -661,6 +801,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         public override void Destroy()
         {
             Destroyed = true;
+            ReleaseSelectionBackground();
+            
             MapManager.MapsetDeleted -= OnLibraryChanged;
             MapManager.MapDeleted -= OnLibraryChanged;
             MapManager.MapUpdated -= OnLibraryChanged;

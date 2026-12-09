@@ -242,6 +242,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 ToggleExpansion();
         }
 
+        internal void Expand()
+        {
+            if (!Expanded)
+                ToggleExpansion();
+        }
+
         private void SetExpansionIcon()
         {
             var icon = Expanded ? GlobalIcon.LessOptions : GlobalIcon.MoreOptions;

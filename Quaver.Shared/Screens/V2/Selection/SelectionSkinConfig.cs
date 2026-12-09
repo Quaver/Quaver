@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using Wobble.Graphics.UI.Navigation;
 
 namespace Quaver.Shared.Screens.V2.Selection
 {
@@ -11,11 +12,46 @@ namespace Quaver.Shared.Screens.V2.Selection
         FullBackground
     }
 
+    public enum SkinV2SelectionBackgroundType
+    {
+        SolidColor,
+        Image,
+        Gradient,
+        MapBackground
+    }
+
+    public sealed class SkinV2SelectionBackgroundConfig
+    {
+        [EnumDataType(typeof(SkinV2SelectionBackgroundType))]
+        public SkinV2SelectionBackgroundType Type { get; set; } = SkinV2SelectionBackgroundType.SolidColor;
+
+        [SkinColor] public string SolidColor { get; set; } = "#080D13FF";
+        [Required] public SkinV2BackgroundImageConfig Image { get; set; } = new();
+        [Required] public SkinV2BackgroundGradientConfig Gradient { get; set; } = new();
+        // 0 is black and 100 is full brightness, matching the V1 setting.
+        [Range(0, 100)] public int MapBackgroundBrightness { get; set; } = 15;
+
+        internal SkinV2BackgroundConfig ToStandardBackground() => new()
+        {
+            Type = Type switch
+            {
+                SkinV2SelectionBackgroundType.Image => NavigationBarBackgroundType.Image,
+                SkinV2SelectionBackgroundType.Gradient => NavigationBarBackgroundType.Gradient,
+                _ => NavigationBarBackgroundType.SolidColor
+            },
+            SolidColor = SolidColor,
+            Image = Image,
+            Gradient = Gradient
+        };
+    }
+
     public sealed class SkinV2SelectionConfig
     {
         [Required, ConfigEditable]
-        public SkinV2BackgroundConfig Background { get; set; } =
-            new SkinV2BackgroundConfig { SolidColor = "#080D13FF" };
+        public SkinV2SelectionBackgroundConfig Background { get; set; } = new();
+
+        // Reads Song Select skins saved before map backgrounds became a background type.
+        [ConfigEditable, SkinEditorIgnore] public bool UseMapBackground { get; set; }
 
         [Required] public SkinV2SelectionLayoutConfig Layout { get; set; } = new();
         [Required] public SkinV2SelectionListConfig List { get; set; } = new();
@@ -169,6 +205,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
     public sealed class SkinV2SelectionListConfig
     {
+        [ConfigEditable] public bool ShowBanners { get; set; } = true;
         [Range(0, 128)] public int Gap { get; set; } = 10;
         [Range(40, 512)] public int SingleDifficultyRowHeight { get; set; } = 110;
         [Range(1, 256)] public int SingleDifficultyContentHeight { get; set; } = 40;

@@ -6,7 +6,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
-using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Skinning.V2;
@@ -52,7 +51,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private bool BannerEnabled { get; set; }
         private bool BoundSingleDifficultyLayout { get; set; }
         private Texture2D BoundPartialBannerSource { get; set; }
-        private bool ShowsBanner => ConfigManager.DisplaySongSelectBanners?.Value ?? true;
+        private bool ShowsBanner => List.Config.ShowBanners;
         private bool ShowsPartialBanner => ShowsBanner && List.UsesPartialBannerRows;
         protected override bool DrawsCustomBackground => Surface.Visible;
         protected override bool UsesInteractionOverlay => true;

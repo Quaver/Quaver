@@ -38,6 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Func<bool> CanHandlePointerInput { get; }
         private Action<Mapset> SelectMapset { get; }
         private Action<Map> SelectMap { get; }
+        private Action<SelectionListEntry> ShowMenu { get; }
         private List<Mapset> Mapsets { get; set; } = new();
         private Map SelectedMap { get; set; }
         private Mapset SelectedMapset { get; set; }
@@ -94,7 +95,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal event Action Scrolled;
 
         internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
-            Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap)
+            Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap, Action<SelectionListEntry> showMenu)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
@@ -112,6 +113,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             CanHandlePointerInput = canHandlePointerInput;
             SelectMapset = selectMapset;
             SelectMap = selectMap;
+            ShowMenu = showMenu;
 
             CapturesMouseWheelInput = true;
             ScrollSpeed = config.ScrollSpeed;
@@ -441,6 +443,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal bool IsInteractive(SelectionListEntry entry) =>
             !entry.IsDifficulty || !UsesSingleDifficultyRows && entry.Mapset == ExpandedMapset && Expansions[entry.Mapset].Animation == null;
+
+        internal void ShowContextMenu(SelectionListEntry entry)
+        {
+            if (CanInteractWithPointer && IsInteractive(entry))
+                ShowMenu(entry);
+        }
 
         internal void Select(SelectionListEntry entry)
         {

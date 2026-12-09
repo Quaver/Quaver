@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -22,6 +23,7 @@ using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI;
+using Wobble.Logging;
 using Wobble.Managers;
 using Wobble.Screens;
 using Wobble.Window;
@@ -370,6 +372,12 @@ namespace Quaver.Shared.Screens.Tournament
             if (TournamentScreen.GameplayScreens.Count > 2 || !ConfigManager.Display1v1TournamentOverlay.Value)
                 return;
 
+            if (!File.Exists(Path.Combine(TournamentOverlay.Directory, "settings.ini")))
+            {
+                Logger.Important("Skipping tournament overlay because settings.ini is missing.", LogType.Runtime);
+                return;
+            }
+
             // Create overlay for spectator
             if (OnlineManager.CurrentGame != null)
             {
@@ -380,7 +388,7 @@ namespace Quaver.Shared.Screens.Tournament
                     TournamentPlayers.Add(new TournamentPlayer(screen.SpectatorClient.Player, screen.Ruleset.StandardizedReplayPlayer.ScoreProcessor, difficulty));
                 }
 
-                Overlay = new TournamentOverlay(TournamentScreen.MainGameplayScreen.Map, OnlineManager.CurrentGame, TournamentPlayers) { Parent = Container };
+                TryCreateOverlay(OnlineManager.CurrentGame);
                 return;
             }
 
@@ -399,7 +407,19 @@ namespace Quaver.Shared.Screens.Tournament
                 Ruleset = MultiplayerGameRuleset.Free_For_All,
             };
 
-            Overlay = new TournamentOverlay(TournamentScreen.MainGameplayScreen.Map, game, TournamentPlayers) { Parent = Container };
+            TryCreateOverlay(game);
+        }
+
+        private void TryCreateOverlay(MultiplayerGame game)
+        {
+            try
+            {
+                Overlay = new TournamentOverlay(TournamentScreen.MainGameplayScreen.Map, game, TournamentPlayers) { Parent = Container };
+            }
+            catch (Exception exception)
+            {
+                Logger.Error(exception, LogType.Runtime);
+            }
         }
 
         /// <summary>

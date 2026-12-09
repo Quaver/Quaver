@@ -4,14 +4,16 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics.Containers;
+using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
-using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
+using Wobble.Graphics.UI.Dialogs;
+using Wobble.Input;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
@@ -20,10 +22,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
         internal LeaderboardTheaterSelection TheaterSelection { get; }
+        private Action<Score> ShowScoreMenu { get; }
         private bool UsesScrollbar { get; }
         private bool SupportsEmptyMessage { get; }
         private bool DisplayEmptyMessage { get; set; }
         private bool IsActive { get; set; }
+        private Score LeftPressedScore { get; set; }
+        private Score RightPressedScore { get; set; }
+        private bool LeftPressStartedWithDropdownOpen { get; set; }
+        private bool RightPressStartedWithDropdownOpen { get; set; }
         private float ItemStride => Config.RowHeight + Config.Gap;
         private SpriteTextPlus EmptyMessage { get; }
 
@@ -32,13 +39,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal bool ShowRank { get; }
         internal bool IsScrollAreaHovered => UsesScrollbar && IsActive && IsHovered();
         internal bool IsSelectionActive => IsActive && TheaterSelection.Enabled;
-        internal bool CanSelect => IsSelectionActive && IsHovered();
+        internal bool CanOpenContextMenu => IsActive && IsHovered();
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true)
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
             TheaterSelection = theaterSelection;
+            ShowScoreMenu = showScoreMenu;
             UsesScrollbar = usesScrollbar;
             ShowRank = showRank;
             SupportsEmptyMessage = supportsEmptyMessage;
@@ -75,17 +83,59 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             InputEnabled = UsesScrollbar && IsActive && IsHovered();
             base.Update(gameTime);
+
+            foreach (var row in Pool.OfType<LeaderboardRow>())
+                row.UpdateHover();
+
+            if (MouseManager.IsUniqueClick(MouseButton.Left))
+            {
+                var score = GetScoreUnderPointer();
+                if (IsSelectionActive && !LeftPressStartedWithDropdownOpen && !V2DropdownRegistry.HasActiveDropdown &&
+                    ReferenceEquals(score, LeftPressedScore) && score != null)
+                    TheaterSelection.Toggle(score);
+
+                LeftPressedScore = null;
+                LeftPressStartedWithDropdownOpen = false;
+            }
+
+            if (MouseManager.IsUniqueClick(MouseButton.Right))
+            {
+                var score = GetScoreUnderPointer();
+                if (!RightPressStartedWithDropdownOpen && ReferenceEquals(score, RightPressedScore) && score != null)
+                    ShowContextMenu(score);
+
+                RightPressedScore = null;
+                RightPressStartedWithDropdownOpen = false;
+            }
+        }
+
+        private Score GetScoreUnderPointer()
+        {
+            if (!CanOpenContextMenu || !DialogManager.IsInputAllowed(this) ||
+                (!GameBase.Game.IsActive && !MouseManager.IsSyntheticInputEnabled))
+                return null;
+
+            return Pool.OfType<LeaderboardRow>().FirstOrDefault(row => row.Visible && row.ContainsPointer())?.Item;
         }
 
         internal void SetActive(bool active)
         {
             IsActive = active;
-            foreach (var row in Pool.OfType<LeaderboardRow>())
+            if (!active)
             {
-                row.RefreshSelection();
-                if (!active)
-                    row.ResetSelectionInput();
+                LeftPressedScore = null;
+                LeftPressStartedWithDropdownOpen = false;
+                RightPressedScore = null;
+                RightPressStartedWithDropdownOpen = false;
             }
+            foreach (var row in Pool.OfType<LeaderboardRow>())
+                row.RefreshSelection();
+        }
+
+        internal void ShowContextMenu(Score score)
+        {
+            if (CanOpenContextMenu)
+                ShowScoreMenu(score);
         }
 
         /// <summary>

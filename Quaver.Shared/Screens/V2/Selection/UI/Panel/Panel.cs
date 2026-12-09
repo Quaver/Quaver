@@ -85,6 +85,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private SkinV2DropdownConfig DropdownStyle { get; }
         private SkinV2SelectionModifiersConfig ModifiersConfig { get; }
         private Container OverlayHost { get; }
+        private Action<Score> ShowScoreMenu { get; }
         private LeaderboardPanel LeaderboardPanel { get; set; }
         private ModifiersPanel ModifiersPanel { get; set; }
 
@@ -93,12 +94,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         internal Panel(Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
             SkinV2SelectionLeftPanelConfig config,
             SkinV2SelectionLeaderboardConfig leaderboardConfig,
-            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost)
+            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost, Action<Score> showScoreMenu)
         {
             ActivePanel = activePanel;
             IsPlayTestingInPreview = isPlayTestingInPreview;
             Config = config;
             LeaderboardConfig = leaderboardConfig;
+            ShowScoreMenu = showScoreMenu;
             DropdownStyle = new SkinV2DropdownConfig
             {
                 Height = 40,
@@ -199,11 +201,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Position = new ScalableVector2(MapViewButtonSize, 0),
                 Size = new ScalableVector2(1, LeaderboardConfig.HeaderHeight),
                 CornerRadii = new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0),
-                PerformHoverFade = false
+                PerformHoverFade = false,
+                Visible = false
             };
-            TheaterWatchButton.SetLabel(FontManager.GetWobbleFont(Config.Font), $"Watch ({LeaderboardTheaterSelection.MaximumScores})", Config.FontSize, SkinV2Color.Parse(Config.TextColor));
-            TheaterWatchButton.Width = TheaterWatchButton.Label.Width + Config.ButtonHorizontalPadding * 2;
-            TheaterControl.Width = TheaterToggleButton.Width + TheaterWatchButton.Width;
+            TheaterControl.Width = TheaterToggleButton.Width;
             TheaterWatchTooltipRegistration = TheaterWatchButton.AddTooltip(new TooltipOptions("Watch selected replays")
             {
                 Anchor = TooltipAnchor.BottomCenter
@@ -452,7 +453,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private void OnTheaterWatchClicked(object sender, EventArgs args)
         {
-            if (IsLoadingReplays)
+            if (!TheaterSelection.Enabled || IsLoadingReplays)
                 return;
 
             var selectedScores = TheaterSelection.SelectedScores.ToList();
@@ -550,8 +551,24 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private void OnTheaterSelectionChanged()
         {
-            TheaterWatchButton.SetLabel(FontManager.GetWobbleFont(Config.Font), $"Watch ({TheaterSelection.SelectedScores.Count})", Config.FontSize, SkinV2Color.Parse(Config.TextColor));
-            TheaterWatchButton.Tint = SkinV2Color.Parse(TheaterSelection.Enabled ? "#364E67FF" : "#181D25FF");
+            var enabled = TheaterSelection.Enabled;
+            TheaterToggleButton.CornerRadii = enabled ? new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius) : RoundedRectCornerRadii.All(Config.CornerRadius);
+            TheaterToggleButton.Tint = SkinV2Color.Parse(enabled ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+
+            if (enabled)
+            {
+                TheaterWatchButton.SetLabel(FontManager.GetWobbleFont(Config.Font), $"Watch ({TheaterSelection.SelectedScores.Count})", Config.FontSize, SkinV2Color.Parse(Config.TextColor));
+                TheaterWatchButton.Width = TheaterWatchButton.Label.Width + Config.ButtonHorizontalPadding * 2;
+            }
+
+            TheaterWatchButton.Visible = enabled;
+            TheaterWatchButton.UpdateWhenInvisible = enabled;
+            TheaterWatchButton.IsClickable = enabled && ActivePanel.Value == SelectContainerPanel.Leaderboard;
+            TheaterWatchButton.IsInteractionEnabled = TheaterWatchButton.IsClickable;
+            TheaterWatchButton.Tint = SkinV2Color.Parse("#364E67FF");
+            TheaterControl.Width = TheaterToggleButton.Width + (enabled ? TheaterWatchButton.Width : 0);
+            
+            LayoutHeaderControls();
         }
 
         private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => TheaterSelection.Clear();
@@ -595,8 +612,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             TheaterControl.UpdateWhenInvisible = leaderboardSelected;
             TheaterToggleButton.IsClickable = leaderboardSelected;
             TheaterToggleButton.IsInteractionEnabled = leaderboardSelected;
-            TheaterWatchButton.IsClickable = leaderboardSelected;
-            TheaterWatchButton.IsInteractionEnabled = leaderboardSelected;
+            TheaterWatchButton.IsClickable = leaderboardSelected && TheaterSelection.Enabled;
+            TheaterWatchButton.IsInteractionEnabled = TheaterWatchButton.IsClickable;
+            
             if (!leaderboardSelected)
             {
                 TheaterToggleButton.Update(new GameTime());
@@ -686,7 +704,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             if (LeaderboardPanel != null)
                 return;
 
-            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, LeaderboardFooterContent, TheaterSelection)
+            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
             {
                 Parent = LeaderboardContent,
                 Size = LeaderboardContent.Size

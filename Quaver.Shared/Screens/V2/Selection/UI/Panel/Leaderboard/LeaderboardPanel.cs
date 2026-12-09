@@ -38,17 +38,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost, LeaderboardTheaterSelection theaterSelection)
+        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
         {
             Config = config;
-            Footer = new LeaderboardFooter(Config, theaterSelection)
+            Footer = new LeaderboardFooter(Config, theaterSelection, showScoreMenu)
             {
                 Parent = footerHost,
                 Size = footerHost.Size
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
 
-            Scores = new LeaderboardList(Config, theaterSelection)
+            Scores = new LeaderboardList(Config, theaterSelection, showScoreMenu)
             {
                 Parent = this
             };

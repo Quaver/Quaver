@@ -36,6 +36,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private NavigationBar Background { get; set; }
         private FlexContainer Columns { get; set; }
         private Container DropdownOverlay { get; set; }
+        private SelectionRightClickOptions RightClickOptions { get; set; }
         private Panel LeftPanel { get; set; }
         private Container RightPanel { get; set; }
         private SelectionFilterPanel FilterPanel { get; set; }
@@ -115,16 +116,16 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (List != null)
                 List.Scrolled -= OnListScrolled;
-            
+
+            RightClickOptions?.Dispose();
+
+            SelectionScreen.ReleaseSelectionBackground();
             ContentRoot?.Destroy();
             ContentRoot = new Container { Parent = PreviewRoot };
             BackgroundClearColor = SkinV2Color.Parse(Config.Background.SolidColor);
             
-            Background = new NavigationBar(WindowManager.Width, WindowManager.Height)
-            {
-                Parent = ContentRoot,
-                Background = SkinV2Background.Create(Skin, Config.Background)
-            };
+            Background = SelectionScreen.CreateSelectionBackground(Skin, Config);
+            Background.Parent = ContentRoot;
             
             Columns = new FlexContainer
             {
@@ -134,7 +135,8 @@ namespace Quaver.Shared.Screens.V2.Selection
                 JustifyContent = FlexJustifyContent.SpaceBetween
             };
             DropdownOverlay = new Container { Parent = ContentRoot };
-            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.Modifiers, DropdownOverlay)
+            RightClickOptions = new SelectionRightClickOptions(SelectionScreen, DropdownOverlay);
+            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.Modifiers, DropdownOverlay, RightClickOptions.ShowScore)
             {
                 Parent = Columns
             };
@@ -148,7 +150,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty,
                 () => SelectionScreen.CanHandleInput && !LeftPanel.IsLeaderboardScrollHovered,
                 () => SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered()),
-                SelectionScreen.SelectMapset, SelectionScreen.SelectMap)
+                SelectionScreen.SelectMapset, SelectionScreen.SelectMap, RightClickOptions.ShowMap)
             {
                 Parent = ListRegion
             };
@@ -188,10 +190,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             {
                 new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Selection.Background", Background),
                 new("selection-left-panel", LocalizationManager.Get("Screen_V2_SelectionScreen"), "Screens.Selection.LeftPanel", LeftPanel),
-                new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", FilterPanel),
-                new("selection-list", LocalizationManager.Get("Screen_Download_Mapsets"), "Screens.Selection.List", List),
-                new("selection-mapset", LocalizationManager.Get("Screen_Download_Mapsets"), "Screens.Selection.Mapset", List),
-                new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), "Screens.Selection.Difficulty", List)
+                new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", () => FilterPanel.Expand(), FilterPanel),
+                new("selection-mapsets", LocalizationManager.Get("Screen_Download_Mapsets"), new[] { "Screens.Selection.List", "Screens.Selection.Mapset" }, new[] { "Screens.Selection.List.ExpandedMapsetBackgroundColor" }, List),
+                new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), new[] { "Screens.Selection.Difficulty", "Screens.Selection.List.ExpandedMapsetBackgroundColor" }, () => List.TryExpandSelectedMapset(), List)
             };
             Targets.AddRange(navigation.GetSkinEditorTargets());
         }
@@ -199,6 +200,12 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal bool TryMoveDifficultySelection(int direction) => List.TryMoveDifficultySelection(direction);
 
         internal bool TryExpandSelectedMapset() => List.TryExpandSelectedMapset();
+
+        internal void OpenMapset(Map map)
+        {
+            List.SetSelectedMap(map, false);
+            List.TryExpandSelectedMapset();
+        }
 
         private void UpdateResponsiveLayout()
         {
@@ -237,6 +244,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void OnLibraryChanged()
         {
+            RightClickOptions.Dismiss();
             List.SetMapsets(SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
             UpdateFilterMapCount();
@@ -286,6 +294,9 @@ namespace Quaver.Shared.Screens.V2.Selection
         public override void Destroy()
         {
             Destroyed = true;
+            SelectionScreen.ReleaseSelectionBackground();
+            RightClickOptions?.Dispose();
+            
             SelectionScreen.LibraryChanged -= OnLibraryChanged;
             MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
             

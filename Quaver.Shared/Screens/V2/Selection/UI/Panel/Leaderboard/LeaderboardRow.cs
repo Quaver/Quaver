@@ -17,11 +17,14 @@ using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Skinning.V2;
 using Steamworks;
+using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
+using Wobble.Graphics.UI.Dialogs;
 using Wobble.Graphics.UI.Tooltips;
+using Wobble.Input;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
@@ -36,6 +39,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private LeaderboardList List { get; }
         private LeaderboardRowsView View => List.RowsView;
         private SkinV2SelectionLeaderboardConfig Config { get; }
+        private Color NormalColor { get; }
+        private Color HoverColor { get; }
         private Sprite Background { get; }
         private SharedTextAtlasSprite Rank { get; }
         private CheckboxV2 SelectionCheckbox { get; }
@@ -69,6 +74,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             List = list;
             Config = config;
+            NormalColor = SkinV2Color.Parse(Config.ComponentColor);
+            HoverColor = SkinV2Color.Parse(Config.HoverColor);
             Size = new ScalableVector2(Math.Max(1, list.ContentContainer.Width), Config.RowHeight);
             Tint = Color.Transparent;
 
@@ -77,7 +84,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 Parent = View.BackgroundLayer,
                 Size = Size,
                 Image = RoundedRectTextureCache.Get(Width, Height, Config.CornerRadius),
-                Tint = SkinV2Color.Parse(Config.ComponentColor),
+                Tint = NormalColor,
                 UsePreviousSpriteBatchOptions = true
             };
 
@@ -86,10 +93,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             SelectionCheckbox = new CheckboxV2
             {
                 Parent = View.SelectionLayer,
-                AutoToggle = false,
-                InputGate = () => List.CanSelect
+                AutoToggle = false
             };
-            SelectionCheckbox.Clicked += (sender, args) => List.TheaterSelection.Toggle(Item);
 
             Grade = new Sprite
             {
@@ -178,12 +183,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             LayoutVisuals();
         }
 
-        internal void RefreshSelection() => LayoutVisuals();
-
-        internal void ResetSelectionInput()
+        internal void RefreshSelection()
         {
-            SelectionCheckbox.SetInteractionEnabled(false);
+            LayoutVisuals();
+            UpdateHover();
         }
+
+        internal void UpdateHover()
+        {
+            Background.Tint = List.CanOpenContextMenu &&
+                (GameBase.Game.IsActive || MouseManager.IsSyntheticInputEnabled) && DialogManager.IsInputAllowed(List) && 
+                ContainsPointer() ? HoverColor : NormalColor;
+        }
+
+        internal bool ContainsPointer() => GraphicsHelper.RectangleContains(Background.ScreenRectangle, MouseManager.CurrentState.Position);
 
         private SharedTextAtlasSprite CreateText(LeaderboardTextField field, Color tint) =>
             new(View.TextAtlas, LeaderboardRowsView.GetTextKey(Index, field))
@@ -267,7 +280,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             var selectionEnabled = List.TheaterSelection.Enabled;
             Rank.SetDisplayed(List.ShowRank && !selectionEnabled);
             SelectionCheckbox.Visible = selectionEnabled;
-            SelectionCheckbox.SetInteractionEnabled(List.IsSelectionActive);
+            SelectionCheckbox.SetInteractionEnabled(false);
             if (selectionEnabled)
             {
                 SelectionCheckbox.IsChecked = List.TheaterSelection.IsSelected(Item);

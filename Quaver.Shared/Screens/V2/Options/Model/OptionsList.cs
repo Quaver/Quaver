@@ -401,7 +401,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             AddSection(options, OptionCategory.Skin, "Configuration",
                 ("skin.configuration.note-scale", "NoteReceptorSizeScale", Slider(() => ConfigManager.GameplayNoteScale, 2, 100)),
                 ("skin.configuration.playfield-scale", "PlayfieldScale", Slider(() => ConfigManager.PlayfieldScale, 2, 100)),
-                ("skin.configuration.song-select-banners", "DisplaySongSelectBanners", Toggle(() => ConfigManager.DisplaySongSelectBanners)),
                 ("skin.configuration.judgement-hitlighting", "TintHitlightingBasedOnJudgementColor", Toggle(() => ConfigManager.TintHitLightingBasedOnJudgementColor)));
 
             // Input
