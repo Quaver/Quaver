@@ -40,6 +40,17 @@ namespace Quaver.Shared.Graphics.Form
 
         private ValuePickerTextbox ValuePicker { get; }
 
+        internal bool IsValueInputFocused => ValuePicker.Focused;
+
+        internal void UnfocusValueInput()
+        {
+            if (!ValuePicker.Focused)
+                return;
+
+            CommitPickerText();
+            ValuePicker.Focused = false;
+        }
+
         public SliderV2(BindableInt bindedValue, ScalableVector2 sliderSize, int decimalPrecision = 0,
             float displayScale = 1f, bool pickerOnRight = true, string valuePrefix = "", Color? accentColor = null)
             : this(CreateFloatValue(bindedValue, displayScale), sliderSize, decimalPrecision, pickerOnRight, valuePrefix, accentColor)

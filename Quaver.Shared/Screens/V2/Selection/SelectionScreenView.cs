@@ -185,7 +185,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             };
 
             FilterPanel = new SelectionFilterPanel(Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, 
-                SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap, () => SelectionScreen.CanHandleInput)
+                SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap,
+                () => SelectionScreen.CanHandleInput && !SelectionScreen.IsPlayTestingInPreview.Value && !LeftPanel.IsRateInputFocused)
             {
                 Parent = RightPanel
             };

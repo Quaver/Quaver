@@ -91,6 +91,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private ModifiersPanel ModifiersPanel { get; set; }
 
         internal bool IsLeaderboardScrollHovered => LeaderboardPanel?.IsScrollAreaHovered == true;
+        internal bool IsRateInputFocused => ActivePanel.Value == SelectContainerPanel.Modifiers && ModifiersPanel?.IsRateInputFocused == true;
         internal bool IsTheaterModeEnabled => TheaterSelection.Enabled;
         internal Container LeaderboardEditorSurface => LeaderboardContent;
         internal Container ModifiersEditorSurface => ModifiersContent;
@@ -450,6 +451,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private void OnActivePanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args)
         {
+            if (args.Value != SelectContainerPanel.Modifiers)
+            {
+                ModifiersPanel?.UnfocusRateInput();
+                ModifiersPanel?.CloseJudgementDropdown();
+            }
+
             if (args.Value != SelectContainerPanel.Leaderboard)
             {
                 LeaderboardTypeDropdown.CloseImmediately();

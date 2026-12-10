@@ -38,10 +38,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         private ModifierRowsView RowsView { get; }
         private FlexContainer RankedHeader { get; }
         private ModifierSplitRow JudgementRow { get; }
+        private V2Dropdown<JudgementWindows> JudgementDropdown { get; set; }
         private ModifierSplitRow SpeedRow { get; }
         private List<ModifierToggleRow> RankedRows { get; }
         private FlexContainer UnrankedHeader { get; }
         private List<ModifierToggleRow> UnrankedRows { get; }
+
+        internal bool IsRateInputFocused => SpeedRow?.Control is ModifierSpeedControl speed && speed.IsInputFocused;
+
+        internal void UnfocusRateInput() => (SpeedRow?.Control as ModifierSpeedControl)?.UnfocusInput();
+
+        internal void CloseJudgementDropdown() => JudgementDropdown?.CloseImmediately();
+
         internal ModifiersPanel(SkinV2SelectionModifiersConfig config, Container overlayHost, Container footerHost)
         {
             Config = config;
@@ -103,18 +111,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
             var style = CreateDropdownStyle();
             var control = new Container { Size = new ScalableVector2(1, Config.RowHeight) };
-            var dropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, overlayHost)
+            JudgementDropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, overlayHost)
             {
                 Parent = control,
                 Position = new ScalableVector2(Config.RowHeight, 0),
                 Size = new ScalableVector2(1, Config.RowHeight)
             };
-            dropdown.SetSquareLeftTriggerCorners(true);
+            JudgementDropdown.SetSquareLeftTriggerCorners(true);
 
             var wrench = FontAwesome.Get(FontAwesomeIcon.fa_open_wrench_tool_silhouette);
             var wrenchButton = new RoundedButton((sender, args) =>
             {
-                dropdown.CloseImmediately();
+                JudgementDropdown.CloseImmediately();
                 DialogManager.Show(new JudgementWindowDialog());
             })
             {
@@ -126,7 +134,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             };
             wrenchButton.SetIcon(new TextureRegion(wrench, wrench.Bounds), new Vector2(style.IconSize));
             wrenchButton.Icon.Tint = SkinV2Color.Parse(style.TriggerColor);
-            control.SizeChanged += (sender, size) => dropdown.Width = Math.Max(1, control.Width - Config.RowHeight);
+            control.SizeChanged += (sender, size) => JudgementDropdown.Width = Math.Max(1, control.Width - Config.RowHeight);
 
             return new ModifierSplitRow(Config, GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value), GlobalGameplayAssets.JudgementDisplaySize, 
                 "Judgement Windows", SkinV2Color.Parse("#F2C94CFF"), Config.JudgementLabelWidth, control)
@@ -292,7 +300,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         {
             private SkinV2SelectionModifiersConfig Config { get; }
             private float LabelWidth { get; }
-            private Drawable Control { get; }
+            internal Drawable Control { get; }
             private ModifierSplitLabel LabelContent { get; }
             private Container LabelPanel { get; }
             private Container ControlPanel { get; }
@@ -598,6 +606,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             private BindableFloat Rate { get; }
             private SliderV2 Slider { get; }
             private bool Synchronizing { get; set; }
+
+            internal bool IsInputFocused => Slider.IsValueInputFocused;
+
+            internal void UnfocusInput() => Slider.UnfocusValueInput();
 
             public ModifierSpeedControl(SkinV2SelectionModifiersConfig config)
             {

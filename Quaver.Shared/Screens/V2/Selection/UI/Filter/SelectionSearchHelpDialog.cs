@@ -80,7 +80,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             CreateOperatorCard(Padding + 130, operatorTop, 220, (">", "greater"), (">=", "greater than or equal"));
             CreateOperatorCard(Padding + 355, operatorTop, 194, ("<", "less"), ("<=", "less than or equal"));
             CreateOperatorCard(Padding + 554, operatorTop, 74, ("/", "or"), (",", "and"));
-            CreateOperatorCard(Padding + 633, operatorTop, 107, (":", "contains"));
+            CreateOperatorCard(Padding + 633, operatorTop, 117, (":", "contains"));
 
             var filtersHeader = AddText(Panel, "Filters", 15, 163, SkinV2FontSizesConfig.TextLg, PrimaryTextColor);
             var flagsHeader = AddText(Panel, "Flags", 155, 163, SkinV2FontSizesConfig.TextLg, PrimaryTextColor);
