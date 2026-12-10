@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private const float MapViewButtonSize = 40;
         private const float TheaterMapViewGap = 10;
         private const float MapPreviewPlayfieldOffsetY = -20;
-        private const float MapPreviewSeekBarOffsetX = -25;
+        private const float MapPreviewSeekBarOffsetX = -11;
 
         private Bindable<SelectContainerPanel> ActivePanel { get; }
         private SkinV2SelectionLeftPanelConfig Config { get; }
@@ -766,7 +766,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 playfieldOffsetY: MapPreviewPlayfieldOffsetY, seekBarOffsetX: MapPreviewSeekBarOffsetX)
             {
                 Parent = MapPreviewClip,
-                Size = Content.Size
+                Size = Content.Size,
+                X = -49
             };
         }
 
