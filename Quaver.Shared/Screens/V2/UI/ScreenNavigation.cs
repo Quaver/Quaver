@@ -8,30 +8,22 @@ using Quaver.Server.Client;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
-using Quaver.Shared.Graphics;
-using Quaver.Shared.Graphics.Menu.Border.Components.Users;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Graphics.Overlays.Hub;
 using Quaver.Shared.Graphics.Overlays.V2Chatting;
-using Quaver.Shared.Graphics.Overlays.V2Hub;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Main.UI;
-using Quaver.Shared.Screens.Options;
 using Quaver.Shared.Screens.V2.Options;
 using Quaver.Shared.Screens.V2.Profile;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
-using Steamworks;
 using Wobble;
-using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
-using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
-using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Dialogs;
 using Wobble.Graphics.UI.Navigation;
 using Wobble.Graphics.UI.Tooltips;
@@ -249,9 +241,6 @@ namespace Quaver.Shared.Screens.V2.UI
                 buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Multiplayer, "Screen_Main_Multiplayer", NavigateMultiplayer, QuaverScreenType.Multiplayer, activeScreen));
                 buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Download, "Screen_Download_Download", NavigateDownload, QuaverScreenType.Download, activeScreen));
                 buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Chat, "Screen_Main_Menu_Chat", ToggleChat, QuaverScreenType.None, activeScreen));
-                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Jukebox,
-                    "Screen_Overlay_VolumeControl_Music",
-                    ShowMusicQueue, QuaverScreenType.Music, activeScreen));
                 layout.AddSharedRightControls();
             });
 
@@ -899,12 +888,6 @@ namespace Quaver.Shared.Screens.V2.UI
         private void ResetTransientState()
         {
             AccountDropdownOpen = false;
-        }
-
-        private void ShowMusicQueue()
-        {
-            if (HasMusicPlayer)
-                ShowMusicQueue(MusicPlayer.QueueDialogAnchor);
         }
 
         private static void NavigateHome()

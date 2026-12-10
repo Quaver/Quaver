@@ -777,7 +777,17 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             foreach (var button in OptionButtons)
                 button.CornerRadii = RoundedRectCornerRadii.All(0);
 
-            if (OpensDown)
+            if (SelectionMode == DropdownSelectionMode.Action)
+            {
+                if (OptionButtons.Count == 1)
+                    OptionButtons[0].CornerRadii = RoundedRectCornerRadii.All(Config.CornerRadius);
+                else
+                {
+                    OptionButtons[0].CornerRadii = new RoundedRectCornerRadii(Config.CornerRadius, Config.CornerRadius, 0, 0);
+                    OptionButtons[OptionButtons.Count - 1].CornerRadii = new RoundedRectCornerRadii(0, 0, Config.CornerRadius, Config.CornerRadius);
+                }
+            }
+            else if (OpensDown)
             {
                 OptionButtons[OptionButtons.Count - 1].CornerRadii = new RoundedRectCornerRadii(0, 0, Config.CornerRadius, Config.CornerRadius);
             }

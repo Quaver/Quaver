@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics.Containers;
 using Quaver.Shared.Graphics.Form.Dropdowns;
+using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
@@ -86,7 +88,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (MouseManager.IsUniquePress(MouseButton.Left))
             {
                 LeftPressStartedWithDropdownOpen = V2DropdownRegistry.HasActiveDropdown;
-                LeftPressedScore = IsSelectionActive && !LeftPressStartedWithDropdownOpen ? GetScoreUnderPointer() : null;
+                LeftPressedScore = LeftPressStartedWithDropdownOpen ? null : GetScoreUnderPointer();
             }
 
             if (MouseManager.IsUniquePress(MouseButton.Right))
@@ -103,9 +105,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (MouseManager.IsUniqueClick(MouseButton.Left))
             {
                 var score = GetScoreUnderPointer();
-                if (IsSelectionActive && !LeftPressStartedWithDropdownOpen && !V2DropdownRegistry.HasActiveDropdown &&
-                    ReferenceEquals(score, LeftPressedScore) && score != null)
-                    TheaterSelection.Toggle(score);
+                if (!LeftPressStartedWithDropdownOpen && !V2DropdownRegistry.HasActiveDropdown && ReferenceEquals(score, LeftPressedScore) && score != null)
+                {
+                    if (IsSelectionActive)
+                        TheaterSelection.Toggle(score);
+                    else
+                        ViewScore(score);
+                }
 
                 LeftPressedScore = null;
                 LeftPressStartedWithDropdownOpen = false;
@@ -129,6 +135,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 return null;
 
             return Pool.OfType<LeaderboardRow>().FirstOrDefault(row => row.Visible && row.ContainsPointer())?.Item;
+        }
+
+        private static void ViewScore(Score score)
+        {
+            if (OnlineManager.CurrentGame != null || GameBase.Game is not QuaverGame game || game.CurrentScreen is not SelectionScreen screen || !screen.CanHandleInput)
+                return;
+
+            screen.Exit(() => QuaverScreenFactory.CreateResults(MapManager.Selected.Value, score));
         }
 
         internal void SetActive(bool active)
