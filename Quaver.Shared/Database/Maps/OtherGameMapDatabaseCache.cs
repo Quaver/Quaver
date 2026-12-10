@@ -190,6 +190,7 @@ namespace Quaver.Shared.Database.Maps
             var osuMapsHash = osuMaps.ToDictionary(x => x.Md5Checksum);
             var etternaChartsHash = etternaCharts.ToDictionary(x => x.Md5Checksum);
             var currentlyCachedHash = currentlyCached.Select(x => x.Md5Checksum).ToHashSet();
+            var mapsToAdd = new HashSet<OtherGameMap>();
 
             // Find maps that need to be deleted/updated from the cache
             for (var i = currentlyCached.Count - 1; i >= 0; i--)
@@ -227,6 +228,7 @@ namespace Quaver.Shared.Database.Maps
                 if (!currentlyCachedHash.Contains(map.Md5Checksum))
                 {
                     MapsToCache[OtherGameCacheAction.Add].Add(map);
+                    mapsToAdd.Add(map);
                     currentlyCached.Add(map);
                 }
             }
@@ -237,6 +239,7 @@ namespace Quaver.Shared.Database.Maps
                 if (!currentlyCachedHash.Contains(map.Md5Checksum))
                 {
                     MapsToCache[OtherGameCacheAction.Add].Add(map);
+                    mapsToAdd.Add(map);
                     currentlyCached.Add(map);
                 }
             }
@@ -260,7 +263,7 @@ namespace Quaver.Shared.Database.Maps
                         throw new ArgumentOutOfRangeException();
                 }
 
-                if ((diffOutdated || versionOutdated) && !MapsToCache[OtherGameCacheAction.Add].Contains(x))
+                if ((diffOutdated || versionOutdated) && !mapsToAdd.Contains(x))
                     MapsToCache[OtherGameCacheAction.Update].Add(x);
             });
 
