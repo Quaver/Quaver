@@ -7,24 +7,19 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using osu.Shared;
-using osu_database_reader.BinaryFiles;
-using Quaver.API.Enums;
 using Quaver.API.Maps;
 using Quaver.API.Maps.Processors.Difficulty.Rulesets.Keys;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Database.Settings;
-using Quaver.Shared.Graphics.Notifications;
 using SharpCompress.Archives;
 using SharpCompress.Common;
-using SQLite;
 using Wobble;
 using Wobble.Logging;
-using GameMode = osu.Shared.GameMode;
 
 namespace Quaver.Shared.Database.Maps
 {
@@ -110,7 +105,7 @@ namespace Quaver.Shared.Database.Maps
         {
             var maps = FetchAll();
 
-            var fileHashSet = files.ToHashSet().Select(BackslashToForward);
+            var fileHashSet = files.Select(BackslashToForward).ToHashSet();
 
             ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Checking {maps.Count} cached maps for missing or changed files", 0, maps.Count, false);
 
@@ -358,14 +353,18 @@ namespace Quaver.Shared.Database.Maps
         /// </summary>
         public static void ForceUpdateMaps(bool createNewMaps = true, Action<ImportProgressEventArgs>? progress = null)
         {
+            var stopwatch = Stopwatch.StartNew();
             var total = MapsToUpdate.Count;
+            var updatedMapsets = new HashSet<Mapset>();
+            var needsFullRefresh = false;
             ImportProgressEventArgs.Report(progress, "Updating Modified Maps", $"Updating {total} modified maps", 0, total, false);
 
             for (var i = 0; i < total; i++)
             {
                 try
                 {
-                    var path = $"{ConfigManager.SongDirectory}/{MapsToUpdate[i].Directory}/{MapsToUpdate[i].Path}";
+                    var oldMap = MapsToUpdate[i];
+                    var path = $"{ConfigManager.SongDirectory}/{oldMap.Directory}/{oldMap.Path}";
 
                     if (!File.Exists(path))
                     {
@@ -382,10 +381,10 @@ namespace Quaver.Shared.Database.Maps
                         map = MapsToUpdate[i];
 
                     map.CalculateDifficulties();
-                    map.Id = MapsToUpdate[i].Id;
-                    map.Directory = MapsToUpdate[i].Directory;
-                    map.Mapset = MapsToUpdate[i].Mapset;
-                    map.DateAdded = MapsToUpdate[i].DateAdded;
+                    map.Id = oldMap.Id;
+                    map.Directory = oldMap.Directory;
+                    map.Mapset = oldMap.Mapset;
+                    map.DateAdded = oldMap.DateAdded;
 
                     if (map.Id == 0)
                     {
@@ -394,16 +393,34 @@ namespace Quaver.Shared.Database.Maps
                     else
                     {
                         UpdateMap(map);
-                        PlaylistManager.UpdateMapInPlaylists(MapsToUpdate[i], map);
+                        PlaylistManager.UpdateMapInPlaylists(oldMap, map);
                     }
 
                     MapsToUpdate[i] = map;
 
                     if (createNewMaps)
+                    {
+                        var mapset = oldMap.Mapset;
+                        var index = mapset?.Maps.IndexOf(oldMap) ?? -1;
+
+                        if (index >= 0 && MapManager.Mapsets.Contains(mapset))
+                        {
+                            mapset.Maps[index] = map;
+                            if (mapset.PreferredMap == oldMap)
+                                mapset.PreferredMap = map;
+                            updatedMapsets.Add(mapset);
+                        }
+                        else
+                            needsFullRefresh = true;
+
                         MapManager.Selected.Value = map;
+                    }
                 }
                 catch (Exception e)
                 {
+                    if (createNewMaps)
+                        needsFullRefresh = true;
+
                     Logger.Error(e, LogType.Runtime);
                 }
 
@@ -414,12 +431,34 @@ namespace Quaver.Shared.Database.Maps
 
             if (createNewMaps)
             {
-                OrderAndSetMapsets();
-                PlaylistManager.Load();
+                ImportProgressEventArgs.Report(progress, "Finalizing Modified Maps", "Updating song select", 0, 0, false);
 
-                var selectedMapset = MapManager.Mapsets.Find(x => x.Maps.Any(y => y.Md5Checksum == MapManager.Selected.Value.Md5Checksum));
-                MapManager.Selected.Value = selectedMapset.Maps.Find(x => x.Md5Checksum == MapManager.Selected.Value.Md5Checksum);
+                if (needsFullRefresh)
+                {
+                    OrderAndSetMapsets();
+
+                    var selected = MapManager.Selected.Value;
+                    if (selected != null)
+                    {
+                        var selectedMapset = MapManager.Mapsets.Find(x => x.Maps.Any(y => y.Md5Checksum == selected.Md5Checksum));
+                        if (selectedMapset != null)
+                            MapManager.Selected.Value = selectedMapset.Maps.Find(x => x.Md5Checksum == selected.Md5Checksum);
+                    }
+                }
+                else if (updatedMapsets.Count > 0)
+                {
+                    foreach (var mapset in updatedMapsets)
+                        mapset.Maps = mapset.Maps.OrderBy(x => x.Difficulty10X).ToList();
+
+                    MapManager.Mapsets = MapsetHelper.OrderMapsetsByArtist(MapManager.Mapsets);
+                    MapManager.RecentlyPlayed = MapManager.Selected.Value == null
+                        ? new List<Map>()
+                        : new List<Map> { MapManager.Selected.Value };
+                }
             }
+
+            Logger.Important($"Updated {total} modified maps in {stopwatch.ElapsedMilliseconds} ms " +
+                             $"(full library refresh: {needsFullRefresh}).", LogType.Runtime);
         }
 
         /// <summary>
