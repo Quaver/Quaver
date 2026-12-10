@@ -247,21 +247,21 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (OnlineManager.CurrentGame == null)
             {
                 options.Add(Option(ScoreAction.ViewResults, "View Results", Color.White));
-                options.Add(Option(ScoreAction.WatchReplay, "Watch Replay", "#9B51E0"));
+                options.Add(Option(ScoreAction.WatchReplay, "Watch Replay", "#DFC0FA"));
             }
 
             if (score.IsOnline)
             {
                 options.Add(Option(ScoreAction.DownloadReplay, "Download Replay", "#0FBAE5"));
                 options.Add(Option(ScoreAction.PlayerProfile, "Player Profile", "#27B06E"));
-                options.Add(Option(ScoreAction.SteamProfile, "Steam Profile", "#0787E3"));
+                options.Add(Option(ScoreAction.SteamProfile, "Steam Profile", "#99D1F8"));
                 var friend = OnlineManager.FriendsList?.Contains(score.PlayerId) == true;
                 options.Add(Option(friend ? ScoreAction.RemoveFriend : ScoreAction.AddFriend,
                     friend ? "Remove Friend" : "Add Friend", friend ? "#FF6868" : "#27B06E"));
             }
             else
             {
-                options.Add(Option(ScoreAction.ExportReplay, "Export Replay", "#0787E3"));
+                options.Add(Option(ScoreAction.ExportReplay, "Export Replay", "#99D1F8"));
                 options.Add(Option(ScoreAction.Delete, "Delete", "#FF6868"));
             }
 
