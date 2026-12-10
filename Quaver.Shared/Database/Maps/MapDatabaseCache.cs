@@ -7,7 +7,6 @@
 
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using Quaver.API.Maps;
@@ -353,7 +352,6 @@ namespace Quaver.Shared.Database.Maps
         /// </summary>
         public static void ForceUpdateMaps(bool createNewMaps = true, Action<ImportProgressEventArgs>? progress = null)
         {
-            var stopwatch = Stopwatch.StartNew();
             var total = MapsToUpdate.Count;
             var updatedMapsets = new HashSet<Mapset>();
             var needsFullRefresh = false;
@@ -456,9 +454,6 @@ namespace Quaver.Shared.Database.Maps
                         : new List<Map> { MapManager.Selected.Value };
                 }
             }
-
-            Logger.Important($"Updated {total} modified maps in {stopwatch.ElapsedMilliseconds} ms " +
-                             $"(full library refresh: {needsFullRefresh}).", LogType.Runtime);
         }
 
         /// <summary>
