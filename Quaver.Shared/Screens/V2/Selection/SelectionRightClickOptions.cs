@@ -138,8 +138,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             Option(MapAction.Edit, "Edit", "#F2994A"),
             Option(MapAction.AddToPlaylist, "Add To Playlist", "#27B06E"),
             Option(MapAction.DeleteMapset, "Delete Mapset", "#FF6868"),
-            Option(MapAction.ExportMapset, "Export", "#0787E3"),
-            Option(MapAction.OpenFolder, "Open Folder", "#9B51E0"),
+            Option(MapAction.ExportMapset, "Export", "#99D1F8"),
+            Option(MapAction.OpenFolder, "Open Folder", "#DFC0FA"),
             Option(MapAction.OnlineListing, "Online Listing", "#FFE76B")
         };
 

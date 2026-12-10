@@ -82,6 +82,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         public override void Update(GameTime gameTime)
         {
             InputEnabled = UsesScrollbar && IsActive && IsHovered();
+
+            if (MouseManager.IsUniquePress(MouseButton.Left))
+            {
+                LeftPressStartedWithDropdownOpen = V2DropdownRegistry.HasActiveDropdown;
+                LeftPressedScore = IsSelectionActive && !LeftPressStartedWithDropdownOpen ? GetScoreUnderPointer() : null;
+            }
+
+            if (MouseManager.IsUniquePress(MouseButton.Right))
+            {
+                RightPressStartedWithDropdownOpen = V2DropdownRegistry.HasActiveDropdown;
+                RightPressedScore = RightPressStartedWithDropdownOpen ? null : GetScoreUnderPointer();
+            }
+
             base.Update(gameTime);
 
             foreach (var row in Pool.OfType<LeaderboardRow>())
