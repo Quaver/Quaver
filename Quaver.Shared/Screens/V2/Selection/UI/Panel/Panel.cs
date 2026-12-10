@@ -451,7 +451,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private void OnActivePanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args)
         {
             if (args.Value != SelectContainerPanel.Leaderboard)
+            {
+                LeaderboardTypeDropdown.CloseImmediately();
                 TheaterSelection.SetEnabled(false);
+            }
 
             RefreshSelectedPanel();
         }
@@ -638,9 +641,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 TheaterToggleButton.Update(new GameTime());
                 TheaterWatchButton.Update(new GameTime());
             }
-
-            if (!leaderboardSelected && LeaderboardTypeDropdown.Opened)
-                LeaderboardTypeDropdown.CloseImmediatelyFromRegistry();
 
             LayoutHeaderControls();
 
