@@ -114,7 +114,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 1024)] public float SortDropdownWidth { get; set; } = 254;
         [Range(0, 10000)] public int ExpansionMilliseconds { get; set; } = 180;
         [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26313BFF";
-        [ConfigEditable, SkinColor] public string ExpandButtonColor { get; set; } = "#161D26FF";
+        [ConfigEditable, SkinColor, Display(Name = "Button Color")]
+        public string ExpandButtonColor { get; set; } = "#161D26FF";
         [ConfigEditable, SkinColor] public string ExpandIconColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string SearchTextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string SearchPlaceholderColor { get; set; } = "#6B83B2FF";
@@ -180,6 +181,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string UnbeatableColor { get; set; } = "#FF3A6FFF";
         [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#D9E3F4FF";
         [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
+        [ConfigEditable, SkinColor] public string WatchButtonBackgroundColor { get; set; } = "#364E67FF";
     }
 
     public sealed class SkinV2SelectionModifiersConfig
@@ -221,6 +223,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 64)] public int OverscanRows { get; set; } = 4;
         [Range(1, 64)] public float ScrollbarWidth { get; set; } = 10;
         [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#C5D3E7FF";
+        [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
         [ConfigEditable, SkinColor] public string ExpandedMapsetBackgroundColor { get; set; } = "#273038FF";
     }
 

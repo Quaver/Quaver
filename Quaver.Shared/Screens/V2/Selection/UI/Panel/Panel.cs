@@ -75,6 +75,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private float ModifiersButtonBaseWidth { get; }
         private List<Sprite> ModifierIcons { get; } = new();
         private LeaderboardTheaterSelection TheaterSelection { get; } = new();
+        private bool IsSkinEditorOpen { get; set; }
         private bool IsLoadingReplays { get; set; }
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
@@ -90,6 +91,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private ModifiersPanel ModifiersPanel { get; set; }
 
         internal bool IsLeaderboardScrollHovered => LeaderboardPanel?.IsScrollAreaHovered == true;
+        internal bool IsTheaterModeEnabled => TheaterSelection.Enabled;
+        internal Container LeaderboardEditorSurface => LeaderboardContent;
+        internal Container ModifiersEditorSurface => ModifiersContent;
+
+        internal void SetSkinEditorState(bool active, bool theaterEnabled)
+        {
+            IsSkinEditorOpen = active;
+            TheaterSelection.SetEnabled(theaterEnabled);
+            OnTheaterSelectionChanged();
+        }
 
         internal Panel(Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
             SkinV2SelectionLeftPanelConfig config,
@@ -449,11 +460,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) => RefreshModifierIcons();
 
-        private void OnTheaterToggleClicked(object sender, EventArgs args) => TheaterSelection.SetEnabled(!TheaterSelection.Enabled);
+        private void OnTheaterToggleClicked(object sender, EventArgs args)
+        {
+            if (!IsSkinEditorOpen)
+                TheaterSelection.SetEnabled(!TheaterSelection.Enabled);
+        }
 
         private void OnTheaterWatchClicked(object sender, EventArgs args)
         {
-            if (!TheaterSelection.Enabled || IsLoadingReplays)
+            if (IsSkinEditorOpen || !TheaterSelection.Enabled || IsLoadingReplays)
                 return;
 
             var selectedScores = TheaterSelection.SelectedScores.ToList();
@@ -554,6 +569,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var enabled = TheaterSelection.Enabled;
             TheaterToggleButton.CornerRadii = enabled ? new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius) : RoundedRectCornerRadii.All(Config.CornerRadius);
             TheaterToggleButton.Tint = SkinV2Color.Parse(enabled ? Config.SelectedButtonColor : Config.UnselectedButtonColor);
+            TheaterToggleButton.IsClickable = ActivePanel.Value == SelectContainerPanel.Leaderboard && !IsSkinEditorOpen;
+            TheaterToggleButton.IsInteractionEnabled = TheaterToggleButton.IsClickable;
 
             if (enabled)
             {
@@ -563,9 +580,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             TheaterWatchButton.Visible = enabled;
             TheaterWatchButton.UpdateWhenInvisible = enabled;
-            TheaterWatchButton.IsClickable = enabled && ActivePanel.Value == SelectContainerPanel.Leaderboard;
+            TheaterWatchButton.IsClickable = enabled && ActivePanel.Value == SelectContainerPanel.Leaderboard && !IsSkinEditorOpen;
             TheaterWatchButton.IsInteractionEnabled = TheaterWatchButton.IsClickable;
-            TheaterWatchButton.Tint = SkinV2Color.Parse("#364E67FF");
+            TheaterWatchButton.Tint = SkinV2Color.Parse(LeaderboardConfig.WatchButtonBackgroundColor);
             TheaterControl.Width = TheaterToggleButton.Width + (enabled ? TheaterWatchButton.Width : 0);
             
             LayoutHeaderControls();
@@ -598,6 +615,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             else if (mapPreviewSelected)
                 EnsureMapPreviewPanel();
 
+            Layout.SetItemOptions(HeaderGap, new FlexItemOptions { Basis = mapPreviewSelected ? 0 : Config.Gap, Shrink = 0 });
             RefreshHeaderButtonTints();
 
             UpdateLeaderboardHeaderControl(leaderboardSelected);
@@ -610,9 +628,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             LeaderboardButton.UpdateWhenInvisible = !leaderboardSelected;
             TheaterControl.Visible = leaderboardSelected;
             TheaterControl.UpdateWhenInvisible = leaderboardSelected;
-            TheaterToggleButton.IsClickable = leaderboardSelected;
-            TheaterToggleButton.IsInteractionEnabled = leaderboardSelected;
-            TheaterWatchButton.IsClickable = leaderboardSelected && TheaterSelection.Enabled;
+            TheaterToggleButton.IsClickable = leaderboardSelected && !IsSkinEditorOpen;
+            TheaterToggleButton.IsInteractionEnabled = TheaterToggleButton.IsClickable;
+            TheaterWatchButton.IsClickable = leaderboardSelected && TheaterSelection.Enabled && !IsSkinEditorOpen;
             TheaterWatchButton.IsInteractionEnabled = TheaterWatchButton.IsClickable;
             
             if (!leaderboardSelected)

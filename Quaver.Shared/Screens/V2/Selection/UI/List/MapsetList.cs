@@ -120,7 +120,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             TimeToCompleteScroll = config.ScrollMilliseconds;
             EasingType = Easing.OutQuint;
 
-            V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(config.ScrollbarColor), cornerRadius: config.ScrollbarWidth / 2f);
+            V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(config.ScrollbarColor), SkinV2Color.Parse(config.ScrollbarTrackColor), config.ScrollbarWidth / 2f);
             SizeChanged += OnSizeChanged;
             ModManager.ModsChanged += OnModsChanged;
         }

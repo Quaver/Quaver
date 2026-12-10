@@ -40,7 +40,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private RoundedButton StatusPill { get; }
         private RoundedButton BannerDurationPill { get; }
         private RoundedButton BannerBpmPill { get; }
-        private float StatusPillMinimumWidth { get; }
+        private float StatusPillWidth { get; }
         private MapsetRowSurface Surface { get; }
         private Sprite PartialBanner { get; }
         private Container PartialBannerStatsHost { get; }
@@ -134,7 +134,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             ModePill = CreateMetadataPill(TopPillLayout);
             StatusPill = CreateMetadataPill(TopPillLayout);
-            StatusPillMinimumWidth = MeasureStatusPillMinimumWidth();
+            StatusPillWidth = MeasureStatusPillWidth();
             BannerDurationPill = CreateBannerStatPill(BottomPillLayout, CapsuleIcons.Get(CapsuleIcon.Time));
             BannerBpmPill = CreateBannerStatPill(BottomPillLayout, UserInterface.SelectionBpm);
 
@@ -386,11 +386,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ModePill.Tint = GetModePillColor();
             
             StatusPill.SetLabel(FontManager.GetWobbleFont(Config.Font), GetStatusText(), Config.PillFontSize, SkinV2Color.Parse(Config.PillTextColor));
-            StatusPill.Width = Math.Max(StatusPillMinimumWidth, StatusPill.Label.Width + Config.PillHorizontalPadding);
+            StatusPill.Width = StatusPillWidth;
             StatusPill.Tint = GetStatusPillColor();
         }
 
-        private float MeasureStatusPillMinimumWidth()
+        private float MeasureStatusPillWidth()
         {
             var font = FontManager.GetWobbleFont(Config.Font);
             var previousSize = font.FontSize;

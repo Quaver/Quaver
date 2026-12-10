@@ -4,6 +4,7 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Screens.Selection;
+using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.V2.Selection.UI.Filter;
 using Quaver.Shared.Screens.V2.Selection.UI.List;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel;
@@ -25,7 +26,7 @@ namespace Quaver.Shared.Screens.V2.Selection
     /// <summary>
     ///     Builds and sets the Song Select interface and its skin editor preview
     /// </summary>
-    internal sealed class SelectionScreenView : ScreenView, ISkinV2EditorHost
+    internal sealed class SelectionScreenView : ScreenView, ISkinV2EditorHost, ISkinV2EditorTargetSelectionHost
     {
         private SelectionScreen SelectionScreen => (SelectionScreen)Screen;
         private SkinStoreV2Lease Skin { get; }
@@ -47,6 +48,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private float LastHeight { get; set; } = -1;
         private bool Destroyed { get; set; }
         private bool EditorLayoutActive { get; set; }
+        private bool TheaterModeBeforeEditor { get; set; }
         private float EditorLeftWidth { get; set; }
         private float EditorRightWidth { get; set; }
         private float EditorBottomHeight { get; set; }
@@ -104,12 +106,32 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public void SetSkinEditorLayout(bool active, float leftPanelWidth = 0, float rightPanelWidth = 0, float assetPanelHeight = 0)
         {
+            if (active && !EditorLayoutActive)
+            {
+                TheaterModeBeforeEditor = LeftPanel.IsTheaterModeEnabled;
+                LeftPanel.SetSkinEditorState(true, TheaterModeBeforeEditor);
+            }
+            else if (!active && EditorLayoutActive)
+            {
+                LeftPanel.SetSkinEditorState(false, TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard);
+                TheaterModeBeforeEditor = false;
+            }
+
             EditorLayoutActive = active;
             EditorLeftWidth = leftPanelWidth;
             EditorRightWidth = rightPanelWidth;
             EditorBottomHeight = assetPanelHeight;
             EditorRoot.Visible = active;
             UpdateEditorLayout();
+        }
+
+        public void OnSkinEditorTargetSelected(string? targetId)
+        {
+            if (!EditorLayoutActive)
+                return;
+
+            var theaterEnabled = targetId == "selection-leaderboard" || TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard;
+            LeftPanel.SetSkinEditorState(true, theaterEnabled);
         }
 
         private void BuildContent()
@@ -190,9 +212,27 @@ namespace Quaver.Shared.Screens.V2.Selection
             {
                 new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Selection.Background", Background),
                 new("selection-left-panel", LocalizationManager.Get("Screen_V2_SelectionScreen"), "Screens.Selection.LeftPanel", LeftPanel),
+                new("selection-leaderboard", "Leaderboard", "Screens.Selection.Leaderboard", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.LeaderboardEditorSurface),
+                new("selection-modifiers", SelectionLocalization.Get("Modifiers"), "Screens.Selection.Modifiers",
+                    () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers, LeftPanel.ModifiersEditorSurface),
                 new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", () => FilterPanel.Expand(), FilterPanel),
-                new("selection-mapsets", LocalizationManager.Get("Screen_Download_Mapsets"), new[] { "Screens.Selection.List", "Screens.Selection.Mapset" }, new[] { "Screens.Selection.List.ExpandedMapsetBackgroundColor" }, List),
-                new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), new[] { "Screens.Selection.Difficulty", "Screens.Selection.List.ExpandedMapsetBackgroundColor" }, () => List.TryExpandSelectedMapset(), List)
+                new("selection-mapsets", LocalizationManager.Get("Screen_Download_Mapsets"), new[] { "Screens.Selection.List", "Screens.Selection.Mapset" },
+                    new[]
+                    {
+                        "Screens.Selection.List.ExpandedMapsetBackgroundColor",
+                        "Screens.Selection.Mapset.HoveredBackgroundColor",
+                        "Screens.Selection.Mapset.SelectedBackgroundColor",
+                        "Screens.Selection.Mapset.DifficultyPillColor"
+                    }, List),
+                new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), new[] { "Screens.Selection.Difficulty", "Screens.Selection.List.ExpandedMapsetBackgroundColor" },
+                    new[]
+                    {
+                        "Screens.Selection.Difficulty.TextColor",
+                        "Screens.Selection.Difficulty.SecondaryTextColor",
+                        "Screens.Selection.Difficulty.CreatorTextColor",
+                        "Screens.Selection.Difficulty.PillTextColor",
+                        "Screens.Selection.Difficulty.BannerStatPillColor"
+                    }, () => List.TryExpandSelectedMapset(), List)
             };
             Targets.AddRange(navigation.GetSkinEditorTargets());
         }
