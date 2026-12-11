@@ -7,6 +7,7 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Form.Dropdowns;
+using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.V2.UI;
@@ -259,7 +260,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         {
             var button = new RoundedButton((sender, args) =>
             {
-                ConfigManager.SelectGroupMapsetsBy.Value = playlists ? GroupMapsetsBy.Playlists : GroupMapsetsBy.None;
+                if (playlists)
+                    NotificationManager.Show(NotificationLevel.Info, "Playlist view is not available yet. Use V1 screens instead");
+                else
+                    ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
             })
             {
                 Parent = parent,
