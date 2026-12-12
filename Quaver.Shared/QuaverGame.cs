@@ -581,6 +581,8 @@ namespace Quaver.Shared
 
             ConfigManager.UseNewScreens.ValueChanged += (sender, e) =>
             {
+                // Temporary while we setup playlist view for song select v2
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
                 NotificationManager.Show(NotificationLevel.Info,
                     LocalizationManager.Get("Notification_NewScreensChangeRequiresScreenChange"));
             };
@@ -685,7 +687,7 @@ namespace Quaver.Shared
                 return;
 
 #if DEBUG
-            Fps.Visible = true;
+            Fps.Visible = ConfigManager.FpsCounter.Value;
 #else
             Fps.Visible = ConfigManager.FpsCounter.Value && !(CurrentScreen is SkinV2Screen);
 #endif

@@ -100,6 +100,9 @@ namespace Quaver.Shared.Screens.V2.Selection
         // Keep the factory signature compatible while the remaining panels are rebuilt.
         internal SelectionScreen(SelectScrollContainerType? activeScrollContainer = null, SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
         {
+            // Temporary while we setup playlist view for song select v2
+            ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
+            
             ActiveLeftPanel.Value = activeLeftPanel;
             IsMultiplayer = OnlineManager.CurrentGame != null;
             if (ModManager.IsActivated(ModIdentifier.Paused))
