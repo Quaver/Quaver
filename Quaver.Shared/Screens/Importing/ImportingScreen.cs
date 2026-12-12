@@ -14,12 +14,8 @@ using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Settings;
 using Quaver.Shared.Online;
 using Quaver.Shared.Scheduling;
-using Quaver.Shared.Screens.Main;
-using Quaver.Shared.Screens.Multi;
 using Quaver.Shared.Screens.Multiplayer;
-using Quaver.Shared.Screens.Music;
 using Quaver.Shared.Screens.Options.Items.Custom;
-using Quaver.Shared.Screens.Selection;
 using Wobble.Logging;
 using Wobble.Screens;
 
@@ -97,16 +93,21 @@ namespace Quaver.Shared.Screens.Importing
             {
                 ImportProgressEventArgs.Report(reportProgress, "Preparing Map Library", "Checking for modified maps, queued imports, and outdated difficulties", 0, 0, false);
 
+                var modifiedMapsOnly = !FullSync && SelectMapIdAfterImport == null && MapDatabaseCache.MapsToUpdate.Count != 0 && QuaverSettingsDatabaseCache.OutdatedMaps.Count == 0;
+
                 if (MapDatabaseCache.MapsToUpdate.Count != 0)
                     MapDatabaseCache.ForceUpdateMaps(true, reportProgress);
 
                 if (FullSync)
                     MapDatabaseCache.Load(true, reportProgress);
 
-                if (QuaverSettingsDatabaseCache.OutdatedMaps.Count != 0)
+                var recalculatedOutdatedMaps = QuaverSettingsDatabaseCache.OutdatedMaps.Count != 0;
+                if (recalculatedOutdatedMaps)
                     QuaverSettingsDatabaseCache.RecalculateDifficultiesForOutdatedMaps(reportProgress);
 
-                MapsetImporter.ImportMapsetsInQueue(SelectMapIdAfterImport, reportProgress);
+                if (!modifiedMapsOnly || recalculatedOutdatedMaps || MapsetImporter.Queue.Count != 0)
+                    MapsetImporter.ImportMapsetsInQueue(SelectMapIdAfterImport, reportProgress);
+                
                 OnImportCompletion(true, reportProgress);
             });
 
