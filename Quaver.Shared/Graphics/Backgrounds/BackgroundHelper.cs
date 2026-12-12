@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
@@ -80,6 +81,8 @@ namespace Quaver.Shared.Graphics.Backgrounds
         ///     A list of playlist banners to load
         /// </summary>
         private static List<Playlist> PlaylistBannersToLoad { get; } = new List<Playlist>();
+
+        private static object BannerQueueLock { get; } = new object();
 
         /// <summary>
         /// </summary>
@@ -208,8 +211,11 @@ namespace Quaver.Shared.Graphics.Backgrounds
             {
                 Thread.Sleep(100);
 
-                if (MapsetBannersToLoad.Count == 0 && PlaylistBannersToLoad.Count == 0)
-                    continue;
+                lock (BannerQueueLock)
+                {
+                    if (MapsetBannersToLoad.Count == 0 && PlaylistBannersToLoad.Count == 0)
+                        continue;
+                }
 
                 LoadAllMapsetBanners();
                 LoadAllPlaylistBanners();
@@ -258,7 +264,8 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (loaded == null)
                 throw new ArgumentNullException(nameof(loaded));
 
-            MapsetBannersToLoad.Add(new MapsetBannerRequest(mapset, width, height, loaded, useMapsetBanner));
+            lock (BannerQueueLock)
+                MapsetBannersToLoad.Add(new MapsetBannerRequest(mapset, width, height, loaded, useMapsetBanner));
         }
 
         /// <summary>
@@ -267,7 +274,8 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <param name="playlist"></param>
         public static void LoadPlaylistBanner(Playlist playlist)
         {
-            PlaylistBannersToLoad.Add(playlist);
+            lock (BannerQueueLock)
+                PlaylistBannersToLoad.Add(playlist);
         }
 
         /// <summary>
@@ -303,14 +311,20 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// </summary>
         private static void LoadAllMapsetBanners()
         {
-            if (MapsetBannersToLoad.Count == 0)
-                return;
+            List<MapsetBannerRequest> requests;
 
-            var bannersToRemove = new List<MapsetBannerRequest>();
-
-            for (var i = 0; i < MapsetBannersToLoad.Count; i++)
+            lock (BannerQueueLock)
             {
-                var request = MapsetBannersToLoad[i];
+                if (MapsetBannersToLoad.Count == 0)
+                    return;
+
+                requests = new List<MapsetBannerRequest>(MapsetBannersToLoad);
+                MapsetBannersToLoad.Clear();
+            }
+
+            for (var i = 0; i < requests.Count; i++)
+            {
+                var request = requests[i];
                 var mapset = request.Mapset;
 
                 var path = request.UseMapsetBanner ? MapManager.GetMapsetBannerPath(mapset) : "";
@@ -322,16 +336,11 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 if (!File.Exists(path))
                 {
                     request.Loaded(DefaultBanner, mapset);
-                    bannersToRemove.Add(request);
                     continue;
                 }
 
                 CreateBanner(path, request.Width, request.Height, banner => request.Loaded(banner, mapset));
-                bannersToRemove.Add(request);
             }
-
-            for (var i = 0; i < bannersToRemove.Count; i++)
-                MapsetBannersToLoad.Remove(bannersToRemove[i]);
         }
 
         /// <summary>
@@ -339,14 +348,20 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// </summary>
         private static void LoadAllPlaylistBanners()
         {
-            if (PlaylistBannersToLoad.Count == 0)
-                return;
+            List<Playlist> playlists;
 
-            var bannersToRemove = new List<Playlist>();
-
-            for (var i = 0; i < PlaylistBannersToLoad.Count; i++)
+            lock (BannerQueueLock)
             {
-                var playlist = PlaylistBannersToLoad[i];
+                if (PlaylistBannersToLoad.Count == 0)
+                    return;
+
+                playlists = new List<Playlist>(PlaylistBannersToLoad);
+                PlaylistBannersToLoad.Clear();
+            }
+
+            for (var i = 0; i < playlists.Count; i++)
+            {
+                var playlist = playlists[i];
 
                 // Give custom banners first priority
                 var bannerExists = true;
@@ -376,7 +391,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 if (!File.Exists(path))
                 {
                     AddBanner(DefaultBanner, playlist);
-                    bannersToRemove.Add(playlist);
                     continue;
                 }
 
@@ -384,16 +398,11 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 if (bannerExists)
                 {
                     AddBanner(LoadBannerTexture(path), playlist);
-                    bannersToRemove.Add(playlist);
                     continue;
                 }
 
                 CreateBanner(path, playlist);
-                bannersToRemove.Add(playlist);
             }
-
-            for (var i = 0; i < bannersToRemove.Count; i++)
-                PlaylistBannersToLoad.Remove(bannersToRemove[i]);
         }
 
         /// <summary>
@@ -406,19 +415,21 @@ namespace Quaver.Shared.Graphics.Backgrounds
 
         private static void CreateBanner(string path, int width, int height, Action<Texture2D> addBanner)
         {
-            var bannerData = CreateBannerData(path, width, height);
+            var bannerPixels = CreateBannerPixels(path, width, height);
 
-            if (bannerData == null)
+            if (bannerPixels == null)
             {
                 addBanner(DefaultBanner);
                 return;
             }
 
-            GameBase.Game.ScheduleRenderTargetDraw(() =>
+            GameBase.Game.ScheduleBudgetedRenderTargetDraw(() =>
             {
                 try
                 {
-                    addBanner(AssetLoader.LoadTexture2D(bannerData));
+                    var texture = new Texture2D(GameBase.Game.GraphicsDevice, width, height, false, SurfaceFormat.Color);
+                    texture.SetData(bannerPixels);
+                    addBanner(texture);
                 }
                 catch (Exception e)
                 {
@@ -441,7 +452,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
             }
         }
 
-        private static byte[] CreateBannerData(string path, int width, int height)
+        private static byte[] CreateBannerPixels(string path, int width, int height)
         {
             try
             {
@@ -474,9 +485,20 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     surface.Canvas.DrawImage(source, sourceRectangle, new SKRect(0, 0, width, height), new SKSamplingOptions(SKFilterMode.Linear), paint);
                     surface.Canvas.Flush();
 
-                    using (var image = surface.Snapshot())
-                    using (var data = image.Encode(SKEncodedImageFormat.Png, 100))
-                        return data?.ToArray();
+                    var pixels = new byte[width * height * 4];
+                    var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
+                    try
+                    {
+                        var dstInfo = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
+                        if (!surface.ReadPixels(dstInfo, handle.AddrOfPinnedObject(), width * 4, 0, 0))
+                            return null;
+                    }
+                    finally
+                    {
+                        handle.Free();
+                    }
+
+                    return pixels;
                 }
             }
             catch (Exception e)

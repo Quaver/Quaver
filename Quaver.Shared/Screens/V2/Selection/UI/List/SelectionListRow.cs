@@ -27,9 +27,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private NineSliceSprite Background { get; }
         private RowButton Button { get; }
-        private Color NormalColor { get; set; }
-        private Color HoverColor { get; set; }
-        private Color SelectedColor { get; set; }
+        private Color NormalColor { get; }
+        private Color HoverColor { get; }
+        private Color SelectedColor { get; }
         private float BoundContentWidth { get; set; }
         private bool ContentBound { get; set; }
 
@@ -40,6 +40,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             List = list;
             Config = config;
             SetChildrenAlpha = true;
+
+            NormalColor = SkinV2Color.Parse(Config.BackgroundColor);
+            HoverColor = SkinV2Color.Parse(Config.HoveredBackgroundColor);
+            SelectedColor = SkinV2Color.Parse(Config.SelectedBackgroundColor);
 
             Background = new NineSliceSprite
             {
@@ -74,19 +78,31 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BoundContentWidth = contentWidth;
             Button.ResetInteractionState();
 
-            NormalColor = SkinV2Color.Parse(Config.BackgroundColor);
-            HoverColor = SkinV2Color.Parse(Config.HoveredBackgroundColor);
-            SelectedColor = SkinV2Color.Parse(Config.SelectedBackgroundColor);
-            Background.Image = List.GetRowBackground(Item);
-            Background.Margins = new SliceMargins((int) Math.Ceiling(Config.CornerRadius));
+            var backgroundTexture = List.GetRowBackground(Item);
+            if (Background.Image != backgroundTexture)
+                Background.Image = backgroundTexture;
+
+            var cornerMargin = (int) Math.Ceiling(Config.CornerRadius);
+            if (Background.Margins.Left != cornerMargin)
+                Background.Margins = new SliceMargins(cornerMargin);
 
             UpdateRowContent(sameItem);
 
             var rowWidth = GetRowWidth();
-            Size = new ScalableVector2(rowWidth, RowHeight);
+            var targetX = contentWidth - rowWidth - RightInset;
 
-            // Update the layout once more so that the content using measured dimensions is positioned properly
-            UpdateRowLayout(rowWidth);
+            if (Width != rowWidth || Height != RowHeight)
+            {
+                // OnSizeChanged updates X, Background.Size, Button.Size, and calls UpdateRowLayout(Width).
+                Size = new ScalableVector2(rowWidth, RowHeight);
+            }
+            else
+            {
+                if (X != targetX)
+                    X = targetX;
+
+                UpdateRowLayout(rowWidth);
+            }
         }
 
         protected abstract void UpdateRowContent(bool sameItem);
@@ -130,7 +146,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         protected MarqueeSpriteText CreateText(string font, int size, string color)
         {
-            var text = new MarqueeSpriteText(FontManager.GetWobbleFont(font), "", size, 1)
+            var text = new MarqueeSpriteText(FontManager.GetWobbleFont(font), "", size, 1, cacheText: false)
             {
                 Parent = this,
                 IsActive = true,

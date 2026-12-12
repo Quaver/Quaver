@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using Microsoft.Xna.Framework;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Helpers;
@@ -38,11 +39,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private SpriteTextPlus DurationValue { get; }
         private SpriteTextPlus BpmValue { get; }
         private SpriteTextPlus LongNoteValue { get; }
+        private Color DifficultyStatColor { get; }
+        private WobbleFontStore TitleFont { get; }
 
         internal SingleDifficultyRowContent(MapsetList list)
         {
             List = list;
             Config = list.DifficultyConfig;
+            DifficultyStatColor = SkinV2Color.Parse(Config.DifficultyStatColor);
+            TitleFont = FontManager.GetWobbleFont(Config.TitleFont);
 
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
@@ -100,15 +105,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 Height = List.Config.SingleDifficultyPillHeight,
                 CornerRadius = List.Config.SingleDifficultyPillHeight / 2f,
                 Tint = SkinV2Color.Parse(Config.DifficultyPillColor),
+                CacheLabel = false,
                 IsClickable = false,
                 IsInteractionEnabled = false,
                 PerformHoverFade = false,
                 UsePreviousSpriteBatchOptions = true
             };
             DifficultyPill.SetIcon(CapsuleIcons.Get(CapsuleIcon.AreaChart), CapsuleIcons.GetDisplaySize(CapsuleIcon.AreaChart, CapsuleIcons.IconHeight));
-            DifficultyPill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
+            DifficultyPill.Icon.Tint = DifficultyStatColor;
 
-            Title = new MarqueeSpriteText(FontManager.GetWobbleFont(Config.TitleFont), "", Config.TitleFontSize, 1)
+            Title = new MarqueeSpriteText(TitleFont, "", Config.TitleFontSize, 1, cacheText: false)
             {
                 Parent = MainLayout,
                 IsActive = true,
@@ -149,11 +155,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 Title.TextSprite.Text = title;
                 Title.ResetPosition();
             }
-            Title.TextSprite.Font = FontManager.GetWobbleFont(Config.TitleFont);
-            Title.TextSprite.FontSize = Config.TitleFontSize;
             Title.TextSprite.Tint = color;
 
-            DifficultyPill.SetLabel(FontManager.GetWobbleFont(Config.TitleFont), map.DifficultyFromMods(ModManager.Mods).ToString("0.00", CultureInfo.InvariantCulture), Config.DifficultyPillFontSize, color);
+            DifficultyPill.SetLabel(TitleFont, map.DifficultyFromMods(ModManager.Mods).ToString("0.00", CultureInfo.InvariantCulture), Config.DifficultyPillFontSize, color);
             DifficultyPill.Icon.Tint = color;
             DifficultyPill.Width = Math.Max(Config.DifficultyPillMinimumWidth, DifficultyPill.Icon.Width + 8 + DifficultyPill.Label.Width + Config.DifficultyPillHorizontalPadding);
 
@@ -178,12 +182,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private void UpdateLayout(float width)
         {
             var height = Height;
-            var statColor = SkinV2Color.Parse(Config.DifficultyStatColor);
             var iconSize = Config.DifficultyStatIconSize;
             DurationIcon.Size = BpmIcon.Size = LongNoteIcon.Size = new ScalableVector2(iconSize, iconSize);
-            DurationIcon.Tint = BpmIcon.Tint = LongNoteIcon.Tint = statColor;
+            DurationIcon.Tint = BpmIcon.Tint = LongNoteIcon.Tint = DifficultyStatColor;
             DurationValue.FontSize = BpmValue.FontSize = LongNoteValue.FontSize = Config.DifficultyStatFontSize;
-            DurationValue.Tint = BpmValue.Tint = LongNoteValue.Tint = statColor;
+            DurationValue.Tint = BpmValue.Tint = LongNoteValue.Tint = DifficultyStatColor;
 
             ConfigureStatColumn(DurationStatLayout, List.DifficultyDurationStatWidth, -2);
             ConfigureStatColumn(BpmStatLayout, List.DifficultyBpmStatWidth, -1);
@@ -253,10 +256,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private SpriteTextPlus CreateStatValue(FlexContainer parent)
         {
-            var value = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), "", Config.DifficultyStatFontSize)
+            var value = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), "", Config.DifficultyStatFontSize, cache: false)
             {
                 Parent = parent,
-                Tint = SkinV2Color.Parse(Config.DifficultyStatColor),
+                Tint = DifficultyStatColor,
                 UsePreviousSpriteBatchOptions = true
             };
             parent.SetItemOptions(value, new FlexItemOptions { Shrink = 0 });

@@ -26,6 +26,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private const int BannerLoadDelayMilliseconds = 200;
         private const int SongLengthToleranceMilliseconds = 1000;
 
+        private static readonly Color Mode4K7KColor = SkinV2Color.Parse("#5969E2FF");
+        private static readonly Color ModeMixedColor = SkinV2Color.Parse("#808080FF");
+        private static readonly Color StatusVariousColor = SkinV2Color.Parse("#0FBAE5FF");
+        private static readonly Color StatusOsuColor = SkinV2Color.Parse("#EE5FACFF");
+        private static readonly Color StatusEtternaColor = SkinV2Color.Parse("#60407FFF");
+        private static readonly Color StatusRankedColor = SkinV2Color.Parse("#27B06EFF");
+        private static readonly Color StatusUnrankedColor = SkinV2Color.Parse("#F9645DFF");
+        private static readonly Color StatusUnsubmittedColor = SkinV2Color.Parse("#808080FF");
+
+        private Color PillTextColor { get; }
+        private Color DifficultyStatColor { get; }
+        private Color BannerStatPillColor { get; }
+        private WobbleFontStore RowFont { get; }
+        private bool BannerStatsDirty { get; set; } = true;
+
         private MarqueeSpriteText Title { get; }
         private MarqueeSpriteText Artist { get; }
         private MarqueeSpriteText Creator { get; }
@@ -59,6 +74,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal MapsetRow(MapsetList list, SelectionListEntry item, int index) : base(list, item, index, list.MapsetConfig)
         {
+            PillTextColor = SkinV2Color.Parse(Config.PillTextColor);
+            DifficultyStatColor = SkinV2Color.Parse(Config.DifficultyStatColor);
+            BannerStatPillColor = SkinV2Color.Parse(Config.BannerStatPillColor);
+            RowFont = FontManager.GetWobbleFont(Config.Font);
+
             Surface = new MapsetRowSurface(list.MapsetSurfaceCache, this) { Size = Size };
             SizeChanged += OnMapsetSizeChanged;
 
@@ -147,17 +167,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         protected override void UpdateRowContent(bool sameItem)
         {
-            Title.TextSprite.Font = FontManager.GetWobbleFont(Config.TitleFont);
-            Title.TextSprite.FontSize = Config.TitleFontSize;
-            Title.TextSprite.Tint = SkinV2Color.Parse(Config.TextColor);
-
-            Artist.TextSprite.Font = Creator.TextSprite.Font = FontManager.GetWobbleFont(Config.Font);
-            Artist.TextSprite.FontSize = Config.ArtistFontSize;
-            Artist.TextSprite.Tint = SkinV2Color.Parse(Config.SecondaryTextColor);
-
-            Creator.TextSprite.FontSize = Config.CreatorFontSize;
-            Creator.TextSprite.Tint = SkinV2Color.Parse(Config.CreatorTextColor);
-
             var layoutChanged = BoundSingleDifficultyLayout != List.UsesSingleDifficultyRows;
             BoundSingleDifficultyLayout = List.UsesSingleDifficultyRows;
             UpdateLayoutParents();
@@ -178,13 +187,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 UpdateBannerContent();
 
             SingleDifficultyContent.Visible = List.UsesSingleDifficultyRows;
-            if (List.UsesSingleDifficultyRows && Item.Mapset.Maps.Count > 0)
-            {
-                SingleDifficultyContent.SetMap(Item.Mapset.Maps[0], GetSingleDifficultyContentWidth(Width));
-            }
 
-            UpdateBannerStatsContent();
-            UpdateTimingPillVisibility();
+            BannerStatsDirty = true;
+            UpdateTimingPillVisibility(reLayoutOnStatsUpdate: false);
             UpdatePillLayout();
         }
 
@@ -287,7 +292,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 List.SingleDifficultyRowLeftInset,
                 List.Config.SingleDifficultyTopInset + headerHeight + List.Config.SingleDifficultyHeaderGap);
 
-            SingleDifficultyContent.SetMap(Item.Mapset.Maps[0], GetSingleDifficultyContentWidth(rowWidth));
+            if (Item.Mapset.Maps.Count > 0)
+                SingleDifficultyContent.SetMap(Item.Mapset.Maps[0], GetSingleDifficultyContentWidth(rowWidth));
         }
 
         private void UpdateLayoutParents()
@@ -348,11 +354,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal override void RefreshDynamicContent()
         {
-            UpdateBannerStatsContent();
+            BannerStatsDirty = true;
+            if (BottomPillLayout.Visible)
+                EnsureBannerStatsUpdated();
 
             if (List.UsesSingleDifficultyRows && Item.Mapset.Maps.Count > 0)
                 SingleDifficultyContent.SetMap(Item.Mapset.Maps[0], GetSingleDifficultyContentWidth(Width));
-            
+
             UpdatePillLayout();
         }
 
@@ -366,6 +374,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             WidthMode = ButtonSizeMode.Fixed,
             AutoSizePadding = new Vector2(Config.PillHorizontalPadding, 0),
             Height = 30,
+            CacheLabel = false,
             IsClickable = false,
             IsInteractionEnabled = false,
             PerformHoverFade = false,
@@ -381,11 +390,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ModePill.Height = StatusPill.Height = Config.PillHeight;
             ModePill.AutoSizePadding = StatusPill.AutoSizePadding = new Vector2(Config.PillHorizontalPadding, 0);
             ModePill.CornerRadius = StatusPill.CornerRadius = Config.PillHeight / 2f;
-            ModePill.SetLabel(FontManager.GetWobbleFont(Config.Font), GetModeText(), Config.PillFontSize, SkinV2Color.Parse(Config.PillTextColor));
+            ModePill.SetLabel(RowFont, GetModeText(), Config.PillFontSize, PillTextColor);
             ModePill.Width = Math.Max(Config.PillMinimumWidth, ModePill.Label.Width + Config.PillHorizontalPadding);
             ModePill.Tint = GetModePillColor();
-            
-            StatusPill.SetLabel(FontManager.GetWobbleFont(Config.Font), GetStatusText(), Config.PillFontSize, SkinV2Color.Parse(Config.PillTextColor));
+
+            StatusPill.SetLabel(RowFont, GetStatusText(), Config.PillFontSize, PillTextColor);
             StatusPill.Width = StatusPillWidth;
             StatusPill.Tint = GetStatusPillColor();
         }
@@ -430,28 +439,33 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             TopPillLayout.RefreshLayout();
 
             var statPillHeight = ShowsPartialBanner ? List.MapsetConfig.PartialBannerStatPillHeight : Config.BannerStatPillHeight;
-            BannerDurationPill.Height = BannerBpmPill.Height = statPillHeight;
-            BannerDurationPill.CornerRadius = BannerBpmPill.CornerRadius = statPillHeight / 2f;
+            if (BottomPillLayout.Visible)
+            {
+                BannerDurationPill.Height = BannerBpmPill.Height = statPillHeight;
+                BannerDurationPill.CornerRadius = BannerBpmPill.CornerRadius = statPillHeight / 2f;
 
-            BottomPillLayout.ColumnGap = Config.PillGap;
-            BottomPillLayout.Size = new ScalableVector2(
-                BannerDurationPill.Width + Config.PillGap + BannerBpmPill.Width,
-                Math.Max(BannerDurationPill.Height, BannerBpmPill.Height));
+                BottomPillLayout.ColumnGap = Config.PillGap;
+                BottomPillLayout.Size = new ScalableVector2(
+                    BannerDurationPill.Width + Config.PillGap + BannerBpmPill.Width,
+                    Math.Max(BannerDurationPill.Height, BannerBpmPill.Height));
 
-            BottomPillLayout.SetItemOptions(BannerDurationPill, new FlexItemOptions { Basis = BannerDurationPill.Width, Shrink = 0 });
-            BottomPillLayout.SetItemOptions(BannerBpmPill, new FlexItemOptions { Basis = BannerBpmPill.Width, Shrink = 0 });
-            BottomPillLayout.RefreshLayout();
+                BottomPillLayout.SetItemOptions(BannerDurationPill, new FlexItemOptions { Basis = BannerDurationPill.Width, Shrink = 0 });
+                BottomPillLayout.SetItemOptions(BannerBpmPill, new FlexItemOptions { Basis = BannerBpmPill.Width, Shrink = 0 });
+                BottomPillLayout.RefreshLayout();
+            }
 
             var includesBottomPills = !List.UsesSingleDifficultyRows && !ShowsPartialBanner;
-            var blockHeight = TopPillLayout.Height + (includesBottomPills ? Config.PillGap + BottomPillLayout.Height : 0);
+            var bottomBlockHeight = BottomPillLayout.Visible ? BottomPillLayout.Height : statPillHeight;
+            var bottomBlockWidth = BottomPillLayout.Visible ? BottomPillLayout.Width : 0f;
+            var blockHeight = TopPillLayout.Height + (includesBottomPills ? Config.PillGap + bottomBlockHeight : 0);
             PillLayout.RowGap = Config.PillGap;
             PillLayout.Size = new ScalableVector2(
-                includesBottomPills ? Math.Max(TopPillLayout.Width, BottomPillLayout.Width) : TopPillLayout.Width, 
+                includesBottomPills ? Math.Max(TopPillLayout.Width, bottomBlockWidth) : TopPillLayout.Width,
                 blockHeight);
             PillLayout.SetItemOptions(TopPillLayout, new FlexItemOptions { Basis = TopPillLayout.Height, Shrink = 0 });
 
             if (includesBottomPills)
-                PillLayout.SetItemOptions(BottomPillLayout, new FlexItemOptions { Basis = BottomPillLayout.Height, Shrink = 0 });
+                PillLayout.SetItemOptions(BottomPillLayout, new FlexItemOptions { Basis = bottomBlockHeight, Shrink = 0 });
             
             if (!List.UsesSingleDifficultyRows)
             {
@@ -466,7 +480,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             PillLayout.RefreshLayout();
         }
 
-        private void UpdateTimingPillVisibility()
+        private void UpdateTimingPillVisibility(bool reLayoutOnStatsUpdate = true)
         {
             Drawable parent;
             bool visible;
@@ -498,14 +512,39 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 layoutChanged = true;
             }
 
-            if (BottomPillLayout.Visible != visible)
+            var visibilityChanged = BottomPillLayout.Visible != visible;
+            if (visibilityChanged)
                 BottomPillLayout.Visible = visible;
 
             if (PartialBannerStatsHost.Visible != partialBannerHostVisible)
                 PartialBannerStatsHost.Visible = partialBannerHostVisible;
 
-            if (layoutChanged && partialBannerHostVisible)
+            var statsUpdated = visible && EnsureBannerStatsUpdated();
+
+            if (reLayoutOnStatsUpdate && (statsUpdated || visibilityChanged))
+            {
+                var previousPillWidth = PillLayout.Width;
+                UpdatePillLayout();
+
+                if (partialBannerHostVisible)
+                    UpdatePartialBannerLayout(Width);
+                else if (Math.Abs(PillLayout.Width - previousPillWidth) > 0.01f)
+                    UpdateRowLayout(Width);
+            }
+            else if (layoutChanged && partialBannerHostVisible)
+            {
                 UpdatePartialBannerLayout(Width);
+            }
+        }
+
+        private bool EnsureBannerStatsUpdated()
+        {
+            if (!BannerStatsDirty)
+                return false;
+
+            BannerStatsDirty = false;
+            UpdateBannerStatsContent();
+            return true;
         }
 
         private void UpdatePartialBanner()
@@ -558,33 +597,82 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BottomPillLayout.Position = new ScalableVector2(0, 0);
         }
 
-        private string GetModeText() => string.Join("/", Item.Mapset.Maps.Select(map => ModeHelper.ToShortHand(map.Mode)).Distinct());
+        private string GetModeText()
+        {
+            var maps = Item.Mapset.Maps;
+            var firstMode = maps[0].Mode;
+            var hasSecondMode = false;
+
+            for (var i = 1; i < maps.Count; i++)
+            {
+                if (maps[i].Mode != firstMode)
+                {
+                    hasSecondMode = true;
+                    break;
+                }
+            }
+
+            if (!hasSecondMode)
+                return ModeHelper.ToShortHand(firstMode);
+
+            return string.Join("/", maps.Select(map => ModeHelper.ToShortHand(map.Mode)).Distinct());
+        }
 
         private Color GetModePillColor()
         {
-            var modes = Item.Mapset.Maps.Select(map => map.Mode).Distinct().ToList();
-            if (modes.Count == 1)
-                return GameModeHelper.GetColor(modes[0]);
+            var maps = Item.Mapset.Maps;
+            var firstMode = maps[0].Mode;
+            GameMode? secondMode = null;
+            var moreThanTwo = false;
 
-            if (modes.Count == 2 && modes.Contains(GameMode.Keys4) && modes.Contains(GameMode.Keys7))
-                return SkinV2Color.Parse("#5969E2FF");
+            for (var i = 1; i < maps.Count; i++)
+            {
+                var mode = maps[i].Mode;
+                if (mode == firstMode)
+                    continue;
 
-            return SkinV2Color.Parse("#808080FF");
+                if (secondMode == null)
+                    secondMode = mode;
+                else if (secondMode.Value != mode)
+                {
+                    moreThanTwo = true;
+                    break;
+                }
+            }
+
+            if (secondMode == null)
+                return GameModeHelper.GetColor(firstMode);
+
+            if (!moreThanTwo &&
+                ((firstMode == GameMode.Keys4 && secondMode.Value == GameMode.Keys7) ||
+                 (firstMode == GameMode.Keys7 && secondMode.Value == GameMode.Keys4)))
+                return Mode4K7KColor;
+
+            return ModeMixedColor;
         }
 
         private string GetStatusText()
         {
-            var games = Item.Mapset.Maps.Select(map => map.Game).Distinct().ToList();
-            if (games.Count > 1)
-                return "VARIOUS";
+            var maps = Item.Mapset.Maps;
+            var firstGame = maps[0].Game;
+            var highestStatus = maps[0].RankedStatus;
 
-            if (games[0] == MapGame.Osu)
+            for (var i = 1; i < maps.Count; i++)
+            {
+                if (maps[i].Game != firstGame)
+                    return "VARIOUS";
+
+                if (maps[i].RankedStatus > highestStatus)
+                    highestStatus = maps[i].RankedStatus;
+            }
+
+            if (firstGame == MapGame.Osu)
                 return "OSU!";
 
-            if (games[0] == MapGame.Etterna)
+            if (firstGame == MapGame.Etterna)
                 return "ETTERNA";
 
-            return Item.Mapset.Maps.Max(map => map.RankedStatus) switch
+            return highestStatus switch
             {
                 RankedStatus.Ranked => "RANKED",
                 RankedStatus.Unranked => "UNRANKED",
@@ -595,21 +683,30 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private Color GetStatusPillColor()
         {
-            var games = Item.Mapset.Maps.Select(map => map.Game).Distinct().ToList();
-            if (games.Count > 1)
-                return SkinV2Color.Parse("#0FBAE5FF");
+            var maps = Item.Mapset.Maps;
+            var firstGame = maps[0].Game;
+            var highestStatus = maps[0].RankedStatus;
 
-            if (games[0] == MapGame.Osu)
-                return SkinV2Color.Parse("#EE5FACFF");
-
-            if (games[0] == MapGame.Etterna)
-                return SkinV2Color.Parse("#60407FFF");
-
-            return Item.Mapset.Maps.Max(map => map.RankedStatus) switch
+            for (var i = 1; i < maps.Count; i++)
             {
-                RankedStatus.Ranked => SkinV2Color.Parse("#27B06EFF"),
-                RankedStatus.Unranked => SkinV2Color.Parse("#F9645DFF"),
-                _ => SkinV2Color.Parse("#808080FF")
+                if (maps[i].Game != firstGame)
+                    return StatusVariousColor;
+
+                if (maps[i].RankedStatus > highestStatus)
+                    highestStatus = maps[i].RankedStatus;
+            }
+
+            if (firstGame == MapGame.Osu)
+                return StatusOsuColor;
+
+            if (firstGame == MapGame.Etterna)
+                return StatusEtternaColor;
+
+            return highestStatus switch
+            {
+                RankedStatus.Ranked => StatusRankedColor,
+                RankedStatus.Unranked => StatusUnrankedColor,
+                _ => StatusUnsubmittedColor
             };
         }
 
@@ -621,14 +718,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 WidthMode = ButtonSizeMode.Fixed,
                 Height = Config.BannerStatPillHeight,
                 CornerRadius = Config.BannerStatPillHeight / 2f,
-                Tint = SkinV2Color.Parse(Config.BannerStatPillColor),
+                Tint = BannerStatPillColor,
+                CacheLabel = false,
                 IsClickable = false,
                 IsInteractionEnabled = false,
                 PerformHoverFade = false,
                 UsePreviousSpriteBatchOptions = true
             };
             pill.SetIcon(icon, new Vector2(Config.BannerStatIconSize));
-            pill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
+            pill.Icon.Tint = DifficultyStatColor;
 
             return pill;
         }
@@ -640,24 +738,49 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             var maps = Item.Mapset.Maps;
             var hasVariousDurations = HasVariousSongLengths(maps);
-            var hasVariousBpms = maps.Select(DifficultyRow.GetBpmStatText).Distinct().Count() > 1;
+            var firstBpm = DifficultyRow.GetBpmStatText(maps[0]);
+            var hasVariousBpms = false;
+
+            for (var i = 1; i < maps.Count; i++)
+            {
+                if (DifficultyRow.GetBpmStatText(maps[i]) != firstBpm)
+                {
+                    hasVariousBpms = true;
+                    break;
+                }
+            }
 
             var duration = hasVariousDurations ? "VARIOUS" : DifficultyRow.GetDurationStatText(maps[0]);
             SetBannerStatLabel(BannerDurationPill, duration);
 
-            var bpm = hasVariousBpms ? "VARIOUS" : $"{DifficultyRow.GetBpmStatText(maps[0])} BPM";
+            var bpm = hasVariousBpms ? "VARIOUS" : $"{firstBpm} BPM";
             SetBannerStatLabel(BannerBpmPill, bpm);
         }
 
         /// <summary>
         ///     Difficulties with ~1 second length variation shouldn't use the "Various" display
         /// </summary>
-        internal static bool HasVariousSongLengths(IEnumerable<Map> maps) =>
-            maps.Max(map => map.SongLength) - maps.Min(map => map.SongLength) > SongLengthToleranceMilliseconds;
+        internal static bool HasVariousSongLengths(IEnumerable<Map> maps)
+        {
+            var min = int.MaxValue;
+            var max = int.MinValue;
+            var any = false;
+
+            foreach (var map in maps)
+            {
+                any = true;
+                if (map.SongLength < min)
+                    min = map.SongLength;
+                if (map.SongLength > max)
+                    max = map.SongLength;
+            }
+
+            return any && max - min > SongLengthToleranceMilliseconds;
+        }
 
         private void SetBannerStatLabel(RoundedButton pill, string text)
         {
-            pill.SetLabel(FontManager.GetWobbleFont(Config.Font), text, Config.BannerStatFontSize, SkinV2Color.Parse(Config.DifficultyStatColor));
+            pill.SetLabel(RowFont, text, Config.BannerStatFontSize, DifficultyStatColor);
             pill.Width = pill.Icon.Width + 8 + pill.Label.Width + Config.BannerStatPillPadding;
         }
 
