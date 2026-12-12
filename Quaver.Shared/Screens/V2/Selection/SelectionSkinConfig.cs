@@ -280,7 +280,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         public SkinV2SelectionMapsetDisplayStyle DisplayStyle { get; set; } =
             SkinV2SelectionMapsetDisplayStyle.FullBackground;
         [Range(1, 4096)] public int PartialBannerWidth { get; set; } = 360;
-        [Range(1, 4096)] public int PartialBannerHeight { get; set; } = 80;
+        [Range(1, 4096)] public int PartialBannerHeight { get; set; } = 70;
         [Range(0, 256)] public int PartialBannerRightInset { get; set; } = 10;
         [Range(0, 128)] public float PartialBannerCornerRadius { get; set; } = 6;
         [Range(1, 256)] public float PartialBannerStatPillHeight { get; set; } = 30;
