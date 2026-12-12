@@ -685,12 +685,8 @@ namespace Quaver.Shared
         {
             if (Fps == null)
                 return;
-
-#if DEBUG
+            
             Fps.Visible = ConfigManager.FpsCounter.Value;
-#else
-            Fps.Visible = ConfigManager.FpsCounter.Value && !(CurrentScreen is SkinV2Screen);
-#endif
         }
 
         /// <summary>
