@@ -28,7 +28,7 @@ public sealed class UserRightClickOptions : V2Dropdown<UserMenuAction>
     private User User { get; }
 
     public UserRightClickOptions(User user, float width, SkinV2DropdownConfig config, Container overlayHost, ISet<UserMenuAction> excludedActions = null)
-        : base(width, GetOptions(user, excludedActions), FontManager.GetWobbleFont(Fonts.InterBold), config, overlayHost)
+        : base(width, GetOptions(user, excludedActions), FontManager.GetWobbleFont(config.Font), config, overlayHost)
     {
         User = user;
         OptionSelected += OnOptionSelected;

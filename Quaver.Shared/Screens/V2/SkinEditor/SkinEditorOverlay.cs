@@ -11,11 +11,10 @@ using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Form;
+using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
-using Wobble;
-using Wobble.Assets;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -396,7 +395,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             .ToArray();
 
         private IReadOnlyList<SkinEditorProperty> GetTargetProperties(SkinEditorTarget target) =>
-            session.GetProperties(target.ConfigPath)
+            target.ConfigPaths.SelectMany(session.GetProperties)
                 .Where(property => target.IncludesConfigPath(property.Path))
                 .ToArray();
 
@@ -644,7 +643,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             IReadOnlyList<SkinEditorProperty> properties)
         {
             var backgroundType = properties.FirstOrDefault(x =>
-                x.ValueType == typeof(NavigationBarBackgroundType) &&
+                (x.ValueType == typeof(NavigationBarBackgroundType) ||
+                 x.ValueType == typeof(SkinV2SelectionBackgroundType)) &&
                 (x.Path == selectedTarget.ConfigPath + ".Type" ||
                  x.Path == selectedTarget.ConfigPath + ".Background.Type"));
             if (backgroundType == null)
@@ -652,7 +652,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             var root = backgroundType.Path.Substring(0,
                 backgroundType.Path.Length - ".Type".Length);
-            var selectedType = (NavigationBarBackgroundType) backgroundType.GetValue(session.Working);
+            var selectedType = backgroundType.GetValue(session.Working).ToString();
             return properties.Where(property =>
             {
                 if (!property.Path.StartsWith(root + ".", StringComparison.Ordinal) ||
@@ -661,11 +661,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 var relative = property.Path.Substring(root.Length + 1);
                 if (relative == "SolidColor")
-                    return selectedType == NavigationBarBackgroundType.SolidColor;
+                    return selectedType == nameof(NavigationBarBackgroundType.SolidColor);
                 if (relative.StartsWith("Image.", StringComparison.Ordinal))
-                    return selectedType == NavigationBarBackgroundType.Image;
+                    return selectedType == nameof(NavigationBarBackgroundType.Image);
                 if (relative.StartsWith("Gradient.", StringComparison.Ordinal))
-                    return selectedType == NavigationBarBackgroundType.Gradient;
+                    return selectedType == nameof(NavigationBarBackgroundType.Gradient);
+                if (relative == "MapBackgroundBrightness")
+                    return selectedType == nameof(SkinV2SelectionBackgroundType.MapBackground);
                 return true;
             }).ToArray();
         }

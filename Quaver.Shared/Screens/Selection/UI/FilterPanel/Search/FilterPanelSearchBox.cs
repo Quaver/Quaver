@@ -46,8 +46,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Search
         private Sprite SearchIcon { get; set; }
 
         /// <summary>
-        ///     The search term used in all instances of this search box.
-        ///     Used so that we can save the search term across screen changes
+        ///     Keeps the search term while navigating between screens
         /// </summary>
         public static string PreviousSearchTerm { get; private set; } = "";
 

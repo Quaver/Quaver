@@ -172,7 +172,7 @@ public sealed class SkinV2HubSectionConfig
 
     [ConfigEditable]
     [SkinColor]
-    public string AccentTextColor { get; set; } = "#8CAFEAFF";
+    public string AccentTextColor { get; set; } = "#FFFFFFFF";
 }
 
 public sealed class SkinV2HubUsersConfig

@@ -7,7 +7,6 @@ using ManagedBass;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.API.Enums;
 using Quaver.API.Helpers;
-using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Notifications;
@@ -352,25 +351,37 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             SkinManager.TimeSkinReloadRequested = GameBase.Game.TimeRunning;
         }
 
-        private static V2Dropdown<T> Create<T>(Container host, Bindable<T> value, IReadOnlyList<DropdownEntry<T>> entries, float width = 240) => 
-            new V2Dropdown<T>(width, value, entries, FontManager.GetWobbleFont(Fonts.InterBold), CreateStyle(), host);
-
-        private static OwnedDropdown<T> CreateOwned<T>(Container host, Bindable<T> value, IReadOnlyList<DropdownEntry<T>> entries, float width = 240) =>
-            new OwnedDropdown<T>(width, value, entries, FontManager.GetWobbleFont(Fonts.InterBold), CreateStyle(), host);
-
-        private static SkinV2DropdownConfig CreateStyle() => new SkinV2DropdownConfig
+        private static V2Dropdown<T> Create<T>(Container host, Bindable<T> value, IReadOnlyList<DropdownEntry<T>> entries, float width = 240)
         {
-            Height = 40,
-            ItemHeight = 40,
-            FontSize = 18,
-            TriggerColor = "#181E25FF",
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = "#354451FF",
-            SelectedItemColor = "#6B83B2FF",
-            TextColor = "#8CAFEAFF",
-            IconColor = "#EBF3FFFF",
-            CornerRadius = SkinV2BorderRadiusConfig.Normal
-        };
+            var style = CreateStyle();
+            return new V2Dropdown<T>(width, value, entries, FontManager.GetWobbleFont(style.Font), style, host);
+        }
+
+        private static OwnedDropdown<T> CreateOwned<T>(Container host, Bindable<T> value, IReadOnlyList<DropdownEntry<T>> entries, float width = 240)
+        {
+            var style = CreateStyle();
+            return new OwnedDropdown<T>(width, value, entries, FontManager.GetWobbleFont(style.Font), style, host);
+        }
+
+        private static SkinV2DropdownConfig CreateStyle()
+        {
+            return new SkinV2DropdownConfig
+            {
+                Height = 40,
+                ItemHeight = 40,
+                HorizontalPadding = 10,
+                CornerRadius = 6,
+                IconSize = 30,
+                Font = SkinV2FontWeightsConfig.Bold,
+                FontSize = 18,
+                TriggerColor = "#161D26FF",
+                ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+                HoverColor = "#174E76FF",
+                SelectedItemColor = "#256EAAFF",
+                TextColor = "#8CAFEAFF",
+                IconColor = "#FFFFFFFF"
+            };
+        }
 
         private sealed class OwnedDropdown<T> : V2Dropdown<T>
         {

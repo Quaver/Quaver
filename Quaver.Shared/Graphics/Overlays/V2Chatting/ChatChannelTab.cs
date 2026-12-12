@@ -11,6 +11,7 @@ using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
+using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
@@ -84,10 +85,22 @@ public sealed class ChatChannelTab : RoundedButton
             Size = new ScalableVector2(20, 20),
             CornerRadius = 10,
             Tint = Color.Transparent,
+            PerformHoverFade = false,
+            SetChildrenAlpha = false,
             Depth = -1,
         };
         CloseButton.SetIcon(GlobalIcons.Get(GlobalIcon.Remove), new Vector2(40, 40));
         CloseButton.Icon.Tint = Color.White;
+        CloseButton.Hovered += (sender, args) =>
+        {
+            CloseButton.Icon.ClearAnimations(AnimationProperty.Alpha);
+            CloseButton.Icon.FadeTo(0.75f, Easing.Linear, 75);
+        };
+        CloseButton.LeftHover += (sender, args) =>
+        {
+            CloseButton.Icon.ClearAnimations(AnimationProperty.Alpha);
+            CloseButton.Icon.FadeTo(1, Easing.Linear, 75);
+        };
     }
 
     private void CreateAvatar()

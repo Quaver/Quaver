@@ -27,6 +27,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public string ConfigPath { get; }
 
+        public IReadOnlyList<string> ConfigPaths { get; }
+
         public IReadOnlyList<string> ExcludedConfigPaths { get; }
 
         public IReadOnlyList<Drawable> Drawables { get; }
@@ -44,6 +46,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             Id = id;
             Label = label;
             ConfigPath = configPath;
+            ConfigPaths = new[] { configPath };
             ExcludedConfigPaths = excludedConfigPaths ?? Array.Empty<string>();
             Drawables = drawables.Where(x => x != null).ToArray();
         }
@@ -51,6 +54,28 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public SkinEditorTarget(string id, string label, string configPath, Action selected,
             params Drawable[] drawables) : this(id, label, configPath, drawables)
         {
+            Selected = selected;
+        }
+
+        public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, params Drawable[] drawables) 
+            : this(id, label, configPaths, Array.Empty<string>(), null, drawables)
+        {
+        }
+
+        public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, Action selected, params Drawable[] drawables)
+            : this(id, label, configPaths, Array.Empty<string>(), selected, drawables)
+        {
+        }
+
+        public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, IReadOnlyList<string> excludedConfigPaths, params Drawable[] drawables)
+            : this(id, label, configPaths, excludedConfigPaths, null, drawables)
+        {
+        }
+
+        public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, IReadOnlyList<string> excludedConfigPaths, Action selected, params Drawable[] drawables)
+            : this(id, label, configPaths?.FirstOrDefault() ?? throw new ArgumentException("At least one config path is required.", nameof(configPaths)), excludedConfigPaths, drawables)
+        {
+            ConfigPaths = configPaths.ToArray();
             Selected = selected;
         }
 

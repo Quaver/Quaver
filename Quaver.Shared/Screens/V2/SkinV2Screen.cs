@@ -53,11 +53,14 @@ namespace Quaver.Shared.Screens.V2
                     skinEditor.Open();
                 }
             }
-            else if (skinEditor?.IsOpen == true && DialogManager.Dialogs.Count == 0 &&
-                     KeyboardManager.IsUniqueKeyPress(Keys.Escape))
-                skinEditor.RequestClose();
-
             base.Update(gameTime);
+
+            // this sucks but i can't find another way to do it
+            if (skinEditor?.IsOpen == true && DialogManager.Dialogs.Count == 0 &&
+                KeyboardManager.IsUniqueKeyPress(Keys.Escape))
+            {
+                SkinEditorHost.EditorRoot.AddScheduledUpdate(skinEditor.RequestClose);
+            }
         }
 
         public override void Destroy()

@@ -42,7 +42,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             Path = path;
             chain = properties.ToArray();
-            Name = WordBoundary.Replace(chain[chain.Length - 1].Name, " $1");
+            Name = chain[chain.Length - 1].GetCustomAttribute<DisplayAttribute>()?.GetName() ?? WordBoundary.Replace(chain[chain.Length - 1].Name, " $1");
             Validators = chain[chain.Length - 1].GetCustomAttributes<ValidationAttribute>(true).ToArray();
         }
 

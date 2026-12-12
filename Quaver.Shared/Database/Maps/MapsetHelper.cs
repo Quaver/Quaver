@@ -263,24 +263,14 @@ namespace Quaver.Shared.Database.Maps
             if (orderMapsetsBy == null)
                 orderMapsetsBy = ConfigManager.SelectOrderMapsetsBy;
 
-            var mapsetsToRemove = new List<Mapset>();
-
-            switch (gameMode?.Value)
+            if (gameMode != null && gameMode.Value != 0)
             {
-                case 0:
-                    break;
-                default:
-                    mapsets.ForEach(x =>
-                        {
-                        x.Maps.RemoveAll(y => y.Mode != gameMode?.Value);
+                var targetMode = gameMode.Value;
+                foreach (var mapset in mapsets)
+                    mapset.Maps.RemoveAll(y => y.Mode != targetMode);
 
-                        if (x.Maps.Count == 0)
-                            mapsetsToRemove.Add(x);
-                    });
-                    break;
+                mapsets.RemoveAll(x => x.Maps.Count == 0);
             }
-
-            mapsetsToRemove.ForEach(x => mapsets.Remove(x));
 
             switch (orderMapsetsBy?.Value)
             {
@@ -532,13 +522,75 @@ namespace Quaver.Shared.Database.Maps
         /// <param name="mapsets"></param>
         /// <param name="query"></param>
         /// <returns></returns>
-        internal static List<Mapset> SearchMapsets(IEnumerable<Mapset> mapsets, string query)
+        internal static List<Mapset> SearchMapsets(IEnumerable<Mapset> mapsets, string query) => SearchMapsets(mapsets, query, out _);
+
+        /// <summary>
+        /// Searches mapsets and reports the structured filters recognized in the query
+        /// </summary>
+        internal static List<Mapset> SearchMapsets(IEnumerable<Mapset> mapsets, string query, out HashSet<SearchFilterOption> filters)
         {
             var sets = new List<Mapset>();
+            var parser = CreateSearchParser(query);
+            filters = GetSearchFilterOptions(parser);
 
-            query = query.ToLower();
+            var ast = parser.GetAst();
 
-            var tokenizer = new Tokenizer(query);
+            var newMapsetLookup = new Dictionary<string, Mapset>();
+
+            // Create a list of mapsets with the matched mapsets
+            foreach (var mapset in mapsets)
+            {
+                foreach (var map in mapset.Maps)
+                {
+                    if (!ast.Evaluate(map, EvaluateMapAgainstQuery))
+                        continue;
+
+                    // Create a new mapset if it doesn't exist
+                    if (!newMapsetLookup.ContainsKey(map.Directory))
+                    {
+                        var set = new Mapset()
+                        {
+                            Directory = map.Directory,
+                            Maps = new List<Map>()
+                        };
+                        set.Maps.Add(map);
+
+                        sets.Add(set);
+                        newMapsetLookup.Add(map.Directory, set);
+                    }
+                    // Otherwise just add the mapset to the existing set
+                    else
+                        newMapsetLookup[map.Directory].Maps.Add(map);
+                }
+            }
+
+            return sets;
+        }
+
+        /// <summary>
+        ///     Returns the structured filters recognized in a search query
+        /// </summary>
+        internal static HashSet<SearchFilterOption> GetSearchFilterOptions(string query)
+            => GetSearchFilterOptions(CreateSearchParser(query));
+
+        private static HashSet<SearchFilterOption> GetSearchFilterOptions(Parser parser)
+        {
+            var filters = new HashSet<SearchFilterOption>();
+            foreach (var criterion in parser.SearchCriteria)
+            {
+                if (criterion.Key.Value is SearchFilterOption option)
+                    filters.Add(option);
+            }
+
+            return filters;
+        }
+
+        /// <summary>
+        ///     Creates the configured parser shared by map searching and filter controls
+        /// </summary>
+        private static Parser CreateSearchParser(string query)
+        {
+            var tokenizer = new Tokenizer((query ?? string.Empty).ToLower());
             tokenizer.KeywordTrie = _searchKeywordTrie;
 
             var parser = new Parser(tokenizer);
@@ -594,39 +646,7 @@ namespace Quaver.Shared.Database.Maps
             };
 
             parser.Parse();
-
-            var ast = parser.GetAst();
-
-            var newMapsetLookup = new Dictionary<string, Mapset>();
-
-            // Create a list of mapsets with the matched mapsets
-            foreach (var mapset in mapsets)
-            {
-                foreach (var map in mapset.Maps)
-                {
-                    if (!ast.Evaluate(map, EvaluateMapAgainstQuery))
-                        continue;
-
-                    // Create a new mapset if it doesn't exist
-                    if (!newMapsetLookup.ContainsKey(map.Directory))
-                    {
-                        var set = new Mapset()
-                        {
-                            Directory = map.Directory,
-                            Maps = new List<Map>()
-                        };
-                        set.Maps.Add(map);
-
-                        sets.Add(set);
-                        newMapsetLookup.Add(map.Directory, set);
-                    }
-                    // Otherwise just add the mapset to the existing set
-                    else
-                        newMapsetLookup[map.Directory].Maps.Add(map);
-                }
-            }
-
-            return sets;
+            return parser;
         }
 
         /// <summary>

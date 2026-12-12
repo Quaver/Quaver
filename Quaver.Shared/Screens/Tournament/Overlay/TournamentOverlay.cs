@@ -167,6 +167,9 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
 
             Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
             InitializeOverlaySprite();
+            if (!Visible)
+                return;
+
             ReadSettingsFile();
 
             CreateBanner();
@@ -217,7 +220,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
             MapCreatorSettings.Dispose();
             MatchRoundSettings.Dispose();
             BestOfSettings.Dispose();
-            Watcher.Dispose();
+            Watcher?.Dispose();
             Player1ModifierSettings.Dispose();
             Player2ModifierSettings.Dispose();
             Player1WinnerDisplaySettings.Dispose();
