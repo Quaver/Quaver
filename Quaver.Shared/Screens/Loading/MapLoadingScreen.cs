@@ -17,6 +17,7 @@ using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
+using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Modifiers.Mods;
@@ -24,7 +25,6 @@ using Quaver.Shared.Online;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens.Gameplay;
 using Quaver.Shared.Screens.Multi;
-using Quaver.Shared.Screens.Selection;
 using Wobble;
 using Wobble.Audio;
 using Wobble.Audio.Tracks;
@@ -107,6 +107,7 @@ namespace Quaver.Shared.Screens.Loading
                 try
                 {
                     ParseAndLoadMap();
+                    BackgroundHelper.Load(MapManager.Selected.Value).GetResult();
                     QueueStreamerFilesWrite();
                     LoadGameplayScreen();
                 }

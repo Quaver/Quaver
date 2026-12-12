@@ -233,19 +233,14 @@ namespace Quaver.Shared.Screens.V2.Selection
                         "Screens.Selection.Difficulty.CreatorTextColor",
                         "Screens.Selection.Difficulty.PillTextColor",
                         "Screens.Selection.Difficulty.BannerStatPillColor"
-                    }, () => List.TryExpandSelectedMapset(), List)
+                    }, List)
             };
             Targets.AddRange(navigation.GetSkinEditorTargets());
         }
 
-        internal bool TryMoveDifficultySelection(int direction) => List.TryMoveDifficultySelection(direction);
-
-        internal bool TryExpandSelectedMapset() => List.TryExpandSelectedMapset();
-
         internal void OpenMapset(Map map)
         {
             List.SetSelectedMap(map, false);
-            List.TryExpandSelectedMapset();
         }
 
         private void UpdateResponsiveLayout()

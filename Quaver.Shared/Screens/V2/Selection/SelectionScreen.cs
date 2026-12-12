@@ -173,9 +173,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             else if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
                 MoveSelection(-1);
             else if (KeyboardManager.IsUniqueKeyPress(Keys.Right))
-                MoveDifficultySelection(1);
+                MoveSelection(1);
             else if (KeyboardManager.IsUniqueKeyPress(Keys.Left))
-                MoveDifficultySelection(-1);
+                MoveSelection(-1);
 
             if (ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard)
                 HandleKeyPressTab();
@@ -388,14 +388,6 @@ namespace Quaver.Shared.Screens.V2.Selection
                 SelectMap(map);
                 return;
             }
-        }
-
-        private void MoveDifficultySelection(int direction)
-        {
-            if (((SelectionScreenView) View).TryMoveDifficultySelection(direction))
-                return;
-
-            MoveSelection(direction);
         }
 
         private void ToggleLeftPanel(SelectContainerPanel panel) =>
@@ -660,17 +652,6 @@ namespace Quaver.Shared.Screens.V2.Selection
             }
         }
 
-        /// <summary>
-        ///     Opens a collapsed mapset before confirming its selected difficulty
-        /// </summary>
-        private void HandleNavigateSelectAction()
-        {
-            if (((SelectionScreenView) View).TryExpandSelectedMapset())
-                return;
-
-            ExitToGameplay();
-        }
-
         private void ExitToMenu()
         {
             Exit(() =>
@@ -749,7 +730,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                         return GlobalInputHandleResult.Consumed;
 
                     case GlobalKeybindActions.NavigateSelect:
-                        screen.HandleNavigateSelectAction();
+                        screen.ExitToGameplay();
                         return GlobalInputHandleResult.Consumed;
 
                     case GlobalKeybindActions.SelectionToggleModifiers:
