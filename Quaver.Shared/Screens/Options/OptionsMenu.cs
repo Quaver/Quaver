@@ -145,7 +145,7 @@ namespace Quaver.Shared.Screens.Options
                     {
                         new OptionsItemFrameLimiter(containerRect, "Frame Limiter")
                         {
-                            Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland"}
+                            Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland", "vrr", "freesync", "gsync"}
                         },
                         new OptionsItemCustomFps(containerRect, "Set Custom FPS"),
                         new OptionsItemCheckbox(containerRect, "Display FPS Counter", ConfigManager.FpsCounter),

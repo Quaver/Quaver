@@ -288,19 +288,32 @@ namespace Quaver.Shared
         private const int InactiveWindowFpsLimit = 30;
 
         /// <summary>
-        ///     Keeps SDL's Cocoa event pump from being throttled by fixed timestep sleeps on macOS.
+        ///     Keeps SDL's Cocoa event pump from being throttled by frame pacing sleeps on macOS.
         /// </summary>
         private bool MacOsCocoaEventLoopDrawLimiter { get; set; }
 
         /// <summary>
+        ///     Target draw FPS for the macOS Cocoa draw-only limiter.
         /// </summary>
-        private double MacOsCocoaEventLoopDrawLimiterTicks { get; set; }
+        private int MacOsCocoaEventLoopDrawLimiterFps { get; set; }
 
         /// <summary>
+        ///     Last active draw FPS used by the monotonic draw-only limiter (tracks active/inactive transitions).
         /// </summary>
-        private long MacOsCocoaEventLoopLastDrawTicks { get; set; }
+        private int MacOsCocoaEventLoopActiveFps { get; set; }
 
-        private readonly FramePacer FramePacer = new FramePacer();
+        /// <summary>
+        ///     Monotonic epoch timestamp for macOS draw-only pacing.
+        /// </summary>
+        private long MacOsCocoaEventLoopDrawEpoch { get; set; }
+
+        /// <summary>
+        ///     Next scheduled monotonic frame slot for macOS draw-only pacing.
+        /// </summary>
+        private long MacOsCocoaEventLoopNextDrawSlot { get; set; }
+
+        /// <inheritdoc />
+        protected override bool AutoPaceInEndDraw => !MacOsCocoaEventLoopDrawLimiter;
 
         /// <summary>
         ///     Sometimes we'd like to perform actions on the first update, such as
@@ -444,6 +457,7 @@ namespace Quaver.Shared
             DeviceBufferLength = DevicePeriod * ConfigManager.DeviceBufferLengthMultiplier.Value;
 
             base.Initialize();
+            FrameSync.DisplayChanged += OnFrameSyncDisplayChanged;
         }
 
         /// <inheritdoc />
@@ -479,7 +493,7 @@ namespace Quaver.Shared
         /// </summary>
         protected override void UnloadContent()
         {
-            FramePacer.Dispose();
+            FrameSync.DisplayChanged -= OnFrameSyncDisplayChanged;
             AudioManager.OutputDeviceChanged -= OnAudioOutputDeviceChanged;
             AudioManager.ShouldSkipLostOutputDeviceCheck = null;
             ConfigManager.WriteConfigFileAsync().Wait();
@@ -555,13 +569,6 @@ namespace Quaver.Shared
         ///     Determines whether the game should draw this update.
         /// </summary>
         protected override bool BeginDraw() => base.BeginDraw() && ShouldRunMacOsDraw();
-
-        protected override void EndDraw()
-        {
-            base.EndDraw();
-            // SDL pumps events next, so input and the next variable timestep include this wait.
-            FramePacer.WaitForNextFrame();
-        }
 
         /// <inheritdoc />
         /// <summary>
@@ -763,71 +770,86 @@ namespace Quaver.Shared
         public void SetFps(FpsLimitType fpsLimitType, int customFpsLimit)
         {
             MacOsCocoaEventLoopDrawLimiter = false;
-            FramePacer.SetLimit(0);
+            MacOsCocoaEventLoopDrawLimiterFps = 0;
+            MacOsCocoaEventLoopActiveFps = 0;
+            MacOsCocoaEventLoopDrawEpoch = 0;
+            MacOsCocoaEventLoopNextDrawSlot = 0;
 
             switch (fpsLimitType)
             {
                 case FpsLimitType.Unlimited:
-                    Graphics.SynchronizeWithVerticalRetrace = false;
-                    IsFixedTimeStep = false;
-                    WaylandVsync = false;
+                    FrameSync.SetMode(FrameSyncMode.Unlimited);
+                    FrameSync.SetUseWaylandVsync(false);
                     break;
                 case FpsLimitType.Limited:
-                    Graphics.SynchronizeWithVerticalRetrace = false;
+                    FrameSync.SetCustomFpsLimit(240);
+                    FrameSync.SetUseWaylandVsync(false);
+
                     if (PreferCocoaEventLoop())
                         SetMacOsCocoaEventLoopDrawLimiter(240);
                     else
-                    {
-                        IsFixedTimeStep = false;
-                        FramePacer.SetLimit(240);
-                    }
-                    WaylandVsync = false;
+                        FrameSync.ResetPacer();
                     break;
                 case FpsLimitType.Vsync:
-                    Graphics.SynchronizeWithVerticalRetrace = true;
-                    IsFixedTimeStep = false;
-                    WaylandVsync = false;
+                    FrameSync.SetUseWaylandVsync(false);
+                    FrameSync.SetMode(FrameSyncMode.Vsync);
                     break;
                 case FpsLimitType.WaylandVsync:
-                    Graphics.SynchronizeWithVerticalRetrace = false;
-                    IsFixedTimeStep = false;
-                    WaylandVsync = true;
+                    FrameSync.SetUseWaylandVsync(true);
+                    FrameSync.SetMode(FrameSyncMode.Vsync);
+                    break;
+                case FpsLimitType.Vrr:
+                    FrameSync.SetMode(FrameSyncMode.Vrr);
+                    FrameSync.SetUseWaylandVsync(false);
+
+                    if (PreferCocoaEventLoop())
+                        SetMacOsCocoaEventLoopDrawLimiter(FrameSync.VrrTargetFps);
+                    else
+                        FrameSync.ResetPacer();
                     break;
                 case FpsLimitType.Custom:
                     if (customFpsLimit <= 0)
                         throw new ArgumentOutOfRangeException(nameof(customFpsLimit), customFpsLimit,
                             "Custom FPS limit must be greater than zero.");
 
-                    Graphics.SynchronizeWithVerticalRetrace = false;
+                    FrameSync.SetCustomFpsLimit(customFpsLimit);
+                    FrameSync.SetUseWaylandVsync(false);
+
                     if (PreferCocoaEventLoop())
                         SetMacOsCocoaEventLoopDrawLimiter(customFpsLimit);
                     else
-                    {
-                        IsFixedTimeStep = false;
-                        FramePacer.SetLimit(customFpsLimit);
-                    }
-                    WaylandVsync = false;
+                        FrameSync.ResetPacer();
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
-            Graphics.ApplyChanges();
+        }
+
+        private void OnFrameSyncDisplayChanged(object? sender, DisplayModeInfo info)
+        {
+            if (MacOsCocoaEventLoopDrawLimiter && FrameSync.IsVrrEnabled &&
+                MacOsCocoaEventLoopDrawLimiterFps != FrameSync.VrrTargetFps)
+            {
+                SetMacOsCocoaEventLoopDrawLimiter(FrameSync.VrrTargetFps);
+            }
         }
 
         /// <summary>
-        ///     Limits rendered frames on macOS without using MonoGame's fixed timestep sleep.
+        ///     Limits rendered frames on macOS using monotonic slot pacing without blocking the Cocoa event loop.
         /// </summary>
         /// <param name="fps"></param>
         private void SetMacOsCocoaEventLoopDrawLimiter(int fps)
         {
             IsFixedTimeStep = false;
             MacOsCocoaEventLoopDrawLimiter = true;
-            MacOsCocoaEventLoopDrawLimiterTicks = Stopwatch.Frequency / (double)fps;
-            MacOsCocoaEventLoopLastDrawTicks = 0;
+            MacOsCocoaEventLoopDrawLimiterFps = fps;
+            MacOsCocoaEventLoopActiveFps = 0;
+            MacOsCocoaEventLoopDrawEpoch = 0;
+            MacOsCocoaEventLoopNextDrawSlot = 0;
         }
 
         /// <summary>
-        ///     Allows draws only when the selected macOS FPS interval elapses, while updates still pump SDL events.
+        ///     Allows draws only when the next monotonic macOS frame slot arrives, while updates still pump SDL events.
         /// </summary>
         /// <returns></returns>
         private bool ShouldRunMacOsDraw()
@@ -835,18 +857,34 @@ namespace Quaver.Shared
             var limitInactiveDraws = ShouldLimitMacOsInactiveDraws();
 
             if (!MacOsCocoaEventLoopDrawLimiter && !limitInactiveDraws)
+            {
+                MacOsCocoaEventLoopActiveFps = 0;
+                return true;
+            }
+
+            var targetFps = limitInactiveDraws ? InactiveWindowFpsLimit : MacOsCocoaEventLoopDrawLimiterFps;
+            if (targetFps <= 0)
                 return true;
 
             var now = Stopwatch.GetTimestamp();
-            var limiterTicks = limitInactiveDraws
-                ? Stopwatch.Frequency / (double)InactiveWindowFpsLimit
-                : MacOsCocoaEventLoopDrawLimiterTicks;
 
-            if (MacOsCocoaEventLoopLastDrawTicks != 0 &&
-                now - MacOsCocoaEventLoopLastDrawTicks < limiterTicks)
+            if (MacOsCocoaEventLoopActiveFps != targetFps || MacOsCocoaEventLoopDrawEpoch == 0)
+            {
+                MacOsCocoaEventLoopActiveFps = targetFps;
+                MacOsCocoaEventLoopDrawEpoch = now;
+                MacOsCocoaEventLoopNextDrawSlot = 1;
+                return true;
+            }
+
+            var deadline = MacOsCocoaEventLoopDrawEpoch +
+                           (long)Math.Ceiling(MacOsCocoaEventLoopNextDrawSlot * (Stopwatch.Frequency / (double)targetFps));
+
+            if (now < deadline)
                 return false;
 
-            MacOsCocoaEventLoopLastDrawTicks = now;
+            // Discard slots lost to slow frames so we never burst draws to catch up.
+            var elapsedSlots = (long)Math.Floor((now - MacOsCocoaEventLoopDrawEpoch) * (targetFps / (double)Stopwatch.Frequency));
+            MacOsCocoaEventLoopNextDrawSlot = Math.Max(MacOsCocoaEventLoopNextDrawSlot + 1, elapsedSlots + 1);
             return true;
         }
 
@@ -944,6 +982,9 @@ namespace Quaver.Shared
                     NotificationManager.Show(NotificationLevel.Info,
                         "Wayland VSync is enabled. Note: it only works on Linux under Wayland.");
                     break;
+                case FpsLimitType.Vrr:
+                    NotificationManager.Show(NotificationLevel.Info, $"{GetVrrLabel(FrameSync)} enabled.");
+                    break;
                 case FpsLimitType.Custom:
                     NotificationManager.Show(NotificationLevel.Info,
                         $"FPS is now custom limited to: {ConfigManager.CustomFpsLimit.Value}");
@@ -954,9 +995,27 @@ namespace Quaver.Shared
         }
 
         /// <summary>
+        ///     Formats the user-facing VRR label using the live display refresh rate when available.
+        /// </summary>
+        /// <param name="frameSync"></param>
+        /// <returns></returns>
+        internal static string GetVrrLabel(FrameSyncManager? frameSync)
+        {
+            if (frameSync == null)
+                return "VRR";
+
+            if (!frameSync.DisplayInfo.IsValid)
+                frameSync.RefreshDisplayInfo();
+
+            return frameSync.DisplayInfo.IsValid
+                ? $"VRR ({frameSync.VrrTargetFps} FPS / {frameSync.DisplayInfo.RefreshRate} Hz)"
+                : $"VRR ({frameSync.VrrTargetFps} FPS)";
+        }
+
+        /// <summary>
         /// </summary>
         /// <returns></returns>
-        private static List<FpsLimitType> GetAvailableFpsLimitTypes() =>
+        internal static List<FpsLimitType> GetAvailableFpsLimitTypes() =>
             Enum.GetValues(typeof(FpsLimitType))
                 .Cast<FpsLimitType>()
                 .Where(IsFpsLimitTypeAvailable)
