@@ -85,6 +85,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Config.SingleDifficultyTopInset - Config.SingleDifficultyHeaderGap -
             Config.SingleDifficultyContentHeight - Config.SingleDifficultyBottomInset);
         internal bool IsInitialized { get; private set; }
+        internal bool IsSelectedMapsetExpanded => !UsesSingleDifficultyRows && SelectedMapset != null && ExpandedMapset == SelectedMapset;
         internal bool CanInteract => IsInitialized && CanHandleInput() && AvailableItems.Count > 0;
         internal bool CanInteractWithPointer => CanInteract && CanHandlePointerInput();
         internal float DifficultyLongNoteStatWidth { get; private set; }
@@ -182,22 +183,31 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             RefreshPool();
         }
 
-        internal void SetSelectedMap(Map selected, bool animate)
+        internal void SetSelectedMap(Map selected, bool animate, bool expand = true)
         {
-            if (SelectedMap == selected && (UsesSingleDifficultyRows || ExpandedMapset == FindMapset(selected)))
+            var mapset = FindMapset(selected);
+            var targetExpandedMapset = UsesSingleDifficultyRows
+                ? null
+                : expand
+                    ? mapset
+                    : ExpandedMapset != null && Mapsets.Contains(ExpandedMapset) ? ExpandedMapset : null;
+
+            if (SelectedMap == selected && (UsesSingleDifficultyRows || ExpandedMapset == targetExpandedMapset))
                 return;
 
             var previousMapset = SelectedMapset;
+            var previousExpandedMapset = ExpandedMapset;
 
-            var mapset = FindMapset(selected);
             SelectedMap = selected;
             SelectedMapset = mapset;
-            if (!UsesSingleDifficultyRows && ExpandedMapset != SelectedMapset)
-                SetExpandedMapset(SelectedMapset);
+            if (!UsesSingleDifficultyRows && ExpandedMapset != targetExpandedMapset)
+                SetExpandedMapset(targetExpandedMapset);
 
-            var scrollPosition = previousMapset == SelectedMapset ? GetSelectedScrollPosition() : GetMapsetScrollPosition(SelectedMapset);
+            var scrollPosition = ExpandedMapset == SelectedMapset && previousExpandedMapset == ExpandedMapset
+                ? GetSelectedScrollPosition()
+                : GetMapsetScrollPosition(SelectedMapset);
 
-            if (animate && previousMapset != SelectedMapset)
+            if (animate && (previousMapset != SelectedMapset || previousExpandedMapset != ExpandedMapset))
                 SetScrollImmediately(MathHelper.Clamp(ContentContainer.Y, Math.Min(0, Height - ContentContainer.Height), 0));
 
             if (animate)
@@ -210,6 +220,22 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 SetScrollImmediately(scrollPosition);
                 RefreshVisibleRows();
             }
+        }
+
+        /// <summary>
+        ///     Opens the selected mapset when it is currently collapsed
+        /// </summary>
+        internal bool TryExpandSelectedMapset()
+        {
+            if (UsesSingleDifficultyRows || !IsInitialized || AvailableItems.Count == 0 ||
+                SelectedMapset == null || ExpandedMapset == SelectedMapset)
+                return false;
+
+            SetExpandedMapset(SelectedMapset);
+            SetScrollImmediately(MathHelper.Clamp(ContentContainer.Y, Math.Min(0, Height - ContentContainer.Height), 0));
+            RefreshVisibleRows();
+            ScrollTo(GetMapsetScrollPosition(SelectedMapset), Config.ScrollMilliseconds);
+            return true;
         }
 
         internal Texture2D GetRowBackground(SelectionListEntry entry) => entry.IsDifficulty ? DifficultyBackground : MapsetBackground;
@@ -470,9 +496,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                     ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
             }
             else if (entry.Mapset == SelectedMapset)
-                ScrollTo(Expansions[entry.Mapset].Animation == null
-                    ? GetMiddleDifficultyScrollPosition(entry.Mapset)
-                    : GetMapsetScrollPosition(entry.Mapset), Config.ScrollMilliseconds);
+            {
+                if (ExpandedMapset != entry.Mapset)
+                {
+                    AddScheduledUpdate(() =>
+                    {
+                        if (!IsDisposed && CanInteract)
+                            TryExpandSelectedMapset();
+                    });
+                }
+                else
+                {
+                    var expanding = Expansions.TryGetValue(entry.Mapset, out var expansion) && expansion.Animation != null;
+                    ScrollTo(expanding
+                        ? GetMapsetScrollPosition(entry.Mapset)
+                        : GetSelectedScrollPosition(), Config.ScrollMilliseconds);
+                }
+            }
             else
                 SelectMapset(entry.Mapset);
         }
@@ -613,7 +653,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             RefreshVisibleRows();
 
             if (expansion.Animation == null)
-                ScrollTo(GetMiddleDifficultyScrollPosition(ExpandedMapset), Config.ScrollMilliseconds);
+                ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
         }
 
         /// <summary>
@@ -664,19 +704,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             return MathHelper.Clamp(Height / 2f - offset - height / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
-        }
-
-        /// <summary>
-        ///     Gets the scroll position that centers the middle of an expanded mapset
-        /// </summary>
-        private float GetMiddleDifficultyScrollPosition(Mapset mapset)
-        {
-            var index = FindMapsetIndex(mapset);
-            if (index < 0)
-                return 0;
-
-            var offset = GetItemOffset(index) + MapsetRowHeight + Config.Gap + (mapset.Maps.Count - 1) / 2f * (DifficultyConfig.Height + Config.Gap);
-            return MathHelper.Clamp(Height / 2f - offset - DifficultyConfig.Height / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
         }
 
         /// <summary>

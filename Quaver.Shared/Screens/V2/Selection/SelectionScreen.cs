@@ -168,14 +168,17 @@ namespace Quaver.Shared.Screens.V2.Selection
                 MoveSingleDifficultySelection(1);
             else if (KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.PageUp))
                 MoveSingleDifficultySelection(-1);
-            else if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
-                MoveSelection(1);
-            else if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
-                MoveSelection(-1);
-            else if (KeyboardManager.IsUniqueKeyPress(Keys.Right))
-                MoveSelection(1);
-            else if (KeyboardManager.IsUniqueKeyPress(Keys.Left))
-                MoveSelection(-1);
+            else if (!KeyboardManager.IsAltDown())
+            {
+                if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
+                    MoveDifficultyOrMapsetSelection(1);
+                else if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
+                    MoveDifficultyOrMapsetSelection(-1);
+                else if (KeyboardManager.IsUniqueKeyPress(Keys.Right))
+                    HandleRightKey();
+                else if (KeyboardManager.IsUniqueKeyPress(Keys.Left))
+                    MoveSelection(-1, true);
+            }
 
             if (ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard)
                 HandleKeyPressTab();
@@ -299,17 +302,25 @@ namespace Quaver.Shared.Screens.V2.Selection
             image.BrightnessSprite.FadeTo((100 - brightness) / 100f, Easing.Linear, 250);
         }
 
-        internal void SelectMapset(Mapset mapset)
+        internal void SelectMapset(Mapset mapset) => SelectMapset(mapset, true);
+
+        private void SelectMapset(Mapset mapset, bool expand)
         {
-            if (CanHandleInput && AvailableMapsets.Contains(mapset) &&
-                !mapset.Maps.Contains(MapManager.Selected.Value))
-                MapManager.SelectMapFromMapset(mapset);
+            if (!CanHandleInput || !AvailableMapsets.Contains(mapset) ||
+                mapset.Maps.Contains(MapManager.Selected.Value))
+                return;
+
+            ((SelectionScreenView)View).SetNextSelectionExpanded(expand, mapset);
+            MapManager.SelectMapFromMapset(mapset);
         }
 
         internal void SelectMap(Map map)
         {
-            if (CanHandleInput && map != null && AvailableMapsets.Any(set => set.Maps.Contains(map)))
-                MapManager.Selected.Value = map;
+            if (!CanHandleInput || map == null || !AvailableMapsets.Any(set => set.Maps.Contains(map)))
+                return;
+
+            ((SelectionScreenView)View).SetNextSelectionExpanded(true, null);
+            MapManager.Selected.Value = map;
         }
 
         /// <summary>
@@ -350,13 +361,56 @@ namespace Quaver.Shared.Screens.V2.Selection
                 ExitToMenu();
         }
 
-        private void MoveSelection(int direction)
+        private void MoveSelection(int direction, bool expand = true)
         {
             var selected = MapManager.Selected.Value;
             var index = AvailableMapsets.FindIndex(set => set.Maps.Contains(selected));
             var next = index < 0 ? 0 : index + direction;
             if (next >= 0 && next < AvailableMapsets.Count)
-                SelectMapset(AvailableMapsets[next]);
+                SelectMapset(AvailableMapsets[next], expand);
+        }
+
+        private void MoveDifficultyOrMapsetSelection(int direction)
+        {
+            if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).IsSelectedMapsetExpanded)
+            {
+                var selected = MapManager.Selected.Value;
+                var mapset = AvailableMapsets.Find(set => set.Maps.Contains(selected));
+                if (mapset != null)
+                {
+                    var difficultyIndex = mapset.Maps.IndexOf(selected);
+                    var nextDifficultyIndex = difficultyIndex + direction;
+                    if (difficultyIndex >= 0 && nextDifficultyIndex >= 0 && nextDifficultyIndex < mapset.Maps.Count)
+                    {
+                        SelectMap(mapset.Maps[nextDifficultyIndex]);
+                        return;
+                    }
+                }
+            }
+
+            MoveSelection(direction, false);
+        }
+
+        private void HandleRightKey()
+        {
+            if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).TryExpandSelectedMapset())
+                return;
+
+            MoveSelection(1, true);
+        }
+
+        /// <summary>
+        ///     Opens a collapsed mapset before confirming its selected difficulty
+        /// </summary>
+        private void HandleNavigateSelectAction()
+        {
+            if (KeyboardManager.IsAltDown())
+                return;
+
+            if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).TryExpandSelectedMapset())
+                return;
+
+            ExitToGameplay();
         }
 
         /// <summary>
@@ -730,7 +784,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                         return GlobalInputHandleResult.Consumed;
 
                     case GlobalKeybindActions.NavigateSelect:
-                        screen.ExitToGameplay();
+                        screen.HandleNavigateSelectAction();
                         return GlobalInputHandleResult.Consumed;
 
                     case GlobalKeybindActions.SelectionToggleModifiers:

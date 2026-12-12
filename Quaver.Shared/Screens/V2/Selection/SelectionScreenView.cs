@@ -52,6 +52,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private float EditorLeftWidth { get; set; }
         private float EditorRightWidth { get; set; }
         private float EditorBottomHeight { get; set; }
+        private Mapset CollapsedSelectionTarget { get; set; }
         private List<SkinEditorTarget> Targets { get; set; } = new();
 
         public Container PreviewRoot { get; }
@@ -238,8 +239,23 @@ namespace Quaver.Shared.Screens.V2.Selection
             Targets.AddRange(navigation.GetSkinEditorTargets());
         }
 
+        internal bool IsSelectedMapsetExpanded => List.IsSelectedMapsetExpanded;
+
+        internal void SetNextSelectionExpanded(bool expand, Mapset mapset) =>
+            CollapsedSelectionTarget = expand ? null : mapset;
+
+        internal bool TryExpandSelectedMapset()
+        {
+            if (!List.TryExpandSelectedMapset())
+                return false;
+
+            FilterPanel?.Collapse();
+            return true;
+        }
+
         internal void OpenMapset(Map map)
         {
+            CollapsedSelectionTarget = null;
             List.SetSelectedMap(map, false);
         }
 
@@ -280,6 +296,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void OnLibraryChanged()
         {
+            CollapsedSelectionTarget = null;
             RightClickOptions.Dismiss();
             List.SetMapsets(SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
@@ -295,11 +312,16 @@ namespace Quaver.Shared.Screens.V2.Selection
             {
                 if (Destroyed)
                     return;
-                
+
+                var selected = MapManager.Selected.Value;
+                var expand = CollapsedSelectionTarget == null || selected == null ||
+                             !CollapsedSelectionTarget.Maps.Contains(selected);
+                CollapsedSelectionTarget = null;
+
                 if (!changedByDifficultyFilter)
                     FilterPanel.Collapse();
-                
-                List.SetSelectedMap(MapManager.Selected.Value, true);
+
+                List.SetSelectedMap(selected, true, expand);
             });
         }
 
