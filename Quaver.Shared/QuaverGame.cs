@@ -13,13 +13,11 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
-using System.Threading;
 using ManagedBass;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Quaver.API.Helpers;
-using Quaver.Server.Client.Helpers;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
@@ -27,13 +25,11 @@ using Quaver.Shared.Database;
 using Quaver.Shared.Database.BlockedUsers;
 using Quaver.Shared.Database.Judgements;
 using Quaver.Shared.Database.Maps;
-using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Database.Profiles;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Database.Settings;
 using Quaver.Shared.Discord;
 using Quaver.Shared.Graphics.Backgrounds;
-using Quaver.Shared.Graphics.Dialogs.Menu;
 using Quaver.Shared.Graphics.Menu.Border;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Graphics.Overlays.Chatting;
@@ -47,62 +43,9 @@ using Quaver.Shared.Input.Global;
 using Quaver.Shared.Localization;
 using Quaver.Shared.Online;
 using Quaver.Shared.Online.API.Imgur;
-using Quaver.Shared.Online.Chat;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens;
-using Quaver.Shared.Screens.Downloading;
-using Quaver.Shared.Screens.Edit;
-using Quaver.Shared.Screens.Importing;
-using Quaver.Shared.Screens.Initialization;
-using Quaver.Shared.Screens.Main;
-using Quaver.Shared.Screens.Multi;
-using Quaver.Shared.Screens.MultiplayerLobby;
-using Quaver.Shared.Screens.Music;
 using Quaver.Shared.Screens.Options;
-using Quaver.Shared.Screens.Selection;
-using Quaver.Shared.Screens.Selection.UI.FilterPanel;
-using Quaver.Shared.Screens.Tests.AutoMods;
-using Quaver.Shared.Screens.Tests.ButtonPerformance;
-using Quaver.Shared.Screens.Tests.Border;
-using Quaver.Shared.Screens.Tests.Chat;
-using Quaver.Shared.Screens.Tests.CheckboxContainers;
-using Quaver.Shared.Screens.Tests.CreatePlaylists;
-using Quaver.Shared.Screens.Tests.DifficultyBars;
-using Quaver.Shared.Screens.Tests.DifficultyGraph;
-using Quaver.Shared.Screens.Tests.DrawableLeaderboardScores;
-using Quaver.Shared.Screens.Tests.DrawableMaps;
-using Quaver.Shared.Screens.Tests.DrawableMapsets;
-using Quaver.Shared.Screens.Tests.DrawableMapsetsMultiple;
-using Quaver.Shared.Screens.Tests.DrawablePlaylists;
-using Quaver.Shared.Screens.Tests.Dropdowns;
-using Quaver.Shared.Screens.Tests.Editor;
-using Quaver.Shared.Screens.Tests.FilterPanel;
-using Quaver.Shared.Screens.Tests.Flags;
-using Quaver.Shared.Screens.Tests.Jukebox;
-using Quaver.Shared.Screens.Tests.Leaderboards;
-using Quaver.Shared.Screens.Tests.LeaderboardWithMaps;
-using Quaver.Shared.Screens.Tests.MapsetScrollContainers;
-using Quaver.Shared.Screens.Tests.MapScrollContainers;
-using Quaver.Shared.Screens.Tests.ModifierSelectors;
-using Quaver.Shared.Screens.Tests.YesNoDialog;
-using Quaver.Shared.Screens.Tests.Footer;
-using Quaver.Shared.Screens.Tests.GlobalIcons;
-using Quaver.Shared.Screens.Tests.GlobalGameplayAssets;
-using Quaver.Shared.Screens.Tests.UserGroupBadges;
-using Quaver.Shared.Screens.Tests.ListenerLists;
-using Quaver.Shared.Screens.Tests.Luas;
-using Quaver.Shared.Screens.Tests.MenuJukebox;
-using Quaver.Shared.Screens.Tests.Notifications;
-using Quaver.Shared.Screens.Tests.OnlineHubDownloads;
-using Quaver.Shared.Screens.Tests.OnlineHubs;
-using Quaver.Shared.Screens.Tests.Options;
-using Quaver.Shared.Screens.Tests.Profiles;
-using Quaver.Shared.Screens.Tests.ReplayControllers;
-using Quaver.Shared.Screens.Tests.Results;
-using Quaver.Shared.Screens.Tests.ResultsMulti;
-using Quaver.Shared.Screens.Tests.Tournaments;
-using Quaver.Shared.Screens.Tests.Volume;
-using Quaver.Shared.Screens.Theater;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Window;
 using Steamworks;
@@ -110,9 +53,6 @@ using Wobble;
 using Wobble.Audio;
 using Wobble.Audio.Samples;
 using Wobble.Audio.Tracks;
-using Wobble.Bindables;
-using Wobble.Extended.HotReload;
-using Wobble.Extended.HotReload.Screens;
 using Wobble.Graphics;
 using Wobble.Graphics.UI.Debugging;
 using Wobble.Graphics.UI.Dialogs;
@@ -124,8 +64,6 @@ using Wobble.Managers;
 using Wobble.Platform;
 using Wobble.Timing;
 using Wobble.Window;
-using NewMainMenuScreen = Quaver.Shared.Screens.V2.Main.MainMenuScreen;
-using Version = YamlDotNet.Core.Version;
 using Quaver.Shared.Screens.V2.Options;
 
 namespace Quaver.Shared
@@ -643,6 +581,8 @@ namespace Quaver.Shared
 
             ConfigManager.UseNewScreens.ValueChanged += (sender, e) =>
             {
+                // Temporary while we setup playlist view for song select v2
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
                 NotificationManager.Show(NotificationLevel.Info,
                     LocalizationManager.Get("Notification_NewScreensChangeRequiresScreenChange"));
             };
@@ -747,10 +687,9 @@ namespace Quaver.Shared
                 return;
 
 #if DEBUG
-            Fps.Visible = true;
+            Fps.Visible = ConfigManager.FpsCounter.Value;
 #else
-            Fps.Visible = ConfigManager.FpsCounter.Value &&
-                          !(CurrentScreen is NewMainMenuScreen);
+            Fps.Visible = ConfigManager.FpsCounter.Value && !(CurrentScreen is SkinV2Screen);
 #endif
         }
 

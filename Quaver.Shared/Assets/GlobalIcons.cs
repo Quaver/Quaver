@@ -74,7 +74,14 @@ namespace Quaver.Shared.Assets
         AddUser,
         RemoveUser,
         HeartWhite,
-        Steam
+        Steam,
+        ChevronDown,
+        ChevronUp,
+        Check,
+        Trophy,
+        VolumeHigh,
+        AddAlternate,
+        Lock
     }
 
     /// <summary>
@@ -82,11 +89,11 @@ namespace Quaver.Shared.Assets
     /// </summary>
     public static class GlobalIcons
     {
-        public const int IconSize = 40;
+        public const int IconSize = 46;
 
-        private const int ColumnStride = 80;
+        private const int ColumnStride = 46;
 
-        private const int RowStride = 40;
+        private const int RowStride = 46;
 
         private static Texture2D? Sheet { get; set; }
 
@@ -102,59 +109,66 @@ namespace Quaver.Shared.Assets
                 { GlobalIcon.Edit, new Point(0, 3) },
                 { GlobalIcon.Download, new Point(0, 4) },
                 { GlobalIcon.Workshop, new Point(0, 5) },
-                { GlobalIcon.Jukebox, new Point(0, 6) },
-                { GlobalIcon.Chat, new Point(0, 7) },
-                { GlobalIcon.Heart, new Point(0, 8) },
-                { GlobalIcon.Player, new Point(0, 9) },
-                { GlobalIcon.BurgerRedDot, new Point(0, 10) },
-                { GlobalIcon.Burger, new Point(0, 11) },
-                { GlobalIcon.Website, new Point(0, 12) },
-                { GlobalIcon.Discord, new Point(0, 13) },
-                { GlobalIcon.GitHub, new Point(0, 14) },
+                { GlobalIcon.Jukebox, new Point(5, 6) },
+                { GlobalIcon.Chat, new Point(0, 6) },
+                { GlobalIcon.Heart, new Point(0, 7) },
+                { GlobalIcon.Player, new Point(2, 11) },
+                { GlobalIcon.BurgerRedDot, new Point(0, 8) },
+                { GlobalIcon.Burger, new Point(0, 9) },
+                { GlobalIcon.Website, new Point(0, 10) },
+                { GlobalIcon.Discord, new Point(0, 11) },
+                { GlobalIcon.GitHub, new Point(0, 12) },
                 
-                { GlobalIcon.Back, new Point(1, 0) },
-                { GlobalIcon.Play, new Point(1, 1) },
-                { GlobalIcon.Options, new Point(1, 2) },
-                { GlobalIcon.Volume, new Point(1, 3) },
-                { GlobalIcon.Recommend, new Point(1, 4) },
-                { GlobalIcon.Quit, new Point(1, 5) },
-                { GlobalIcon.Play2, new Point(1, 6) },
-                { GlobalIcon.Create, new Point(1, 7) },
-                { GlobalIcon.Quick, new Point(1, 8) },
-                { GlobalIcon.History, new Point(1, 9) },
-                { GlobalIcon.Ready, new Point(1, 10) },
-                { GlobalIcon.Music, new Point(1, 11) },
-                { GlobalIcon.CreatePlaylist, new Point(1, 12) },
+                { GlobalIcon.Back, new Point(2, 0) },
+                { GlobalIcon.Play, new Point(2, 11) },
+                { GlobalIcon.Options, new Point(2, 2) },
+                { GlobalIcon.Volume, new Point(2, 3) },
+                { GlobalIcon.Recommend, new Point(2, 4) },
+                { GlobalIcon.Quit, new Point(2, 5) },
+                { GlobalIcon.Play2, new Point(2, 1) },
+                { GlobalIcon.Create, new Point(2, 6) },
+                { GlobalIcon.Quick, new Point(2, 7) },
+                { GlobalIcon.History, new Point(2, 8) },
+                { GlobalIcon.Ready, new Point(2, 9) },
+                { GlobalIcon.Music, new Point(5, 5) },
+                { GlobalIcon.CreatePlaylist, new Point(2, 10) },
                 
-                { GlobalIcon.MoreOptions, new Point(2, 0) },
-                { GlobalIcon.LessOptions, new Point(2, 1) },
-                { GlobalIcon.Upload, new Point(2, 2) },
-                { GlobalIcon.ReverseSortAscending, new Point(2, 3) },
-                { GlobalIcon.ReverseSortDescending, new Point(2, 4) },
-                { GlobalIcon.ViewMap, new Point(2, 5) },
-                { GlobalIcon.OwnedMaps, new Point(2, 6) },
-                { GlobalIcon.QuestionMark, new Point(2, 7) },
-                { GlobalIcon.InProgress, new Point(2, 8) },
-                { GlobalIcon.Add, new Point(2, 9) },
-                { GlobalIcon.Reset, new Point(2, 10) },
-                { GlobalIcon.Remove, new Point(2, 11) },
-                { GlobalIcon.ViewProfile, new Point(2, 12) },
-                { GlobalIcon.LogIn, new Point(2, 13) },
-                { GlobalIcon.LogOut, new Point(2, 14) },
-                { GlobalIcon.Theatre, new Point(2, 15) },
-                { GlobalIcon.Clear, new Point(2, 16) },
-                { GlobalIcon.SelectAll, new Point(2, 17) },
-                { GlobalIcon.Random, new Point(2, 18) },
-                { GlobalIcon.Clan, new Point(2, 19) },
-                { GlobalIcon.ChatPanel, new Point(2, 20) },
-                { GlobalIcon.AddUser, new Point(2, 21) },
-                { GlobalIcon.RemoveUser, new Point(2, 22) },
-                { GlobalIcon.HeartWhite, new Point(2, 23) },
-                { GlobalIcon.Steam, new Point(2, 24) }
+                { GlobalIcon.MoreOptions, new Point(4, 0) },
+                { GlobalIcon.LessOptions, new Point(4, 1) },
+                { GlobalIcon.Upload, new Point(4, 2) },
+                { GlobalIcon.ReverseSortAscending, new Point(4, 3) },
+                { GlobalIcon.ReverseSortDescending, new Point(4, 4) },
+                { GlobalIcon.ViewMap, new Point(4, 5) },
+                { GlobalIcon.OwnedMaps, new Point(4, 6) },
+                { GlobalIcon.QuestionMark, new Point(4, 7) },
+                { GlobalIcon.InProgress, new Point(4, 8) },
+                { GlobalIcon.Add, new Point(4, 9) },
+                { GlobalIcon.Reset, new Point(4, 10) },
+                { GlobalIcon.Remove, new Point(4, 11) },
+                { GlobalIcon.ViewProfile, new Point(4, 12) },
+                { GlobalIcon.LogIn, new Point(4, 14) },
+                { GlobalIcon.LogOut, new Point(4, 13) },
+                { GlobalIcon.Theatre, new Point(4, 15) },
+                { GlobalIcon.Clear, new Point(4, 16) },
+                { GlobalIcon.SelectAll, new Point(4, 18) },
+                { GlobalIcon.Random, new Point(4, 19) },
+                { GlobalIcon.Clan, new Point(0, 13) },
+                { GlobalIcon.ChatPanel, new Point(4, 20) },
+                { GlobalIcon.AddUser, new Point(4, 21) },
+                { GlobalIcon.RemoveUser, new Point(4, 22) },
+                { GlobalIcon.HeartWhite, new Point(4, 23) },
+                { GlobalIcon.Steam, new Point(2, 12) },
+                { GlobalIcon.ChevronDown, new Point(5, 0) },
+                { GlobalIcon.ChevronUp, new Point(5, 1) },
+                { GlobalIcon.Check, new Point(5, 2) },
+                { GlobalIcon.Trophy, new Point(5, 3) },
+                { GlobalIcon.VolumeHigh, new Point(5, 4) },
+                { GlobalIcon.AddAlternate, new Point(4, 17) },
+                { GlobalIcon.Lock, new Point(4, 24) }
             };
 
         /// <summary>
-        ///     Gets a shared 40x40 atlas region for an icon in the global grid.
+        ///     Gets a shared 46x46 atlas region for an icon in the global grid.
         /// </summary>
         /// <param name="icon">The icon to retrieve.</param>
         /// <returns>The globally owned icon atlas region.</returns>

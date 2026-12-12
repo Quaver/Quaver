@@ -47,6 +47,22 @@ public class UsersSection : Container
     public UsersSection(ScalableVector2 size, SkinV2Config rootConfig, bool previewMode = false)
     {
         HubConfig = rootConfig.Screens.Hub;
+        DropdownStyle = new SkinV2DropdownConfig
+        {
+            Height = 40,
+            ItemHeight = 40,
+            HorizontalPadding = 10,
+            CornerRadius = 6,
+            IconSize = 30,
+            Font = SkinV2FontWeightsConfig.Bold,
+            FontSize = 18,
+            TriggerColor = "#161D26FF",
+            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+            HoverColor = "#174E76FF",
+            SelectedItemColor = "#256EAAFF",
+            TextColor = SectionConfig.AccentTextColor,
+            IconColor = "#FFFFFFFF"
+        };
         PreviewMode = previewMode;
         Size = size;
         CreateLayout();
@@ -109,21 +125,6 @@ public class UsersSection : Container
         };
         headerLayout.SetItemOptions(SearchBox, new FlexItemOptions { Basis = Config.SearchWidth, Grow = 1, Shrink = 1 });
 
-        DropdownStyle = new SkinV2DropdownConfig
-        {
-            Height = section.ControlHeight,
-            ItemHeight = section.ControlHeight,
-            Font = section.Font,
-            FontSize = section.FontSize,
-            TriggerColor = section.ControlColor,
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = section.ControlHoverColor,
-            SelectedItemColor = section.SelectedControlColor,
-            TextColor = section.AccentTextColor,
-            IconColor = section.AccentTextColor,
-            CornerRadius = section.CornerRadius
-        };
-
         FilterDropdown = new V2Dropdown<OnlineUserListFilter>(Config.FilterWidth, Filter,
             new DropdownEntry<OnlineUserListFilter>[]
             {
@@ -131,9 +132,10 @@ public class UsersSection : Container
                 new DropdownOption<OnlineUserListFilter>(OnlineUserListFilter.Friends, LocalizationManager.Get("Screen_Selection_Friends")),
                 new DropdownOption<OnlineUserListFilter>(OnlineUserListFilter.Country, LocalizationManager.Get("Screen_Selection_Country"))
             },
-            FontManager.GetWobbleFont(section.Font), DropdownStyle, this)
+            FontManager.GetWobbleFont(DropdownStyle.Font), DropdownStyle, this)
         {
-            Parent = headerLayout
+            Parent = headerLayout,
+            Size = new ScalableVector2(Config.FilterWidth, section.ControlHeight)
         };
         headerLayout.SetItemOptions(FilterDropdown, new FlexItemOptions { Basis = Config.FilterWidth, Shrink = 0 });
     }

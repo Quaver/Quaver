@@ -1,6 +1,7 @@
 using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Database.Maps;
@@ -8,6 +9,7 @@ using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
+using Wobble.Audio.Tracks;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -21,11 +23,15 @@ namespace Quaver.Shared.Screens.V2.UI
 {
     internal sealed class FooterMusicPlayer : Container
     {
+        private const double SeekThresholdMilliseconds = 200;
+        private const double ProgressAnimationMilliseconds = 250;
+        private const double TrackReadyTimeoutMilliseconds = 300;
+
         private SkinV2FooterMusicPlayerConfig Config { get; }
 
         private MusicPlaybackController Playback { get; }
 
-        private bool Expanded { get; }
+        private bool Expanded { get; set; }
 
         private bool ShowsBanner => Expanded && Config.ShowBanner;
 
@@ -33,15 +39,17 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Sprite Background { get; }
 
-        private RoundedBanner Banner { get; }
+        private RoundedBanner Banner { get; set; }
 
-        private Sprite BannerBrightness { get; }
+        private Sprite BannerBrightness { get; set; }
 
-        private MarqueeSpriteText Title { get; }
+        private MarqueeSpriteText Title { get; set; }
 
-        private MarqueeSpriteText Artist { get; }
+        private MarqueeSpriteText Artist { get; set; }
 
         private FlexContainer Controls { get; }
+
+        private Container HiddenControls { get; }
 
         private RoundedButton PlayButton { get; }
 
@@ -67,6 +75,18 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private float LastProgressWidth { get; set; } = -1;
 
+        private IAudioTrack LastTrack { get; set; }
+        private double DisplayedProgress { get; set; }
+        private double ProgressAnimationStart { get; set; }
+        private double ProgressAnimationElapsed { get; set; }
+        private double TrackReadyElapsed { get; set; }
+        private double LastSeekTime { get; set; } = double.NaN;
+        private double? DraggedProgress { get; set; }
+        private bool ProgressAnimationPending { get; set; }
+        private bool ProgressAnimationActive { get; set; }
+        private bool WasProgressHeld { get; set; }
+        private bool SeekBlockedForDrag { get; set; }
+
         public FooterMusicPlayer(SkinStoreV2Lease skin, SkinV2FooterMusicPlayerConfig config,
             MusicPlaybackController playback, bool expanded, Action<Drawable> showQueue,
             Action<Drawable> showVolume)
@@ -86,26 +106,7 @@ namespace Quaver.Shared.Screens.V2.UI
             };
 
             if (ShowsBanner)
-            {
-                Banner = new RoundedBanner(Config.BannerWidth, Config.BannerHeight, Config.BannerCornerRadius, UserInterface.DefaultBanner)
-                {
-                    Parent = this,
-                    Position = new ScalableVector2((Width - Config.BannerWidth) / 2f, Config.Padding)
-                };
-
-                BannerBrightness = new Sprite
-                {
-                    Parent = this,
-                    Position = Banner.Position,
-                    Size = Banner.Size,
-                    Image = RoundedRectTextureCache.Get(Banner.Width, Banner.Height, Config.BannerCornerRadius),
-                    Tint = Color.White * Config.BannerBrightness
-                };
-
-                Title = CreateBannerText(Config.TitleFont, Config.TitleFontSize, Config.TitleColor);
-                Artist = CreateBannerText(Config.ArtistFont, Config.ArtistFontSize, Config.ArtistColor);
-                RefreshBannerMetadataLayout();
-            }
+                EnsureBanner();
 
             Controls = new FlexContainer
             {
@@ -116,6 +117,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 AlignItems = FlexAlignItems.Center,
                 ColumnGap = Config.ControlGap
             };
+            HiddenControls = new Container { Parent = this, Visible = false };
 
             var previous = CreateIconButton(skin.LoadTexture(Config.Icons.Previous, UserInterface.JukeboxBackwardButtonV2), new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight), Playback.Previous);
 
@@ -126,7 +128,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var next = CreateIconButton(skin.LoadTexture(Config.Icons.Next, UserInterface.JukeboxForwardButton), new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight), Playback.Next);
 
-            ProgressButton = new RoundedButton((sender, args) => SeekFromMouse())
+            ProgressButton = new RoundedButton
             {
                 Parent = Controls,
                 Size = new ScalableVector2(Config.ProgressWidth, Config.ProgressHeight),
@@ -171,16 +173,14 @@ namespace Quaver.Shared.Screens.V2.UI
             SetFixedControl(previous);
             SetFixedControl(PlayButton);
             SetFixedControl(next);
-            SetFixedControl(QueueButton);
-            SetFixedControl(VolumeButton);
+            SetFixedControl(QueueButton, 1);
+            SetFixedControl(VolumeButton, 2);
+            if (!Expanded)
+                QueueButton.Parent = HiddenControls;
             Controls.RefreshLayout();
 
             if (ShowsBanner)
-            {
-                MapManager.Selected.ValueChanged += OnSelectedMapChanged;
-                BackgroundHelper.BannerLoaded += OnBannerLoaded;
                 UpdateBanner(MapManager.Selected?.Value);
-            }
         }
 
         public override void Update(GameTime gameTime)
@@ -188,18 +188,65 @@ namespace Quaver.Shared.Screens.V2.UI
             base.Update(gameTime);
             UpdateMarqueeAlignment(Title);
             UpdateMarqueeAlignment(Artist);
-            UpdatePlaybackState();
+            UpdateProgressDrag();
+            UpdatePlaybackState(gameTime);
         }
 
         public override void Destroy()
         {
-            if (ShowsBanner)
+            if (Banner != null)
             {
                 MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
                 BackgroundHelper.BannerLoaded -= OnBannerLoaded;
             }
 
             base.Destroy();
+        }
+
+        public void SetExpanded(bool expanded)
+        {
+            if (Expanded == expanded)
+                return;
+
+            var showedBanner = ShowsBanner;
+            Expanded = expanded;
+            if (Expanded)
+            {
+                QueueButton.Parent = Controls;
+                SetFixedControl(QueueButton, 1);
+            }
+            else
+            {
+                QueueButton.ResetInteractionState();
+                QueueButton.Parent = HiddenControls;
+            }
+            Controls.RefreshLayout();
+
+            if (showedBanner == ShowsBanner)
+                return;
+
+            if (ShowsBanner)
+                EnsureBanner();
+
+            if (Banner != null)
+            {
+                Banner.Visible = BannerBrightness.Visible = Title.Visible = Artist.Visible = ShowsBanner;
+                Title.IsActive = Artist.IsActive = ShowsBanner;
+            }
+
+            Height = ShowsBanner ? GetPreferredHeight() : GetCollapsedHeight();
+            Background.Size = Size;
+            Background.Image = RoundedRectTextureCache.Get(Width, Height, Config.CornerRadius);
+            Controls.Y = GetControlsY();
+            if (ShowsBanner)
+                UpdateBanner(MapManager.Selected?.Value);
+        }
+
+        public void ResetInteractionState()
+        {
+            foreach (var control in Controls.Children)
+                if (control is RoundedButton button)
+                    button.ResetInteractionState();
         }
 
         public void ApplyWidth(float width)
@@ -263,19 +310,83 @@ namespace Quaver.Shared.Screens.V2.UI
             return button;
         }
 
-        private void SetFixedControl(Drawable control) => Controls.SetItemOptions(control, new FlexItemOptions { Basis = control.Width, Grow = 0, Shrink = 0 });
+        private void SetFixedControl(Drawable control, int order = 0) => Controls.SetItemOptions(control, new FlexItemOptions { Basis = control.Width, Grow = 0, Shrink = 0, Order = order });
 
         private float GetControlsY() => ShowsBanner
             ? Config.Padding + Config.BannerHeight + Config.SectionGap : Config.Padding;
 
-        private void UpdatePlaybackState()
+        private void UpdateProgressDrag()
+        {
+            var held = ProgressButton.IsHeld && (WasProgressHeld || ProgressButton.MouseButtonClicked == MouseButton.Left);
+            if (held && !WasProgressHeld)
+            {
+                LastSeekTime = double.NaN;
+                SeekBlockedForDrag = false;
+                ProgressAnimationPending = false;
+                ProgressAnimationActive = false;
+            }
+
+            if (held)
+                SeekFromMouse();
+            else if (WasProgressHeld && MouseManager.CurrentState.LeftButton == ButtonState.Released)
+                SeekFromMouse(true);
+
+            if (!held)
+                DraggedProgress = null;
+
+            WasProgressHeld = held;
+        }
+
+        private void UpdatePlaybackState(GameTime gameTime)
         {
             var track = AudioEngine.Track;
             var validTrack = track != null && !track.IsDisposed;
             var position = validTrack ? Math.Max(0, track.Position) : 0;
             var length = validTrack ? Math.Max(0, track.Length) : 0;
             var progress = length > 0 ? Math.Min(1, position / length) : 0;
-            var progressWidth = (float) (ProgressButton.Width * progress);
+
+            if (!ReferenceEquals(track, LastTrack))
+            {
+                LastTrack = track;
+                LastSeekTime = double.NaN;
+                ProgressAnimationPending = validTrack && LastProgressWidth >= 0 && !DraggedProgress.HasValue;
+                ProgressAnimationActive = false;
+                ProgressAnimationStart = DisplayedProgress;
+                ProgressAnimationElapsed = 0;
+                TrackReadyElapsed = 0;
+            }
+
+            if (DraggedProgress.HasValue)
+            {
+                ProgressAnimationPending = false;
+                ProgressAnimationActive = false;
+                DisplayedProgress = DraggedProgress.Value;
+                position = DisplayedProgress * length;
+            }
+            else if (ProgressAnimationPending)
+            {
+                TrackReadyElapsed += gameTime.ElapsedGameTime.TotalMilliseconds;
+                if (validTrack && (track.IsPlaying || position > 0 || TrackReadyElapsed >= TrackReadyTimeoutMilliseconds))
+                {
+                    ProgressAnimationPending = false;
+                    ProgressAnimationActive = true;
+                    ProgressAnimationElapsed = 0;
+                }
+            }
+
+            if (ProgressAnimationActive)
+            {
+                ProgressAnimationElapsed += gameTime.ElapsedGameTime.TotalMilliseconds;
+                var amount = Math.Min(1, ProgressAnimationElapsed / ProgressAnimationMilliseconds);
+                var eased = 1 - Math.Pow(1 - amount, 3);
+                DisplayedProgress = ProgressAnimationStart + (progress - ProgressAnimationStart) * eased;
+                if (amount >= 1)
+                    ProgressAnimationActive = false;
+            }
+            else if (!ProgressAnimationPending && !DraggedProgress.HasValue && (validTrack || MapManager.Selected?.Value == null || LastProgressWidth < 0))
+                DisplayedProgress = progress;
+
+            var progressWidth = (float) (ProgressButton.Width * DisplayedProgress);
 
             if (Math.Abs(progressWidth - LastProgressWidth) >= 0.5f)
             {
@@ -293,19 +404,66 @@ namespace Quaver.Shared.Screens.V2.UI
                 PlayButton.Icon.Image = icon;
         }
 
-        private void SeekFromMouse()
+        private void SeekFromMouse(bool finalSeek = false)
         {
-            if (ProgressButton.AbsoluteSize.X <= 0)
+            var track = AudioEngine.Track;
+            if (SeekBlockedForDrag || track == null || track.IsDisposed || track.Length <= 0 || ProgressButton.AbsoluteSize.X <= 0)
                 return;
 
-            var progress = (MouseManager.CurrentState.X - ProgressButton.AbsolutePosition.X) / ProgressButton.AbsoluteSize.X;
-            Playback.Seek(progress);
+            var progress = MathHelper.Clamp((MouseManager.CurrentState.X - ProgressButton.AbsolutePosition.X) / ProgressButton.AbsoluteSize.X, 0, 1);
+            var seekTime = progress * track.Length;
+            var minimumChange = finalSeek ? 1 : SeekThresholdMilliseconds;
+            if (!double.IsNaN(LastSeekTime) && Math.Abs(seekTime - LastSeekTime) < minimumChange)
+            {
+                DraggedProgress = progress;
+                return;
+            }
+
+            if (Playback.Seek(progress))
+            {
+                LastSeekTime = seekTime;
+                DraggedProgress = progress;
+            }
+            else
+            {
+                SeekBlockedForDrag = true;
+                DraggedProgress = null;
+            }
         }
 
         private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => UpdateBanner(args.Value);
 
+        private void EnsureBanner()
+        {
+            if (Banner != null)
+                return;
+
+            var width = Math.Min(Config.BannerWidth, Math.Max(1, Width - Config.Padding * 2));
+            Banner = new RoundedBanner(width, Config.BannerHeight, Config.BannerCornerRadius, UserInterface.DefaultBanner)
+            {
+                Parent = this,
+                Position = new ScalableVector2((Width - width) / 2f, Config.Padding)
+            };
+            BannerBrightness = new Sprite
+            {
+                Parent = this,
+                Position = Banner.Position,
+                Size = Banner.Size,
+                Image = RoundedRectTextureCache.Get(Banner.Width, Banner.Height, Config.BannerCornerRadius),
+                Tint = Color.White * Config.BannerBrightness
+            };
+            Title = CreateBannerText(Config.TitleFont, Config.TitleFontSize, Config.TitleColor);
+            Artist = CreateBannerText(Config.ArtistFont, Config.ArtistFontSize, Config.ArtistColor);
+            RefreshBannerMetadataLayout();
+            MapManager.Selected.ValueChanged += OnSelectedMapChanged;
+            BackgroundHelper.BannerLoaded += OnBannerLoaded;
+        }
+
         private void UpdateBanner(Map map)
         {
+            if (!ShowsBanner)
+                return;
+
             SetBannerMetadata(map?.Title ?? string.Empty, map?.Artist ?? string.Empty);
 
             if (map == null)
@@ -332,7 +490,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void OnBannerLoaded(object sender, BannerLoadedEventArgs args)
         {
-            if (args.Mapset != MapManager.Selected?.Value?.Mapset || args.Banner == null || args.Banner.IsDisposed)
+            if (!ShowsBanner || args.Mapset != MapManager.Selected?.Value?.Mapset || args.Banner == null || args.Banner.IsDisposed)
                 return;
 
             Banner.Content.Image = args.Banner;

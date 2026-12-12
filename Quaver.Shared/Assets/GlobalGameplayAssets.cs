@@ -40,7 +40,7 @@ namespace Quaver.Shared.Assets
     }
 
     /// <summary>
-    ///     Loads and caches the shared judgement, modifier, and rate spritesheets.
+    ///     Loads and caches the shared judgement, modifier, rate, and grade spritesheets.
     /// </summary>
     public static class GlobalGameplayAssets
     {
@@ -61,10 +61,14 @@ namespace Quaver.Shared.Assets
         private const int LogicalModsSheetHeight = 459;
         private const int LogicalRatesSheetWidth = RateSpriteWidth;
         private const int LogicalRatesSheetHeight = 894;
+        private const int GradeSpriteSize = 120;
+        private const int GradeRowStride = 130;
+        private const int LogicalGradesSheetHeight = 1160;
 
         private static Texture2D? JudgementsSheet { get; set; }
         private static Texture2D? ModsSheet { get; set; }
         private static Texture2D? RatesSheet { get; set; }
+        private static Texture2D? GradesSheet { get; set; }
 
         private static Dictionary<GlobalJudgementWindow, TextureRegion> JudgementTextures { get; } =
             new Dictionary<GlobalJudgementWindow, TextureRegion>();
@@ -76,6 +80,8 @@ namespace Quaver.Shared.Assets
             new Dictionary<(GlobalModBadge Badge, bool Inactive), TextureRegion>();
 
         private static Dictionary<int, TextureRegion> RateTextures { get; } = new Dictionary<int, TextureRegion>();
+
+        private static Dictionary<Grade, TextureRegion> GradeTextures { get; } = new Dictionary<Grade, TextureRegion>();
 
         public static Point JudgementDisplaySize => new Point(JudgementSpriteWidth, SpriteHeight);
 
@@ -121,6 +127,20 @@ namespace Quaver.Shared.Assets
             new Dictionary<GlobalModBadge, Point>
             {
                 { GlobalModBadge.More, new Point(0, 15) }
+            };
+
+        private static IReadOnlyDictionary<Grade, int> GradeRows { get; } =
+            new Dictionary<Grade, int>
+            {
+                { Grade.None, 0 },
+                { Grade.X, 1 },
+                { Grade.SS, 2 },
+                { Grade.S, 3 },
+                { Grade.A, 4 },
+                { Grade.B, 5 },
+                { Grade.C, 6 },
+                { Grade.D, 7 },
+                { Grade.F, 8 }
             };
 
         /// <summary>
@@ -204,6 +224,21 @@ namespace Quaver.Shared.Assets
         }
 
         /// <summary>
+        ///     Gets a grade icon
+        /// </summary>
+        public static TextureRegion GetGrade(Grade grade)
+        {
+            if (!GradeRows.ContainsKey(grade))
+                throw new ArgumentOutOfRangeException(nameof(grade), grade, "The global grade is not mapped.");
+
+            if (GradeTextures.TryGetValue(grade, out var texture))
+                return texture;
+
+            RequireSheet(GradesSheet, "global grade");
+            throw new InvalidOperationException($"The global grade {grade} was not loaded.");
+        }
+
+        /// <summary>
         ///     Loads and validates all shared gameplay spritesheets on the UI thread.
         /// </summary>
         internal static void Load()
@@ -211,10 +246,12 @@ namespace Quaver.Shared.Assets
             if (JudgementsSheet != null && !JudgementsSheet.IsDisposed &&
                 ModsSheet != null && !ModsSheet.IsDisposed &&
                 RatesSheet != null && !RatesSheet.IsDisposed &&
+                GradesSheet != null && !GradesSheet.IsDisposed &&
                 JudgementTextures.Count == JudgementCoordinates.Count &&
                 ModTextures.Count == ModCoordinates.Count * 2 &&
                 ModBadgeTextures.Count == ModBadgeCoordinates.Count * 2 &&
-                RateTextures.Count == 31)
+                RateTextures.Count == 31 &&
+                GradeTextures.Count == GradeRows.Count)
             {
                 return;
             }
@@ -222,12 +259,15 @@ namespace Quaver.Shared.Assets
             var judgementsSheet = UserInterface.Judgements;
             var modsSheet = UserInterface.Mods;
             var ratesSheet = UserInterface.Rates;
+            var gradesSheet = UserInterface.Grades;
             var judgementScale = GetSourceScale(judgementsSheet, LogicalJudgementsSheetWidth,
                 LogicalJudgementsSheetHeight, "global judgement-window");
             var modScale = GetSourceScale(modsSheet, LogicalModsSheetWidth, LogicalModsSheetHeight,
                 "global modifier");
             var rateScale = GetSourceScale(ratesSheet, LogicalRatesSheetWidth, LogicalRatesSheetHeight,
                 "global rate");
+            var gradeScale = GetSourceScale(gradesSheet, GradeSpriteSize, LogicalGradesSheetHeight,
+                "global grade");
 
             try
             {
@@ -267,9 +307,17 @@ namespace Quaver.Shared.Assets
                     RateTextures.Add(50 + rateIndex * 5, new TextureRegion(ratesSheet, sourceRectangle));
                 }
 
+                foreach (var mapping in GradeRows)
+                {
+                    var sourceRectangle = new Rectangle(0, mapping.Value * GradeRowStride * gradeScale, GradeSpriteSize * gradeScale, GradeSpriteSize * gradeScale);
+                    ValidateSourceRectangle(mapping.Key, gradesSheet, sourceRectangle, "global grade");
+                    GradeTextures.Add(mapping.Key, new TextureRegion(gradesSheet, sourceRectangle));
+                }
+
                 JudgementsSheet = judgementsSheet;
                 ModsSheet = modsSheet;
                 RatesSheet = ratesSheet;
+                GradesSheet = gradesSheet;
             }
             catch
             {
@@ -277,9 +325,11 @@ namespace Quaver.Shared.Assets
                 ModTextures.Clear();
                 ModBadgeTextures.Clear();
                 RateTextures.Clear();
+                GradeTextures.Clear();
                 JudgementsSheet = null;
                 ModsSheet = null;
                 RatesSheet = null;
+                GradesSheet = null;
                 throw;
             }
         }
@@ -293,9 +343,11 @@ namespace Quaver.Shared.Assets
             ModTextures.Clear();
             ModBadgeTextures.Clear();
             RateTextures.Clear();
+            GradeTextures.Clear();
             JudgementsSheet = null;
             ModsSheet = null;
             RatesSheet = null;
+            GradesSheet = null;
         }
 
         private static TextureRegion GetTexture<T>(

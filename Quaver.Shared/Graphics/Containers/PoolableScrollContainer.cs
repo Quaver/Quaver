@@ -90,8 +90,12 @@ namespace Quaver.Shared.Graphics.Containers
             // First make sure ContentContainer.Y is up to date.
             base.Update(gameTime);
 
+            // A resize can rebuild the pool at a different index without changing the scroll position
+            var poolNeedsShifting = Pool != null && Pool.Count == PoolSize && Pool.Count > 0 && AvailableItems != null && DrawableHeight > 0 &&
+                                    PoolStartingIndex != DesiredPoolStartingIndex(GetMiddleObjectIndex());
+
             // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (ContentContainer.Y != PreviousContentContainerY)
+            if (ContentContainer.Y != PreviousContentContainerY || poolNeedsShifting)
                 HandlePoolShifting();
 
             // Update the previous y, AFTER checking and handling the pool shifting.
@@ -168,7 +172,7 @@ namespace Quaver.Shared.Graphics.Containers
         /// <summary>
         ///     Handles the shifting of the object pool when the user scrolls up or down.
         /// </summary>
-        protected void HandlePoolShifting()
+        protected virtual void HandlePoolShifting()
         {
             if (AvailableItems == null || Pool.Count != PoolSize)
                 return;

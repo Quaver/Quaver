@@ -10,6 +10,7 @@ using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Music.Components;
+using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Managers;
@@ -33,7 +34,7 @@ namespace Quaver.Shared.Screens.V2.UI
         public MusicPlaybackController(Func<bool> isActive)
         {
             RefreshAvailableSongs();
-            Jukebox = new MusicPlayerJukebox(AvailableSongs, isActive);
+            Jukebox = new MusicPlayerJukebox(AvailableSongs, isActive, () => ((QuaverGame)GameBase.Game).CurrentScreen?.Type != QuaverScreenType.Select);
 
             ConfigManager.MusicPlayerOrderMapsBy.ValueChanged += OnOrderMapsByChanged;
             PlaylistManager.Selected.ValueChanged += OnPlaylistChanged;
@@ -129,17 +130,19 @@ namespace Quaver.Shared.Screens.V2.UI
             MapManager.Selected.Value = mapset.Maps[Random.Next(0, mapset.Maps.Count)];
         }
 
-        public void Seek(double normalizedPosition)
+        public bool Seek(double normalizedPosition)
         {
             var track = AudioEngine.Track;
             if (track == null || track.IsDisposed || !CanControlListeningParty())
-                return;
+                return false;
 
             lock (track)
             {
                 track.Seek(Math.Max(0, Math.Min(1, normalizedPosition)) * track.Length);
                 OnlineManager.UpdateListeningPartyState(ListeningPartyAction.Seek);
             }
+
+            return true;
         }
 
         public void Destroy()

@@ -13,7 +13,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting;
 
 public sealed class ChatChannelOverflowMenu : V2Dropdown<ChatChannel>
 {
-    public ChatChannelOverflowMenu(float width, IReadOnlyList<ChatChannel> channels, SkinV2DropdownConfig config, Container overlayHost) : base(width, CreateEntries(channels), FontManager.GetWobbleFont(Fonts.InterBold), config, overlayHost)
+    public ChatChannelOverflowMenu(float width, IReadOnlyList<ChatChannel> channels, SkinV2DropdownConfig config, Container overlayHost) : base(width, CreateEntries(channels), FontManager.GetWobbleFont(config.Font), config, overlayHost)
     {
         MaxVisibleItems = 8;
     }

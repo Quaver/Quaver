@@ -13,7 +13,6 @@ using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Input;
 using Quaver.Shared.Input.Global;
-using Quaver.Shared.Localization;
 using Quaver.Shared.Options;
 using Wobble;
 using Wobble.Bindables;
@@ -80,7 +79,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                     recorder.ValueEdited += (_, _) => RecordChanged(option.Id);
                     break;
                 case V2DropdownBase dropdown:
-                    dropdown.SetTriggerColorInternal(rowBackgroundColor);
                     dropdown.SetTextColorInternal(valueColor);
                     dropdown.ValueEdited += (_, _) => RecordChanged(option.Id);
                     break;
@@ -403,7 +401,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             AddSection(options, OptionCategory.Skin, "Configuration",
                 ("skin.configuration.note-scale", "NoteReceptorSizeScale", Slider(() => ConfigManager.GameplayNoteScale, 2, 100)),
                 ("skin.configuration.playfield-scale", "PlayfieldScale", Slider(() => ConfigManager.PlayfieldScale, 2, 100)),
-                ("skin.configuration.song-select-banners", "DisplaySongSelectBanners", Toggle(() => ConfigManager.DisplaySongSelectBanners)),
                 ("skin.configuration.judgement-hitlighting", "TintHitlightingBasedOnJudgementColor", Toggle(() => ConfigManager.TintHitLightingBasedOnJudgementColor)));
 
             // Input

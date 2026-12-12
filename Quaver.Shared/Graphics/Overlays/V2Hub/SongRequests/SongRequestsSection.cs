@@ -10,7 +10,6 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Form;
-using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Header;
 using Quaver.Shared.Helpers;
@@ -18,7 +17,6 @@ using Quaver.Shared.Online;
 using Quaver.Shared.Screens;
 using Quaver.Shared.Screens.Download;
 using Quaver.Shared.Screens.V2.UI;
-using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Bindables;
@@ -59,6 +57,22 @@ public class SongRequestsSection : Container
     {
         Skin = skin;
         HubConfig = rootConfig.Screens.Hub;
+        DropdownStyle = new SkinV2DropdownConfig
+        {
+            Height = 40,
+            ItemHeight = 40,
+            HorizontalPadding = 10,
+            CornerRadius = 6,
+            IconSize = 30,
+            Font = SkinV2FontWeightsConfig.Bold,
+            FontSize = 18,
+            TriggerColor = "#161D26FF",
+            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+            HoverColor = "#174E76FF",
+            SelectedItemColor = "#256EAAFF",
+            TextColor = SectionConfig.AccentTextColor,
+            IconColor = "#FFFFFFFF"
+        };
         PreviewMode = previewMode;
         Size = size;
         CreateLayout();
@@ -161,20 +175,6 @@ public class SongRequestsSection : Container
 
         UpdateHeaderButtons();
 
-        DropdownStyle = new SkinV2DropdownConfig
-        {
-            Height = section.ControlHeight,
-            ItemHeight = section.ControlHeight,
-            Font = section.Font,
-            FontSize = section.FontSize,
-            TriggerColor = section.ControlColor,
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = section.ControlHoverColor,
-            SelectedItemColor = section.SelectedControlColor,
-            TextColor = section.AccentTextColor,
-            IconColor = section.AccentTextColor,
-            CornerRadius = section.CornerRadius
-        };
     }
 
     private void CreateContent()
