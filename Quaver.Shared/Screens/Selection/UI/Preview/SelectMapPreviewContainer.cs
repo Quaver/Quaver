@@ -87,6 +87,13 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         private DifficultySeekBar SeekBar { get; set; }
 
+        internal bool IsSeekBarHovered =>
+            ActiveLeftPanel.Value == SelectContainerPanel.MapPreview &&
+            Visible &&
+            SeekBar is { IsDisposed: false, Visible: true } &&
+            SeekBar.Parent == this &&
+            (SeekBar.IsHovered || SeekBar.IsHovered());
+
         /// <summary>
         ///     If true, a difficulty seek bar will be created and displayed
         /// </summary>
