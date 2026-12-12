@@ -38,6 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Func<bool> CanHandlePointerInput { get; }
         private Action<Mapset> SelectMapset { get; }
         private Action<Map> SelectMap { get; }
+        private Action StartSelectedMap { get; }
         private Action<SelectionListEntry> ShowMenu { get; }
         private List<Mapset> Mapsets { get; set; } = new();
         private Map SelectedMap { get; set; }
@@ -56,6 +57,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Dictionary<BannerKey, long> MapsetBannerLastUsed { get; } = new();
         private long BannerUseCounter { get; set; }
         private int VisibleRowCount { get; set; }
+        private float LastVisibleRowsScrollY { get; set; } = float.NaN;
         private int MapsetPoolCapacity { get; set; }
         private int DifficultyPoolCapacity { get; set; }
         private List<Mapset> FinishedExpansions { get; } = new();
@@ -95,7 +97,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal event Action Scrolled;
 
         internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
-            Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap, Action<SelectionListEntry> showMenu)
+            Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap, Action startSelectedMap, Action<SelectionListEntry> showMenu)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
@@ -113,6 +115,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             CanHandlePointerInput = canHandlePointerInput;
             SelectMapset = selectMapset;
             SelectMap = selectMap;
+            StartSelectedMap = startSelectedMap;
             ShowMenu = showMenu;
 
             CapturesMouseWheelInput = true;
@@ -215,7 +218,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             else
             {
                 SetScrollImmediately(scrollPosition);
-                HandlePoolShifting();
+                RefreshVisibleRows();
             }
         }
 
@@ -455,6 +458,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (!CanInteract || !IsInteractive(entry))
                 return;
 
+            if ((entry.IsDifficulty || UsesSingleDifficultyRows) && IsSelected(entry))
+            {
+                StartSelectedMap();
+                return;
+            }
+
             if (entry.IsDifficulty)
             {
                 SelectMap(entry.Difficulty);
@@ -549,7 +558,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// <summary>
         ///     Refreshes the visible row pool after scrolling changes the viewport
         /// </summary>
-        protected override void HandlePoolShifting() => RefreshVisibleRows();
+        protected override void HandlePoolShifting()
+        {
+            var minimumStride = Math.Max(1, Math.Min(MapsetRowHeight, DifficultyConfig.Height) + Config.Gap);
+            var overscan = Math.Max(2, Config.OverscanRows) / 2 * minimumStride;
+            if (Math.Abs(ContentContainer.Y - LastVisibleRowsScrollY) < overscan / 2f)
+                return;
+
+            RefreshVisibleRows();
+        }
 
         /// <summary>
         ///     Finds the mapset at or immediately above a vertical content position
@@ -840,6 +857,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         private void RefreshVisibleRows(bool force = false)
         {
+            LastVisibleRowsScrollY = ContentContainer.Y;
             CollectVisibleRows();
 
             var unchanged = !force && VisibleRowCount == VisibleEntries.Count;

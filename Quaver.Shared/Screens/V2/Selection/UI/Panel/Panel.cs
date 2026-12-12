@@ -199,7 +199,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Size = new ScalableVector2(MapViewButtonSize, LeaderboardConfig.HeaderHeight),
                 CornerRadii = new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius),
                 Tint = SkinV2Color.Parse(Config.SelectedButtonColor),
-                PerformHoverFade = false
+                PerformHoverFade = true
             };
             TheaterToggleButton.SetIcon(GlobalIcons.Get(GlobalIcon.Theatre), new Vector2(Math.Min(MapViewButtonSize, LeaderboardConfig.HeaderHeight)));
             TheaterToggleTooltipRegistration = TheaterToggleButton.AddTooltip(new TooltipOptions("Toggle Theater mode")
@@ -213,7 +213,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Position = new ScalableVector2(MapViewButtonSize, 0),
                 Size = new ScalableVector2(1, LeaderboardConfig.HeaderHeight),
                 CornerRadii = new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0),
-                PerformHoverFade = false,
+                PerformHoverFade = true,
                 Visible = false
             };
             TheaterControl.Width = TheaterToggleButton.Width;
@@ -229,7 +229,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 X = -Config.Padding,
                 Size = new ScalableVector2(MapViewButtonSize, MapViewButtonSize),
                 CornerRadius = Config.CornerRadius,
-                PerformHoverFade = false
+                PerformHoverFade = true
             };
             MapViewButton.SetIcon(GlobalIcons.Get(GlobalIcon.ViewMap), new Vector2(MapViewButtonSize, MapViewButtonSize));
 
@@ -272,7 +272,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 WidthMode = ButtonSizeMode.Auto,
                 AutoSizePadding = new Vector2(Config.ButtonHorizontalPadding * 2, 0),
                 CornerRadius = Config.CornerRadius,
-                PerformHoverFade = false
+                PerformHoverFade = true
             };
             button.SetLabel(FontManager.GetWobbleFont(Config.Font), label, Config.FontSize, SkinV2Color.Parse(Config.TextColor));
             button.Label.Alignment = Alignment.MidLeft;
