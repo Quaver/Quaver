@@ -92,6 +92,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private ModifiersPanel ModifiersPanel { get; set; }
 
         internal bool IsLeaderboardScrollHovered => LeaderboardPanel?.IsScrollAreaHovered == true;
+        internal bool IsMapPreviewSeekBarHovered =>
+            ActivePanel.Value == SelectContainerPanel.MapPreview &&
+            MapPreviewClip?.Visible == true &&
+            MapPreviewClip.IsHovered() &&
+            MapPreviewContent?.IsSeekBarHovered == true;
         internal bool IsRateInputFocused => ActivePanel.Value == SelectContainerPanel.Modifiers && ModifiersPanel?.IsRateInputFocused == true;
         internal bool IsTheaterModeEnabled => TheaterSelection.Enabled;
         internal Container LeaderboardEditorSurface => LeaderboardContent;

@@ -467,9 +467,8 @@ namespace Quaver.Shared
             CommonTaskScheduler.Run();
 
             BackgroundHelper.Update(gameTime);
-            DialogManager.Update(gameTime);
-
             HandleGlobalInput(gameTime);
+            DialogManager.Update(gameTime);
 
             NotificationManager.Update(gameTime);
             VolumeController?.Update(gameTime);

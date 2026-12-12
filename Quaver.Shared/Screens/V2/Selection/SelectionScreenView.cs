@@ -171,7 +171,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             ListRegion = new Container { Parent = RightPanel };
             
             List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty,
-                () => SelectionScreen.CanHandleInput && !LeftPanel.IsLeaderboardScrollHovered,
+                () => SelectionScreen.CanHandleInput && !LeftPanel.IsLeaderboardScrollHovered && !LeftPanel.IsMapPreviewSeekBarHovered,
                 () => SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered()),
                 SelectionScreen.SelectMapset, SelectionScreen.SelectMap, SelectionScreen.ExitToGameplay, RightClickOptions.ShowMap)
             {
