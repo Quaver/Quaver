@@ -29,6 +29,7 @@ using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
+using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
@@ -162,10 +163,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 CornerRadius = Config.CornerRadius,
                 Tint = Color.Transparent,
                 PerformHoverFade = false,
+                SetChildrenAlpha = false,
                 Depth = -100
             };
             ResetModifiersButton.SetIcon(GlobalIcons.Get(GlobalIcon.Reset), new Vector2(Config.ButtonHeight - Config.ButtonHorizontalPadding));
             ResetModifiersButton.Icon.Tint = SkinV2Color.Parse(Config.TextColor);
+            ResetModifiersButton.Hovered += (sender, args) =>
+            {
+                ResetModifiersButton.Icon.ClearAnimations(AnimationProperty.Alpha);
+                ResetModifiersButton.Icon.FadeTo(0.75f, Easing.Linear, 75);
+            };
+            ResetModifiersButton.LeftHover += (sender, args) =>
+            {
+                ResetModifiersButton.Icon.ClearAnimations(AnimationProperty.Alpha);
+                ResetModifiersButton.Icon.FadeTo(1, Easing.Linear, 75);
+            };
 
             ModifiersButtonBaseWidth = ModifiersButton.Width;
             ModifiersButton.Width = ModifiersButtonBaseWidth;
