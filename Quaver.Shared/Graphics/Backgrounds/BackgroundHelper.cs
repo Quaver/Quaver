@@ -21,6 +21,7 @@ using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Skinning;
 using SkiaSharp;
+using UniversalThreadManagement;
 using Wobble;
 using Wobble.Assets;
 using Wobble.Graphics;
@@ -135,7 +136,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     Queues a load of the background for a map
         /// </summary>
-        public static void Load(Map map) => ThreadScheduler.Run(async () =>
+        public static IWorkItemResult Load(Map map) => ThreadScheduler.Run(() =>
         {
             try
             {
