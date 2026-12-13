@@ -26,6 +26,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private const float HeaderContentGap = 5;
 
         private SkinV2SelectionLeaderboardConfig Config { get; }
+        private SkinV2SelectionPersonalBestConfig PersonalBestConfig { get; }
         private RoundedButton PersonalBestLabel { get; }
         private RoundedButton PositionSurface { get; }
         private FlexContainer PositionLayout { get; }
@@ -41,14 +42,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private LeaderboardList PersonalBestRow { get; }
         private SpriteTextPlus NoPersonalBest { get; }
 
-        internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
+        internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
+            LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
         {
             Config = config;
+            PersonalBestConfig = personalBestConfig;
 
-            PersonalBestLabel = CreateLabelSurface(SelectionLocalization.Get("Personal Best"), 1, Config.FooterLabelColor);
+            PersonalBestLabel = CreateLabelSurface(SelectionLocalization.Get("Personal Best"), 1, PersonalBestConfig.LabelColor);
             PersonalBestLabel.Parent = this;
 
-            PositionSurface = CreateSurface(1, Config.ComponentColor);
+            PositionSurface = CreateSurface(1, PersonalBestConfig.ComponentColor);
             PositionSurface.Parent = this;
             PositionSurface.CornerRadii = new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0);
 
@@ -58,24 +61,24 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 Parent = PositionLayout,
                 Size = new ScalableVector2(20, 18),
                 Region = CapsuleIcons.Get(CapsuleIcon.Trophy),
-                Tint = SkinV2Color.Parse(Config.RatingColor),
+                Tint = SkinV2Color.Parse(PersonalBestConfig.RatingColor),
                 UsePreviousSpriteBatchOptions = true
             };
-            PositionRank = CreateHeaderText(PositionLayout, "#1", Config.RatingColor);
-            PositionTotal = CreateHeaderText(PositionLayout, "of #1", Config.MetadataColor);
+            PositionRank = CreateHeaderText(PositionLayout, "#1", PersonalBestConfig.RatingColor);
+            PositionTotal = CreateHeaderText(PositionLayout, "of #1", PersonalBestConfig.MetadataColor);
 
             AheadGroup = new Container { Parent = this };
-            AheadLabel = CreateLabelSurface("Top #1", 1, Config.FooterLabelColor);
+            AheadLabel = CreateLabelSurface("Top #1", 1, PersonalBestConfig.LabelColor);
             AheadLabel.Parent = AheadGroup;
             AheadLabel.CornerRadii = new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius);
 
-            AheadStatsSurface = CreateSurface(1, Config.ComponentColor);
+            AheadStatsSurface = CreateSurface(1, PersonalBestConfig.ComponentColor);
             AheadStatsSurface.Parent = AheadGroup;
             AheadStatsSurface.CornerRadii = new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0);
             AheadStatsLayout = CreateHeaderLayout(AheadStatsSurface);
-            AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, Config.TextColor);
+            AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, PersonalBestConfig.TextColor);
 
-            PersonalBestRow = new LeaderboardList(Config, theaterSelection, showScoreMenu, usesScrollbar: false, showRank: false, supportsEmptyMessage: false)
+            PersonalBestRow = new LeaderboardList(PersonalBestConfig.ToLeaderboardRowConfig(Config), theaterSelection, showScoreMenu, usesScrollbar: false, showRank: false, supportsEmptyMessage: false)
             {
                 Parent = this
             };
@@ -84,7 +87,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             NoPersonalBest = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), SelectionLocalization.Get("No Personal Best Set"), Config.FontSize)
             {
                 Parent = this,
-                Tint = SkinV2Color.Parse(Config.TextColor),
+                Tint = SkinV2Color.Parse(PersonalBestConfig.TextColor),
                 UsePreviousSpriteBatchOptions = true
             };
 
@@ -136,7 +139,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         private void UpdateScoreAhead(Score score, int rank)
         {
-            AheadLabel.SetLabel(FontManager.GetWobbleFont(Config.Font), $"Top #{rank}", Config.FontSize, SkinV2Color.Parse(Config.TextColor));
+            AheadLabel.SetLabel(FontManager.GetWobbleFont(Config.Font), $"Top #{rank}", Config.FontSize, SkinV2Color.Parse(PersonalBestConfig.TextColor));
             AheadLabel.Width = AheadLabel.Label.Width + Config.Padding * 2;
 
             foreach (var icon in AheadModifierIcons)
@@ -227,7 +230,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private RoundedButton CreateLabelSurface(string text, float minimumWidth, string color)
         {
             var surface = CreateSurface(minimumWidth, color);
-            surface.SetLabel(FontManager.GetWobbleFont(Config.Font), text, Config.FontSize, SkinV2Color.Parse(Config.TextColor));
+            surface.SetLabel(FontManager.GetWobbleFont(Config.Font), text, Config.FontSize, SkinV2Color.Parse(PersonalBestConfig.TextColor));
             surface.Width = Math.Max(minimumWidth, surface.Label.Width + Config.Padding * 2);
 
             return surface;

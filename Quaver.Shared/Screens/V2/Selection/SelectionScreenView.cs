@@ -49,6 +49,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private bool Destroyed { get; set; }
         private bool EditorLayoutActive { get; set; }
         private bool TheaterModeBeforeEditor { get; set; }
+        private string SelectedEditorTargetId { get; set; }
         private float EditorLeftWidth { get; set; }
         private float EditorRightWidth { get; set; }
         private float EditorBottomHeight { get; set; }
@@ -100,6 +101,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             RootConfig = config;
             BuildContent();
+            if (EditorLayoutActive)
+                ApplyLeftPanelSkinEditorState();
             var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
             ConfigureNavigation(navigation);
             SetEditorTargets(navigation);
@@ -114,6 +117,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             }
             else if (!active && EditorLayoutActive)
             {
+                SelectedEditorTargetId = null;
                 LeftPanel.SetSkinEditorState(false, TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard);
                 TheaterModeBeforeEditor = false;
             }
@@ -128,11 +132,18 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public void OnSkinEditorTargetSelected(string? targetId)
         {
+            SelectedEditorTargetId = targetId;
             if (!EditorLayoutActive)
                 return;
 
-            var theaterEnabled = targetId == "selection-leaderboard" || TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard;
-            LeftPanel.SetSkinEditorState(true, theaterEnabled);
+            ApplyLeftPanelSkinEditorState();
+        }
+
+        private void ApplyLeftPanelSkinEditorState()
+        {
+            var theaterEnabled = SelectedEditorTargetId == "selection-leaderboard" ||
+                                 TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard;
+            LeftPanel.SetSkinEditorState(true, theaterEnabled, SelectedEditorTargetId == "selection-personal-best");
         }
 
         private void BuildContent()
@@ -159,7 +170,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             };
             DropdownOverlay = new Container { Parent = ContentRoot };
             RightClickOptions = new SelectionRightClickOptions(SelectionScreen, DropdownOverlay);
-            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.Modifiers, DropdownOverlay, RightClickOptions.ShowScore, SelectionScreen.ToggleMapPreview)
+            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.PersonalBest, Config.Modifiers, DropdownOverlay, RightClickOptions.ShowScore, SelectionScreen.ToggleMapPreview)
             {
                 Parent = Columns
             };
@@ -216,6 +227,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Selection.Background", Background),
                 new("selection-left-panel", LocalizationManager.Get("Screen_V2_SelectionScreen"), "Screens.Selection.LeftPanel", LeftPanel),
                 new("selection-leaderboard", "Leaderboard", "Screens.Selection.Leaderboard", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.LeaderboardEditorSurface),
+                new("selection-personal-best", SelectionLocalization.Get("Personal Best"), "Screens.Selection.PersonalBest", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.PersonalBestEditorSurface),
                 new("selection-modifiers", SelectionLocalization.Get("Modifiers"), "Screens.Selection.Modifiers",
                     () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers, LeftPanel.ModifiersEditorSurface),
                 new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", () => FilterPanel.Expand(), FilterPanel),
