@@ -60,6 +60,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private NineSliceSprite ContentBackground { get; }
         private Container FooterGap { get; }
         private Container Footer { get; }
+        private NineSliceSprite FooterBackground { get; }
         private Container LeaderboardFooterContent { get; }
         private Container ModifiersFooterContent { get; }
         private RoundedButton LeaderboardButton { get; }
@@ -77,6 +78,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private List<Sprite> ModifierIcons { get; } = new();
         private LeaderboardTheaterSelection TheaterSelection { get; } = new();
         private bool IsSkinEditorOpen { get; set; }
+        private bool IsPersonalBestPreviewEnabled { get; set; }
         private bool IsLoadingReplays { get; set; }
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
@@ -84,6 +86,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private HorizontalClippingContainer MapPreviewClip { get; set; }
         private SelectMapPreviewContainer MapPreviewContent { get; set; }
         private SkinV2SelectionLeaderboardConfig LeaderboardConfig { get; }
+        private SkinV2SelectionPersonalBestConfig PersonalBestConfig { get; }
         private SkinV2DropdownConfig DropdownStyle { get; }
         private SkinV2SelectionModifiersConfig ModifiersConfig { get; }
         private Container OverlayHost { get; }
@@ -100,24 +103,31 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         internal bool IsRateInputFocused => ActivePanel.Value == SelectContainerPanel.Modifiers && ModifiersPanel?.IsRateInputFocused == true;
         internal bool IsTheaterModeEnabled => TheaterSelection.Enabled;
         internal Container LeaderboardEditorSurface => LeaderboardContent;
+        internal Container PersonalBestEditorSurface => Footer;
         internal Container ModifiersEditorSurface => ModifiersContent;
 
-        internal void SetSkinEditorState(bool active, bool theaterEnabled)
+        internal void SetSkinEditorState(bool active, bool theaterEnabled, bool personalBestPreviewEnabled = false)
         {
             IsSkinEditorOpen = active;
+            IsPersonalBestPreviewEnabled = active && personalBestPreviewEnabled;
+            LeaderboardPanel?.SetPersonalBestPreview(IsPersonalBestPreviewEnabled);
             TheaterSelection.SetEnabled(theaterEnabled);
             OnTheaterSelectionChanged();
+            RefreshSelectedPanel();
         }
 
         internal Panel(Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
             SkinV2SelectionLeftPanelConfig config,
             SkinV2SelectionLeaderboardConfig leaderboardConfig,
-            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost, Action<Score> showScoreMenu)
+            SkinV2SelectionPersonalBestConfig personalBestConfig,
+            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost, Action<Score> showScoreMenu,
+            Action toggleMapPreview)
         {
             ActivePanel = activePanel;
             IsPlayTestingInPreview = isPlayTestingInPreview;
             Config = config;
             LeaderboardConfig = leaderboardConfig;
+            PersonalBestConfig = personalBestConfig;
             ShowScoreMenu = showScoreMenu;
             DropdownStyle = new SkinV2DropdownConfig
             {
@@ -239,7 +249,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Anchor = TooltipAnchor.BottomCenter
             });
 
-            MapViewButton = new RoundedButton((sender, args) => ActivePanel.Value = SelectContainerPanel.MapPreview)
+            MapViewButton = new RoundedButton((sender, args) => toggleMapPreview())
             {
                 Parent = Header,
                 Alignment = Alignment.MidRight,
@@ -264,7 +274,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             FooterGap = new Container { Parent = Layout };
             Layout.SetItemOptions(FooterGap, new FlexItemOptions { Basis = 0, Shrink = 0 });
 
-            Footer = CreatePanel(Layout, Config.FooterColor, out _);
+            Footer = CreatePanel(Layout, Config.FooterColor, out var footerBackground);
+            FooterBackground = footerBackground;
             Layout.SetItemOptions(Footer, new FlexItemOptions { Basis = 0, Shrink = 0 });
             Footer.SizeChanged += OnFooterSizeChanged;
             LeaderboardFooterContent = new Container { Parent = Footer };
@@ -688,11 +699,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 MapPreviewContent.UpdateWhenInvisible = mapPreviewSelected;
             }
 
-            var leaderboardFooterVisible = leaderboardSelected && LeaderboardPanel?.HasPersonalBest == true;
+            var leaderboardFooterVisible = leaderboardSelected && (LeaderboardPanel?.HasPersonalBest == true || IsPersonalBestPreviewEnabled);
             var footerHeight = leaderboardFooterVisible
                 ? Config.LeaderboardFooterHeight
                 : modifiersSelected ? Config.ModifiersFooterHeight : 0;
             var footerVisible = footerHeight > 0;
+            FooterBackground.Tint = SkinV2Color.Parse(leaderboardFooterVisible ? PersonalBestConfig.BackgroundColor : Config.FooterColor);
             Layout.SetItemOptions(Content, leaderboardSelected
                 ? new FlexItemOptions { Basis = Config.LeaderboardContentHeight, Grow = 1, Shrink = 1 }
                 : new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
@@ -746,12 +758,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             if (LeaderboardPanel != null)
                 return;
 
-            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
+            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, PersonalBestConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
             {
                 Parent = LeaderboardContent,
                 Size = LeaderboardContent.Size
             };
             LeaderboardPanel.PersonalBestAvailabilityChanged += OnPersonalBestAvailabilityChanged;
+            LeaderboardPanel.SetPersonalBestPreview(IsPersonalBestPreviewEnabled);
         }
 
         private void OnPersonalBestAvailabilityChanged(bool hasPersonalBest) => RefreshSelectedPanel();

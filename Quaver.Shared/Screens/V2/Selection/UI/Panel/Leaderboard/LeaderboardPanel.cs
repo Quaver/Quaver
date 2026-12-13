@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
+using Quaver.API.Enums;
 using Quaver.Server.Client;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
@@ -33,15 +35,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private LeaderboardFooter Footer { get; }
         private LoadingWheel LoadingWheel { get; }
         private TaskHandler<Map, FetchedScoreStore> FetchScoreTask { get; }
+        private FetchedScoreStore LastFetchedScores { get; set; }
+        private bool IsPersonalBestPreviewEnabled { get; set; }
 
         internal bool HasPersonalBest { get; private set; }
         internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
+        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
+            Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
         {
             Config = config;
-            Footer = new LeaderboardFooter(Config, theaterSelection, showScoreMenu)
+            Footer = new LeaderboardFooter(Config, personalBestConfig, theaterSelection, showScoreMenu)
             {
                 Parent = footerHost,
                 Size = footerHost.Size
@@ -84,14 +89,24 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Footer.SetActive(active);
         }
 
+        internal void SetPersonalBestPreview(bool enabled)
+        {
+            if (IsPersonalBestPreviewEnabled == enabled)
+                return;
+
+            IsPersonalBestPreviewEnabled = enabled;
+            RefreshFooterScores();
+        }
+
         /// <summary>
         ///     Clears the old rows and starts the delayed score fetch
         /// </summary>
         private void RequestScores()
         {
+            LastFetchedScores = default;
             SetHasPersonalBest(false);
             Scores.SetScores(new List<Score>(), false);
-            Footer.SetScores(default);
+            RefreshFooterScores();
 
             LoadingWheel.ClearAnimations();
             LoadingWheel.FadeTo(1, Easing.Linear, 250);
@@ -139,9 +154,46 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 LoadingWheel.FadeTo(0, Easing.Linear, 250);
 
                 Scores.SetScores(args.Result.Scores ?? new List<Score>());
-                Footer.SetScores(args.Result);
+                LastFetchedScores = args.Result;
                 SetHasPersonalBest(args.Result.PersonalBest != null);
+                RefreshFooterScores();
             });
+
+        private void RefreshFooterScores() =>
+            Footer.SetScores(LastFetchedScores.PersonalBest == null && IsPersonalBestPreviewEnabled
+                ? CreatePreviewPersonalBestStore()
+                : LastFetchedScores);
+
+        private static FetchedScoreStore CreatePreviewPersonalBestStore()
+        {
+            var aheadScore = new Score
+            {
+                Id = -1,
+                Name = "Top Player",
+                Grade = Grade.SS,
+                Accuracy = 99.42,
+                RankedAccuracy = 99.42,
+                PerformanceRating = 24.85,
+                MaxCombo = 1240,
+                TotalScore = 994200,
+                DateTime = DateTime.Now.AddDays(-3).ToString(CultureInfo.InvariantCulture)
+            };
+
+            var personalBest = new Score
+            {
+                Id = -2,
+                Name = OnlineManager.Self?.OnlineUser?.Username ?? "Player",
+                Grade = Grade.S,
+                Accuracy = 98.15,
+                RankedAccuracy = 98.15,
+                PerformanceRating = 21.40,
+                MaxCombo = 980,
+                TotalScore = 981500,
+                DateTime = DateTime.Now.AddHours(-2).ToString(CultureInfo.InvariantCulture)
+            };
+
+            return new FetchedScoreStore(new List<Score> { aheadScore, personalBest }, personalBest);
+        }
 
         private void SetHasPersonalBest(bool hasPersonalBest)
         {

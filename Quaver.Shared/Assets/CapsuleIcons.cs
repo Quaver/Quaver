@@ -111,6 +111,7 @@ namespace Quaver.Shared.Assets
                 }
 
                 Sheet = sheet;
+                AtlasTextureHelper.BleedTransparentEdges(sheet);
             }
             catch
             {

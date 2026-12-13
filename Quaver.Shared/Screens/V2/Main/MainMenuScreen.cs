@@ -201,7 +201,27 @@ namespace Quaver.Shared.Screens.V2.Main
             if (!KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.F5))
                 DialogManager.Show(new RefreshDialog());
 
+            if (!KeyboardManager.IsAltDown())
+                HandleActionNavigationInput();
+
             TheaterCheat.Update(gameTime);
+        }
+
+        private void HandleActionNavigationInput()
+        {
+            var view = (MainMenuScreenView) View;
+
+            if (KeyboardManager.IsUniqueKeyPress(Keys.Left))
+                view.NavigateActionSelection(-1, 0);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Right))
+                view.NavigateActionSelection(1, 0);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
+                view.NavigateActionSelection(0, -1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
+                view.NavigateActionSelection(0, 1);
+
+            if (KeyboardManager.IsUniqueKeyPress(Keys.Enter))
+                view.ActivateSelectedAction();
         }
 
         private static void SetRichPresence()

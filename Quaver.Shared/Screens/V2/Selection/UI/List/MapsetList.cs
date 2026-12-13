@@ -146,18 +146,60 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
         }
 
-        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows)
+        internal sealed class ViewState
+        {
+            internal Mapset ExpandedMapset { get; }
+            internal float ScrollY { get; }
+            internal Dictionary<BannerKey, Texture2D> Banners { get; }
+            internal Dictionary<BannerKey, long> BannerLastUsed { get; }
+            internal long BannerUseCounter { get; }
+
+            internal ViewState(Mapset expandedMapset, float scrollY, Dictionary<BannerKey, Texture2D> banners,
+                Dictionary<BannerKey, long> bannerLastUsed, long bannerUseCounter)
+            {
+                ExpandedMapset = expandedMapset;
+                ScrollY = scrollY;
+                Banners = banners;
+                BannerLastUsed = bannerLastUsed;
+                BannerUseCounter = bannerUseCounter;
+            }
+        }
+
+        internal ViewState DetachViewState()
+        {
+            var banners = new Dictionary<BannerKey, Texture2D>(MapsetBanners);
+            var bannerLastUsed = new Dictionary<BannerKey, long>(MapsetBannerLastUsed);
+            MapsetBanners.Clear();
+            MapsetBannerLastUsed.Clear();
+            return new ViewState(ExpandedMapset, ContentContainer.Y, banners, bannerLastUsed, BannerUseCounter);
+        }
+
+        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState viewState = null)
         {
             if (IsInitialized)
                 throw new InvalidOperationException("The mapset list has already been initialized.");
 
             Size = viewportSize;
-            SetMapsets(mapsets, selected, usesSingleDifficultyRows);
+            SetMapsets(mapsets, selected, usesSingleDifficultyRows, viewState);
             IsInitialized = true;
         }
 
-        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows)
+        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState viewState = null)
         {
+            if (viewState != null)
+            {
+                foreach (var entry in viewState.Banners)
+                {
+                    if (entry.Value == null || entry.Value.IsDisposed)
+                        continue;
+
+                    MapsetBanners[entry.Key] = entry.Value;
+                    MapsetBannerLastUsed[entry.Key] = viewState.BannerLastUsed.GetValueOrDefault(entry.Key);
+                }
+
+                BannerUseCounter = Math.Max(BannerUseCounter, viewState.BannerUseCounter);
+            }
+
             UsesSingleDifficultyRows = usesSingleDifficultyRows;
             Mapsets = mapsets;
             SelectedMap = selected;
@@ -175,11 +217,22 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (UsesSingleDifficultyRows)
                 UpdateDifficultyStatWidths(Mapsets.SelectMany(mapset => mapset.Maps), true);
 
-            if (!UsesSingleDifficultyRows && SelectedMapset != null)
-                SetExpandedMapset(SelectedMapset);
+            if (!UsesSingleDifficultyRows)
+            {
+                if (viewState != null)
+                {
+                    if (viewState.ExpandedMapset != null && MapsetIndices.ContainsKey(viewState.ExpandedMapset))
+                        SetExpandedMapset(viewState.ExpandedMapset, animate: false);
+                }
+                else if (SelectedMapset != null)
+                    SetExpandedMapset(SelectedMapset);
+            }
 
             RecalculateContainerHeight();
-            SetScrollImmediately(UsesSingleDifficultyRows ? GetSelectedScrollPosition() : GetMapsetScrollPosition(SelectedMapset));
+            if (viewState != null)
+                SetScrollImmediately(MathHelper.Clamp(viewState.ScrollY, Math.Min(0, Height - ContentContainer.Height), 0));
+            else
+                SetScrollImmediately(UsesSingleDifficultyRows ? GetSelectedScrollPosition() : GetMapsetScrollPosition(SelectedMapset));
             RefreshPool();
         }
 
@@ -604,7 +657,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// <summary>
         ///     Starts opening the selected mapset and closes the previous one
         /// </summary>
-        private void SetExpandedMapset(Mapset mapset)
+        private void SetExpandedMapset(Mapset mapset, bool animate = true)
         {
             ClearExpansions();
             ExpandedMapset = mapset;
@@ -612,10 +665,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             if (mapset != null)
             {
+                var targetHeight = GetExpandedMapsetHeight(mapset);
                 Expansions.Add(mapset, new MapsetExpansion(MapsetIndices[mapset], ContentContainer,
                     SkinV2Color.Parse(Config.ExpandedMapsetBackgroundColor), DifficultyConfig.CornerRadius)
                 {
-                    Animation = new Animation(AnimationProperty.Height, Easing.OutCubic, 0, GetExpandedMapsetHeight(mapset), ExpansionAnimationMilliseconds)
+                    Height = animate ? 0 : targetHeight,
+                    Animation = animate
+                        ? new Animation(AnimationProperty.Height, Easing.OutCubic, 0, targetHeight, ExpansionAnimationMilliseconds)
+                        : null
                 });
             }
 
@@ -1019,6 +1076,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             MapsetBannerLastUsed.Clear();
         }
 
-        private readonly record struct BannerKey(string Directory, int Width, int Height, bool PreferMapsetBanner);
+        internal readonly record struct BannerKey(string Directory, int Width, int Height, bool PreferMapsetBanner);
     }
 }

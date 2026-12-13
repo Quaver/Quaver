@@ -58,6 +58,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Required] public SkinV2SelectionFilterConfig Filter { get; set; } = new();
         [Required] public SkinV2SelectionLeftPanelConfig LeftPanel { get; set; } = new();
         [Required] public SkinV2SelectionLeaderboardConfig Leaderboard { get; set; } = new();
+        [Required] public SkinV2SelectionPersonalBestConfig PersonalBest { get; set; } = new();
         [Required] public SkinV2SelectionModifiersConfig Modifiers { get; set; } = new();
         [Required] public SkinV2SelectionMapsetRowConfig Mapset { get; set; } = new()
         {
@@ -170,7 +171,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public int MetadataFontSize { get; set; } = 14;
         [Range(1, 256)] public int RatingFontSize { get; set; } = 22;
         [ConfigEditable, SkinColor] public string ComponentColor { get; set; } = "#181E25FF";
-        [ConfigEditable, SkinColor] public string FooterLabelColor { get; set; } = "#4B5973FF";
+        [SkinColor, SkinEditorIgnore] public string FooterLabelColor { get; set; } = "#4B5973FF";
         [ConfigEditable, SkinColor] public string HoverColor { get; set; } = "#354451FF";
         [ConfigEditable, SkinColor] public string SelectedColor { get; set; } = "#6B83B2FF";
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
@@ -182,6 +183,57 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#D9E3F4FF";
         [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
         [ConfigEditable, SkinColor] public string WatchButtonBackgroundColor { get; set; } = "#364E67FF";
+    }
+
+    public sealed class SkinV2SelectionPersonalBestConfig
+    {
+        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#273038FF";
+        [ConfigEditable, SkinColor] public string LabelColor { get; set; } = "#4B5973FF";
+        [ConfigEditable, SkinColor] public string ComponentColor { get; set; } = "#181E25FF";
+        [ConfigEditable, SkinColor] public string HoverColor { get; set; } = "#354451FF";
+        [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string MetadataColor { get; set; } = "#A3B2CDFF";
+        [ConfigEditable, SkinColor] public string RecentScoreColor { get; set; } = "#6EF7F7FF";
+        [ConfigEditable, SkinColor] public string RatingColor { get; set; } = "#F2C94CFF";
+        [ConfigEditable, SkinColor] public string BeatableColor { get; set; } = "#5DC7F9FF";
+        [ConfigEditable, SkinColor] public string UnbeatableColor { get; set; } = "#FF3A6FFF";
+
+        internal SkinV2SelectionLeaderboardConfig ToLeaderboardRowConfig(SkinV2SelectionLeaderboardConfig leaderboard) => new()
+        {
+            Padding = leaderboard.Padding,
+            Gap = leaderboard.Gap,
+            HeaderHeight = leaderboard.HeaderHeight,
+            RowHeight = leaderboard.RowHeight,
+            TypeDropdownWidth = leaderboard.TypeDropdownWidth,
+            GradeSize = leaderboard.GradeSize,
+            AvatarSize = leaderboard.AvatarSize,
+            FlagSize = leaderboard.FlagSize,
+            RankWidth = leaderboard.RankWidth,
+            ModifierIconWidth = leaderboard.ModifierIconWidth,
+            ModifierIconHeight = leaderboard.ModifierIconHeight,
+            BeatabilityBarWidth = leaderboard.BeatabilityBarWidth,
+            BeatabilityBarHeight = leaderboard.BeatabilityBarHeight,
+            BeatabilityBarRadius = leaderboard.BeatabilityBarRadius,
+            CornerRadius = leaderboard.CornerRadius,
+            ScrollbarWidth = leaderboard.ScrollbarWidth,
+            Font = leaderboard.Font,
+            FontSize = leaderboard.FontSize,
+            MetadataFontSize = leaderboard.MetadataFontSize,
+            RatingFontSize = leaderboard.RatingFontSize,
+            ComponentColor = ComponentColor,
+            FooterLabelColor = LabelColor,
+            HoverColor = HoverColor,
+            SelectedColor = leaderboard.SelectedColor,
+            TextColor = TextColor,
+            MetadataColor = MetadataColor,
+            RecentScoreColor = RecentScoreColor,
+            RatingColor = RatingColor,
+            BeatableColor = BeatableColor,
+            UnbeatableColor = UnbeatableColor,
+            ScrollbarColor = leaderboard.ScrollbarColor,
+            ScrollbarTrackColor = leaderboard.ScrollbarTrackColor,
+            WatchButtonBackgroundColor = leaderboard.WatchButtonBackgroundColor
+        };
     }
 
     public sealed class SkinV2SelectionModifiersConfig

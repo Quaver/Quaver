@@ -124,6 +124,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Action SelectionBackAction { get; set; }
 
+        private Action SelectionEditAction { get; set; }
+
         private Action SelectionPlayAction { get; set; }
 
         private List<DelayedButtonReveal> DelayedButtonReveals { get; } =
@@ -264,34 +266,40 @@ namespace Quaver.Shared.Screens.V2.UI
             ShowBuiltInFooter(FooterLayout.Main, FooterLayout.Default, true, AddDefaultFooterButtons);
         }
 
-        public void ShowSelectionFooter(Action backAction, Action playAction)
+        public void ShowSelectionFooter(Action backAction, Action editAction, Action playAction)
         {
             ShowBuiltInFooter(FooterLayout.Selection, FooterLayout.Selection, false, layout =>
             {
                 layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Back), LocalizationManager.Get("Screen_Selection_Back"), () => SelectionBackAction?.Invoke());
                 layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Options), LocalizationManager.Get("Screen_Main_Options"), () => DialogManager.Show(new OptionsV2Dialog()));
-                layout.AddRoundedButton(NavigationBarRegion.Right, new NavigationBarButtonOptions
-                    {
-                        IconRegion = GlobalIcons.Get(GlobalIcon.Play),
-                        IconSize = new Vector2(Config.Button.IconSize, Config.Button.IconSize),
-                        Text = LocalizationManager.Get("Screen_Selection_Play"),
-                        Font = FontManager.GetWobbleFont(Fonts.InterBold),
-                        FontSize = SkinV2FontSizesConfig.TextBase,
-                        WidthMode = ButtonSizeMode.Auto,
-                        Height = Config.Button.Size,
-                        AutoSizePadding = new Vector2(Config.EdgePadding, 0),
-                        CornerRadius = Config.Button.CornerRadius,
-                        BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
-                        ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
-                        AlwaysShowLabel = true,
-                        ClickAction = (sender, args) => SelectionPlayAction?.Invoke()
-                    });
+                layout.AddRoundedButton(NavigationBarRegion.Right,
+                    CreateFooterActionButtonOptions(GlobalIcon.Edit, "Screen_Selection_Edit", () => SelectionEditAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Right,
+                    CreateFooterActionButtonOptions(GlobalIcon.Play, "Screen_Selection_Play", () => SelectionPlayAction?.Invoke()));
             });
 
             // Cached controls must always invoke the current screen, including after a skin reload.
             SelectionBackAction = backAction;
+            SelectionEditAction = editAction;
             SelectionPlayAction = playAction;
         }
+
+        private NavigationBarButtonOptions CreateFooterActionButtonOptions(GlobalIcon icon, string localizationKey, Action action) => new()
+        {
+            IconRegion = GlobalIcons.Get(icon),
+            IconSize = new Vector2(Config.Button.IconSize, Config.Button.IconSize),
+            Text = LocalizationManager.Get(localizationKey),
+            Font = FontManager.GetWobbleFont(Fonts.InterBold),
+            FontSize = SkinV2FontSizesConfig.TextBase,
+            WidthMode = ButtonSizeMode.Auto,
+            Height = Config.Button.Size,
+            AutoSizePadding = new Vector2(Config.EdgePadding, 0),
+            CornerRadius = Config.Button.CornerRadius,
+            BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
+            ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
+            AlwaysShowLabel = true,
+            ClickAction = (sender, args) => action()
+        };
 
         private void ShowBuiltInFooter(FooterLayout layoutType, FooterLayout cacheKey, bool expanded, Action<ScreenNavigationLayout> configure)
         {
@@ -437,6 +445,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             ProfileButton.Clicked -= OnProfileClicked;
             SelectionBackAction = null;
+            SelectionEditAction = null;
             SelectionPlayAction = null;
 
             MusicPlayback.Destroy();
@@ -776,6 +785,7 @@ namespace Quaver.Shared.Screens.V2.UI
         private void ClearFooter()
         {
             SelectionBackAction = null;
+            SelectionEditAction = null;
             SelectionPlayAction = null;
             MusicPlayer?.ResetInteractionState();
             MusicPlayer?.SetExpanded(false);

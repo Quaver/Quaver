@@ -17,6 +17,7 @@ using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Sprites;
+using Wobble.Graphics.UI.Buttons;
 using Wobble.Graphics.UI.Navigation;
 using Wobble.Managers;
 using Wobble.Screens;
@@ -60,7 +61,11 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private List<FlexItemOptions> ActionOptions { get; } = new List<FlexItemOptions>();
 
-        private List<Drawable> ActionButtons { get; } = new List<Drawable>();
+        private List<MainActionButton> ActionButtons { get; } = new List<MainActionButton>();
+
+        private int SelectedActionIndex { get; set; }
+
+        private int ActionColumns { get; set; } = 4;
 
         private MainMenuNewsCard News { get; set; }
 
@@ -238,6 +243,7 @@ namespace Quaver.Shared.Screens.V2.Main
             CreateAction(GlobalIcons.Get(GlobalIcon.Edit), "Screen_Main_Editor", screen.ExitToEditor);
             CreateAction(GlobalIcons.Get(GlobalIcon.Download), "Screen_Main_DownloadSongs",
                 screen.ExitToDownload);
+            SelectAction(SelectedActionIndex, false);
 
             News = new MainMenuNewsCard(Config.News.MaximumWidth, Skin, Config.News)
             {
@@ -301,6 +307,59 @@ namespace Quaver.Shared.Screens.V2.Main
             navigation.ShowMainTopBar();
             navigation.ShowMainFooter();
             AddNavigationTargets(navigation);
+        }
+
+        public void NavigateActionSelection(int deltaX, int deltaY)
+        {
+            if (ActionButtons.Count == 0)
+                return;
+
+            var columns = Math.Max(1, ActionColumns);
+            var targetIndex = SelectedActionIndex;
+
+            if (deltaX != 0)
+            {
+                var column = SelectedActionIndex % columns;
+                var nextColumn = column + deltaX;
+                if (nextColumn < 0 || nextColumn >= columns)
+                    return;
+
+                targetIndex = SelectedActionIndex + deltaX;
+            }
+            else if (deltaY != 0)
+            {
+                targetIndex = SelectedActionIndex + deltaY * columns;
+            }
+
+            if (targetIndex < 0 || targetIndex >= ActionButtons.Count || targetIndex == SelectedActionIndex)
+                return;
+
+            SelectAction(targetIndex, true);
+        }
+
+        public void ActivateSelectedAction()
+        {
+            if (!Button.IsGloballyClickable || ActionButtons.Count == 0)
+                return;
+
+            var index = Math.Clamp(SelectedActionIndex, 0, ActionButtons.Count - 1);
+            ActionButtons[index].FireButtonClickEvent();
+        }
+
+        private void SelectAction(int index, bool playSound)
+        {
+            if (ActionButtons.Count == 0)
+                return;
+
+            index = Math.Clamp(index, 0, ActionButtons.Count - 1);
+            var changed = index != SelectedActionIndex;
+            SelectedActionIndex = index;
+
+            for (var i = 0; i < ActionButtons.Count; i++)
+                ActionButtons[i].IsSelected = i == SelectedActionIndex;
+
+            if (changed && playSound)
+                SkinManager.Skin?.SoundHover?.CreateChannel()?.Play();
         }
 
         public void ApplySkinEditorPreview(SkinV2Config config)
@@ -571,6 +630,7 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private void CreateAction(TextureRegion icon, string localizationKey, Action action)
         {
+            var index = ActionButtons.Count;
             var button = new MainActionButton(action, Config.Actions)
             {
                 Parent = ActionRow,
@@ -585,6 +645,7 @@ namespace Quaver.Shared.Screens.V2.Main
             button.SetIcon(icon, new Vector2(Config.Actions.IconSize, Config.Actions.IconSize));
             button.SetLabel(FontManager.GetWobbleFont(Config.Actions.Font), LocalizationManager.Get(localizationKey),
                 Config.Actions.FontSize, SkinV2Color.Parse(Config.Actions.TextColor));
+            button.Hovered += (sender, args) => SelectAction(index, false);
 
             var options = new FlexItemOptions { Basis = Config.Actions.ButtonWidth, Grow = 1, Shrink = 1 };
             ActionOptions.Add(options);
@@ -637,6 +698,7 @@ namespace Quaver.Shared.Screens.V2.Main
 
             var fourColumns = contentWidth >= Config.Actions.FourColumnBreakpoint;
             var columns = fourColumns ? 4 : 2;
+            ActionColumns = columns;
             var actionWidth = Math.Min(contentWidth, fourColumns ? contentWidth :
                 Math.Max(Config.Layout.MinimumContentWidth, contentWidth - Config.Actions.TwoColumnMargin));
             var basis = (actionWidth - Config.Actions.Gap * (columns - 1)) / columns;
@@ -710,7 +772,20 @@ namespace Quaver.Shared.Screens.V2.Main
         {
             private RoundedButton Indicator { get; }
 
-            private bool HoverVisualActive { get; set; }
+            private bool isSelected;
+
+            public bool IsSelected
+            {
+                get => isSelected;
+                set
+                {
+                    if (isSelected == value)
+                        return;
+
+                    isSelected = value;
+                    UpdateVisualState();
+                }
+            }
 
             public Color NormalColor { get; set; }
 
@@ -741,16 +816,10 @@ namespace Quaver.Shared.Screens.V2.Main
                 };
             }
 
-            public override void Update(GameTime gameTime)
+            private void UpdateVisualState()
             {
-                base.Update(gameTime);
-
-                if (HoverVisualActive == IsHovered)
-                    return;
-
-                HoverVisualActive = IsHovered;
-                Tint = HoverVisualActive ? HoverColor : NormalColor;
-                Indicator.Alpha = HoverVisualActive ? 1 : Config.IndicatorIdleOpacity;
+                Tint = IsSelected ? HoverColor : NormalColor;
+                Indicator.Alpha = IsSelected ? 1 : Config.IndicatorIdleOpacity;
             }
         }
     }
