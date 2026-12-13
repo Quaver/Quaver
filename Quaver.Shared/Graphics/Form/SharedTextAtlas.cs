@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
@@ -39,12 +40,12 @@ namespace Quaver.Shared.Graphics.Form
         internal Vector2 LayoutSize { get; }
         internal float CapTopOffset { get; }
 
-        internal SharedTextAtlasEntry(Rectangle source, float scale, float contentWidth, float contentHeight, float padding, float layoutWidth, float layoutHeight, float capTopOffset)
+        internal SharedTextAtlasEntry(Rectangle source, float scale, float contentWidth, float contentHeight, Vector2 contentInset, float layoutWidth, float layoutHeight, float capTopOffset)
         {
             Source = source;
             DisplaySize = new Vector2(source.Width / scale, source.Height / scale);
             ContentSize = new Vector2(contentWidth / scale, contentHeight / scale);
-            ContentInset = new Vector2(padding / scale);
+            ContentInset = contentInset / scale;
             LayoutSize = new Vector2(layoutWidth / scale, layoutHeight / scale);
             CapTopOffset = capTopOffset / scale;
         }
@@ -57,6 +58,7 @@ namespace Quaver.Shared.Graphics.Form
     {
         private const int EntryGap = 2;
         private const int MaximumAtlasWidth = 4096;
+        private static readonly Color TransparentWhite = new(255, 255, 255, 0);
 
         private sealed class LayoutEntry
         {
@@ -76,7 +78,7 @@ namespace Quaver.Shared.Graphics.Form
             internal Vector2 DrawOffset { get; }
             internal float ContentWidth { get; }
             internal float ContentHeight { get; }
-            internal float Padding { get; }
+            internal Vector2 ContentInset { get; }
             internal float LayoutWidth { get; }
             internal float LayoutHeight { get; }
             internal float CapTopOffset { get; }
@@ -84,14 +86,14 @@ namespace Quaver.Shared.Graphics.Form
             internal int Height { get; }
 
             internal MeasuredEntry(SharedTextAtlasDefinition definition, Vector2 drawOffset,
-                float contentWidth, float contentHeight, float padding, float layoutWidth,
+                float contentWidth, float contentHeight, Vector2 contentInset, float layoutWidth,
                 float layoutHeight, float capTopOffset, int width, int height)
             {
                 Definition = definition;
                 DrawOffset = drawOffset;
                 ContentWidth = contentWidth;
                 ContentHeight = contentHeight;
-                Padding = padding;
+                ContentInset = contentInset;
                 LayoutWidth = layoutWidth;
                 LayoutHeight = layoutHeight;
                 CapTopOffset = capTopOffset;
@@ -100,57 +102,94 @@ namespace Quaver.Shared.Graphics.Form
             }
         }
 
+        private List<SharedTextAtlasDefinition> Definitions { get; }
         private Dictionary<string, SharedTextAtlasEntry> Entries { get; } = new();
         private List<LayoutEntry> Layout { get; } = new();
-        private float RenderScale { get; }
-        private int AtlasWidth { get; }
-        private int AtlasHeight { get; }
+        private float RenderScale { get; set; }
+        private int AtlasWidth { get; set; }
+        private int AtlasHeight { get; set; }
         private RenderTarget2D? Texture { get; set; }
         private bool IsDisposed { get; set; }
 
         internal event EventHandler? TextureChanged;
 
         /// <summary>
-        ///     Measures and vertically packs the labels before scheduling their texture creation
+        ///     Measures and packs the labels before scheduling their texture creation
         /// </summary>
         internal SharedTextAtlas(IReadOnlyList<SharedTextAtlasDefinition> definitions)
         {
             if (definitions == null || definitions.Count == 0)
                 throw new ArgumentException("A text atlas needs at least one label.", nameof(definitions));
 
-            RenderScale = Math.Max(1, Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y));
-            var previousSizes = definitions.Select(x => x.Font).Distinct().ToDictionary(font => font, font => font.FontSize);
-            var measuredEntries = new List<MeasuredEntry>(definitions.Count);
+            Definitions = new List<SharedTextAtlasDefinition>(definitions);
+            RebuildLayout();
+            WindowManager.ResolutionChanged += OnResolutionChanged;
+            GameBase.Game.ScheduleRenderTargetDraw(Build);
+        }
+
+        private static float GetRenderScale()
+        {
+            var scale = Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y);
+            return scale > 0 ? Math.Max(0.25f, scale) : 1f;
+        }
+
+        private void OnResolutionChanged(object? sender, WindowResolutionChangedEventArgs e)
+        {
+            if (IsDisposed)
+                return;
+
+            var newScale = GetRenderScale();
+            if (Math.Abs(newScale - RenderScale) <= 0.001f)
+                return;
+
+            RebuildLayout();
+            GameBase.Game.ScheduleRenderTargetDraw(Build);
+        }
+
+        private void RebuildLayout()
+        {
+            Entries.Clear();
+            Layout.Clear();
+
+            RenderScale = GetRenderScale();
+            var previousSizes = Definitions.Select(x => x.Font).Distinct().ToDictionary(font => font, font => font.FontSize);
+            var measuredEntries = new List<MeasuredEntry>(Definitions.Count);
             var keys = new HashSet<string>();
 
             try
             {
-                foreach (var definition in definitions)
+                foreach (var definition in Definitions)
                 {
                     if (!keys.Add(definition.Key))
-                        throw new ArgumentException($"Duplicate text atlas key: {definition.Key}", nameof(definitions));
+                        throw new ArgumentException($"Duplicate text atlas key: {definition.Key}", nameof(Definitions));
 
-                    definition.Font.FontSize = definition.FontSize * RenderScale;
+                    var scaledFontSize = Math.Max(1f, definition.FontSize * RenderScale);
+                    definition.Font.FontSize = scaledFontSize;
                     var bounds = definition.Font.Store.TextBounds(definition.Text, Vector2.Zero);
                     var lineBounds = definition.Font.Store.TextBounds("H", Vector2.Zero);
-                    var padding = Math.Max(2, definition.FontSize * RenderScale * 0.25f);
-                    var drawOffset = new Vector2(padding - bounds.X, padding - lineBounds.Y);
-                    
+                    var padding = (int) Math.Ceiling(Math.Max(2f, scaledFontSize * 0.25f));
+
+                    // Snap draw offsets to integer texels so glyphs rasterize crisply into the atlas.
+                    var drawOffset = new Vector2(
+                        (float) Math.Round(padding - bounds.X),
+                        (float) Math.Round(padding - lineBounds.Y));
+                    var contentInset = new Vector2(drawOffset.X + bounds.X, drawOffset.Y + lineBounds.Y);
+
                     var measured = definition.Font.Store.MeasureString(definition.Text);
                     var contentWidth = Math.Max(measured.X, bounds.X2 - bounds.X);
                     var contentHeight = Math.Max(1, lineBounds.Y2 - lineBounds.Y);
-                    
+
                     var fullBounds = definition.Font.Store.TextBounds("Hgj", Vector2.Zero);
                     var fullHeight = fullBounds.Y2 - fullBounds.Y;
-                    
+
                     var extensionHeight = Math.Max(0, fullHeight - contentHeight);
                     var layoutHeight = Math.Max(definition.Font.Store.LineHeight, contentHeight + extensionHeight * 2f);
 
                     var capTopOffset = (layoutHeight - contentHeight) / 2f;
                     var layoutWidth = (float) Math.Ceiling(measured.X);
-                    var entryWidth = Math.Max(1, (int) Math.Ceiling(contentWidth + padding * 2));
-                    var entryHeight = Math.Max(1, (int) Math.Ceiling(contentHeight + padding * 2));
-                    measuredEntries.Add(new MeasuredEntry(definition, drawOffset, contentWidth, contentHeight, padding, layoutWidth, layoutHeight, capTopOffset, entryWidth, entryHeight));
+                    var entryWidth = Math.Max(1, (int) Math.Ceiling(contentWidth + contentInset.X + padding));
+                    var entryHeight = Math.Max(1, (int) Math.Ceiling(contentHeight + contentInset.Y + padding));
+                    measuredEntries.Add(new MeasuredEntry(definition, drawOffset, contentWidth, contentHeight, contentInset, layoutWidth, layoutHeight, capTopOffset, entryWidth, entryHeight));
                 }
             }
             finally
@@ -174,7 +213,7 @@ namespace Quaver.Shared.Graphics.Form
                 }
 
                 var source = new Rectangle(x, y, measured.Width, measured.Height);
-                Entries.Add(measured.Definition.Key, new SharedTextAtlasEntry(source, RenderScale, measured.ContentWidth, measured.ContentHeight, measured.Padding, measured.LayoutWidth, measured.LayoutHeight, measured.CapTopOffset));
+                Entries.Add(measured.Definition.Key, new SharedTextAtlasEntry(source, RenderScale, measured.ContentWidth, measured.ContentHeight, measured.ContentInset, measured.LayoutWidth, measured.LayoutHeight, measured.CapTopOffset));
                 Layout.Add(new LayoutEntry(measured.Definition, new Vector2(x, y) + measured.DrawOffset));
 
                 x += measured.Width + EntryGap;
@@ -184,7 +223,6 @@ namespace Quaver.Shared.Graphics.Form
 
             AtlasWidth = atlasWidth;
             AtlasHeight = Math.Max(1, y + rowHeight);
-            GameBase.Game.ScheduleRenderTargetDraw(Build);
         }
 
         internal SharedTextAtlasEntry GetEntry(string key) => Entries.TryGetValue(key, out var entry) ? entry : throw new KeyNotFoundException($"Text atlas key not found: {key}");
@@ -215,13 +253,14 @@ namespace Quaver.Shared.Graphics.Form
             var previousScissor = graphicsDevice.ScissorRectangle;
 
             var previousSizes = Layout.Select(x => x.Definition.Font).Distinct().ToDictionary(font => font, font => font.FontSize);
-            var texture = new RenderTarget2D(graphicsDevice, AtlasWidth, AtlasHeight, false, graphicsDevice.PresentationParameters.BackBufferFormat, DepthFormat.None);
+            var texture = new RenderTarget2D(graphicsDevice, AtlasWidth, AtlasHeight, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
 
             try
             {
                 graphicsDevice.SetRenderTarget(texture);
                 graphicsDevice.ScissorRectangle = new Rectangle(0, 0, AtlasWidth, AtlasHeight);
-                graphicsDevice.Clear(Color.Transparent);
+                // Clear with transparent white so bilinear filtering against empty texels never introduces dark halos.
+                graphicsDevice.Clear(TransparentWhite);
 
                 new SpriteBatchOptions
                 {
@@ -231,7 +270,7 @@ namespace Quaver.Shared.Graphics.Form
 
                 foreach (var item in Layout)
                 {
-                    item.Definition.Font.FontSize = item.Definition.FontSize * RenderScale;
+                    item.Definition.Font.FontSize = Math.Max(1f, item.Definition.FontSize * RenderScale);
                     item.Definition.Font.Store.DrawText(GameBase.Game.SpriteBatch, item.Definition.Text, item.DrawPosition, Color.White);
                 }
 
@@ -263,6 +302,7 @@ namespace Quaver.Shared.Graphics.Form
                 return;
 
             IsDisposed = true;
+            WindowManager.ResolutionChanged -= OnResolutionChanged;
             TextureChanged = null;
             var texture = Texture;
             Texture = null;
@@ -311,7 +351,37 @@ namespace Quaver.Shared.Graphics.Form
             RefreshRegion();
         }
 
-        private void OnTextureChanged(object? sender, EventArgs args) => RefreshRegion();
+        private void OnTextureChanged(object? sender, EventArgs args)
+        {
+            Entry = Atlas.GetEntry(Key);
+            Size = new ScalableVector2(Entry.DisplaySize.X, Entry.DisplaySize.Y);
+            RefreshRegion();
+        }
+
+        /// <summary>
+        ///     Snaps the draw position to integer backbuffer pixels so cached glyphs stay crisp.
+        /// </summary>
+        protected override void OnRectangleRecalculated()
+        {
+            base.OnRectangleRecalculated();
+
+            if (Image == null || Rotation != 0 || (Parent?.AbsoluteRotation ?? 0) != 0)
+                return;
+
+            var scaleX = WindowManager.ScreenScale.X;
+            var scaleY = WindowManager.ScreenScale.Y;
+            if (scaleX <= 0 || scaleY <= 0)
+                return;
+
+            var snappedX = (float) Math.Round(ScreenRectangle.X * scaleX) / scaleX;
+            var snappedY = (float) Math.Round(ScreenRectangle.Y * scaleY) / scaleY;
+
+            RenderRectangle = new RectangleF(
+                snappedX + ScreenRectangle.Width * Pivot.X,
+                snappedY + ScreenRectangle.Height * Pivot.Y,
+                ScreenRectangle.Width,
+                ScreenRectangle.Height);
+        }
 
         /// <summary>
         ///     Preserves the requested visibility when the deferred atlas texture becomes available

@@ -318,6 +318,11 @@ namespace Quaver.Shared.Assets
                 ModsSheet = modsSheet;
                 RatesSheet = ratesSheet;
                 GradesSheet = gradesSheet;
+
+                AtlasTextureHelper.BleedTransparentEdges(judgementsSheet);
+                AtlasTextureHelper.BleedTransparentEdges(modsSheet);
+                AtlasTextureHelper.BleedTransparentEdges(ratesSheet);
+                AtlasTextureHelper.BleedTransparentEdges(gradesSheet);
             }
             catch
             {

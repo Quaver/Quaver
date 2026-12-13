@@ -7,33 +7,164 @@ using Wobble.Assets;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Logging;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.UI
 {
     /// <summary>
     ///     Caches rounded render-target copies so repeated images can use the normal sprite batch
     /// </summary>
-    internal sealed class RoundedTextureCache(int width, int height, float radius, bool cropToFill = false, int contentLeftInset = 0) : IDisposable
+    internal sealed class RoundedTextureCache : IDisposable
     {
         private const int MaximumCachedTextures = 64;
         private const int MaximumPooledTargets = 32;
 
-        private int Width { get; } = width;
-        private int Height { get; } = height;
+        /// <summary>
+        ///     Composites straight-alpha overlays onto an opaque surface while keeping destination alpha opaque.
+        /// </summary>
+        private static readonly BlendState StraightAlphaOverlayBlend = new()
+        {
+            ColorSourceBlend = Blend.SourceAlpha,
+            ColorDestinationBlend = Blend.InverseSourceAlpha,
+            ColorBlendFunction = BlendFunction.Add,
+            AlphaSourceBlend = Blend.One,
+            AlphaDestinationBlend = Blend.InverseSourceAlpha,
+            AlphaBlendFunction = BlendFunction.Add
+        };
 
-        private float Radius { get; } = radius;
-        private bool CropToFill { get; } = cropToFill;
-        private int ContentLeftInset { get; } = Math.Max(0, Math.Min(width - 1, contentLeftInset));
+        private int LogicalWidth { get; }
+        private int LogicalHeight { get; }
+        private float LogicalRadius { get; }
+        private bool CropToFill { get; }
+        private int LogicalContentLeftInset { get; }
+
+        private float RenderScale { get; set; }
+        private int Width { get; set; }
+        private int Height { get; set; }
+        private float Radius { get; set; }
+        private int ContentLeftInset { get; set; }
+        private int ShaderWidth { get; set; }
+        private int ShaderHeight { get; set; }
+        private float ShaderRadius { get; set; }
+
         private object SyncRoot { get; } = new();
         private Dictionary<TextureKey, CachedTexture> Textures { get; } = new();
         private Dictionary<Sprite, CachedTexture> Bindings { get; } = new();
         private Stack<RenderTarget2D> PooledTargets { get; } = new();
-        private RenderTarget2D CombinedScratchTarget { get; set; }
-        private Shader Shader { get; set; }
+        private RenderTarget2D? CombinedScratchTarget { get; set; }
+        private Shader? Shader { get; set; }
         private long LastUsed { get; set; }
+        private long Generation { get; set; }
         private bool IsDisposed { get; set; }
 
-        public void Bind(Sprite sprite, Texture2D source, Texture2D overlay = null, Color? leftStripColor = null)
+        internal RoundedTextureCache(int width, int height, float radius, bool cropToFill = false, int contentLeftInset = 0)
+        {
+            LogicalWidth = Math.Max(1, width);
+            LogicalHeight = Math.Max(1, height);
+            LogicalRadius = Math.Max(0, radius);
+            CropToFill = cropToFill;
+            LogicalContentLeftInset = Math.Max(0, Math.Min(LogicalWidth - 1, contentLeftInset));
+
+            UpdateRenderDimensions();
+            WindowManager.ResolutionChanged += OnResolutionChanged;
+        }
+
+        private static float GetRenderScale()
+        {
+            var scale = Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y);
+            return scale > 0 ? Math.Max(0.25f, scale) : 1f;
+        }
+
+        private void UpdateRenderDimensions()
+        {
+            RenderScale = GetRenderScale();
+            Width = Math.Max(1, (int) Math.Ceiling(LogicalWidth * RenderScale));
+            Height = Math.Max(1, (int) Math.Ceiling(LogicalHeight * RenderScale));
+            Radius = LogicalRadius * RenderScale;
+            ContentLeftInset = LogicalContentLeftInset > 0
+                ? Math.Max(1, Math.Min(Width - 1, (int) Math.Round(LogicalContentLeftInset * RenderScale)))
+                : 0;
+        }
+
+        private void OnResolutionChanged(object? sender, WindowResolutionChangedEventArgs e)
+        {
+            lock (SyncRoot)
+            {
+                if (IsDisposed)
+                    return;
+
+                var newScale = GetRenderScale();
+                if (Math.Abs(newScale - RenderScale) <= 0.001f)
+                    return;
+
+                Generation++;
+                var generation = Generation;
+
+                var oldTextures = new List<RenderTarget2D>();
+                var activeEntries = new List<CachedTexture>();
+                var inactiveKeys = new List<TextureKey>();
+
+                foreach (var pair in Textures)
+                {
+                    var cached = pair.Value;
+                    if (cached.Texture != null)
+                    {
+                        oldTextures.Add(cached.Texture);
+                        cached.Texture = null;
+                    }
+
+                    if (cached.Users.Count > 0)
+                    {
+                        foreach (var sprite in cached.Users)
+                        {
+                            if (!sprite.IsDisposed)
+                                sprite.Visible = false;
+                        }
+
+                        activeEntries.Add(cached);
+                    }
+                    else
+                    {
+                        inactiveKeys.Add(pair.Key);
+                    }
+                }
+
+                foreach (var key in inactiveKeys)
+                    Textures.Remove(key);
+
+                while (PooledTargets.Count > 0)
+                    oldTextures.Add(PooledTargets.Pop());
+
+                if (CombinedScratchTarget != null)
+                {
+                    oldTextures.Add(CombinedScratchTarget);
+                    CombinedScratchTarget = null;
+                }
+
+                UpdateRenderDimensions();
+
+                if (oldTextures.Count > 0)
+                {
+                    GameBase.Game.ScheduleRenderTargetDraw(() =>
+                    {
+                        GameBase.Game.TryEndBatch();
+                        foreach (var target in oldTextures)
+                        {
+                            if (target != null && !target.IsDisposed)
+                                target.Dispose();
+                        }
+                    });
+                }
+
+                foreach (var entry in activeEntries)
+                {
+                    var pending = entry;
+                    GameBase.Game.ScheduleBudgetedRenderTargetDraw(() => CreateTexture(pending, generation));
+                }
+            }
+        }
+
+        public void Bind(Sprite sprite, Texture2D source, Texture2D? overlay = null, Color? leftStripColor = null)
         {
             lock (SyncRoot)
             {
@@ -53,7 +184,8 @@ namespace Quaver.Shared.Screens.V2.UI
                     cached = new CachedTexture(key);
                     Textures.Add(key, cached);
                     var pending = cached;
-                    GameBase.Game.ScheduleBudgetedRenderTargetDraw(() => CreateTexture(pending));
+                    var generation = Generation;
+                    GameBase.Game.ScheduleBudgetedRenderTargetDraw(() => CreateTexture(pending, generation));
                 }
 
                 cached.LastUsed = ++LastUsed;
@@ -85,11 +217,11 @@ namespace Quaver.Shared.Screens.V2.UI
             sprite.Visible = cached.Texture != null && !cached.Texture.IsDisposed;
         }
 
-        private void CreateTexture(CachedTexture cached)
+        private void CreateTexture(CachedTexture cached, long generation)
         {
             lock (SyncRoot)
             {
-                if (IsDisposed || !Textures.TryGetValue(cached.Key, out var current) || current != cached)
+                if (IsDisposed || generation != Generation || !Textures.TryGetValue(cached.Key, out var current) || current != cached)
                     return;
 
                 if (cached.Users.Count == 0)
@@ -130,7 +262,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
         }
 
-        private RenderTarget2D RenderTexture(Texture2D source, Texture2D overlay, Color leftStripColor)
+        private RenderTarget2D RenderTexture(Texture2D source, Texture2D? overlay, Color leftStripColor)
         {
             var game = GameBase.Game;
             var device = game.GraphicsDevice;
@@ -140,6 +272,7 @@ namespace Quaver.Shared.Screens.V2.UI
             var scissor = device.ScissorRectangle;
 
             var target = AcquireTarget(device);
+            var intermediateTargets = new List<RenderTarget2D>();
             var usedCombined = false;
 
             try
@@ -150,11 +283,29 @@ namespace Quaver.Shared.Screens.V2.UI
                 {
                     Shader = RoundedRectShader.Create(Radius);
                     RoundedRectShader.UpdateSize(Shader, new Vector2(Width, Height));
+                    ShaderWidth = Width;
+                    ShaderHeight = Height;
+                    ShaderRadius = Radius;
+                }
+                else if (ShaderWidth != Width || ShaderHeight != Height || Math.Abs(ShaderRadius - Radius) > 0.001f)
+                {
+                    RoundedRectShader.UpdateSize(Shader, new Vector2(Width, Height));
+                    RoundedRectShader.UpdateRadius(Shader, Radius);
+                    ShaderWidth = Width;
+                    ShaderHeight = Height;
+                    ShaderRadius = Radius;
                 }
 
                 var roundedSource = source;
+                Rectangle? roundedSourceRect = null;
+
                 if (overlay != null || ContentLeftInset > 0)
                 {
+                    var contentWidth = Width - ContentLeftInset;
+                    var contentBounds = new Rectangle(ContentLeftInset, 0, contentWidth, Height);
+                    var initialSourceRect = CropToFill ? GetFillSourceRectangle(source, contentWidth, Height) : (Rectangle?) null;
+                    var (sampledSource, sampledRect) = DownsampleIfNeeded(game, device, source, initialSourceRect, contentWidth, Height, intermediateTargets);
+
                     if (CombinedScratchTarget == null || CombinedScratchTarget.IsDisposed)
                         CombinedScratchTarget = new RenderTarget2D(device, Width, Height, false, SurfaceFormat.Color,
                             DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
@@ -162,26 +313,28 @@ namespace Quaver.Shared.Screens.V2.UI
                     device.SetRenderTarget(CombinedScratchTarget);
                     device.Clear(Color.Transparent);
 
-                    var contentWidth = Width - ContentLeftInset;
-                    var contentBounds = new Rectangle(ContentLeftInset, 0, contentWidth, Height);
-
                     game.BeginBatch(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone, null, Matrix.Identity);
 
                     if (ContentLeftInset > 0)
                         game.SpriteBatch.Draw(WobbleAssets.WhiteBox, new Rectangle(0, 0, ContentLeftInset, Height), leftStripColor);
 
-                    game.SpriteBatch.Draw(source, contentBounds, CropToFill ? GetFillSourceRectangle(source, contentWidth, Height) : null, Color.White);
+                    game.SpriteBatch.Draw(sampledSource, contentBounds, sampledRect, Color.White);
                     game.TryEndBatch();
 
                     if (overlay != null)
                     {
-                        game.BeginBatch(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone, null, Matrix.Identity);
+                        game.BeginBatch(SpriteSortMode.Deferred, StraightAlphaOverlayBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone, null, Matrix.Identity);
                         game.SpriteBatch.Draw(overlay, contentBounds, Color.White);
                         game.TryEndBatch();
                     }
 
                     roundedSource = CombinedScratchTarget;
                     usedCombined = true;
+                }
+                else
+                {
+                    var initialSourceRect = CropToFill ? GetFillSourceRectangle(source, Width, Height) : (Rectangle?) null;
+                    (roundedSource, roundedSourceRect) = DownsampleIfNeeded(game, device, source, initialSourceRect, Width, Height, intermediateTargets);
                 }
 
                 device.SetRenderTarget(target);
@@ -190,7 +343,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 // Preserve straight alpha so the ordinary sprite applies blending only once
                 game.BeginBatch(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone, Shader.ShaderEffect, Matrix.Identity);
                 game.SpriteBatch.Draw(roundedSource, new Rectangle(0, 0, Width, Height),
-                    !usedCombined && CropToFill ? GetFillSourceRectangle(source, Width, Height) : null, Color.White);
+                    usedCombined ? null : roundedSourceRect, Color.White);
                 game.TryEndBatch();
 
                 return target;
@@ -207,7 +360,48 @@ namespace Quaver.Shared.Screens.V2.UI
                 device.SetRenderTargets(previousTargets);
                 device.Viewport = viewport;
                 device.ScissorRectangle = scissor;
+
+                foreach (var intermediate in intermediateTargets)
+                    intermediate.Dispose();
             }
+        }
+
+        /// <summary>
+        ///     Progressively halves textures that are more than 2x larger than the destination
+        ///     so single-pass bilinear sampling does not alias or drop pixels.
+        /// </summary>
+        private static (Texture2D Texture, Rectangle? SourceRectangle) DownsampleIfNeeded(
+            WobbleGame game, GraphicsDevice device, Texture2D source, Rectangle? sourceRect,
+            int destinationWidth, int destinationHeight, List<RenderTarget2D> intermediateTargets)
+        {
+            var currentTexture = source;
+            var currentRect = sourceRect;
+            var currentWidth = currentRect?.Width ?? source.Width;
+            var currentHeight = currentRect?.Height ?? source.Height;
+
+            while (currentWidth > destinationWidth * 2 || currentHeight > destinationHeight * 2)
+            {
+                var nextWidth = Math.Max(destinationWidth, (currentWidth + 1) / 2);
+                var nextHeight = Math.Max(destinationHeight, (currentHeight + 1) / 2);
+
+                var stepTarget = new RenderTarget2D(device, nextWidth, nextHeight, false, SurfaceFormat.Color,
+                    DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+                intermediateTargets.Add(stepTarget);
+
+                device.SetRenderTarget(stepTarget);
+                device.Clear(Color.Transparent);
+                game.BeginBatch(SpriteSortMode.Deferred, BlendState.Opaque, SamplerState.LinearClamp,
+                    DepthStencilState.None, RasterizerState.CullNone, null, Matrix.Identity);
+                game.SpriteBatch.Draw(currentTexture, new Rectangle(0, 0, nextWidth, nextHeight), currentRect, Color.White);
+                game.TryEndBatch();
+
+                currentTexture = stepTarget;
+                currentRect = null;
+                currentWidth = nextWidth;
+                currentHeight = nextHeight;
+            }
+
+            return (currentTexture, currentRect);
         }
 
         private static Rectangle GetFillSourceRectangle(Texture2D source, int destinationWidth, int destinationHeight)
@@ -229,7 +423,7 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             while (Textures.Count > MaximumCachedTextures)
             {
-                CachedTexture oldest = null;
+                CachedTexture? oldest = null;
                 foreach (var cached in Textures.Values)
                 {
                     if (cached.Users.Count == 0 && (oldest == null || cached.LastUsed < oldest.LastUsed))
@@ -261,6 +455,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     return;
 
                 IsDisposed = true;
+                WindowManager.ResolutionChanged -= OnResolutionChanged;
 
                 var textures = new List<CachedTexture>(Textures.Values);
                 var pooledTargets = new List<RenderTarget2D>(PooledTargets);
@@ -288,12 +483,12 @@ namespace Quaver.Shared.Screens.V2.UI
         /// <summary>
         ///     Tracks one generated texture and every sprite currently using it
         /// </summary>
-        private readonly record struct TextureKey(Texture2D Source, Texture2D Overlay, Color LeftStripColor);
+        private readonly record struct TextureKey(Texture2D Source, Texture2D? Overlay, Color LeftStripColor);
 
         private sealed class CachedTexture(TextureKey key)
         {
             public TextureKey Key { get; } = key;
-            public RenderTarget2D Texture { get; set; }
+            public RenderTarget2D? Texture { get; set; }
             public HashSet<Sprite> Users { get; } = new();
             public long LastUsed { get; set; }
         }
