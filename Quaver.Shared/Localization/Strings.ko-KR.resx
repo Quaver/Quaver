@@ -594,8 +594,12 @@
   <data name="Screen_Selection_Youmustbeonlinetoaccessthisleaderboard" xml:space="preserve">
     <value>리더보드에 오르려면 온라인 접속을 해야합니다!</value>
   </data>
-  <data name="Screen_Selection_Youcannotbeatthisscorewithyourcurrentlyactivatedmodifiers" xml:space="preserve">
-    <value>현재 모드 설정으로는 이 점수를 넘을 수 없습니다!</value>
+  <data name="Screen_Selection_CannotBeatScoreWithModifiers" xml:space="preserve">
+    <value>You cannot beat this score with your currently activated modifiers!</value>
+  </data>
+  <data name="Screen_Selection_RequiredAccuracyToBeatScore" xml:space="preserve">
+    <value>In order to beat this score with your current modifiers,
+you must achieve higher than {0} accuracy.</value>
   </data>
   <data name="Screen_Selection_YourmapisoutdatedPleaseupdateit" xml:space="preserve">
     <value>이 맵은 수정됐네요. 업데이트 해보세요!</value>
