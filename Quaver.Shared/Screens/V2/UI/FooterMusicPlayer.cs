@@ -86,6 +86,11 @@ namespace Quaver.Shared.Screens.V2.UI
         private bool ProgressAnimationActive { get; set; }
         private bool WasProgressHeld { get; set; }
         private bool SeekBlockedForDrag { get; set; }
+        private Texture2D? OwnedBannerTexture { get; set; }
+        private string? LoadedBannerDirectory { get; set; }
+        private int LoadedBannerWidth { get; set; }
+        private int LoadedBannerHeight { get; set; }
+        private long BannerRequestVersion { get; set; }
 
         public FooterMusicPlayer(SkinStoreV2Lease skin, SkinV2FooterMusicPlayerConfig config,
             MusicPlaybackController playback, bool expanded, Action<Drawable> showQueue,
@@ -194,11 +199,16 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public override void Destroy()
         {
+            BannerRequestVersion++;
+
             if (Banner != null)
-            {
                 MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
-                BackgroundHelper.BannerLoaded -= OnBannerLoaded;
-            }
+
+            DisposeBanner(OwnedBannerTexture);
+            OwnedBannerTexture = null;
+            LoadedBannerDirectory = null;
+            LoadedBannerWidth = 0;
+            LoadedBannerHeight = 0;
 
             base.Destroy();
         }
@@ -267,6 +277,9 @@ namespace Quaver.Shared.Screens.V2.UI
                 BannerBrightness.Size = Banner.Size;
                 BannerBrightness.Image = RoundedRectTextureCache.Get(Banner.Width, Banner.Height, Config.BannerCornerRadius);
                 RefreshBannerMetadataLayout();
+
+                if (ShowsBanner && (GetTargetBannerWidth() != LoadedBannerWidth || GetTargetBannerHeight() != LoadedBannerHeight))
+                    UpdateBanner(MapManager.Selected?.Value);
             }
 
             Controls.Width = Math.Max(1, width - Config.Padding * 2 - ControlsLeftInset);
@@ -456,44 +469,91 @@ namespace Quaver.Shared.Screens.V2.UI
             Artist = CreateBannerText(Config.ArtistFont, Config.ArtistFontSize, Config.ArtistColor);
             RefreshBannerMetadataLayout();
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
-            BackgroundHelper.BannerLoaded += OnBannerLoaded;
         }
 
-        private void UpdateBanner(Map map)
+        private void UpdateBanner(Map? map)
         {
-            if (!ShowsBanner)
+            if (!ShowsBanner || Banner == null)
                 return;
 
             SetBannerMetadata(map?.Title ?? string.Empty, map?.Artist ?? string.Empty);
 
-            if (map == null)
-            {
-                Banner.Content.Image = UserInterface.DefaultBanner;
-                return;
-            }
-
-            var mapset = map.Mapset;
+            var mapset = map?.Mapset;
             if (mapset == null)
             {
-                Banner.Content.Image = UserInterface.DefaultBanner;
+                BannerRequestVersion++;
+                ResetBannerToDefault();
                 return;
             }
 
-            if (BackgroundHelper.MapsetBanners.TryGetValue(mapset.Directory, out var banner) && banner != null && !banner.IsDisposed)
-            {
-                Banner.Content.Image = banner;
-                return;
-            }
+            var width = GetTargetBannerWidth();
+            var height = GetTargetBannerHeight();
+            var directory = mapset.Directory;
 
-            BackgroundHelper.LoadMapsetBanner(mapset);
+            if (directory == LoadedBannerDirectory && width == LoadedBannerWidth && height == LoadedBannerHeight &&
+                Banner.Content.Image != null && !Banner.Content.Image.IsDisposed)
+                return;
+
+            var requestVersion = ++BannerRequestVersion;
+            BackgroundHelper.LoadMapsetBanner(mapset, width, height,
+                (banner, loadedMapset) => OnBannerLoaded(banner, loadedMapset, directory, width, height, requestVersion));
         }
 
-        private void OnBannerLoaded(object sender, BannerLoadedEventArgs args)
+        private void OnBannerLoaded(Texture2D banner, Mapset mapset, string directory, int width, int height, long requestVersion)
         {
-            if (!ShowsBanner || args.Mapset != MapManager.Selected?.Value?.Mapset || args.Banner == null || args.Banner.IsDisposed)
+            if (IsDisposed || requestVersion != BannerRequestVersion)
+            {
+                DisposeBanner(banner);
+                return;
+            }
+
+            AddScheduledUpdate(() =>
+            {
+                if (IsDisposed || !ShowsBanner || Banner == null || requestVersion != BannerRequestVersion ||
+                    banner == null || banner.IsDisposed || mapset == null ||
+                    MapManager.Selected?.Value?.Mapset?.Directory != directory)
+                {
+                    DisposeBanner(banner);
+                    return;
+                }
+
+                var previous = OwnedBannerTexture;
+                OwnedBannerTexture = banner == UserInterface.DefaultBanner ? null : banner;
+                LoadedBannerDirectory = directory;
+                LoadedBannerWidth = width;
+                LoadedBannerHeight = height;
+                Banner.SetImage(banner);
+
+                if (previous != banner)
+                    DisposeBanner(previous);
+            });
+        }
+
+        private void ResetBannerToDefault()
+        {
+            var previous = OwnedBannerTexture;
+            OwnedBannerTexture = null;
+            LoadedBannerDirectory = null;
+            LoadedBannerWidth = 0;
+            LoadedBannerHeight = 0;
+            Banner.SetImage(UserInterface.DefaultBanner);
+            DisposeBanner(previous);
+        }
+
+        private int GetTargetBannerWidth() => Math.Max(1, (int) Math.Round(Banner.Width));
+
+        private int GetTargetBannerHeight() => Math.Max(1, (int) Math.Round(Banner.Height));
+
+        private static void DisposeBanner(Texture2D? banner)
+        {
+            if (banner == null || banner == UserInterface.DefaultBanner || banner.IsDisposed)
                 return;
 
-            Banner.Content.Image = args.Banner;
+            GameBase.Game.ScheduleRenderTargetDraw(() =>
+            {
+                if (!banner.IsDisposed)
+                    banner.Dispose();
+            });
         }
 
         private MarqueeSpriteText CreateBannerText(string font, int fontSize, string color)
@@ -570,18 +630,42 @@ namespace Quaver.Shared.Screens.V2.UI
 
                 Content = new Sprite
                 {
-                    Alignment = Alignment.TopLeft,
+                    Alignment = Alignment.MidCenter,
                     Size = Size,
                     Image = image
                 };
                 AddContainedSprite(Content);
+                UpdateContentSize();
+            }
+
+            public void SetImage(Texture2D image)
+            {
+                Content.Image = image;
+                UpdateContentSize();
             }
 
             public void Resize(float width, float height)
             {
                 Size = new ScalableVector2(width, height);
                 Image = RoundedRectTextureCache.Get(width, height, CornerRadius);
-                Content.Size = Size;
+                UpdateContentSize();
+            }
+
+            private void UpdateContentSize()
+            {
+                var image = Content.Image;
+                if (image == null || image.IsDisposed || image.Width <= 0 || image.Height <= 0 || Width <= 0 || Height <= 0)
+                {
+                    Content.Size = Size;
+                    return;
+                }
+
+                var targetRatio = Width / Height;
+                var sourceRatio = image.Width / (float) image.Height;
+
+                Content.Size = sourceRatio > targetRatio
+                    ? new ScalableVector2(Height * sourceRatio, Height)
+                    : new ScalableVector2(Width, Width / sourceRatio);
             }
         }
 
