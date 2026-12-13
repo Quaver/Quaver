@@ -118,7 +118,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Container InactiveControls { get; }
 
-        private Dictionary<QuaverScreenType, RoundedButton> ApplicationButtons { get; } = new();
+        private Dictionary<string, (QuaverScreenType Screen, RoundedButton Button)> ApplicationButtons { get; } = new();
 
         private Dictionary<FooterLayout, List<(Drawable Item, NavigationBarRegion Region)>> CachedFooters { get; } = new();
 
@@ -207,6 +207,8 @@ namespace Quaver.Shared.Screens.V2.UI
             {
                 buttons.Add(layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Chat),
                     LocalizationManager.Get("Screen_Options_ToggleChatOverlay"), ToggleChat));
+                buttons.Add(layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Edit),
+                    LocalizationManager.Get("SkinEditor_Title"), ToggleSkinEditor));
                 layout.AddSharedRightControls();
             });
 
@@ -224,8 +226,8 @@ namespace Quaver.Shared.Screens.V2.UI
             {
                 if (CurrentActiveScreen != activeScreen)
                 {
-                    foreach (var entry in ApplicationButtons)
-                        entry.Value.AlwaysShowLabel = IsApplicationButtonActive(entry.Key, activeScreen);
+                    foreach (var entry in ApplicationButtons.Values)
+                        entry.Button.AlwaysShowLabel = IsApplicationButtonActive(entry.Screen, activeScreen);
                     CurrentActiveScreen = activeScreen;
                 }
                 return;
@@ -243,6 +245,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Multiplayer, "Screen_Main_Multiplayer", NavigateMultiplayer, QuaverScreenType.Multiplayer, activeScreen));
                 buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Download, "Screen_Download_Download", NavigateDownload, QuaverScreenType.Download, activeScreen));
                 buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Chat, "Screen_Main_Menu_Chat", ToggleChat, QuaverScreenType.None, activeScreen));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Edit, "SkinEditor_Title", ToggleSkinEditor, QuaverScreenType.None, activeScreen));
                 layout.AddSharedRightControls();
             });
 
@@ -691,18 +694,17 @@ namespace Quaver.Shared.Screens.V2.UI
         private RoundedButton AddBuiltInApplicationButton(ScreenNavigationLayout layout, GlobalIcon icon, string localizationKey, Action action, QuaverScreenType buttonScreen, QuaverScreenType activeScreen)
         {
             var active = IsApplicationButtonActive(buttonScreen, activeScreen);
-            if (!ApplicationButtons.TryGetValue(buttonScreen, out var button))
+            if (!ApplicationButtons.TryGetValue(localizationKey, out var entry))
             {
-                button = layout.AddApplicationButton(icon, localizationKey, action, active);
-                ApplicationButtons.Add(buttonScreen, button);
+                var button = layout.AddApplicationButton(icon, localizationKey, action, active);
+                ApplicationButtons.Add(localizationKey, (buttonScreen, button));
+                return button;
             }
-            else
-            {
-                button.AlwaysShowLabel = active;
-                layout.Add(button, NavigationBarRegion.Left);
-                NavigationButtons.Add(button);
-            }
-            return button;
+
+            entry.Button.AlwaysShowLabel = active;
+            layout.Add(entry.Button, NavigationBarRegion.Left);
+            NavigationButtons.Add(entry.Button);
+            return entry.Button;
         }
 
         private static bool IsApplicationButtonActive(QuaverScreenType buttonScreen, QuaverScreenType activeScreen) =>
@@ -764,7 +766,7 @@ namespace Quaver.Shared.Screens.V2.UI
             foreach (var button in TopLayoutButtons)
             {
                 NavigationButtons.Remove(button);
-                if (button is RoundedButton rounded && ApplicationButtons.ContainsValue(rounded))
+                if (button is RoundedButton rounded && ApplicationButtons.Values.Any(entry => entry.Button == rounded))
                 {
                     rounded.ClearAnimations();
                     rounded.Alpha = 1;
@@ -1085,6 +1087,12 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             if (GameBase.Game is QuaverGame game)
                 game.ToggleOnlineHub();
+        }
+
+        private static void ToggleSkinEditor()
+        {
+            if (GameBase.Game is QuaverGame { CurrentScreen: SkinV2Screen screen })
+                screen.ToggleSkinEditor();
         }
 
         private enum FooterLayout
