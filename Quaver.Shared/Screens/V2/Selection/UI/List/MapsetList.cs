@@ -136,6 +136,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             InputEnabled = CanInteract;
             var previousTargetY = TargetY;
             base.Update(gameTime);
+            if (Scrollbar.Y > 0)
+                Scrollbar.Y = 0;
             
             var userScrolled = MouseManager.IsScrolling || IsScrollbarDragging || IsMiddleMouseDragging || KeyboardManager.IsUniqueKeyPress(Keys.PageUp) || KeyboardManager.IsUniqueKeyPress(Keys.PageDown);
             if (userScrolled && Math.Abs(TargetY - previousTargetY) > 0.001f)
@@ -232,7 +234,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (viewState != null)
                 SetScrollImmediately(MathHelper.Clamp(viewState.ScrollY, Math.Min(0, Height - ContentContainer.Height), 0));
             else
-                SetScrollImmediately(UsesSingleDifficultyRows ? GetSelectedScrollPosition() : GetMapsetScrollPosition(SelectedMapset));
+                SetScrollImmediately(GetSelectedScrollPosition());
             RefreshPool();
         }
 
@@ -248,20 +250,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (SelectedMap == selected && (UsesSingleDifficultyRows || ExpandedMapset == targetExpandedMapset))
                 return;
 
-            var previousMapset = SelectedMapset;
             var previousExpandedMapset = ExpandedMapset;
+            var targetIndex = FindMapsetIndex(mapset);
+            var offsetBefore = targetIndex >= 0 ? GetItemOffset(targetIndex) : 0;
 
             SelectedMap = selected;
             SelectedMapset = mapset;
             if (!UsesSingleDifficultyRows && ExpandedMapset != targetExpandedMapset)
                 SetExpandedMapset(targetExpandedMapset);
 
-            var scrollPosition = ExpandedMapset == SelectedMapset && previousExpandedMapset == ExpandedMapset
-                ? GetSelectedScrollPosition()
-                : GetMapsetScrollPosition(SelectedMapset);
+            if (animate && previousExpandedMapset != ExpandedMapset && targetIndex >= 0)
+            {
+                var offsetDelta = offsetBefore - GetItemOffset(targetIndex);
+                if (Math.Abs(offsetDelta) > 0.001f)
+                    SetScrollImmediately(Math.Min(0, ContentContainer.Y + offsetDelta));
+            }
 
-            if (animate && (previousMapset != SelectedMapset || previousExpandedMapset != ExpandedMapset))
-                SetScrollImmediately(MathHelper.Clamp(ContentContainer.Y, Math.Min(0, Height - ContentContainer.Height), 0));
+            var scrollPosition = GetSelectedScrollPosition();
 
             if (animate)
             {
@@ -284,10 +289,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 SelectedMapset == null || ExpandedMapset == SelectedMapset)
                 return false;
 
+            var selectedIndex = FindMapsetIndex(SelectedMapset);
+            var offsetBefore = selectedIndex >= 0 ? GetItemOffset(selectedIndex) : 0;
+
             SetExpandedMapset(SelectedMapset);
-            SetScrollImmediately(MathHelper.Clamp(ContentContainer.Y, Math.Min(0, Height - ContentContainer.Height), 0));
+            if (selectedIndex >= 0)
+            {
+                var offsetDelta = offsetBefore - GetItemOffset(selectedIndex);
+                if (Math.Abs(offsetDelta) > 0.001f)
+                    SetScrollImmediately(Math.Min(0, ContentContainer.Y + offsetDelta));
+            }
+
             RefreshVisibleRows();
-            ScrollTo(GetMapsetScrollPosition(SelectedMapset), Config.ScrollMilliseconds);
+            ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
             return true;
         }
 
@@ -559,12 +573,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                     });
                 }
                 else
-                {
-                    var expanding = Expansions.TryGetValue(entry.Mapset, out var expansion) && expansion.Animation != null;
-                    ScrollTo(expanding
-                        ? GetMapsetScrollPosition(entry.Mapset)
-                        : GetSelectedScrollPosition(), Config.ScrollMilliseconds);
-                }
+                    ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
             }
             else
                 SelectMapset(entry.Mapset);
@@ -631,7 +640,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             var contentHeight = Math.Max(0, (float)Mapsets.Count * (MapsetRowHeight + Config.Gap) - Config.Gap);
             foreach (var expansion in Expansions.Values)
             {
-                contentHeight += expansion.Height;
+                contentHeight += expansion.TargetHeight;
                 var overlap = MapsetConfig.CornerRadius;
                 expansion.Viewport.Y = GetItemOffset(expansion.MapsetIndex) + MapsetRowHeight - overlap;
                 expansion.Viewport.Width = Width;
@@ -666,7 +675,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (mapset != null)
             {
                 var targetHeight = GetExpandedMapsetHeight(mapset);
-                Expansions.Add(mapset, new MapsetExpansion(MapsetIndices[mapset], ContentContainer,
+                Expansions.Add(mapset, new MapsetExpansion(MapsetIndices[mapset], targetHeight, ContentContainer,
                     SkinV2Color.Parse(Config.ExpandedMapsetBackgroundColor), DifficultyConfig.CornerRadius)
                 {
                     Height = animate ? 0 : targetHeight,
@@ -708,9 +717,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             RecalculateContainerHeight();
             RefreshVisibleRows();
-
-            if (expansion.Animation == null)
-                ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
         }
 
         /// <summary>
@@ -761,19 +767,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             return MathHelper.Clamp(Height / 2f - offset - height / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
-        }
-
-        /// <summary>
-        ///     Gets the scroll position that centers the mapset row while it opens
-        /// </summary>
-        private float GetMapsetScrollPosition(Mapset mapset)
-        {
-            var index = FindMapsetIndex(mapset);
-            if (index < 0)
-                return 0;
-
-            var offset = GetItemOffset(index);
-            return MathHelper.Clamp(Height / 2f - offset - MapsetRowHeight / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
         }
 
         /// <summary>
@@ -1029,12 +1022,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             public HorizontalClippingContainer Viewport { get; }
             public NineSliceSprite Background { get; }
             public int MapsetIndex { get; }
+            public float TargetHeight { get; }
             public float Height { get; set; }
             public Animation Animation { get; set; }
 
-            public MapsetExpansion(int mapsetIndex, Container parent, Color backgroundColor, float cornerRadius)
+            public MapsetExpansion(int mapsetIndex, float targetHeight, Container parent, Color backgroundColor, float cornerRadius)
             {
                 MapsetIndex = mapsetIndex;
+                TargetHeight = targetHeight;
                 Viewport = new HorizontalClippingContainer
                 {
                     Parent = parent,
