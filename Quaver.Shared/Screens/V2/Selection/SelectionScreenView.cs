@@ -100,7 +100,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         public void ApplySkinEditorPreview(SkinV2Config config)
         {
             RootConfig = config;
-            BuildContent();
+            BuildContent(preserveListState: true);
             if (EditorLayoutActive)
                 ApplyLeftPanelSkinEditorState();
             var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
@@ -146,8 +146,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             LeftPanel.SetSkinEditorState(true, theaterEnabled, SelectedEditorTargetId == "selection-personal-best");
         }
 
-        private void BuildContent()
+        private void BuildContent(bool preserveListState = false)
         {
+            var listState = preserveListState ? List?.DetachViewState() : null;
             if (List != null)
                 List.Scrolled -= OnListScrolled;
 
@@ -206,7 +207,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             UpdateFilterMapCount();
             LastWidth = LastHeight = -1;
             UpdateResponsiveLayout();
-            List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
+            List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows, listState);
             List.Scrolled += OnListScrolled;
             
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;

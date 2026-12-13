@@ -71,6 +71,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (sameItem && BoundContentWidth == contentWidth && Height == RowHeight)
             {
                 UpdateRowLayout(Math.Min(Width, GetRowWidth()));
+                SyncVisualState();
+                UpdateBackgroundTint();
                 return;
             }
 
@@ -103,11 +105,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
                 UpdateRowLayout(rowWidth);
             }
+
+            SyncVisualState();
+            UpdateBackgroundTint();
         }
 
         protected abstract void UpdateRowContent(bool sameItem);
 
         protected abstract void UpdateRowLayout(float rowWidth);
+
+        protected virtual void SyncVisualState()
+        {
+        }
 
         protected virtual void UpdateRow(GameTime gameTime)
         {
@@ -135,13 +144,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return;
 
             Button.IsInteractionEnabled = List.CanInteractWithPointer && List.IsInteractive(Item);
+            UpdateRow(gameTime);
+            UpdateBackgroundTint();
+
+            base.Update(gameTime);
+        }
+
+        private void UpdateBackgroundTint()
+        {
             Background.Tint = DrawsCustomBackground
                 ? Color.Transparent
                 : UsesInteractionOverlay ? NormalColor
                 : List.IsSelected(Item) ? SelectedColor : Button.IsHovered ? HoverColor : NormalColor;
-            UpdateRow(gameTime);
-
-            base.Update(gameTime);
         }
 
         protected MarqueeSpriteText CreateText(string font, int size, string color)

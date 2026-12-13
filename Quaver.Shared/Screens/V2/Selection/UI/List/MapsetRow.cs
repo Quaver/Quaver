@@ -324,6 +324,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 PillLayout.Parent = this;
         }
 
+        protected override void SyncVisualState()
+        {
+            var selected = List.IsSelected(Item);
+            Surface.Set(ShowsBanner && List.UsesFullBackgroundRows ? BannerSource : null, IsHovered, selected);
+            UpdatePartialBanner();
+        }
+
         protected override void UpdateRow(GameTime gameTime)
         {
             if (ShowsBanner != BannerEnabled)
@@ -345,10 +352,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 }
             }
 
-            var selected = List.IsSelected(Item);
-            Surface.Set(ShowsBanner && List.UsesFullBackgroundRows ? BannerSource : null, IsHovered, selected);
-            UpdatePartialBanner();
-
+            SyncVisualState();
             UpdateTimingPillVisibility();
         }
 
