@@ -77,6 +77,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         SelectContainerPanel ISelectionScreenState.ActiveLeftPanel => ActiveLeftPanel.Value;
 
         private bool IsMultiplayer { get; }
+        private SelectContainerPanel PreviousLeftPanelTab { get; set; } = SelectContainerPanel.Leaderboard;
         private SelectJukebox Jukebox { get; }
         private GlobalInputScopeToken InputToken { get; }
         private Random Rng { get; } = new();
@@ -104,6 +105,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
             
             ActiveLeftPanel.Value = activeLeftPanel;
+            if (activeLeftPanel is SelectContainerPanel.Leaderboard or SelectContainerPanel.Modifiers)
+                PreviousLeftPanelTab = activeLeftPanel;
+            ActiveLeftPanel.ValueChanged += OnActiveLeftPanelChanged;
             IsMultiplayer = OnlineManager.CurrentGame != null;
             if (ModManager.IsActivated(ModIdentifier.Paused))
                 ModManager.RemoveMod(ModIdentifier.Paused);
@@ -446,6 +450,17 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void ToggleLeftPanel(SelectContainerPanel panel) =>
             ActiveLeftPanel.Value = ActiveLeftPanel.Value == panel ? SelectContainerPanel.Leaderboard : panel;
+
+        internal void ToggleMapPreview() =>
+            ActiveLeftPanel.Value = ActiveLeftPanel.Value == SelectContainerPanel.MapPreview
+                ? PreviousLeftPanelTab
+                : SelectContainerPanel.MapPreview;
+
+        private void OnActiveLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args)
+        {
+            if (args.Value is SelectContainerPanel.Leaderboard or SelectContainerPanel.Modifiers)
+                PreviousLeftPanelTab = args.Value;
+        }
 
         private void HandleRefreshAction()
         {
@@ -800,7 +815,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                         return GlobalInputHandleResult.Consumed;
 
                     case GlobalKeybindActions.SelectionToggleMapPreview:
-                        screen.ToggleLeftPanel(SelectContainerPanel.MapPreview);
+                        screen.ToggleMapPreview();
                         return GlobalInputHandleResult.Consumed;
 
                     case GlobalKeybindActions.SelectionRefresh:
@@ -857,6 +872,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             LibraryChanged = null;
             InputToken.Dispose();
             Jukebox.Destroy();
+            ActiveLeftPanel.ValueChanged -= OnActiveLeftPanelChanged;
             ActiveLeftPanel.Dispose();
             IsPlayTestingInPreview.Dispose();
             SearchQuery.Dispose();

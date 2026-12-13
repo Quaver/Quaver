@@ -112,7 +112,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         internal Panel(Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
             SkinV2SelectionLeftPanelConfig config,
             SkinV2SelectionLeaderboardConfig leaderboardConfig,
-            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost, Action<Score> showScoreMenu)
+            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost, Action<Score> showScoreMenu,
+            Action toggleMapPreview)
         {
             ActivePanel = activePanel;
             IsPlayTestingInPreview = isPlayTestingInPreview;
@@ -239,7 +240,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Anchor = TooltipAnchor.BottomCenter
             });
 
-            MapViewButton = new RoundedButton((sender, args) => ActivePanel.Value = SelectContainerPanel.MapPreview)
+            MapViewButton = new RoundedButton((sender, args) => toggleMapPreview())
             {
                 Parent = Header,
                 Alignment = Alignment.MidRight,

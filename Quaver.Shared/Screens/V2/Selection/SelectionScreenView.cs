@@ -159,7 +159,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             };
             DropdownOverlay = new Container { Parent = ContentRoot };
             RightClickOptions = new SelectionRightClickOptions(SelectionScreen, DropdownOverlay);
-            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.Modifiers, DropdownOverlay, RightClickOptions.ShowScore)
+            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.Modifiers, DropdownOverlay, RightClickOptions.ShowScore, SelectionScreen.ToggleMapPreview)
             {
                 Parent = Columns
             };
