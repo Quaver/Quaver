@@ -594,8 +594,12 @@
   <data name="Screen_Selection_Youmustbeonlinetoaccessthisleaderboard" xml:space="preserve">
     <value>您当前没有在线，无法查看此排行榜！</value>
   </data>
-  <data name="Screen_Selection_Youcannotbeatthisscorewithyourcurrentlyactivatedmodifiers" xml:space="preserve">
-    <value>当前激活的模组下不可能超过此成绩！</value>
+  <data name="Screen_Selection_CannotBeatScoreWithModifiers" xml:space="preserve">
+    <value>You cannot beat this score with your currently activated modifiers!</value>
+  </data>
+  <data name="Screen_Selection_RequiredAccuracyToBeatScore" xml:space="preserve">
+    <value>In order to beat this score with your current modifiers,
+you must achieve higher than {0} accuracy.</value>
   </data>
   <data name="Screen_Selection_YourmapisoutdatedPleaseupdateit" xml:space="preserve">
     <value>您的谱面需要更新！</value>
