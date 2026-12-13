@@ -205,6 +205,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             navigation.ShowApplicationTopBar(QuaverScreenType.Select);
             navigation.ShowSelectionFooter(SelectionScreen.HandleBackAction,
+                SelectionScreen.ExitToEditor,
                 SelectionScreen.ExitToGameplay);
         }
 
