@@ -757,6 +757,9 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Options_SongSelect" xml:space="preserve">
     <value>Song Select</value>
   </data>
+  <data name="Screen_Options_PinSelectedMap" xml:space="preserve">
+    <value>Pin selected map while scrolling</value>
+  </data>
   <data name="Screen_Options_ScreenResolution" xml:space="preserve">
     <value>Screen Resolution</value>
   </data>

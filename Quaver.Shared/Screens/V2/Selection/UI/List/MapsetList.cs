@@ -5,6 +5,7 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
+using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Containers;
@@ -12,6 +13,7 @@ using Quaver.Shared.Modifiers;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
+using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Shaders;
@@ -161,6 +163,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(config.ScrollbarColor), SkinV2Color.Parse(config.ScrollbarTrackColor), config.ScrollbarWidth / 2f);
             SizeChanged += OnSizeChanged;
             ModManager.ModsChanged += OnModsChanged;
+            ConfigManager.PinSelectedMapInSongSelect.ValueChanged += OnPinSettingChanged;
         }
 
         public override void Update(GameTime gameTime)
@@ -666,7 +669,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ? MapsetRowHeight
             : MapsetRowHeight + DifficultyConfig.Height + 2 * Config.Gap;
         private int PinnedAreaHeight => PinnedRowsHeight + Config.Gap;
-        private bool CanPinSelection => SelectedMapset != null && Height > PinnedAreaHeight &&
+        private bool CanPinSelection => ConfigManager.PinSelectedMapInSongSelect.Value &&
+                                        SelectedMapset != null && Height > PinnedAreaHeight &&
                                         (UsesSingleDifficultyRows || IsSelectedMapsetExpanded);
         private float RemainingDifficultyFraction => 1 - CurrentPin.Progress;
         private float CollapsingDifficultyStride => (DifficultyConfig.Height + Config.Gap) * RemainingDifficultyFraction;
@@ -1018,7 +1022,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             foreach (var expansion in Expansions.Values)
             {
                 contentHeight += expansion.TargetHeight;
-                if (expansion.MapsetIndex == Mapsets.Count - 1 && Height > PinnedAreaHeight &&
+                if (ConfigManager.PinSelectedMapInSongSelect.Value &&
+                    expansion.MapsetIndex == Mapsets.Count - 1 && Height > PinnedAreaHeight &&
                     MapsetRowHeight + expansion.TargetHeight - Config.Gap >= Height)
                 {
                     // Leave room to align the last difficulty with the pinned panel.
@@ -1279,7 +1284,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                     var inset = Math.Min(1, (Height - groupHeight) / 4f);
                     scrollY = MathHelper.Clamp(scrollY, inset - groupTop, Height - groupTop - groupHeight - inset);
                 }
-                else
+                else if (CanPinSelection)
                     scrollY = -groupTop - difficulty * (DifficultyConfig.Height + Config.Gap);
             }
 
@@ -1302,6 +1307,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (IsInitialized && !IsDisposed && ContentContainer.Parent == ScrollingOrigin)
                 RefreshPool();
         }
+
+        private void OnPinSettingChanged(object sender, BindableValueChangedEventArgs<bool> args) => AddScheduledUpdate(() =>
+        {
+            if (IsInitialized && !IsDisposed)
+                RefreshPool();
+        });
 
         /// <summary>
         ///     Recalculates pool capacity and visible rows after the list size changes
@@ -1597,6 +1608,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         public override void Destroy()
         {
             ModManager.ModsChanged -= OnModsChanged;
+            ConfigManager.PinSelectedMapInSongSelect.ValueChanged -= OnPinSettingChanged;
 
             PendingBanners.Clear();
             SizeChanged -= OnSizeChanged;
