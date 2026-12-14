@@ -374,8 +374,11 @@ namespace Quaver.Shared.Screens.V2.Selection
                 SelectMapset(AvailableMapsets[next], expand);
         }
 
-        private void MoveDifficultyOrMapsetSelection(int direction)
+        internal void MoveDifficultyOrMapsetSelection(int direction)
         {
+            if (!CanHandleInput)
+                return;
+
             if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).IsSelectedMapsetExpanded)
             {
                 var selected = MapManager.Selected.Value;

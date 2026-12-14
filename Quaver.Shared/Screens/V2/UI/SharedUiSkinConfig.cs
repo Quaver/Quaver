@@ -5,12 +5,28 @@ using Wobble.Configuration;
 
 namespace Quaver.Shared.Screens.V2.UI
 {
+    public enum SkinV2SelectionStatsDisplay
+    {
+        Inline,
+        Grid,
+        Hidden
+    }
+
     /// <summary>
     ///     Shared visual and layout defaults for the music controls hosted by the V2 footer.
     /// </summary>
     public sealed class SkinV2FooterMusicPlayerConfig
     {
         public bool ShowBanner { get; set; } = true;
+
+        [ConfigEditable, EnumDataType(typeof(SkinV2SelectionStatsDisplay)), Display(Name = "Song Select Stats")]
+        public SkinV2SelectionStatsDisplay SelectionStatsDisplay { get; set; } = SkinV2SelectionStatsDisplay.Inline;
+
+        [ConfigEditable, SkinColor, Display(Name = "Song Select Stats Background")]
+        public string SelectionStatsBackgroundColor { get; set; } = "#354451FF";
+
+        [ConfigEditable, SkinColor, Display(Name = "Song Select Stats Color")]
+        public string SelectionStatsColor { get; set; } = "#FFFFFFFF";
 
         [Range(-1920, 1920)]
         public float PositionOffsetX { get; set; } = 0;

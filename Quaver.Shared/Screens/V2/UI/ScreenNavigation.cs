@@ -269,7 +269,7 @@ namespace Quaver.Shared.Screens.V2.UI
             ShowBuiltInFooter(FooterLayout.Main, FooterLayout.Default, true, AddDefaultFooterButtons);
         }
 
-        public void ShowSelectionFooter(Action backAction, Action editAction, Action playAction)
+        public void ShowSelectionFooter(Action backAction, Action editAction, Action playAction, Action previousAction, Action nextAction)
         {
             ShowBuiltInFooter(FooterLayout.Selection, FooterLayout.Selection, false, layout =>
             {
@@ -285,6 +285,7 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionBackAction = backAction;
             SelectionEditAction = editAction;
             SelectionPlayAction = playAction;
+            MusicPlayer.SetSelectionActions(previousAction, nextAction);
         }
 
         private NavigationBarButtonOptions CreateFooterActionButtonOptions(GlobalIcon icon, string localizationKey, Action action) => new()
@@ -326,7 +327,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 CachedFooters.Add(cacheKey, items);
             }
 
-            AddMusicPlayer(layout, expanded);
+            AddMusicPlayer(layout, expanded, layoutType == FooterLayout.Selection);
             CurrentFooterLayout = layoutType;
         }
 
@@ -791,6 +792,8 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionPlayAction = null;
             MusicPlayer?.ResetInteractionState();
             MusicPlayer?.SetExpanded(false);
+            MusicPlayer?.SetSelectionMode(false);
+            MusicPlayer?.SetSelectionActions(null, null);
             foreach (var button in FooterButtons)
             {
                 NavigationButtons.Remove(button);
@@ -820,9 +823,9 @@ namespace Quaver.Shared.Screens.V2.UI
                 () => DialogManager.Show(new QuitDialog()));
         }
 
-        private void AddMusicPlayer(ScreenNavigationLayout layout, bool expanded)
+        private void AddMusicPlayer(ScreenNavigationLayout layout, bool expanded, bool selection)
         {
-            var width = GetMusicPlayerWidth();
+            var width = GetMusicPlayerWidth(selection);
             if (MusicPlayerHost == null)
             {
                 MusicPlayerHost = new Container
@@ -832,22 +835,23 @@ namespace Quaver.Shared.Screens.V2.UI
                 MusicPlayer = new FooterMusicPlayer(Skin, MusicPlayerConfig, MusicPlayback, expanded, ShowMusicQueue, ShowVolume)
                 {
                     Parent = MusicPlayerHost,
-                    Alignment = Alignment.BotCenter
+                    Alignment = Alignment.BotLeft
                 };
             }
             MusicPlayer.SetExpanded(expanded);
-            MusicPlayerHost.Width = width;
+            MusicPlayerHost.Width = width + (selection ? FooterMusicPlayer.GetSelectionStatsReservedWidth(MusicPlayerConfig.SelectionStatsDisplay) : 0);
             MusicPlayback.EnsureDefaultTrack();
             MusicPlayer.ApplyWidth(width);
+            MusicPlayer.SetSelectionMode(selection);
             layout.Add(MusicPlayerHost, NavigationBarRegion.Center);
         }
 
-        private float GetMusicPlayerWidth()
+        private float GetMusicPlayerWidth(bool selection)
         {
             var reservedSideWidth = Config.EdgePadding + (Config.Button.Size + Config.ItemSpacing) * 3;
             var availableWidth = WindowManager.Width - reservedSideWidth * 2;
             var preferredWidth = MusicPlayerConfig.BannerWidth + MusicPlayerConfig.Padding * 2;
-            return Math.Min(preferredWidth, Math.Max(MusicPlayerConfig.MinimumWidth, availableWidth));
+            return Math.Min(preferredWidth, Math.Max(MusicPlayerConfig.MinimumWidth, availableWidth - (selection ? FooterMusicPlayer.GetSelectionStatsReservedWidth(MusicPlayerConfig.SelectionStatsDisplay) : 0)));
         }
 
         private void EnsureOnlineHubSubscription()
@@ -891,8 +895,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
             if (HasMusicPlayer)
             {
-                var width = GetMusicPlayerWidth();
-                MusicPlayerHost.Width = width;
+                var selection = CurrentFooterLayout == FooterLayout.Selection;
+                var width = GetMusicPlayerWidth(selection);
+                MusicPlayerHost.Width = width + (selection ? FooterMusicPlayer.GetSelectionStatsReservedWidth(MusicPlayerConfig.SelectionStatsDisplay) : 0);
                 MusicPlayer.ApplyWidth(width);
             }
         }
