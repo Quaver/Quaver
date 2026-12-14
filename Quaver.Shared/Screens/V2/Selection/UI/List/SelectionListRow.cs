@@ -39,7 +39,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             List = list;
             Config = config;
-            SetChildrenAlpha = true;
 
             NormalColor = SkinV2Color.Parse(Config.BackgroundColor);
             HoverColor = SkinV2Color.Parse(Config.HoveredBackgroundColor);
@@ -108,6 +107,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             SyncVisualState();
             UpdateBackgroundTint();
+            if (Alpha < 1)
+                SetSubtreeOpacity(this, Alpha);
         }
 
         protected abstract void UpdateRowContent(bool sameItem);
@@ -189,6 +190,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Visible = active;
         }
 
+        internal void SetTransitionOpacity(float opacity)
+        {
+            if (Alpha != opacity)
+                SetSubtreeOpacity(this, opacity);
+        }
+
+        private static void SetSubtreeOpacity(Drawable drawable, float opacity)
+        {
+            if (drawable is Sprite sprite && sprite.Alpha != opacity)
+                sprite.Alpha = opacity;
+
+            foreach (var child in drawable.Children)
+                SetSubtreeOpacity(child, opacity);
+        }
+
         private void OnClicked(object sender, EventArgs args) => List.Select(Item);
 
         private void OnRightClicked(object sender, EventArgs args) => List.ShowContextMenu(Item);
@@ -211,7 +227,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         private sealed class RowButton(MapsetList list, SelectionListRow row) : ImageButton(WobbleAssets.WhiteBox)
         {
-            protected override bool IsMouseInClickArea() => list.CanInteractWithPointer && list.IsInteractive(row.Item) && list.IsHovered() && base.IsMouseInClickArea();
+            protected override bool IsMouseInClickArea() => list.CanInteractWithRowPointer(row) && base.IsMouseInClickArea();
 
             public override void DrawToSpriteBatch()
             {

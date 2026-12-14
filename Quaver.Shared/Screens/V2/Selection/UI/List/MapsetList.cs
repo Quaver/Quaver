@@ -27,6 +27,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     internal sealed class MapsetList : PoolableScrollContainer<SelectionListEntry>
     {
         private const int ExpansionAnimationMilliseconds = 240;
+        private const int BottomPinAnimationMilliseconds = 300;
+        private const int TopPinSettleMilliseconds = 200;
         private const int MaximumCachedBanners = 64;
 
         internal SkinV2SelectionListConfig Config { get; }
@@ -40,6 +42,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Action<Map> SelectMap { get; }
         private Action StartSelectedMap { get; }
         private Action<SelectionListEntry> ShowMenu { get; }
+        private ScrollingRowsViewport ScrollingViewport { get; }
+        private Container ScrollingOrigin { get; }
+        private HorizontalClippingContainer BottomInlineViewport { get; }
+        private Container PinnedRows { get; }
+        private HorizontalClippingContainer PinnedDifficulties { get; }
+        private HorizontalClippingContainer UpperPinnedDifficulties { get; }
+        private HorizontalClippingContainer LowerPinnedDifficulties { get; }
+        private NineSliceSprite PinnedDifficultyBackground { get; }
+        private PinLayout CurrentPin { get; set; }
+        private float LastTopScrollProgress { get; set; }
+        private Animation TopPinSettleAnimation { get; set; }
+        private float BottomPinProgress { get; set; }
+        private Animation BottomPinAnimation { get; set; }
         private List<Mapset> Mapsets { get; set; } = new();
         private Map SelectedMap { get; set; }
         private Mapset SelectedMapset { get; set; }
@@ -55,7 +70,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Dictionary<BannerKey, Texture2D> MapsetBanners { get; } = new();
         private Dictionary<BannerKey, long> MapsetBannerLastUsed { get; } = new();
         private long BannerUseCounter { get; set; }
-        private int VisibleRowCount { get; set; }
         private float LastVisibleRowsScrollY { get; set; } = float.NaN;
         private int MapsetPoolCapacity { get; set; }
         private int DifficultyPoolCapacity { get; set; }
@@ -94,6 +108,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal bool ShowDifficultyTimingStats { get; private set; }
 
         internal event Action Scrolled;
+        protected override bool AutomaticallyShiftPool => false;
 
         internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap, Action startSelectedMap, Action<SelectionListEntry> showMenu)
@@ -117,6 +132,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             StartSelectedMap = startSelectedMap;
             ShowMenu = showMenu;
 
+            ScrollingViewport = new ScrollingRowsViewport { Parent = ContentViewport };
+            ScrollingOrigin = new Container { Parent = ScrollingViewport, UsePreviousSpriteBatchOptions = true };
+            ContentContainer.Parent = ScrollingOrigin;
+            BottomInlineViewport = new HorizontalClippingContainer
+            {
+                Parent = ContentContainer,
+                Visible = false,
+                UpdateWhenInvisible = false
+            };
+            PinnedRows = new HorizontalClippingContainer
+            {
+                Parent = ContentViewport,
+                Visible = false,
+                UpdateWhenInvisible = false,
+                UsePreviousSpriteBatchOptions = true
+            };
+            PinnedDifficultyBackground = CreateDifficultyBackground(PinnedRows);
+            PinnedDifficulties = new HorizontalClippingContainer { Parent = PinnedRows };
+            UpperPinnedDifficulties = new HorizontalClippingContainer { Parent = PinnedDifficulties, UpdateWhenInvisible = false };
+            LowerPinnedDifficulties = new HorizontalClippingContainer { Parent = PinnedDifficulties, UpdateWhenInvisible = false };
+
             CapturesMouseWheelInput = true;
             ScrollSpeed = config.ScrollSpeed;
             TimeToCompleteScroll = config.ScrollMilliseconds;
@@ -132,15 +168,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (!IsInitialized)
                 return;
 
-            UpdateExpansions(gameTime);
             InputEnabled = CanInteract;
             var previousTargetY = TargetY;
             base.Update(gameTime);
-            if (Scrollbar.Y > 0)
+            if (ContentContainer.Y > 0 && ContentContainer.Height > Height)
+                Scrollbar.Y = Scrollbar.Height - Height;
+            else if (Scrollbar.Y > 0)
                 Scrollbar.Y = 0;
-            
-            var userScrolled = MouseManager.IsScrolling || IsScrollbarDragging || IsMiddleMouseDragging || KeyboardManager.IsUniqueKeyPress(Keys.PageUp) || KeyboardManager.IsUniqueKeyPress(Keys.PageDown);
-            if (userScrolled && Math.Abs(TargetY - previousTargetY) > 0.001f)
+
+            var userScrolled = MouseManager.IsScrolling || IsScrollbarDragging || IsMiddleMouseDragging ||
+                               KeyboardManager.IsUniqueKeyPress(Keys.PageUp) || KeyboardManager.IsUniqueKeyPress(Keys.PageDown);
+            userScrolled &= Math.Abs(TargetY - previousTargetY) > 0.001f;
+            var expansionChanged = UpdateExpansions(gameTime);
+            var pin = ResolvePinLayout(gameTime);
+            if (expansionChanged || pin != CurrentPin || Math.Abs(ContentContainer.Y - LastVisibleRowsScrollY) >= RowOverscan / 2f)
+                RefreshVisibleRows(pin, expansionChanged: expansionChanged);
+
+            if (userScrolled)
                 Scrolled?.Invoke();
         }
 
@@ -232,13 +276,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             RecalculateContainerHeight();
             if (viewState != null)
-                SetScrollImmediately(MathHelper.Clamp(viewState.ScrollY, Math.Min(0, Height - ContentContainer.Height), 0));
+                SetScrollImmediately(ClampScrollPosition(viewState.ScrollY));
             else
                 SetScrollImmediately(GetSelectedScrollPosition());
             RefreshPool();
         }
 
-        internal void SetSelectedMap(Map selected, bool animate, bool expand = true)
+        internal void SetSelectedMap(Map selected, bool animate, bool expand = true, bool followDifficulty = false)
         {
             var mapset = FindMapset(selected);
             var targetExpandedMapset = UsesSingleDifficultyRows
@@ -250,32 +294,34 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (SelectedMap == selected && (UsesSingleDifficultyRows || ExpandedMapset == targetExpandedMapset))
                 return;
 
-            var previousExpandedMapset = ExpandedMapset;
+            var previousMapset = SelectedMapset;
             var targetIndex = FindMapsetIndex(mapset);
-            var offsetBefore = targetIndex >= 0 ? GetItemOffset(targetIndex) : 0;
+            var offsetBefore = animate && targetIndex >= 0 ? GetMapsetViewportOffset(targetIndex, CurrentPin) : 0;
 
             SelectedMap = selected;
             SelectedMapset = mapset;
+            if (previousMapset != SelectedMapset)
+            {
+                ResetTopPin();
+                ResetBottomPin();
+            }
+
             if (!UsesSingleDifficultyRows && ExpandedMapset != targetExpandedMapset)
                 SetExpandedMapset(targetExpandedMapset);
 
-            if (animate && previousExpandedMapset != ExpandedMapset && targetIndex >= 0)
-            {
-                var offsetDelta = offsetBefore - GetItemOffset(targetIndex);
-                if (Math.Abs(offsetDelta) > 0.001f)
-                    SetScrollImmediately(Math.Min(0, ContentContainer.Y + offsetDelta));
-            }
-
-            var scrollPosition = GetSelectedScrollPosition();
-
-            if (animate)
+            if (animate && previousMapset == SelectedMapset && CurrentPin.ScrollsTallGroup)
             {
                 RefreshVisibleRows();
-                ScrollTo(scrollPosition, Config.ScrollMilliseconds);
+                if (followDifficulty)
+                    ScrollTo(GetSelectedScrollPosition(), Math.Min(Config.ScrollMilliseconds, 180));
+                return;
             }
+
+            if (animate)
+                ScrollToSelection(targetIndex, offsetBefore);
             else
             {
-                SetScrollImmediately(scrollPosition);
+                SetScrollImmediately(GetSelectedScrollPosition());
                 RefreshVisibleRows();
             }
         }
@@ -290,19 +336,25 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return false;
 
             var selectedIndex = FindMapsetIndex(SelectedMapset);
-            var offsetBefore = selectedIndex >= 0 ? GetItemOffset(selectedIndex) : 0;
+            var offsetBefore = selectedIndex >= 0 ? GetMapsetViewportOffset(selectedIndex, CurrentPin) : 0;
 
             SetExpandedMapset(SelectedMapset);
-            if (selectedIndex >= 0)
+            ScrollToSelection(selectedIndex, offsetBefore);
+            return true;
+        }
+
+        private void ScrollToSelection(int index, float offsetBefore)
+        {
+            if (index >= 0)
             {
-                var offsetDelta = offsetBefore - GetItemOffset(selectedIndex);
+                var offsetDelta = offsetBefore - GetMapsetViewportOffset(index, ResolvePinLayout());
+                // Preserve the row's starting position even when the new scroll range is smaller.
                 if (Math.Abs(offsetDelta) > 0.001f)
-                    SetScrollImmediately(Math.Min(0, ContentContainer.Y + offsetDelta));
+                    SetScrollImmediately(ContentContainer.Y + offsetDelta);
             }
 
             RefreshVisibleRows();
             ScrollTo(GetSelectedScrollPosition(), Config.ScrollMilliseconds);
-            return true;
         }
 
         internal Texture2D GetRowBackground(SelectionListEntry entry) => entry.IsDifficulty ? DifficultyBackground : MapsetBackground;
@@ -528,7 +580,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal bool IsSelected(SelectionListEntry entry) => entry.IsDifficulty ? entry.Difficulty == SelectedMap : entry.Mapset == SelectedMapset;
 
         internal bool IsInteractive(SelectionListEntry entry) =>
-            !entry.IsDifficulty || !UsesSingleDifficultyRows && entry.Mapset == ExpandedMapset && Expansions[entry.Mapset].Animation == null;
+            !entry.IsDifficulty || !UsesSingleDifficultyRows && entry.Mapset == ExpandedMapset &&
+            Expansions[entry.Mapset].Animation == null && (!entry.IsPinned || entry.Difficulty == SelectedMap);
+
+        internal bool CanInteractWithRowPointer(SelectionListRow row) =>
+            CanInteractWithPointer && IsInteractive(row.Item) && row.Alpha > 0 &&
+            (row.Item.IsPinned
+                ? IsHovered() && PinnedRows.IsHovered()
+                : ScrollingViewport.IsHovered() && (!PinnedRows.Visible || !PinnedRows.IsHovered()) &&
+                  (!IsBottomInline(row.Index) || BottomInlineViewport.IsHovered()) &&
+                  (row is not DifficultyRow || row.Parent.IsHovered()));
 
         internal void ShowContextMenu(SelectionListEntry entry)
         {
@@ -599,17 +660,333 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return offset;
         }
 
-        /// <summary>
-        ///     Refreshes the visible row pool after scrolling changes the viewport
-        /// </summary>
-        protected override void HandlePoolShifting()
+        private int RowOverscan => Math.Max(2, Config.OverscanRows) / 2 *
+                                   Math.Max(1, Math.Min(MapsetRowHeight, DifficultyConfig.Height) + Config.Gap);
+        private int PinnedRowsHeight => UsesSingleDifficultyRows
+            ? MapsetRowHeight
+            : MapsetRowHeight + DifficultyConfig.Height + 2 * Config.Gap;
+        private int PinnedAreaHeight => PinnedRowsHeight + Config.Gap;
+        private bool CanPinSelection => SelectedMapset != null && Height > PinnedAreaHeight &&
+                                        (UsesSingleDifficultyRows || IsSelectedMapsetExpanded);
+        private float RemainingDifficultyFraction => 1 - CurrentPin.Progress;
+        private float CollapsingDifficultyStride => (DifficultyConfig.Height + Config.Gap) * RemainingDifficultyFraction;
+
+        private PinLayout ResolvePinLayout(GameTime gameTime = null)
         {
-            var minimumStride = Math.Max(1, Math.Min(MapsetRowHeight, DifficultyConfig.Height) + Config.Gap);
-            var overscan = Math.Max(2, Config.OverscanRows) / 2 * minimumStride;
-            if (Math.Abs(ContentContainer.Y - LastVisibleRowsScrollY) < overscan / 2f)
+            if (!CanPinSelection)
+            {
+                ResetTopPin();
+                ResetBottomPin();
+                return default;
+            }
+
+            var geometry = GetPinGeometry();
+            if (geometry == null)
+                return default;
+
+            var transition = ResolvePinTransition(geometry.Value, gameTime);
+            return ProjectPinLayout(geometry.Value, transition);
+        }
+
+        private PinGeometry? GetPinGeometry()
+        {
+            var mapsetIndex = MapsetIndices[SelectedMapset];
+            var mapsetOffset = GetItemOffset(mapsetIndex);
+            var difficultyStride = DifficultyConfig.Height + Config.Gap;
+            var groupHeight = (float)MapsetRowHeight;
+            var selectedBottom = mapsetOffset + groupHeight;
+            var difficultyIndex = -1;
+            if (!UsesSingleDifficultyRows)
+            {
+                if (!Expansions.TryGetValue(SelectedMapset, out var expansion) || expansion.Animation != null)
+                    return null;
+
+                difficultyIndex = SelectedMapset.Maps.IndexOf(SelectedMap);
+                if (difficultyIndex < 0)
+                    return null;
+
+                groupHeight += expansion.Height - Config.Gap;
+                selectedBottom += (difficultyIndex + 1) * difficultyStride;
+            }
+
+            var groupFits = groupHeight < Height;
+            var bottomEdge = groupFits ? Height - selectedBottom : Height - mapsetOffset;
+            var scrollY = ClampScrollPosition(ContentContainer.Y);
+            var groupStride = groupHeight + (UsesSingleDifficultyRows ? Config.Gap : 2 * Config.Gap);
+            return new PinGeometry(mapsetIndex, difficultyIndex, difficultyStride, groupFits, groupStride,
+                mapsetOffset, scrollY, bottomEdge);
+        }
+
+        private PinTransition ResolvePinTransition(PinGeometry geometry, GameTime gameTime)
+        {
+            var distancePastTop = -geometry.MapsetOffset - geometry.ScrollY;
+            if (distancePastTop <= 0)
+            {
+                if (!UsesSingleDifficultyRows && CurrentPin.Edge == PinEdge.Top && CurrentPin.MapsetIndex == geometry.MapsetIndex)
+                {
+                    var releaseProgress = UpdateTopPinRelease(gameTime);
+                    if (releaseProgress > 0)
+                        return new PinTransition(PinEdge.Top, releaseProgress, ReturningInline: true);
+                }
+
+                ResetTopPin();
+                if (gameTime != null)
+                    UpdateBottomPin(gameTime, geometry.ScrollY > geometry.BottomEdge ||
+                                             geometry.ScrollY == geometry.BottomEdge && geometry.ScrollY > Height - ContentContainer.Height);
+
+                return BottomPinProgress > 0 ? new PinTransition(PinEdge.Bottom, BottomPinProgress) : default;
+            }
+
+            ResetBottomPin();
+            var availableDistance = -geometry.MapsetOffset + ContentContainer.Height - Height;
+            if (availableDistance <= 0)
+                return default;
+
+            if (!geometry.GroupFits)
+            {
+                ResetTopPin();
+                return new PinTransition(PinEdge.Top, 1);
+            }
+
+            var transitionDistance = UsesSingleDifficultyRows
+                ? MapsetRowHeight
+                : MathHelper.Clamp(geometry.GroupStride - PinnedAreaHeight, geometry.DifficultyStride, PinnedAreaHeight);
+            var scrollProgress = MathHelper.Clamp(distancePastTop / Math.Min(transitionDistance, availableDistance), 0, 1);
+            return new PinTransition(PinEdge.Top, GetTopPinProgress(gameTime, geometry.MapsetIndex, scrollProgress));
+        }
+
+        private PinLayout ProjectPinLayout(PinGeometry geometry, PinTransition transition)
+        {
+            var progress = transition.Progress;
+            if (transition.Edge == PinEdge.None)
+                return default;
+
+            if (transition.Edge == PinEdge.Bottom)
+                return new PinLayout(geometry.MapsetIndex, PinEdge.Bottom, progress, geometry.GroupStride * progress);
+
+            if (transition.ReturningInline)
+            {
+                var shift = geometry.GroupFits
+                    ? (geometry.GroupStride - PinnedAreaHeight) * progress
+                    : CurrentPin.FollowingRowsShift * (progress / CurrentPin.Progress);
+                return new PinLayout(geometry.MapsetIndex, PinEdge.Top, progress, shift, CollapseDifficulties: geometry.GroupFits,
+                    SelectedDifficultyIndex: geometry.DifficultyIndex, ReturningInline: true,
+                    InlineTop: geometry.MapsetOffset + ContentContainer.Y, ScrollsTallGroup: !geometry.GroupFits);
+            }
+
+            if (!geometry.GroupFits)
+            {
+                var nextMapsetTop = geometry.MapsetOffset + geometry.GroupStride + geometry.ScrollY;
+                var gap = geometry.MapsetIndex + 1 < Mapsets.Count
+                    ? MathHelper.Clamp(PinnedAreaHeight - nextMapsetTop, 0, Config.Gap)
+                    : 0;
+                return new PinLayout(geometry.MapsetIndex, PinEdge.Top, progress, geometry.DifficultyStride,
+                    SelectedDifficultyIndex: geometry.DifficultyIndex, ScrollsTallGroup: true, TallFollowingGap: gap);
+            }
+
+            var followingRowsShift = GetTopPinShift(geometry.GroupStride, geometry.MapsetOffset + geometry.ScrollY, progress);
+            return new PinLayout(geometry.MapsetIndex, PinEdge.Top, progress, followingRowsShift,
+                CollapseDifficulties: !UsesSingleDifficultyRows, SelectedDifficultyIndex: geometry.DifficultyIndex);
+        }
+
+        private void ResetTopPin()
+        {
+            LastTopScrollProgress = 0;
+            TopPinSettleAnimation = null;
+        }
+
+        private float GetTopPinProgress(GameTime gameTime, int mapsetIndex, float scrollProgress)
+        {
+            var previousScrollProgress = LastTopScrollProgress;
+            LastTopScrollProgress = scrollProgress;
+            if (CurrentPin.Edge != PinEdge.Top || CurrentPin.MapsetIndex != mapsetIndex)
+            {
+                TopPinSettleAnimation = null;
+                return scrollProgress;
+            }
+
+            var progress = CurrentPin.Progress;
+            if (scrollProgress != previousScrollProgress)
+            {
+                TopPinSettleAnimation = null;
+                // Use the current visual state as the start of the remaining scroll distance.
+                if (scrollProgress < previousScrollProgress)
+                {
+                    var scrollDrivenProgress = progress * (scrollProgress / previousScrollProgress);
+                    var maxRelease = (float)(gameTime?.ElapsedGameTime.TotalMilliseconds ?? 0) / ExpansionAnimationMilliseconds;
+                    return Math.Max(scrollDrivenProgress, progress - maxRelease);
+                }
+
+                return MathHelper.Lerp(progress, 1, (scrollProgress - previousScrollProgress) / (1 - previousScrollProgress));
+            }
+
+            if (gameTime == null || progress >= 1)
+                return progress;
+
+            TopPinSettleAnimation ??= new Animation(AnimationProperty.Height, Easing.OutSine, progress, 1,
+                TopPinSettleMilliseconds);
+            progress = TopPinSettleAnimation.PerformInterpolation(gameTime);
+            if (TopPinSettleAnimation.CurrentAnimationTime < TopPinSettleAnimation.Time)
+                return progress;
+
+            TopPinSettleAnimation = null;
+            return 1;
+        }
+
+        private float UpdateTopPinRelease(GameTime gameTime)
+        {
+            LastTopScrollProgress = 0;
+            if (gameTime == null)
+                return CurrentPin.Progress;
+
+            if (TopPinSettleAnimation?.End != 0)
+                TopPinSettleAnimation = new Animation(AnimationProperty.Height, Easing.InOutSine, CurrentPin.Progress, 0,
+                    ExpansionAnimationMilliseconds);
+
+            return TopPinSettleAnimation.PerformInterpolation(gameTime);
+        }
+
+        private void ResetBottomPin()
+        {
+            BottomPinProgress = 0;
+            BottomPinAnimation = null;
+        }
+
+        private void UpdateBottomPin(GameTime gameTime, bool shouldPinAtBottom)
+        {
+            var target = shouldPinAtBottom ? 1f : 0f;
+            if ((BottomPinAnimation?.End ?? BottomPinProgress) != target)
+            {
+                var duration = BottomPinAnimationMilliseconds * Math.Abs(target - BottomPinProgress);
+                BottomPinAnimation = duration > 0
+                    ? new Animation(AnimationProperty.Height, Easing.OutSine, BottomPinProgress, target, duration)
+                    : null;
+            }
+
+            if (BottomPinAnimation == null)
                 return;
 
-            RefreshVisibleRows();
+            BottomPinProgress = BottomPinAnimation.PerformInterpolation(gameTime);
+            if (BottomPinAnimation.CurrentAnimationTime >= BottomPinAnimation.Time)
+            {
+                BottomPinProgress = BottomPinAnimation.End;
+                BottomPinAnimation = null;
+            }
+        }
+
+        private float GetTopPinShift(float groupStride, float mapsetTop, float progress)
+        {
+            var shift = Math.Max(0, groupStride - PinnedAreaHeight - Config.Gap);
+            if (shift > 0)
+            {
+                var remainingScroll = ContentContainer.Height - Height + ContentContainer.Y;
+                shift = MathHelper.SmoothStep(0, shift, remainingScroll / (3 * shift)) * progress;
+            }
+
+            // Preserve the normal gap even when the shift tapers near the end of the list.
+            var nextRowTop = mapsetTop + groupStride;
+            var compactedGroupEnd = MathHelper.Lerp(groupStride, PinnedAreaHeight, progress);
+            return Math.Max(shift, nextRowTop - compactedGroupEnd);
+        }
+
+        private float GetDisplayItemOffset(int index) => GetDisplayItemOffset(index, CurrentPin);
+
+        private float GetDisplayItemOffset(int index, PinLayout pin) =>
+            GetItemOffset(index) - (index > pin.MapsetIndex ? pin.FollowingRowsShift : 0);
+
+        private float GetMapsetViewportOffset(int index, PinLayout pin) =>
+            GetDisplayItemOffset(index, pin) + GetScrollingInset(pin);
+
+        private float GetScrollingInset(PinLayout pin) =>
+            pin.Edge == PinEdge.Bottom ? PinnedAreaHeight * pin.Progress : pin.ScrollsTallGroup ? pin.FollowingRowsShift : 0;
+
+        private bool IsBottomInline(int index) => CurrentPin.Edge == PinEdge.Bottom && CurrentPin.MapsetIndex == index;
+
+        private void LayoutScrollingViewport()
+        {
+            var progress = CurrentPin.Progress;
+            var pinAtTop = CurrentPin.Edge == PinEdge.Top;
+            var slideTopPanel = pinAtTop && CurrentPin.ReturningInline && !CurrentPin.CollapseDifficulties;
+            float visiblePinnedHeight = PinnedRowsHeight;
+            if (CurrentPin.CollapseDifficulties)
+                visiblePinnedHeight += (SelectedMapset.Maps.Count - 1) * CollapsingDifficultyStride;
+
+            var clipTop = GetScrollingInset(CurrentPin);
+            if (CurrentPin.ScrollsTallGroup)
+                clipTop = visiblePinnedHeight * progress + CurrentPin.TallFollowingGap;
+            else if (slideTopPanel)
+                clipTop = PinnedAreaHeight * progress;
+            else if (pinAtTop && !CurrentPin.ReturningInline)
+                clipTop = visiblePinnedHeight + Config.Gap * progress;
+
+            PinnedRows.Visible = progress > 0;
+            PinnedRows.Y = pinAtTop && !slideTopPanel ? CurrentPin.InlineTop : -visiblePinnedHeight * (1 - progress);
+            PinnedDifficultyBackground.Visible = PinnedDifficulties.Visible = !UsesSingleDifficultyRows;
+            PinnedDifficultyBackground.Alpha = pinAtTop && !CurrentPin.CollapseDifficulties ? progress : 1;
+
+            var pinnedWidth = V2Scrollbar.GetContentWidth(this);
+            if (PinnedRows.Width != pinnedWidth || PinnedRows.Height != visiblePinnedHeight)
+                PinnedRows.Size = new ScalableVector2(pinnedWidth, visiblePinnedHeight);
+
+            PinnedDifficulties.Y = MapsetRowHeight;
+            PinnedDifficulties.Width = pinnedWidth;
+            PinnedDifficulties.Height = visiblePinnedHeight - MapsetRowHeight;
+            LayoutPinnedDifficultyGroups();
+            var backgroundHeight = visiblePinnedHeight - MapsetRowHeight + MapsetConfig.CornerRadius;
+            if (CurrentPin.ScrollsTallGroup)
+            {
+                var gapFraction = Config.Gap > 0 ? CurrentPin.TallFollowingGap / Config.Gap : 0;
+                // Keep the bottom corners below the clip until a gap opens after the pinned row.
+                backgroundHeight += (float)Math.Ceiling(DifficultyConfig.CornerRadius) * (1 - gapFraction);
+            }
+
+            LayoutDifficultyBackground(PinnedDifficultyBackground, MapsetRowHeight - MapsetConfig.CornerRadius,
+                backgroundHeight);
+
+            ScrollingViewport.Y = clipTop;
+            ScrollingViewport.Width = Width;
+            ScrollingViewport.Height = Height - clipTop;
+
+            // Reserve room above the first row when the selection is pinned from the bottom.
+            ScrollingOrigin.Y = GetScrollingInset(CurrentPin) - clipTop;
+            if (ScrollingOrigin.Width != Width || ScrollingOrigin.Height != Height)
+                ScrollingOrigin.Size = Size;
+
+            BottomInlineViewport.Visible = CurrentPin.Edge == PinEdge.Bottom && progress < 1;
+            if (BottomInlineViewport.Visible)
+            {
+                BottomInlineViewport.Y = GetItemOffset(CurrentPin.MapsetIndex);
+                BottomInlineViewport.Width = Width;
+                var difficultyHeight = Expansions.TryGetValue(SelectedMapset, out var expansion) ? expansion.Height : 0;
+                // The fading header and difficulties share the space vacated by this mapset.
+                BottomInlineViewport.Height = (MapsetRowHeight + difficultyHeight) * (1 - progress);
+            }
+        }
+
+        private float GetPinnedDifficultyOffset(int difficultyIndex)
+        {
+            var offset = Config.Gap + difficultyIndex * CollapsingDifficultyStride;
+            if (difficultyIndex > CurrentPin.SelectedDifficultyIndex)
+                offset += (DifficultyConfig.Height + Config.Gap) * CurrentPin.Progress;
+
+            return offset;
+        }
+
+        private void LayoutPinnedDifficultyGroups()
+        {
+            var selectedIndex = CurrentPin.SelectedDifficultyIndex;
+            var collapsing = CurrentPin.CollapseDifficulties && RemainingDifficultyFraction > 0;
+            UpperPinnedDifficulties.Visible = collapsing && selectedIndex > 0;
+            LowerPinnedDifficulties.Visible = collapsing && selectedIndex + 1 < SelectedMapset.Maps.Count;
+            if (!collapsing)
+                return;
+
+            UpperPinnedDifficulties.Y = Config.Gap;
+            UpperPinnedDifficulties.Width = PinnedDifficulties.Width;
+            UpperPinnedDifficulties.Height = selectedIndex * CollapsingDifficultyStride;
+            LowerPinnedDifficulties.Y = GetPinnedDifficultyOffset(selectedIndex + 1);
+            LowerPinnedDifficulties.Width = PinnedDifficulties.Width;
+            LowerPinnedDifficulties.Height = (SelectedMapset.Maps.Count - selectedIndex - 1) * CollapsingDifficultyStride;
         }
 
         /// <summary>
@@ -623,7 +1000,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             while (low <= high)
             {
                 var middle = low + (high - low) / 2;
-                if (GetItemOffset(middle) <= offset)
+                if (GetDisplayItemOffset(middle) <= offset)
                     low = middle + 1;
                 else
                     high = middle - 1;
@@ -633,7 +1010,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         }
 
         /// <summary>
-        ///     Updates the scrollable height and each rows's expansion
+        ///     Updates the scroll bounds without changing the displayed row positions
         /// </summary>
         public override void RecalculateContainerHeight(bool usePoolCount = false)
         {
@@ -641,19 +1018,91 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             foreach (var expansion in Expansions.Values)
             {
                 contentHeight += expansion.TargetHeight;
-                var overlap = MapsetConfig.CornerRadius;
-                expansion.Viewport.Y = GetItemOffset(expansion.MapsetIndex) + MapsetRowHeight - overlap;
-                expansion.Viewport.Width = Width;
-                expansion.Viewport.Height = overlap + Math.Max(0, expansion.Height);
-                expansion.Viewport.Visible = expansion.Height > 0;
-
-                var contentWidth = V2Scrollbar.GetContentWidth(this);
-                var backgroundWidth = Math.Max(1, Math.Min(MapsetConfig.Width, contentWidth) - 1);
-                expansion.Background.Position = new ScalableVector2(contentWidth - backgroundWidth, 0);
-                expansion.Background.Size = new ScalableVector2(backgroundWidth, expansion.Viewport.Height);
+                if (expansion.MapsetIndex == Mapsets.Count - 1 && Height > PinnedAreaHeight &&
+                    MapsetRowHeight + expansion.TargetHeight - Config.Gap >= Height)
+                {
+                    // Leave room to align the last difficulty with the pinned panel.
+                    contentHeight += Height - PinnedRowsHeight;
+                }
             }
 
             ContentContainer.Height = Math.Max(Height, contentHeight);
+        }
+
+        private float GetDisplayExpansionHeight(MapsetExpansion expansion)
+        {
+            if (expansion.MapsetIndex != CurrentPin.MapsetIndex)
+                return expansion.Height;
+            if (CurrentPin.CollapseDifficulties)
+                return 0;
+
+            return CurrentPin.ReturningInline || CurrentPin.ScrollsTallGroup
+                ? expansion.Height
+                : expansion.Height * (1 - CurrentPin.Progress);
+        }
+
+        private void LayoutExpansion(MapsetExpansion expansion)
+        {
+            var height = GetDisplayExpansionHeight(expansion);
+            var inBottomViewport = IsBottomInline(expansion.MapsetIndex);
+            var parent = inBottomViewport ? BottomInlineViewport : ContentContainer;
+            if (expansion.Viewport.Parent != parent)
+            {
+                expansion.Viewport.Parent = parent;
+                parent.Children.Remove(expansion.Viewport);
+                parent.Children.Insert(0, expansion.Viewport);
+            }
+
+            expansion.Viewport.Y = (inBottomViewport ? 0 : GetItemOffset(expansion.MapsetIndex)) +
+                                   MapsetRowHeight - MapsetConfig.CornerRadius;
+            var scrollsTallGroup = CurrentPin.ScrollsTallGroup && expansion.MapsetIndex == CurrentPin.MapsetIndex;
+            var rowShift = scrollsTallGroup ? CurrentPin.FollowingRowsShift : 0;
+            expansion.Viewport.Width = Width;
+            expansion.Viewport.Height = MapsetConfig.CornerRadius + height - rowShift;
+            expansion.Viewport.Visible = height > 0;
+            LayoutDifficultyBackground(expansion.Background, 0, expansion.Viewport.Height);
+
+            if (scrollsTallGroup && CurrentPin.ReturningInline)
+            {
+                expansion.SelectedDifficultyViewport ??= new HorizontalClippingContainer
+                {
+                    Parent = expansion.Viewport,
+                    UpdateWhenInvisible = false
+                };
+                var selectedViewport = expansion.SelectedDifficultyViewport;
+                selectedViewport.Visible = true;
+                selectedViewport.Y = MapsetConfig.CornerRadius + Config.Gap +
+                                     CurrentPin.SelectedDifficultyIndex * (DifficultyConfig.Height + Config.Gap);
+                selectedViewport.Width = Width;
+                selectedViewport.Height = DifficultyConfig.Height * RemainingDifficultyFraction;
+            }
+            else if (expansion.SelectedDifficultyViewport != null)
+                expansion.SelectedDifficultyViewport.Visible = false;
+        }
+
+        private NineSliceSprite CreateDifficultyBackground(Container parent)
+        {
+            var radius = DifficultyConfig.CornerRadius;
+            var margin = (int)Math.Ceiling(radius);
+            var textureSize = Math.Max(2, margin * 2 + 2);
+            return new NineSliceSprite
+            {
+                Parent = parent,
+                Image = RoundedRectTextureCache.Get(textureSize, textureSize, new RoundedRectCornerRadii(0, 0, radius, radius)),
+                Margins = new SliceMargins(margin),
+                Tint = SkinV2Color.Parse(Config.ExpandedMapsetBackgroundColor),
+                UsePreviousSpriteBatchOptions = true
+            };
+        }
+
+        private void LayoutDifficultyBackground(NineSliceSprite background, float y, float height)
+        {
+            var contentWidth = V2Scrollbar.GetContentWidth(this);
+            var width = Math.Max(1, Math.Min(MapsetConfig.Width, contentWidth) - 1);
+            background.X = contentWidth - width;
+            background.Y = y;
+            if (background.Width != width || background.Height != height)
+                background.Size = new ScalableVector2(width, height);
         }
 
         private Mapset FindMapset(Map selected) => selected == null ? null : Mapsets.Find(set => set.Maps.Contains(selected));
@@ -675,8 +1124,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (mapset != null)
             {
                 var targetHeight = GetExpandedMapsetHeight(mapset);
-                Expansions.Add(mapset, new MapsetExpansion(MapsetIndices[mapset], targetHeight, ContentContainer,
-                    SkinV2Color.Parse(Config.ExpandedMapsetBackgroundColor), DifficultyConfig.CornerRadius)
+                Expansions.Add(mapset, new MapsetExpansion(MapsetIndices[mapset], targetHeight, this)
                 {
                     Height = animate ? 0 : targetHeight,
                     Animation = animate
@@ -698,15 +1146,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 expansion.Viewport.Destroy();
 
             Expansions.Clear();
+            ResetTopPin();
+            ResetBottomPin();
         }
 
         /// <summary>
         ///     Reveals difficulty rows while the selected mapset opens
         /// </summary>
-        private void UpdateExpansions(GameTime gameTime)
+        private bool UpdateExpansions(GameTime gameTime)
         {
             if (ExpandedMapset == null || !Expansions.TryGetValue(ExpandedMapset, out var expansion) || expansion.Animation == null)
-                return;
+                return false;
 
             expansion.Height = expansion.Animation.PerformInterpolation(gameTime);
             if (expansion.Animation.Done)
@@ -715,8 +1165,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 expansion.Animation = null;
             }
 
-            RecalculateContainerHeight();
-            RefreshVisibleRows();
+            return true;
         }
 
         /// <summary>
@@ -724,7 +1173,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         internal void AttachRow(SelectionListRow row)
         {
-            row.Parent = row is DifficultyRow ? Expansions[row.Item.Mapset].Viewport : ContentContainer;
+            if (row.Item.IsPinned && CurrentPin.CollapseDifficulties && row is DifficultyRow &&
+                row.Item.DifficultyIndex != CurrentPin.SelectedDifficultyIndex)
+                row.Parent = row.Item.DifficultyIndex < CurrentPin.SelectedDifficultyIndex
+                    ? UpperPinnedDifficulties : LowerPinnedDifficulties;
+            else
+                row.Parent = row.Item.IsPinned
+                    ? row is DifficultyRow ? PinnedDifficulties : PinnedRows
+                    : row is DifficultyRow ? Expansions[row.Item.Mapset].Viewport : ContentContainer;
+
             PositionRow(row);
         }
 
@@ -734,18 +1191,64 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private void PositionRow(SelectionListRow row)
         {
             var alpha = 1f;
-            if (row is DifficultyRow)
+            if (row.Item.IsPinned)
+            {
+                row.Y = row is DifficultyRow ? Config.Gap : 0;
+                if (row is DifficultyRow && CurrentPin.CollapseDifficulties)
+                {
+                    if (row.Item.DifficultyIndex == CurrentPin.SelectedDifficultyIndex)
+                        row.Y = GetPinnedDifficultyOffset(row.Item.DifficultyIndex);
+                    else
+                    {
+                        var selectedIndex = CurrentPin.SelectedDifficultyIndex;
+                        var aboveSelection = row.Item.DifficultyIndex < selectedIndex;
+                        var firstIndex = aboveSelection ? 0 : selectedIndex + 1;
+                        var count = aboveSelection ? selectedIndex : SelectedMapset.Maps.Count - firstIndex;
+                        var stride = DifficultyConfig.Height + Config.Gap;
+                        row.Y = (row.Item.DifficultyIndex - firstIndex - count * CurrentPin.Progress) * stride;
+                        alpha = RemainingDifficultyFraction;
+                    }
+                }
+                else if (CurrentPin.Edge == PinEdge.Top && row is DifficultyRow)
+                    alpha = CurrentPin.Progress;
+            }
+            else if (row is DifficultyRow)
             {
                 var expansion = Expansions[row.Item.Mapset];
                 var offset = row.Item.DifficultyIndex * (DifficultyConfig.Height + Config.Gap);
-                alpha = MathHelper.Clamp((expansion.Height - offset) / (DifficultyConfig.Height + Config.Gap), 0, 1);
+                alpha = MathHelper.Clamp((GetDisplayExpansionHeight(expansion) - offset) / (DifficultyConfig.Height + Config.Gap), 0, 1);
                 row.Y = MapsetConfig.CornerRadius + Config.Gap + offset - DifficultyConfig.Height * (1 - alpha);
+                var scrollsTallGroup = CurrentPin.ScrollsTallGroup && row.Index == CurrentPin.MapsetIndex;
+                var showSelectedInline = scrollsTallGroup && CurrentPin.ReturningInline &&
+                                         row.Item.DifficultyIndex == CurrentPin.SelectedDifficultyIndex;
+                var viewport = showSelectedInline ? expansion.SelectedDifficultyViewport : expansion.Viewport;
+                if (row.Parent != viewport)
+                    row.Parent = viewport;
+
+                if (showSelectedInline)
+                {
+                    row.Y = -DifficultyConfig.Height * CurrentPin.Progress;
+                    alpha *= RemainingDifficultyFraction;
+                }
+                else if (scrollsTallGroup && row.Item.DifficultyIndex > CurrentPin.SelectedDifficultyIndex)
+                    row.Y -= CurrentPin.FollowingRowsShift;
             }
             else
-                row.Y = GetItemOffset(row.Index);
+            {
+                var inBottomViewport = IsBottomInline(row.Index);
+                var parent = inBottomViewport ? BottomInlineViewport : ContentContainer;
+                if (row.Parent != parent)
+                    row.Parent = parent;
+                row.Y = inBottomViewport ? 0 : GetDisplayItemOffset(row.Index);
+            }
 
-            if (row.Alpha != alpha)
-                row.Alpha = alpha;
+            if (!row.Item.IsPinned && row.Index == CurrentPin.MapsetIndex &&
+                (!CurrentPin.ScrollsTallGroup || row is MapsetRow))
+                alpha *= row is MapsetRow && CurrentPin.Edge == PinEdge.Top && !CurrentPin.ReturningInline
+                    ? 0
+                    : 1 - CurrentPin.Progress;
+
+            row.SetTransitionOpacity(alpha);
         }
 
         /// <summary>
@@ -759,6 +1262,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             var offset = GetItemOffset(index);
             var height = MapsetRowHeight;
+            var groupTop = offset;
             var difficulty = ExpandedMapset == SelectedMapset ? SelectedMapset.Maps.IndexOf(SelectedMap) : -1;
             if (difficulty >= 0)
             {
@@ -766,8 +1270,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 height = DifficultyConfig.Height;
             }
 
-            return MathHelper.Clamp(Height / 2f - offset - height / 2f, Math.Min(0, Height - ContentContainer.Height), 0);
+            var scrollY = Height / 2f - offset - height / 2f;
+            if (difficulty >= 0)
+            {
+                var groupHeight = MapsetRowHeight + GetExpandedMapsetHeight(SelectedMapset) - Config.Gap;
+                if (groupHeight < Height)
+                {
+                    var inset = Math.Min(1, (Height - groupHeight) / 4f);
+                    scrollY = MathHelper.Clamp(scrollY, inset - groupTop, Height - groupTop - groupHeight - inset);
+                }
+                else
+                    scrollY = -groupTop - difficulty * (DifficultyConfig.Height + Config.Gap);
+            }
+
+            return ClampScrollPosition(scrollY);
         }
+
+        private float ClampScrollPosition(float y) => MathHelper.Clamp(y, Math.Min(0, Height - ContentContainer.Height), 0);
 
         /// <summary>
         ///     Stops scroll animation and applies a scroll position immediately
@@ -775,12 +1294,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private void SetScrollImmediately(float y)
         {
             ContentContainer.ClearAnimations();
-            ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = y;
+            ContentContainer.Y = TargetY = PreviousTargetY = y;
         }
 
         private void OnSizeChanged(object sender, ScalableVector2 size)
         {
-            if (IsInitialized && !IsDisposed && ContentContainer.Parent == ContentViewport)
+            if (IsInitialized && !IsDisposed && ContentContainer.Parent == ScrollingOrigin)
                 RefreshPool();
         }
 
@@ -793,12 +1312,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             var overscanRows = Math.Max(2, Config.OverscanRows) + 2;
             MapsetPoolCapacity = Math.Max(1, (int) Math.Ceiling(Height / Math.Max(1, MapsetRowHeight + Config.Gap)) + overscanRows);
             DifficultyPoolCapacity = Math.Max(1, (int) Math.Ceiling(Height / Math.Max(1, DifficultyConfig.Height + Config.Gap)) + overscanRows);
-            PoolSize = MapsetPoolCapacity + DifficultyPoolCapacity;
             
             RecalculateContainerHeight();
 
             // Resize may make the previous scroll offset invalid. Stop the old animation before clamping
-            SetScrollImmediately(MathHelper.Clamp(ContentContainer.Y, Math.Min(0, Height - ContentContainer.Height), 0));
+            SetScrollImmediately(ClampScrollPosition(ContentContainer.Y));
             RefreshVisibleRows(true);
         }
 
@@ -811,25 +1329,31 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (Mapsets.Count == 0)
                 return;
 
-            var minimumStride = Math.Max(1, Math.Min(MapsetRowHeight, DifficultyConfig.Height) + Config.Gap);
-            var overscan = Math.Max(2, Config.OverscanRows) / 2 * minimumStride;
-            var top = -ContentContainer.Y - overscan;
-            var bottom = -ContentContainer.Y + Height + overscan;
+            var overscan = RowOverscan;
+            var contentTop = -ContentContainer.Y - ScrollingOrigin.Y;
+            var top = contentTop - overscan;
+            var bottom = contentTop + ScrollingViewport.Height + overscan;
             var firstMapset = FindMapsetAtOffset(top);
 
             for (var i = firstMapset; i < Mapsets.Count; i++)
             {
-                var offset = GetItemOffset(i);
+                var scrollsTallGroup = i == CurrentPin.MapsetIndex && CurrentPin.ScrollsTallGroup;
+                if (!scrollsTallGroup && i == CurrentPin.MapsetIndex &&
+                    (CurrentPin.Progress == 1 || CurrentPin.CollapseDifficulties ||
+                     UsesSingleDifficultyRows && CurrentPin.Edge == PinEdge.Top))
+                    continue;
+
+                var offset = GetDisplayItemOffset(i);
                 if (offset > bottom)
                     break;
 
-                if (offset + MapsetRowHeight >= top)
+                if ((!scrollsTallGroup || CurrentPin.ReturningInline) && offset + MapsetRowHeight >= top)
                     VisibleEntries.Add(AvailableItems[i]);
 
-                if (!Expansions.TryGetValue(Mapsets[i], out var expansion) || expansion.Viewport.Height <= 0)
+                if (!Expansions.TryGetValue(Mapsets[i], out var expansion) || !expansion.Viewport.Visible)
                     continue;
 
-                var groupTop = expansion.Viewport.Y;
+                var groupTop = expansion.Viewport.Y + (IsBottomInline(i) ? BottomInlineViewport.Y : 0);
                 if (groupTop > bottom || groupTop + expansion.Viewport.Height < top)
                     continue;
 
@@ -837,31 +1361,67 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 var difficultyTop = groupTop + MapsetConfig.CornerRadius + Config.Gap;
 
                 var first = Math.Max(0, (int)Math.Floor((top - difficultyTop) / stride));
+                var rowShift = scrollsTallGroup ? CurrentPin.FollowingRowsShift : 0;
                 var last = Math.Min(Mapsets[i].Maps.Count - 1, 
-                    (int)Math.Ceiling(Math.Min(expansion.Height, bottom - difficultyTop + DifficultyConfig.Height) / stride) - 1);
+                    (int)Math.Ceiling(Math.Min(GetDisplayExpansionHeight(expansion), bottom - difficultyTop + DifficultyConfig.Height + rowShift) / stride) - 1);
 
                 for (var difficulty = first; difficulty <= last; difficulty++)
-                    VisibleEntries.Add(new SelectionListEntry(Mapsets[i], difficulty));
+                {
+                    if (!scrollsTallGroup || CurrentPin.ReturningInline || difficulty != CurrentPin.SelectedDifficultyIndex)
+                        VisibleEntries.Add(new SelectionListEntry(Mapsets[i], difficulty));
+                }
+            }
+
+            if (PinnedRows.Visible)
+            {
+                VisibleEntries.Add(new SelectionListEntry(SelectedMapset, isPinned: true));
+                if (UsesSingleDifficultyRows)
+                    return;
+
+                var selectedDifficulty = SelectedMapset.Maps.IndexOf(SelectedMap);
+                if (CurrentPin.CollapseDifficulties && CurrentPin.Progress < 1)
+                {
+                    for (var i = 0; i < SelectedMapset.Maps.Count; i++)
+                    {
+                        if (i != selectedDifficulty)
+                            VisibleEntries.Add(new SelectionListEntry(SelectedMapset, i, isPinned: true));
+                    }
+                }
+
+                VisibleEntries.Add(new SelectionListEntry(SelectedMapset, selectedDifficulty, isPinned: true));
             }
         }
 
         /// <summary>
         ///     Reuses pooled rows for the collected entries and removes rows that are no longer visible
         /// </summary>
-        private void RefreshVisibleRows(bool force = false)
+        private void RefreshVisibleRows(bool force = false) => RefreshVisibleRows(ResolvePinLayout(), force, expansionChanged: true);
+
+        private void RefreshVisibleRows(PinLayout pin, bool force = false, bool expansionChanged = false)
         {
             LastVisibleRowsScrollY = ContentContainer.Y;
+            var previousPin = CurrentPin;
+            var pinChanged = pin != previousPin;
+            CurrentPin = pin;
+            if (force || (pin with { FollowingRowsShift = previousPin.FollowingRowsShift }) != previousPin)
+                LayoutScrollingViewport();
+
+            if (force || pinChanged || expansionChanged)
+            {
+                foreach (var expansion in Expansions.Values)
+                    LayoutExpansion(expansion);
+            }
+
             CollectVisibleRows();
 
-            var unchanged = !force && VisibleRowCount == VisibleEntries.Count;
+            var unchanged = !force && ActiveRows.Count == VisibleEntries.Count;
             for (var i = 0; unchanged && i < VisibleEntries.Count; i++)
-                unchanged = Pool[i].Item.HasSameItem(VisibleEntries[i]);
+                unchanged = ActiveRows[i].Item.HasSameItem(VisibleEntries[i]);
 
             if (unchanged)
             {
-                for (var i = 0; i < VisibleEntries.Count; i++)
-                    PositionRow((SelectionListRow)Pool[i]);
-
+                foreach (var row in ActiveRows)
+                    PositionRow(row);
                 return;
             }
 
@@ -871,60 +1431,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ReusableDifficultyRows.AddRange(DifficultyRows);
 
             ActiveRows.Clear();
-            for (var i = 0; i < VisibleEntries.Count; i++)
-                ActiveRows.Add(null);
-
             // Preserve rows already bound to the same entry so width and selection animations keep running
-            for (var i = 0; i < VisibleEntries.Count; i++)
-            {
-                var item = VisibleEntries[i];
-                SelectionListRow row = item.IsDifficulty
+            foreach (var item in VisibleEntries)
+                ActiveRows.Add(item.IsDifficulty
                     ? TakeMatchingRow(ReusableDifficultyRows, item)
-                    : TakeMatchingRow(ReusableMapsetRows, item);
-
-                ActiveRows[i] = row;
-                if (!force && row != null)
-                {
-                    row.SetActive(true);
-                    AttachRow(row);
-                }
-            }
+                    : TakeMatchingRow(ReusableMapsetRows, item));
 
             for (var i = 0; i < VisibleEntries.Count; i++)
             {
-                if (ActiveRows[i] != null)
-                    continue;
-
                 var item = VisibleEntries[i];
-                if (item.IsDifficulty)
-                {
-                    ActiveRows[i] = ReusableDifficultyRows.Count > 0
-                        ? TakeFirst(ReusableDifficultyRows)
-                        : CreateDifficultyRow(item);
-                }
-                else
-                {
-                    ActiveRows[i] = ReusableMapsetRows.Count > 0
-                        ? TakeFirst(ReusableMapsetRows)
-                        : CreateMapsetRow(item);
-                }
-
-                if (!force)
-                {
-                    ActiveRows[i].SetActive(true);
-                    ActiveRows[i].UpdateContent(item, MapsetIndices[item.Mapset]);
-                }
-            }
-
-            if (force)
-            {
-                for (var i = 0; i < ActiveRows.Count; i++)
-                {
-                    var item = VisibleEntries[i];
-                    var row = ActiveRows[i];
-                    row.SetActive(true);
+                var matchingRow = ActiveRows[i];
+                var row = matchingRow ?? GetReusableRow(item);
+                ActiveRows[i] = row;
+                row.SetActive(true);
+                if (force || matchingRow == null)
                     row.UpdateContent(item, MapsetIndices[item.Mapset]);
-                }
+                else
+                    AttachRow(row);
             }
 
             DeactivateRows(ReusableMapsetRows);
@@ -942,8 +1465,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Pool.AddRange(ActiveRows);
             Pool.AddRange(ReusableMapsetRows);
             Pool.AddRange(ReusableDifficultyRows);
+        }
 
-            VisibleRowCount = VisibleEntries.Count;
+        private SelectionListRow GetReusableRow(SelectionListEntry item)
+        {
+            if (item.IsDifficulty)
+                return ReusableDifficultyRows.Count > 0 ? TakeFirst(ReusableDifficultyRows) : CreateDifficultyRow(item);
+
+            return ReusableMapsetRows.Count > 0 ? TakeFirst(ReusableMapsetRows) : CreateMapsetRow(item);
         }
 
         private T TakeMatchingRow<T>(List<T> rows, SelectionListEntry item) where T : SelectionListRow
@@ -1014,38 +1543,51 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
         }
 
+        private sealed class ScrollingRowsViewport : HorizontalClippingContainer
+        {
+            protected override bool ShouldClip() => Y > 0;
+        }
+
+        private enum PinEdge
+        {
+            None,
+            Top,
+            Bottom
+        }
+
+        private readonly record struct PinGeometry(int MapsetIndex, int DifficultyIndex, int DifficultyStride,
+            bool GroupFits, float GroupStride, float MapsetOffset, float ScrollY, float BottomEdge);
+
+        private readonly record struct PinTransition(PinEdge Edge, float Progress, bool ReturningInline = false);
+
+        private readonly record struct PinLayout(int MapsetIndex, PinEdge Edge, float Progress, float FollowingRowsShift,
+            bool CollapseDifficulties = false, int SelectedDifficultyIndex = -1, bool ReturningInline = false, float InlineTop = 0,
+            bool ScrollsTallGroup = false, float TallFollowingGap = 0);
+
         /// <summary>
         ///     Stores the height and clipping viewport for one expanded difficulty group
         /// </summary>
         private sealed class MapsetExpansion
         {
             public HorizontalClippingContainer Viewport { get; }
+            public HorizontalClippingContainer SelectedDifficultyViewport { get; set; }
             public NineSliceSprite Background { get; }
             public int MapsetIndex { get; }
             public float TargetHeight { get; }
             public float Height { get; set; }
             public Animation Animation { get; set; }
-
-            public MapsetExpansion(int mapsetIndex, float targetHeight, Container parent, Color backgroundColor, float cornerRadius)
+            public MapsetExpansion(int mapsetIndex, float targetHeight, MapsetList list)
             {
                 MapsetIndex = mapsetIndex;
                 TargetHeight = targetHeight;
+                var parent = list.ContentContainer;
                 Viewport = new HorizontalClippingContainer
                 {
                     Parent = parent,
                     Visible = false,
                     UpdateWhenInvisible = false
                 };
-                var margin = (int)Math.Ceiling(cornerRadius);
-                var textureSize = Math.Max(2, margin * 2 + 2);
-                Background = new NineSliceSprite
-                {
-                    Parent = Viewport,
-                    Image = RoundedRectTextureCache.Get(textureSize, textureSize, new RoundedRectCornerRadii(0, 0, cornerRadius, cornerRadius)),
-                    Margins = new SliceMargins(margin),
-                    Tint = backgroundColor,
-                    UsePreviousSpriteBatchOptions = true
-                };
+                Background = list.CreateDifficultyBackground(Viewport);
 
                 parent.Children.Remove(Viewport);
                 parent.Children.Insert(0, Viewport);

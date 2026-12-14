@@ -53,6 +53,8 @@ namespace Quaver.Shared.Graphics.Containers
         /// </summary>
         protected float PreviousContentContainerY { get; set; }
 
+        protected virtual bool AutomaticallyShiftPool => true;
+
         /// <summary>
         ///    Quick way to get the drawable's height.
         /// </summary>
@@ -89,6 +91,8 @@ namespace Quaver.Shared.Graphics.Containers
         {
             // First make sure ContentContainer.Y is up to date.
             base.Update(gameTime);
+            if (!AutomaticallyShiftPool)
+                return;
 
             // A resize can rebuild the pool at a different index without changing the scroll position
             var poolNeedsShifting = Pool != null && Pool.Count == PoolSize && Pool.Count > 0 && AvailableItems != null && DrawableHeight > 0 &&
