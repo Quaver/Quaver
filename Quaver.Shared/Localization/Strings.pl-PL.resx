@@ -687,6 +687,9 @@
   <data name="Screen_Options_SongSelect" xml:space="preserve">
     <value>Wybór Utworu</value>
   </data>
+  <data name="Screen_Options_PinSelectedMap" xml:space="preserve">
+    <value>Przypinaj wybraną mapę podczas przewijania</value>
+  </data>
   <data name="Screen_Options_ScreenResolution" xml:space="preserve">
     <value>Rozdzielczość Ekranu</value>
   </data>

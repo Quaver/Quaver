@@ -490,6 +490,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                 ("misc.notifications.friends-online", "DisplayOnlineFriendNotifications", Toggle(() => ConfigManager.DisplayFriendOnlineNotifications)));
 
             AddSection(options, OptionCategory.Miscellaneous, "SongSelect",
+                ("misc.song-select.pin-selected-map", "PinSelectedMap", Toggle(() => ConfigManager.PinSelectedMapInSongSelect)),
                 ("misc.song-select.prioritized-mode", "PrioritizedGameMode", EnumDropdown(OptionsV2Dropdowns.GameMode,
                     () => ConfigManager.PrioritizedGameMode, mode => mode == (GameMode)0 || ModeHelper.AllModes.Contains(mode), allowDefaultValue: true)),
                 ("misc.song-select.suggest-difficulty", "SuggestDifficultyfromOverallRating", ActionButton("CALIBRATE", () => OptionsActions.SuggestDifficulty(() => RecordChanged("misc.song-select.suggest-difficulty")))));

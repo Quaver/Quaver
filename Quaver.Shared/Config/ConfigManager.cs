@@ -363,6 +363,7 @@ namespace Quaver.Shared.Config
         ///     If true, mapset and playlist banners will be displayed during song select.
         /// </summary>
         internal static Bindable<bool> DisplaySongSelectBanners { get; private set; }
+        internal static Bindable<bool> PinSelectedMapInSongSelect { get; private set; }
 
         /// <summary>
         ///     If true, the user will be auto logged into the server.
@@ -1192,6 +1193,7 @@ namespace Quaver.Shared.Config
             DisplayHitBubbles = ReadValue(@"DisplayHitBubbles", true, data);
             DisplayMenuAudioVisualizer = ReadValue(@"DisplayMenuAudioVisualizer", true, data);
             DisplaySongSelectBanners = ReadValue(@"DisplaySongSelectBanners", true, data);
+            PinSelectedMapInSongSelect = ReadValue(@"PinSelectedMapInSongSelect", true, data);
             EnableHitsounds = ReadValue(@"EnableHitsounds", true, data);
             EnableLongNoteReleaseHitsounds = ReadValue(@"EnableLongNoteReleaseHitsounds", false, data);
             EnableKeysounds = ReadValue(@"EnableKeysounds", true, data);

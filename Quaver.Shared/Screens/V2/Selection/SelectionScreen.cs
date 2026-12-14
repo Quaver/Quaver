@@ -374,9 +374,12 @@ namespace Quaver.Shared.Screens.V2.Selection
                 SelectMapset(AvailableMapsets[next], expand);
         }
 
+        internal bool IsNavigatingDifficulties { get; private set; }
+
         private void MoveDifficultyOrMapsetSelection(int direction)
         {
-            if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).IsSelectedMapsetExpanded)
+            var wasExpanded = !UsesSingleDifficultyRows && ((SelectionScreenView)View).IsSelectedMapsetExpanded;
+            if (wasExpanded)
             {
                 var selected = MapManager.Selected.Value;
                 var mapset = AvailableMapsets.Find(set => set.Maps.Contains(selected));
@@ -386,13 +389,21 @@ namespace Quaver.Shared.Screens.V2.Selection
                     var nextDifficultyIndex = difficultyIndex + direction;
                     if (difficultyIndex >= 0 && nextDifficultyIndex >= 0 && nextDifficultyIndex < mapset.Maps.Count)
                     {
-                        SelectMap(mapset.Maps[nextDifficultyIndex]);
+                        IsNavigatingDifficulties = true;
+                        try
+                        {
+                            SelectMap(mapset.Maps[nextDifficultyIndex]);
+                        }
+                        finally
+                        {
+                            IsNavigatingDifficulties = false;
+                        }
                         return;
                     }
                 }
             }
 
-            MoveSelection(direction, false);
+            MoveSelection(direction, expand: wasExpanded);
         }
 
         private void HandleRightKey()

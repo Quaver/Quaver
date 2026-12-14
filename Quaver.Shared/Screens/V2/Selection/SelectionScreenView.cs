@@ -322,6 +322,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
         {
             var changedByDifficultyFilter = SelectionScreen.IsRefreshingDifficultyFilter;
+            var followDifficulty = SelectionScreen.IsNavigatingDifficulties;
             Container.AddScheduledUpdate(() =>
             {
                 if (Destroyed)
@@ -335,7 +336,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 if (!changedByDifficultyFilter)
                     FilterPanel.Collapse();
 
-                List.SetSelectedMap(selected, true, expand);
+                List.SetSelectedMap(selected, true, expand, followDifficulty && selected == args.Value);
             });
         }
 
