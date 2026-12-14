@@ -218,7 +218,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             navigation.ShowApplicationTopBar(QuaverScreenType.Select);
             navigation.ShowSelectionFooter(SelectionScreen.HandleBackAction,
                 SelectionScreen.ExitToEditor,
-                SelectionScreen.ExitToGameplay);
+                SelectionScreen.ExitToGameplay,
+                () => SelectionScreen.MoveDifficultyOrMapsetSelection(-1),
+                () => SelectionScreen.MoveDifficultyOrMapsetSelection(1));
         }
 
         private void SetEditorTargets(ScreenNavigation navigation)

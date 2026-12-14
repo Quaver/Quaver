@@ -2,10 +2,13 @@ using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using ModHelper = Quaver.API.Helpers.ModHelper;
+using ModeHelper = Quaver.API.Helpers.ModeHelper;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
+using Quaver.Shared.Modifiers;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
@@ -23,6 +26,17 @@ namespace Quaver.Shared.Screens.V2.UI
 {
     internal sealed class FooterMusicPlayer : Container
     {
+        private const float InlineStatsWidth = 270;
+        private const float GridStatsWidth = 160;
+        internal const float SelectionStatsGap = 8;
+
+        internal static float GetSelectionStatsReservedWidth(SkinV2SelectionStatsDisplay display) => display switch
+        {
+            SkinV2SelectionStatsDisplay.Grid => GridStatsWidth + SelectionStatsGap,
+            SkinV2SelectionStatsDisplay.Hidden => 0,
+            _ => InlineStatsWidth + SelectionStatsGap
+        };
+
         private const double SeekThresholdMilliseconds = 200;
         private const double ProgressAnimationMilliseconds = 250;
         private const double TrackReadyTimeoutMilliseconds = 300;
@@ -32,6 +46,12 @@ namespace Quaver.Shared.Screens.V2.UI
         private MusicPlaybackController Playback { get; }
 
         private bool Expanded { get; set; }
+
+        private bool SelectionMode { get; set; }
+
+        private Action SelectionPrevious { get; set; }
+
+        private Action SelectionNext { get; set; }
 
         private bool ShowsBanner => Expanded && Config.ShowBanner;
 
@@ -68,6 +88,24 @@ namespace Quaver.Shared.Screens.V2.UI
         private Container TimeSlot { get; }
 
         private SpriteTextPlus TimeText { get; }
+
+        private MarqueeSpriteText SelectionTitle { get; }
+
+        private RoundedButton SelectionStats { get; }
+
+        private FlexContainer SelectionStatsLayout { get; }
+
+        private FlexContainer SelectionStatsTopRow { get; }
+
+        private FlexContainer SelectionStatsBottomRow { get; }
+
+        private SpriteTextPlus ModeValue { get; }
+
+        private SpriteTextPlus BpmValue { get; }
+
+        private SpriteTextPlus LongNoteValue { get; }
+
+        private SpriteTextPlus NotesPerSecondValue { get; }
 
         private Texture2D PlayIcon { get; }
 
@@ -124,14 +162,30 @@ namespace Quaver.Shared.Screens.V2.UI
             };
             HiddenControls = new Container { Parent = this, Visible = false };
 
-            var previous = CreateIconButton(skin.LoadTexture(Config.Icons.Previous, UserInterface.JukeboxBackwardButtonV2), new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight), Playback.Previous);
+            var previous = CreateIconButton(skin.LoadTexture(Config.Icons.Previous, UserInterface.JukeboxBackwardButtonV2),
+                new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight),
+                () =>
+                {
+                    if (SelectionMode)
+                        SelectionPrevious?.Invoke();
+                    else
+                        Playback.Previous();
+                });
 
             PlayIcon = skin.LoadTexture(Config.Icons.Play, UserInterface.JukeboxPlayButtonV2);
             PauseIcon = skin.LoadTexture(Config.Icons.Pause, UserInterface.JukeboxPauseButtonV2);
             PlayButton = CreateIconButton(PlayIcon, new Vector2(Config.PlayPauseIconWidth, Config.PlayPauseIconHeight), Playback.TogglePlayback);
             PlayButton.CornerRadius = Config.ButtonSize / 2f;
 
-            var next = CreateIconButton(skin.LoadTexture(Config.Icons.Next, UserInterface.JukeboxForwardButton), new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight), Playback.Next);
+            var next = CreateIconButton(skin.LoadTexture(Config.Icons.Next, UserInterface.JukeboxForwardButton),
+                new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight),
+                () =>
+                {
+                    if (SelectionMode)
+                        SelectionNext?.Invoke();
+                    else
+                        Playback.Next();
+                });
 
             ProgressButton = new RoundedButton
             {
@@ -161,7 +215,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 Parent = Controls,
                 Size = new ScalableVector2(Config.TimeWidth, Config.ControlsHeight)
             };
-            Controls.SetItemOptions(TimeSlot, new FlexItemOptions { Basis = Config.TimeWidth, Shrink = 0 });
+            Controls.SetItemOptions(TimeSlot, new FlexItemOptions { Basis = Config.TimeWidth, Shrink = 0, Order = 1 });
 
             TimeText = new SpriteTextPlus(FontManager.GetWobbleFont(Config.TimeFont),
                 "00:00 / 00:00", Config.TimeFontSize, false)
@@ -171,6 +225,76 @@ namespace Quaver.Shared.Screens.V2.UI
                 Tint = SkinV2Color.Parse(Config.SecondaryForegroundColor)
             };
 
+            SelectionTitle = new MarqueeSpriteText(FontManager.GetWobbleFont(Config.TitleFont), string.Empty, Config.TitleFontSize, Config.ProgressWidth, cacheText: false)
+            {
+                Parent = HiddenControls,
+                Height = Config.ControlsHeight,
+                IsActive = false
+            };
+            SelectionTitle.TextSprite.Tint = SkinV2Color.Parse(Config.ForegroundColor);
+            SelectionTitle.TextSprite.Alignment = Alignment.MidLeft;
+
+            var statsWidth = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? GridStatsWidth : InlineStatsWidth;
+            SelectionStats = new RoundedButton
+            {
+                Parent = this,
+                Position = new ScalableVector2(Width + SelectionStatsGap, 0),
+                Size = new ScalableVector2(statsWidth, GetCollapsedHeight()),
+                CornerRadius = Config.CornerRadius,
+                Tint = SkinV2Color.Parse(Config.SelectionStatsBackgroundColor),
+                IsClickable = false,
+                IsInteractionEnabled = false,
+                PerformHoverFade = false,
+                UsePreviousSpriteBatchOptions = true,
+                Visible = false
+            };
+            SelectionStatsLayout = new FlexContainer
+            {
+                Parent = SelectionStats,
+                Position = new ScalableVector2(10, 0),
+                Size = new ScalableVector2(statsWidth - 20, GetCollapsedHeight()),
+                Direction = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? FlexDirection.Column : FlexDirection.Row,
+                AlignItems = FlexAlignItems.Center,
+                JustifyContent = FlexJustifyContent.Center,
+                ColumnGap = 10,
+                RowGap = 1
+            };
+            if (Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid)
+            {
+                SelectionStatsTopRow = new FlexContainer
+                {
+                    Parent = SelectionStatsLayout,
+                    Size = new ScalableVector2(statsWidth - 20, 20),
+                    Direction = FlexDirection.Row,
+                    AlignItems = FlexAlignItems.Center,
+                    JustifyContent = FlexJustifyContent.Center,
+                    ColumnGap = 8
+                };
+                SelectionStatsBottomRow = new FlexContainer
+                {
+                    Parent = SelectionStatsLayout,
+                    Size = new ScalableVector2(statsWidth - 20, 20),
+                    Direction = FlexDirection.Row,
+                    AlignItems = FlexAlignItems.Center,
+                    JustifyContent = FlexJustifyContent.Center,
+                    ColumnGap = 8
+                };
+            }
+            ModeValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, null);
+            ModeValue.X = 24;
+            new Sprite
+            {
+                Parent = ModeValue.Parent,
+                Alignment = Alignment.MidLeft,
+                Size = new ScalableVector2(16, 16),
+                Region = CapsuleIcons.Get(CapsuleIcon.Time),
+                Tint = SkinV2Color.Parse(Config.SelectionStatsColor),
+                UsePreviousSpriteBatchOptions = true
+            };
+            BpmValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, UserInterface.SelectionBpm);
+            LongNoteValue = CreateSelectionStat(SelectionStatsBottomRow ?? SelectionStatsLayout, UserInterface.SelectionLongNotePercentage);
+            NotesPerSecondValue = CreateSelectionStat(SelectionStatsBottomRow ?? SelectionStatsLayout, UserInterface.SelectionNotesPerSecond);
+
             QueueButton = CreateIconButton(skin.LoadTexture(Config.Icons.Queue, UserInterface.JukeboxHamburgerIconV2),
                 new Vector2(Config.ListIconWidth, Config.ListIconHeight), () => showQueue(this));
             VolumeButton = CreateIconButton(GlobalIcons.Get(GlobalIcon.Volume), new Vector2(Config.VolumeIconWidth, Config.VolumeIconHeight), () => showVolume(VolumeButton));
@@ -178,14 +302,17 @@ namespace Quaver.Shared.Screens.V2.UI
             SetFixedControl(previous);
             SetFixedControl(PlayButton);
             SetFixedControl(next);
-            SetFixedControl(QueueButton, 1);
-            SetFixedControl(VolumeButton, 2);
+            SetFixedControl(QueueButton, 2);
+            SetFixedControl(VolumeButton, 3);
             if (!Expanded)
                 QueueButton.Parent = HiddenControls;
             Controls.RefreshLayout();
 
             if (ShowsBanner)
                 UpdateBanner(MapManager.Selected?.Value);
+
+            MapManager.Selected.ValueChanged += OnSelectedMapChanged;
+            ModManager.ModsChanged += OnModsChanged;
         }
 
         public override void Update(GameTime gameTime)
@@ -193,7 +320,8 @@ namespace Quaver.Shared.Screens.V2.UI
             base.Update(gameTime);
             UpdateMarqueeAlignment(Title);
             UpdateMarqueeAlignment(Artist);
-            UpdateProgressDrag();
+            if (!SelectionMode)
+                UpdateProgressDrag();
             UpdatePlaybackState(gameTime);
         }
 
@@ -201,8 +329,8 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             BannerRequestVersion++;
 
-            if (Banner != null)
-                MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
+            MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
+            ModManager.ModsChanged -= OnModsChanged;
 
             DisposeBanner(OwnedBannerTexture);
             OwnedBannerTexture = null;
@@ -223,7 +351,7 @@ namespace Quaver.Shared.Screens.V2.UI
             if (Expanded)
             {
                 QueueButton.Parent = Controls;
-                SetFixedControl(QueueButton, 1);
+                SetFixedControl(QueueButton, 2);
             }
             else
             {
@@ -250,6 +378,36 @@ namespace Quaver.Shared.Screens.V2.UI
             Controls.Y = GetControlsY();
             if (ShowsBanner)
                 UpdateBanner(MapManager.Selected?.Value);
+        }
+
+        public void SetSelectionMode(bool enabled)
+        {
+            if (SelectionMode == enabled)
+                return;
+
+            SelectionMode = enabled;
+            ProgressButton.ResetInteractionState();
+            ProgressButton.Parent = enabled ? HiddenControls : Controls;
+            SelectionTitle.Parent = enabled ? Controls : HiddenControls;
+            SelectionTitle.IsActive = enabled;
+            SelectionStats.Visible = enabled && Config.SelectionStatsDisplay != SkinV2SelectionStatsDisplay.Hidden && MapManager.Selected?.Value != null;
+
+            if (enabled)
+                Controls.SetItemOptions(SelectionTitle, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
+            else
+                Controls.SetItemOptions(ProgressButton, new FlexItemOptions { Basis = Config.ProgressWidth, Grow = 1, Shrink = 1 });
+
+            Controls.RefreshLayout();
+            SelectionTitle.ResetPosition();
+
+            if (enabled)
+                UpdateSelectionMetadata(MapManager.Selected?.Value);
+        }
+
+        public void SetSelectionActions(Action previous, Action next)
+        {
+            SelectionPrevious = previous;
+            SelectionNext = next;
         }
 
         public void ResetInteractionState()
@@ -284,6 +442,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
             Controls.Width = Math.Max(1, width - Config.Padding * 2 - ControlsLeftInset);
             Controls.RefreshLayout();
+            SelectionTitle.ResetPosition();
+            SelectionStats.X = width + SelectionStatsGap;
             LastProgressWidth = -1;
         }
 
@@ -324,6 +484,37 @@ namespace Quaver.Shared.Screens.V2.UI
         }
 
         private void SetFixedControl(Drawable control, int order = 0) => Controls.SetItemOptions(control, new FlexItemOptions { Basis = control.Width, Grow = 0, Shrink = 0, Order = order });
+
+        private SpriteTextPlus CreateSelectionStat(FlexContainer parent, Texture2D icon)
+        {
+            var item = new Container
+            {
+                Parent = parent,
+                Size = new ScalableVector2(24, 20)
+            };
+
+            if (icon != null)
+            {
+                new Sprite
+                {
+                    Parent = item,
+                    Alignment = Alignment.MidLeft,
+                    Size = new ScalableVector2(16, 16),
+                    Image = icon,
+                    Tint = SkinV2Color.Parse(Config.SelectionStatsColor),
+                    UsePreviousSpriteBatchOptions = true
+                };
+            }
+
+            return new SpriteTextPlus(FontManager.GetWobbleFont(Config.TimeFont), string.Empty, Config.TimeFontSize, false)
+            {
+                Parent = item,
+                Alignment = Alignment.MidLeft,
+                Position = new ScalableVector2(icon == null ? 0 : 24, 0),
+                Tint = SkinV2Color.Parse(Config.SelectionStatsColor),
+                UsePreviousSpriteBatchOptions = true
+            };
+        }
 
         private float GetControlsY() => ShowsBanner
             ? Config.Padding + Config.BannerHeight + Config.SectionGap : Config.Padding;
@@ -444,7 +635,45 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => UpdateBanner(args.Value);
+        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
+        {
+            UpdateBanner(args.Value);
+            if (SelectionMode)
+                UpdateSelectionMetadata(args.Value);
+        }
+
+        private void OnModsChanged(object sender, ModsChangedEventArgs args)
+        {
+            if (SelectionMode)
+                UpdateSelectionMetadata(MapManager.Selected?.Value);
+        }
+
+        private void UpdateSelectionMetadata(Map map)
+        {
+            SelectionTitle.TextSprite.Text = map == null ? string.Empty : $"{map.Artist} - {map.Title} [{map.DifficultyName}]";
+            SelectionTitle.ResetPosition();
+            SelectionStats.Visible = map != null && Config.SelectionStatsDisplay != SkinV2SelectionStatsDisplay.Hidden;
+
+            if (map == null)
+                return;
+
+            ModeValue.Text = ModeHelper.ToShortHand(map.Mode, map.HasScratchKey);
+            ModeValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 55 : ModeValue.X + ModeValue.Width;
+
+            BpmValue.Text = $"{map.Bpm * ModHelper.GetRateFromMods(ModManager.Mods):0}";
+            BpmValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 75 : BpmValue.X + BpmValue.Width;
+
+            LongNoteValue.Text = $"{(int) map.LNPercentage}%";
+            LongNoteValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 55 : LongNoteValue.X + LongNoteValue.Width;
+
+            NotesPerSecondValue.Text = $"{Math.Floor(map.NotesPerSecond * 100) / 100:0.##}";
+            NotesPerSecondValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 75 : NotesPerSecondValue.X + NotesPerSecondValue.Width;
+
+
+            SelectionStatsTopRow?.RefreshLayout();
+            SelectionStatsBottomRow?.RefreshLayout();
+            SelectionStatsLayout.RefreshLayout();
+        }
 
         private void EnsureBanner()
         {
@@ -468,7 +697,6 @@ namespace Quaver.Shared.Screens.V2.UI
             Title = CreateBannerText(Config.TitleFont, Config.TitleFontSize, Config.TitleColor);
             Artist = CreateBannerText(Config.ArtistFont, Config.ArtistFontSize, Config.ArtistColor);
             RefreshBannerMetadataLayout();
-            MapManager.Selected.ValueChanged += OnSelectedMapChanged;
         }
 
         private void UpdateBanner(Map? map)
