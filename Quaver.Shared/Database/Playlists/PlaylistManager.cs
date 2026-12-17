@@ -87,13 +87,14 @@ namespace Quaver.Shared.Database.Playlists
                         charts.AddRange(found);
                     }
 
-                    var packs = charts.GroupBy(x => new DirectoryInfo(Path.GetFullPath(Path.Combine(x.Directory, @"..\"))).Name).ToDictionary(x => x.Key);
+                    var packs = charts.GroupBy(x => new DirectoryInfo(Path.GetFullPath(Path.Combine(x.Directory, ".."))).Name).ToDictionary(x => x.Key);
+                    var nextEtternaPlaylistId = Math.Min(0, Playlists.Select(x => x.Id).DefaultIfEmpty(0).Min()) - 1;
 
-                    foreach (var item in packs)
+                    foreach (var item in packs.OrderBy(x => x.Key, StringComparer.Ordinal))
                     {
                         var playlist = new Playlist()
                         {
-                            Id = -(Playlists.Count + 1),
+                            Id = nextEtternaPlaylistId--,
                             Name = item.Key,
                             Creator = "External Game",
                             Maps = new List<Map>(),
