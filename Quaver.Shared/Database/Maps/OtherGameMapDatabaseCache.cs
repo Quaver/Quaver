@@ -191,6 +191,7 @@ namespace Quaver.Shared.Database.Maps
             var etternaChartsHash = etternaCharts.ToDictionary(x => x.Md5Checksum);
             var currentlyCachedHash = currentlyCached.Select(x => x.Md5Checksum).ToHashSet();
             var mapsToAdd = new HashSet<OtherGameMap>();
+            var mapsWithUpdatedPaths = new HashSet<OtherGameMap>();
 
             // Find maps that need to be deleted/updated from the cache
             for (var i = currentlyCached.Count - 1; i >= 0; i--)
@@ -218,6 +219,22 @@ namespace Quaver.Shared.Database.Maps
                     {
                         MapsToCache[OtherGameCacheAction.Update].Add(map);
                         currentlyCached[i] = refMap;
+                    }
+                }
+                else if (map.OriginalGame == OtherGameMapDatabaseGame.Etterna && etternaChartsHash.TryGetValue(map.Md5Checksum, out var refMap))
+                {
+                    if (refMap.Directory != map.Directory || refMap.Path != map.Path ||
+                        refMap.BackgroundPath != map.BackgroundPath || refMap.BannerPath != map.BannerPath ||
+                        refMap.AudioPath != map.AudioPath || refMap.Tags != map.Tags)
+                    {
+                        // Keep the cached map's ID and play data while replacing paths from the current Etterna DB.
+                        map.Directory = refMap.Directory;
+                        map.Path = refMap.Path;
+                        map.BackgroundPath = refMap.BackgroundPath;
+                        map.BannerPath = refMap.BannerPath;
+                        map.AudioPath = refMap.AudioPath;
+                        map.Tags = refMap.Tags;
+                        mapsWithUpdatedPaths.Add(map);
                     }
                 }
             }
@@ -263,7 +280,7 @@ namespace Quaver.Shared.Database.Maps
                         throw new ArgumentOutOfRangeException();
                 }
 
-                if ((diffOutdated || versionOutdated) && !mapsToAdd.Contains(x))
+                if ((diffOutdated || versionOutdated || mapsWithUpdatedPaths.Contains(x)) && !mapsToAdd.Contains(x))
                     MapsToCache[OtherGameCacheAction.Update].Add(x);
             });
 
