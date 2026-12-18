@@ -308,7 +308,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// </summary>
         private void PositionPlayfieldItems()
         {
-            if (TournamentScreen.GameplayScreens.Count == 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
+            if (TournamentScreen.GameplayScreens.Count <= 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
                 return;
 
             foreach (var screen in TournamentScreen.GameplayScreens)
@@ -341,7 +341,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// </summary>
         private void CreateUsernames()
         {
-            if (TournamentScreen.GameplayScreens.Count == 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
+            if (TournamentScreen.GameplayScreens.Count <= 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
                 return;
 
             Usernames = new List<SpriteTextPlus>();
