@@ -13,7 +13,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay.Components
 
         public override void Load(KeyDataCollection ini)
         {
-            CustomText.Value = ini[$"{Name}CustomText"];
+            CustomText.Value = ini[$"{Name}CustomText"] ?? "";
             base.Load(ini);
         }
 

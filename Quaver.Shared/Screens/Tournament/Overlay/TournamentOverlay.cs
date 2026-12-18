@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using IniFileParser;
+using IniFileParser.Model;
 using Quaver.API.Maps;
 using Quaver.Server.Client.Objects.Multiplayer;
 using Quaver.Shared.Screens.Tournament.Overlay.Components;
@@ -44,7 +45,11 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
 
         /// <summary>
         /// </summary>
-        private string SettingsPath => $"{Directory}/settings.ini";
+        public static string SettingsPath => Path.Combine(Directory, "settings.ini");
+
+        /// <summary>
+        /// </summary>
+        public static bool HasSettings => File.Exists(SettingsPath);
 
         /// <summary>
         /// </summary>
@@ -151,6 +156,23 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
         private TournamentSongArtistAndTitle SongTitle { get; set; }
 
         /// <summary>
+        ///     Prefix for dynamic custom text sections in settings.ini (e.g. [CustomText:Header])
+        /// </summary>
+        private const string CustomTextSectionPrefix = "CustomText:";
+
+        /// <summary>
+        ///     Settings for dynamically configured custom text sections
+        /// </summary>
+        private Dictionary<string, TournamentSettingsCustomText> CustomTextSettings { get; } =
+            new Dictionary<string, TournamentSettingsCustomText>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        ///     Displays dynamically configured custom text sections
+        /// </summary>
+        private Dictionary<string, TournamentCustomText> CustomTexts { get; } =
+            new Dictionary<string, TournamentCustomText>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
         /// </summary>
         private FileSystemWatcher Watcher { get; }
 
@@ -185,6 +207,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
             CreateMapCreator();
             CreateMatchRound();
             CreateBestOf();
+            CreateCustomTexts();
             CreatePlayerModifiers();
             CreateWinnerDisplays();
 
@@ -195,7 +218,11 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
                 EnableRaisingEvents = true
             };
 
-            Watcher.Changed += (o, e) => ScheduleUpdate(ReadSettingsFile);
+            Watcher.Changed += (o, e) => ScheduleUpdate(() =>
+            {
+                ReadSettingsFile();
+                CreateCustomTexts();
+            });
         }
 
         /// <inheritdoc />
@@ -220,6 +247,8 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
             MapCreatorSettings.Dispose();
             MatchRoundSettings.Dispose();
             BestOfSettings.Dispose();
+            foreach (var settings in CustomTextSettings.Values)
+                settings.Dispose();
             Watcher?.Dispose();
             Player1ModifierSettings.Dispose();
             Player2ModifierSettings.Dispose();
@@ -301,6 +330,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
                 Player2RatingSettings.Load(rating);
 
                 BannerSettings.Load(data["Banner"]);
+                LoadCustomTexts(data);
                 LoadFonts();
             }
             catch (Exception e)
@@ -417,5 +447,54 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
         private void CreateMatchRound() => new TournamentCustomText(MatchRoundSettings) { Parent = this };
         private void CreateBestOf() => new TournamentCustomText(BestOfSettings) { Parent = this };
         private void CreateBanner() => new TournamentMapBanner(BannerSettings, new ScalableVector2(300, 200)) { Parent = this };
+
+        /// <summary>
+        ///     Loads settings for any [CustomText:&lt;Name&gt;] sections and removes entries that were deleted.
+        /// </summary>
+        private void LoadCustomTexts(IniData data)
+        {
+            var activeNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (var section in data.Sections)
+            {
+                if (!section.SectionName.StartsWith(CustomTextSectionPrefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var name = section.SectionName.Substring(CustomTextSectionPrefix.Length).Trim();
+                if (string.IsNullOrEmpty(name))
+                    continue;
+
+                activeNames.Add(name);
+
+                if (!CustomTextSettings.TryGetValue(name, out var settings))
+                {
+                    settings = new TournamentSettingsCustomText("");
+                    CustomTextSettings[name] = settings;
+                }
+
+                settings.Load(section.Keys);
+            }
+
+            foreach (var removedName in CustomTextSettings.Keys.Where(name => !activeNames.Contains(name)).ToList())
+            {
+                if (CustomTexts.Remove(removedName, out var drawable))
+                    drawable.Destroy();
+
+                CustomTextSettings[removedName].Dispose();
+                CustomTextSettings.Remove(removedName);
+            }
+        }
+
+        /// <summary>
+        ///     Creates drawables for any loaded custom text sections that do not yet have one.
+        /// </summary>
+        private void CreateCustomTexts()
+        {
+            foreach (var (name, settings) in CustomTextSettings)
+            {
+                if (!CustomTexts.ContainsKey(name))
+                    CustomTexts[name] = new TournamentCustomText(settings) { Parent = this };
+            }
+        }
     }
 }
