@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -309,7 +308,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// </summary>
         private void PositionPlayfieldItems()
         {
-            if (TournamentScreen.GameplayScreens.Count == 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
+            if (TournamentScreen.GameplayScreens.Count <= 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
                 return;
 
             foreach (var screen in TournamentScreen.GameplayScreens)
@@ -342,7 +341,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// </summary>
         private void CreateUsernames()
         {
-            if (TournamentScreen.GameplayScreens.Count == 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
+            if (TournamentScreen.GameplayScreens.Count <= 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
                 return;
 
             Usernames = new List<SpriteTextPlus>();
@@ -372,7 +371,7 @@ namespace Quaver.Shared.Screens.Tournament
             if (TournamentScreen.GameplayScreens.Count > 2 || !ConfigManager.Display1v1TournamentOverlay.Value)
                 return;
 
-            if (!File.Exists(Path.Combine(TournamentOverlay.Directory, "settings.ini")))
+            if (!TournamentOverlay.HasSettings)
             {
                 Logger.Important("Skipping tournament overlay because settings.ini is missing.", LogType.Runtime);
                 return;
