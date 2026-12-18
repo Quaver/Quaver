@@ -16,7 +16,7 @@ namespace Quaver.Shared.Screens.Main.Cheats
             Keys.T,
             Keys.E,
             Keys.R,
-            Keys.Space
+            Keys.OemTilde
         };
 
         protected override void OnActivated()
