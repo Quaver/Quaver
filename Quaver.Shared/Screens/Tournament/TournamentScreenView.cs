@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -372,7 +371,7 @@ namespace Quaver.Shared.Screens.Tournament
             if (TournamentScreen.GameplayScreens.Count > 2 || !ConfigManager.Display1v1TournamentOverlay.Value)
                 return;
 
-            if (!File.Exists(Path.Combine(TournamentOverlay.Directory, "settings.ini")))
+            if (!TournamentOverlay.HasSettings)
             {
                 Logger.Important("Skipping tournament overlay because settings.ini is missing.", LogType.Runtime);
                 return;

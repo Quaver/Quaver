@@ -4,13 +4,14 @@ namespace Quaver.Shared.Screens.Tournament.Overlay.Components
     {
         public TournamentCustomText(TournamentSettingsCustomText settings) : base(settings)
         {
+            settings.CustomText.ValueChanged += (sender, args) => SetText();
             SetText();
         }
 
         public override void UpdateState()
         {
             var settings = (TournamentSettingsCustomText) Settings;
-            Text = settings.CustomText.Value;
+            Text = settings.CustomText.Value ?? "";
             base.UpdateState();
         }
     }
