@@ -205,6 +205,14 @@ namespace Quaver.Shared.Screens.V2.Main
                 HandleActionNavigationInput();
 
             TheaterCheat.Update(gameTime);
+
+#if DEBUG
+            if (KeyboardManager.IsUniqueKeyPress(Keys.F6))
+            {
+                Exit(() => new Gameplay.GameplayScreen());
+                return;
+            }
+#endif
         }
 
         private void HandleActionNavigationInput()

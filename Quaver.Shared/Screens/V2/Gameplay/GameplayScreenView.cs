@@ -1,11 +1,14 @@
+using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
+using Wobble.Input;
 using Wobble.Managers;
 using Wobble.Screens;
 using Wobble.Window;
@@ -146,7 +149,7 @@ internal sealed class GameplayScreenView : ScreenView, ISkinV2MultiSurfaceEditor
     /// <inheritdoc />
     public void EnsureNavigation()
     {
-        throw new System.NotImplementedException();
+        throw new InvalidOperationException("Navigation is disabled");
     }
 
     /// <inheritdoc />

@@ -1,3 +1,5 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
 using Quaver.API.Helpers;
 using Quaver.Server.Client.Enums;
 using Quaver.Server.Client.Objects;
@@ -5,17 +7,33 @@ using Quaver.Shared.Config;
 using Quaver.Shared.Discord;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.V2.SkinEditor;
+using Wobble.Input;
 
 namespace Quaver.Shared.Screens.V2.Gameplay;
 
 internal sealed class GameplayScreen : SkinV2Screen
 {
     private new GameplayScreenView View => (GameplayScreenView)base.View;
+
+    /// <inheritdoc />
+    protected override bool UsesNavigation => false;
+
     /// <inheritdoc />
     public GameplayScreen()
     {
         SetRichPresence();
         base.View = new GameplayScreenView(this);
+    }
+
+    /// <inheritdoc />
+    public override void Update(GameTime gameTime)
+    {
+        base.Update(gameTime);
+        
+        if (KeyboardManager.IsUniqueKeyPress(Keys.Escape))
+        {
+            Exit(QuaverScreenFactory.CreateMainMenu);
+        }
     }
 
     /// <inheritdoc />
