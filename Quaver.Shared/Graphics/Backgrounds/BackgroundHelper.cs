@@ -365,19 +365,8 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 var playlist = playlists[i];
 
                 // Give custom banners first priority
-                var bannerExists = true;
-
-                var extensions = new[] { ".png", ".jpg", ".jpg" };
-
-                var path = "";
-
-                foreach (var ext in extensions)
-                {
-                    path = $"{ConfigManager.DataDirectory.Value}/playlists/{playlist.Id}{ext}";
-
-                    if (File.Exists(path))
-                        break;
-                }
+                var path = GetPlaylistBannerPath(playlist);
+                var bannerExists = path != null;
 
                 // Give map backgrounds second priority
                 if (playlist.PlaylistGame == MapGame.Etterna || !File.Exists(path))
@@ -389,7 +378,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     }
                 }
 
-                if (!File.Exists(path))
+                if (path == null || !File.Exists(path))
                 {
                     AddBanner(DefaultBanner, playlist);
                     continue;
@@ -404,6 +393,18 @@ namespace Quaver.Shared.Graphics.Backgrounds
 
                 CreateBanner(path, playlist);
             }
+        }
+
+        internal static string GetPlaylistBannerPath(Playlist playlist)
+        {
+            var path = $"{ConfigManager.DataDirectory.Value}/playlists/{playlist.Id}";
+            foreach (var extension in new[] { ".png", ".jpg", ".jpeg" })
+            {
+                if (File.Exists(path + extension))
+                    return path + extension;
+            }
+
+            return null;
         }
 
         /// <summary>

@@ -299,7 +299,8 @@ namespace Quaver.Shared.Screens.V2.UI
                 var roundedSource = source;
                 Rectangle? roundedSourceRect = null;
 
-                if (overlay != null || ContentLeftInset > 0)
+                // Cropped source coordinates are not 0..1, which makes the rounded shader mask the wrong corners
+                if (overlay != null || ContentLeftInset > 0 || CropToFill && source.Width * Height != source.Height * Width)
                 {
                     var contentWidth = Width - ContentLeftInset;
                     var contentBounds = new Rectangle(ContentLeftInset, 0, contentWidth, Height);

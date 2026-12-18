@@ -437,6 +437,7 @@ namespace Quaver.Shared.Database.Playlists
                 playlist.OnlineMapPoolId = response.PlaylistId;
                 playlist.OnlineMapPoolCreatorId = OnlineManager.Self.OnlineUser.Id;
                 Logger.Important($"Successfully uploaded playlist: {playlist.Name} (#{playlist.Id}) online: {playlist.OnlineMapPoolId}", LogType.Runtime);
+                UploadPlaylistBanner(playlist);
                 playlist.OpenUrl();
             }
             else
@@ -468,6 +469,7 @@ namespace Quaver.Shared.Database.Playlists
             if (success)
             {
                 Logger.Important($"Successfully updated playlist: {playlist.Name} (#{playlist.Id}) online: {playlist.OnlineMapPoolId}", LogType.Runtime);
+                UploadPlaylistBanner(playlist);
                 playlist.OpenUrl();
             }
             else
@@ -475,6 +477,32 @@ namespace Quaver.Shared.Database.Playlists
 
             EditPlaylist(playlist, null);
             return success;
+        }
+
+        private static void UploadPlaylistBanner(Playlist playlist)
+        {
+            var path = BackgroundHelper.GetPlaylistBannerPath(playlist);
+            if (path == null)
+                return;
+
+            try
+            {
+                if (new FileInfo(path).Length > 1048576)
+                {
+                    NotificationManager.Show(NotificationLevel.Warning, "Playlist saved online, but its cover exceeds the 1 MB upload limit.");
+                    return;
+                }
+
+                if (OnlineManager.Client?.UploadPlaylistCover(playlist.OnlineMapPoolId, path) == 200)
+                    return;
+
+                NotificationManager.Show(NotificationLevel.Warning, "Playlist saved online, but its cover could not be uploaded.");
+            }
+            catch (Exception e)
+            {
+                Logger.Error($"Failed to upload cover for playlist #{playlist.OnlineMapPoolId}: {e}", LogType.Network);
+                NotificationManager.Show(NotificationLevel.Warning, "Playlist saved online, but its cover could not be uploaded.");
+            }
         }
 
         /// <summary>

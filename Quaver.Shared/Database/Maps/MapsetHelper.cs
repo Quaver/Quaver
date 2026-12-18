@@ -58,12 +58,13 @@ namespace Quaver.Shared.Database.Maps
         ///     Filters mapsets to use in song select
         /// </summary>
         /// <returns></returns>
-        internal static List<Mapset> FilterMapsets(Bindable<string> searchQuery, bool musicPlayer = false)
+        internal static List<Mapset> FilterMapsets(Bindable<string> searchQuery, bool musicPlayer = false, bool ignorePlaylistSelection = false)
         {
             var mapsets = MapManager.Mapsets;
+            var filterToPlaylist = !ignorePlaylistSelection && ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists;
 
             // Handle playlists
-            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists)
+            if (filterToPlaylist)
             {
                 mapsets = PlaylistManager.Selected.Value == null
                     ? new List<Mapset>()
@@ -72,10 +73,10 @@ namespace Quaver.Shared.Database.Maps
 
             var searched = SearchMapsets(mapsets, searchQuery.Value);
 
-            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists)
+            if (filterToPlaylist)
                 searched = SeparateMapsIntoOwnMapsets(searched);
 
-            var separateMapsets = ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists;
+            var separateMapsets = !filterToPlaylist;
             var gameModes = musicPlayer ? new Bindable<GameMode>(0) { Value = 0 } : null;
             var orderMapsetsBy = musicPlayer ? ConfigManager.MusicPlayerOrderMapsBy : null;
 
