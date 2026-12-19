@@ -86,6 +86,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Config.SingleDifficultyContentHeight - Config.SingleDifficultyBottomInset);
         internal bool IsInitialized { get; private set; }
         internal bool IsSelectedMapsetExpanded => !UsesSingleDifficultyRows && SelectedMapset != null && ExpandedMapset == SelectedMapset;
+        internal float TopContentInset { get; set; }
         internal bool CanInteract => IsInitialized && CanHandleInput() && AvailableItems.Count > 0;
         internal bool CanInteractWithPointer => CanInteract && CanHandlePointerInput();
         internal float DifficultyLongNoteStatWidth { get; private set; }
@@ -236,6 +237,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             else
                 SetScrollImmediately(GetSelectedScrollPosition());
             RefreshPool();
+        }
+
+        internal void ScrollToTop()
+        {
+            SetScrollImmediately(0);
+            RefreshVisibleRows();
         }
 
         internal void SetSelectedMap(Map selected, bool animate, bool expand = true)
@@ -589,7 +596,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         /// </summary>
         protected override float GetItemOffset(int index)
         {
-            var offset = (float)index * (MapsetRowHeight + Config.Gap);
+            var offset = TopContentInset + (float)index * (MapsetRowHeight + Config.Gap);
             foreach (var expansion in Expansions.Values)
             {
                 if (expansion.MapsetIndex < index)
@@ -653,7 +660,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 expansion.Background.Size = new ScalableVector2(backgroundWidth, expansion.Viewport.Height);
             }
 
-            ContentContainer.Height = Math.Max(Height, contentHeight);
+            ContentContainer.Height = Math.Max(Height, TopContentInset + contentHeight);
         }
 
         private Mapset FindMapset(Map selected) => selected == null ? null : Mapsets.Find(set => set.Maps.Contains(selected));

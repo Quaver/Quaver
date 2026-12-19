@@ -6,7 +6,6 @@ using Quaver.Server.Client.Objects.Listening;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
-using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Music.Components;
@@ -37,7 +36,6 @@ namespace Quaver.Shared.Screens.V2.UI
             Jukebox = new MusicPlayerJukebox(AvailableSongs, isActive, () => ((QuaverGame)GameBase.Game).CurrentScreen?.Type != QuaverScreenType.Select);
 
             ConfigManager.MusicPlayerOrderMapsBy.ValueChanged += OnOrderMapsByChanged;
-            PlaylistManager.Selected.ValueChanged += OnPlaylistChanged;
 
             var track = AudioEngine.Track;
             if (track != null && !track.IsDisposed && track.IsPaused)
@@ -149,16 +147,12 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             IsDestroyed = true;
             ConfigManager.MusicPlayerOrderMapsBy.ValueChanged -= OnOrderMapsByChanged;
-            PlaylistManager.Selected.ValueChanged -= OnPlaylistChanged;
             Jukebox.Destroy();
         }
 
-        private void RefreshAvailableSongs() => AvailableSongs.Value = MapsetHelper.FilterMapsets(EmptySearchQuery, true);
+        private void RefreshAvailableSongs() => AvailableSongs.Value = MapsetHelper.FilterMapsets(EmptySearchQuery, true, ignorePlaylistSelection: true);
 
         private void OnOrderMapsByChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) =>
-            RefreshAvailableSongs();
-
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> args) =>
             RefreshAvailableSongs();
 
         private static bool CanControlListeningParty()
