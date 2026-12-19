@@ -63,6 +63,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal List<Mapset> AvailableMapsets { get; private set; }
         internal List<Playlist> AvailablePlaylists { get; private set; } = new();
         internal Playlist OpenedPlaylist { get; private set; }
+        private static Playlist PreviousOpenedPlaylist { get; set; }
         internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultyOrder(ConfigManager.SelectOrderMapsetsBy.Value);
         private static string PreviousSearchQuery { get; set; } = string.Empty;
         private static string PreviousPlaylistSearchQuery { get; set; } = string.Empty;
@@ -113,9 +114,23 @@ namespace Quaver.Shared.Screens.V2.Selection
         // Keep the factory signature compatible while the remaining panels are rebuilt.
         internal SelectionScreen(SelectScrollContainerType? activeScrollContainer = null, SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
         {
-            ConfigManager.SelectGroupMapsetsBy.Value = activeScrollContainer == SelectScrollContainerType.Playlists
-                ? GroupMapsetsBy.Playlists
-                : GroupMapsetsBy.None;
+            if (activeScrollContainer == SelectScrollContainerType.Playlists)
+            {
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
+                SetOpenedPlaylist(null);
+            }
+            else if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists &&
+                     PreviousOpenedPlaylist != null &&
+                     PlaylistManager.Playlists.Contains(PreviousOpenedPlaylist) &&
+                     PreviousOpenedPlaylist.Maps.Count > 0)
+            {
+                OpenedPlaylist = PreviousOpenedPlaylist;
+                PlaylistManager.Selected.Value = OpenedPlaylist;
+            }
+            else
+            {
+                PreviousOpenedPlaylist = null;
+            }
             
             ActiveLeftPanel.Value = activeLeftPanel;
             if (activeLeftPanel is SelectContainerPanel.Leaderboard or SelectContainerPanel.Modifiers)
@@ -438,7 +453,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
             }
 
-            OpenedPlaylist = playlist;
+            SetOpenedPlaylist(playlist);
             PlaylistManager.Selected.Value = playlist;
             if (!string.IsNullOrEmpty(SearchQuery.Value))
             {
@@ -462,7 +477,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (OpenedPlaylist == null)
                 return;
 
-            OpenedPlaylist = null;
+            SetOpenedPlaylist(null);
             ((SelectionScreenView)View).ShowPlaylist(null);
             RefreshLibrary();
             LibraryChanged?.Invoke(false);
@@ -609,10 +624,16 @@ namespace Quaver.Shared.Screens.V2.Selection
             return (float)Math.Round(next, 2);
         }
 
+        private void SetOpenedPlaylist(Playlist playlist)
+        {
+            OpenedPlaylist = playlist;
+            PreviousOpenedPlaylist = playlist;
+        }
+
         private void RefreshLibrary()
         {
             if (OpenedPlaylist != null && !PlaylistManager.Playlists.Contains(OpenedPlaylist))
-                OpenedPlaylist = null;
+                SetOpenedPlaylist(null);
 
             AvailablePlaylists = OrderPlaylists(FilterPlaylists(PlaylistManager.Playlists, PlaylistSearchQuery.Value));
             var browsingPlaylists = ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null;
@@ -694,7 +715,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (OpenedPlaylist == args.Playlist)
             {
-                OpenedPlaylist = null;
+                SetOpenedPlaylist(null);
                 ((SelectionScreenView)View).ShowPlaylist(null, false);
             }
 
@@ -719,7 +740,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
         {
             if (args.Value != GroupMapsetsBy.Playlists)
-                OpenedPlaylist = null;
+                SetOpenedPlaylist(null);
 
             ScheduleLibraryRefresh();
         }

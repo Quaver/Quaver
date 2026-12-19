@@ -388,7 +388,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             PlaylistHeader.UpdateWhenInvisible = PlaylistHeader.Visible;
             if (playlist != null)
             {
-                List.ScrollToTop();
+                if (animate)
+                    List.ScrollToTop();
                 PlaylistHeader.SetPlaylist(playlist);
                 PlaylistHeader.SetSelected(true);
             }
