@@ -28,6 +28,7 @@ namespace Quaver.Shared.Screens.V2.UI
         private const float InlineStatsWidth = 270;
         private const float GridStatsWidth = 160;
         internal const float SelectionStatsGap = 8;
+        private const float SelectionTimeGap = SkinV2MarginsConfig.Md;
 
         internal static float GetSelectionStatsReservedWidth(SkinV2FooterMusicPlayerConfig config)
         {
@@ -89,6 +90,10 @@ namespace Quaver.Shared.Screens.V2.UI
         private Container TimeSlot { get; }
 
         private SpriteTextPlus TimeText { get; }
+
+        private float SelectionTimeBaseWidth { get; }
+
+        private FlexContainer SelectionMetaGroup { get; }
 
         private MarqueeSpriteText SelectionTitle { get; }
 
@@ -229,6 +234,16 @@ namespace Quaver.Shared.Screens.V2.UI
                 Parent = TimeSlot,
                 Alignment = Alignment.MidCenter,
                 Tint = SkinV2Color.Parse(Config.SecondaryForegroundColor)
+            };
+            SelectionTimeBaseWidth = (float) Math.Ceiling(TimeText.Width);
+
+            SelectionMetaGroup = new FlexContainer
+            {
+                Parent = HiddenControls,
+                Size = new ScalableVector2(Config.ProgressWidth, Config.ControlsHeight),
+                Direction = FlexDirection.Row,
+                AlignItems = FlexAlignItems.Center,
+                ColumnGap = Math.Min(Config.ControlGap, SelectionTimeGap)
             };
 
             SelectionTitle = new MarqueeSpriteText(FontManager.GetWobbleFont(Config.TitleFont), string.Empty, Config.TitleFontSize, Config.ProgressWidth, cacheText: false)
@@ -406,16 +421,39 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionMode = enabled;
             ProgressButton.ResetInteractionState();
             ProgressButton.Parent = enabled ? HiddenControls : Controls;
-            SelectionTitle.Parent = enabled ? Controls : HiddenControls;
             SelectionTitle.IsActive = enabled;
             SelectionStats.Visible = enabled && GetSelectionStatsReservedWidth(Config) > 0 && MapManager.Selected?.Value != null;
 
             if (enabled)
-                Controls.SetItemOptions(SelectionTitle, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
+            {
+                var timeWidth = GetSelectionTimeWidth();
+                TimeSlot.Width = timeWidth;
+                SelectionMetaGroup.Parent = Controls;
+                SelectionTitle.Parent = SelectionMetaGroup;
+                TimeSlot.Parent = SelectionMetaGroup;
+                VolumeButton.Parent = SelectionMetaGroup;
+
+                SelectionMetaGroup.SetItemOptions(SelectionTitle, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1, Order = 0 });
+                SelectionMetaGroup.SetItemOptions(TimeSlot, new FlexItemOptions { Basis = timeWidth, Shrink = 0, Order = 1 });
+                SelectionMetaGroup.SetItemOptions(VolumeButton, new FlexItemOptions { Basis = VolumeButton.Width, Grow = 0, Shrink = 0, Order = 2 });
+                Controls.SetItemOptions(SelectionMetaGroup, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1, Order = 1 });
+            }
             else
+            {
+                SelectionMetaGroup.Parent = HiddenControls;
+                SelectionTitle.Parent = HiddenControls;
+                TimeSlot.Width = Config.TimeWidth;
+                TimeSlot.Parent = Controls;
+                VolumeButton.Parent = Controls;
+
                 Controls.SetItemOptions(ProgressButton, new FlexItemOptions { Basis = Config.ProgressWidth, Grow = 1, Shrink = 1 });
+                Controls.SetItemOptions(TimeSlot, new FlexItemOptions { Basis = Config.TimeWidth, Shrink = 0, Order = 1 });
+                SetFixedControl(VolumeButton, 3);
+            }
 
             Controls.RefreshLayout();
+            if (enabled)
+                SelectionMetaGroup.RefreshLayout();
             SelectionTitle.ResetPosition();
 
             if (enabled)
@@ -433,6 +471,7 @@ namespace Quaver.Shared.Screens.V2.UI
             foreach (var control in Controls.Children)
                 if (control is RoundedButton button)
                     button.ResetInteractionState();
+            VolumeButton.ResetInteractionState();
         }
 
         public void ApplyWidth(float width)
@@ -460,6 +499,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
             Controls.Width = Math.Max(1, width - Config.Padding * 2 - ControlsLeftInset);
             Controls.RefreshLayout();
+            if (SelectionMode)
+                SelectionMetaGroup.RefreshLayout();
             SelectionTitle.ResetPosition();
             SelectionStats.X = width + SelectionStatsGap;
             LastProgressWidth = -1;
@@ -620,11 +661,29 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var time = $"{FormatTime(position)} / {FormatTime(length)}";
             if (TimeText.Text != time)
+            {
                 TimeText.Text = time;
+                if (SelectionMode)
+                    UpdateSelectionTimeWidth();
+            }
 
             var icon = validTrack && track.IsPlaying ? PauseIcon : PlayIcon;
             if (PlayButton.Icon.Image != icon)
                 PlayButton.Icon.Image = icon;
+        }
+
+        private float GetSelectionTimeWidth() =>
+            Math.Max(SelectionTimeBaseWidth, (float) Math.Ceiling(TimeText.Width));
+
+        private void UpdateSelectionTimeWidth()
+        {
+            var width = GetSelectionTimeWidth();
+            if (Math.Abs(width - TimeSlot.Width) < 1f)
+                return;
+
+            TimeSlot.Width = width;
+            SelectionMetaGroup.SetItemOptions(TimeSlot, new FlexItemOptions { Basis = width, Shrink = 0, Order = 1 });
+            SelectionMetaGroup.RefreshLayout();
         }
 
         private void SeekFromMouse(bool finalSeek = false)
