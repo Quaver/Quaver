@@ -56,7 +56,7 @@ namespace Quaver.Shared.Screens.V2.Selection
     {
         private const double DifficultyFilterDebounceMilliseconds = 200;
 
-        internal const float MinimumDifficultyGap = 0.1f;
+        internal const float MinimumDifficultyGap = 5f;
 
         public override QuaverScreenType Type { get; } = QuaverScreenType.Select;
 
