@@ -27,6 +27,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public string ConfigPath { get; }
 
+        public bool IsSharedComponent { get; set; }
+
         public IReadOnlyList<string> ConfigPaths { get; }
 
         public IReadOnlyList<string> ExcludedConfigPaths { get; }
@@ -46,6 +48,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             Id = id;
             Label = label;
             ConfigPath = configPath;
+            IsSharedComponent = configPath.StartsWith("Shared.", StringComparison.Ordinal);
             ConfigPaths = new[] { configPath };
             ExcludedConfigPaths = excludedConfigPaths ?? Array.Empty<string>();
             Drawables = drawables.Where(x => x != null).ToArray();

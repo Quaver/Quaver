@@ -278,13 +278,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private RoundedButton CreateGroupButton(Container parent, string label, bool playlists, RoundedRectCornerRadii cornerRadii)
         {
-            var button = new RoundedButton((sender, args) =>
-            {
-                if (PlaylistsSelected == playlists)
-                    return;
-
-                ConfigManager.SelectGroupMapsetsBy.Value = playlists ? GroupMapsetsBy.Playlists : GroupMapsetsBy.None;
-            })
+            var button = new RoundedButton((sender, args) => SelectGroup(playlists))
             {
                 Parent = parent,
                 Size = new ScalableVector2(Config.GroupToggleWidth / 2f, Config.ExpandButtonSize),
@@ -294,6 +288,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             };
             button.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), label, Config.SearchFontSize, SkinV2Color.Parse(Config.SearchTextColor));
             return button;
+        }
+
+        internal void SelectGroup(bool playlists)
+        {
+            if (PlaylistsSelected == playlists)
+                return;
+
+            ConfigManager.SelectGroupMapsetsBy.Value = playlists ? GroupMapsetsBy.Playlists : GroupMapsetsBy.None;
         }
 
         private void UpdateGroupButtonTints()

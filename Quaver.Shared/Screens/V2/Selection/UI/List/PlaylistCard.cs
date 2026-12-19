@@ -29,9 +29,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     internal sealed class PlaylistCard : Container
     {
         private const int CoverWidth = 80;
-        private static readonly Color NormalColor = SkinV2Color.Parse("#26323CFF");
-        private static readonly Color SelectedColor = SkinV2Color.Parse("#405D75FF");
 
+        private SkinV2SelectionPlaylistConfig Config { get; }
+        private Color NormalColor { get; }
+        private Color SelectedColor { get; }
+        private Color PillTextColor { get; }
         private Action<Playlist> Open { get; }
         private Action<Playlist> ShowMenu { get; }
         private RoundedTextureCache CoverCache { get; }
@@ -53,8 +55,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Texture2D CoverSource { get; set; }
         private bool HasCustomCover { get; set; }
 
-        internal PlaylistCard(RoundedTextureCache coverCache, Action<Playlist> open, Action<Playlist> showMenu)
+        internal PlaylistCard(SkinV2SelectionPlaylistConfig config, RoundedTextureCache coverCache, Action<Playlist> open, Action<Playlist> showMenu)
         {
+            Config = config;
+            NormalColor = SkinV2Color.Parse(config.BackgroundColor);
+            SelectedColor = SkinV2Color.Parse(config.SelectedBackgroundColor);
+            PillTextColor = SkinV2Color.Parse(config.PillTextColor);
+            
             CoverCache = coverCache;
             Open = open;
             ShowMenu = showMenu;
@@ -77,37 +84,37 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 Position = new ScalableVector2(12, 16),
                 Size = new ScalableVector2(16, 16),
                 Image = FontAwesome.Get(FontAwesomeIcon.fa_earth_globe),
-                Tint = Color.White,
+                Tint = SkinV2Color.Parse(config.TitleColor),
                 Visible = false,
                 UsePreviousSpriteBatchOptions = true
             };
 
-            Title = CreateMarqueeText(22, "#FFFFFFFF", 12, 0);
-            Description = CreateMarqueeText(16, "#C3C3C3FF", 12, 0);
-            Creator = CreateText(18, "#FFFFFFFF", 12, 0);
+            Title = CreateMarqueeText(22, config.TitleColor, 12, 0);
+            Description = CreateMarqueeText(16, config.DescriptionColor, 12, 0);
+            Creator = CreateText(18, config.CreatorColor, 12, 0);
 
-            MapCountPill = CreatePill("#181E25FF");
+            MapCountPill = CreatePill(config.MapCountPillColor);
             MapCountPill.WidthMode = ButtonSizeMode.Auto;
             MapCountPill.AutoSizePadding = new Vector2(24, 0);
             MapCountPill.SetIcon(CapsuleIcons.Get(CapsuleIcon.Music), CapsuleIcons.GetDisplaySize(CapsuleIcon.Music, CapsuleIcons.IconHeight));
-            MapCountPill.Icon.Tint = Color.White;
+            MapCountPill.Icon.Tint = PillTextColor;
 
-            DifficultyPill = CreatePill("#181E25FF");
+            DifficultyPill = CreatePill(config.DifficultyPillColor);
             var difficultyIconSize = CapsuleIcons.GetDisplaySize(CapsuleIcon.BarChart, CapsuleIcons.IconHeight);
             DifficultyIcon = new Sprite
             {
                 Parent = DifficultyPill,
                 Region = CapsuleIcons.Get(CapsuleIcon.BarChart),
                 Size = new ScalableVector2(difficultyIconSize.X, difficultyIconSize.Y),
-                Tint = Color.White,
+                Tint = PillTextColor,
                 UsePreviousSpriteBatchOptions = true
             };
             MinimumDifficulty = CreateDifficultyText("0.00");
             DifficultySeparator = CreateDifficultyText("-");
             MaximumDifficulty = CreateDifficultyText("0.00");
 
-            ModesPill = CreatePill("#137DD0FF");
-            StatusPill = CreatePill("#27B06EFF");
+            ModesPill = CreatePill(config.ModePillColor);
+            StatusPill = CreatePill(config.RankedStatusPillColor);
 
             Cover = new Sprite
             {
@@ -157,7 +164,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             new(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), text, 14)
             {
                 Parent = DifficultyPill,
-                Tint = Color.White,
+                Tint = PillTextColor,
                 IsCached = false,
                 UsePreviousSpriteBatchOptions = true
             };
@@ -167,7 +174,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Playlist = playlist;
             OnlineIcon.Visible = playlist.IsOnlineMapPool();
             Title.X = OnlineIcon.Visible ? 34 : 12;
-            MapCountPill.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), playlist.Maps.Count.ToString("N0"), 14, Color.White);
+            MapCountPill.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), playlist.Maps.Count.ToString("N0"), 14, PillTextColor);
             var minimum = playlist.Maps.Count == 0 ? 0 : playlist.Maps.Min(map => map.DifficultyFromMods(ModManager.Mods));
             var maximum = playlist.Maps.Count == 0 ? 0 : playlist.Maps.Max(map => map.DifficultyFromMods(ModManager.Mods));
             MinimumDifficulty.Text = minimum.ToString("0.00", CultureInfo.InvariantCulture);
@@ -178,7 +185,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             var modes = playlist.Maps.Count == 0
                 ? "—"
                 : string.Join("/", playlist.Maps.Select(map => ModeHelper.ToShortHand(map.Mode)).Distinct());
-            ModesPill.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), modes, 12, Color.White);
+            ModesPill.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), modes, 12, PillTextColor);
 
             var status = playlist.PlaylistGame != MapGame.Quaver
                 ? "OTHER GAME"
@@ -192,12 +199,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                             RankedStatus.Unranked => "UNRANKED",
                             _ => "UNSUBMITTED"
                         };
-            StatusPill.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), status, 11, Color.White);
+            StatusPill.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), status, 11, PillTextColor);
             StatusPill.Tint = SkinV2Color.Parse(status switch
             {
-                "RANKED" => "#27B06EFF",
-                "UNRANKED" => "#F05280FF",
-                _ => "#778391FF"
+                "RANKED" => Config.RankedStatusPillColor,
+                "UNRANKED" => Config.UnrankedStatusPillColor,
+                _ => Config.OtherStatusPillColor
             });
 
             HasCustomCover = BackgroundHelper.GetPlaylistBannerPath(playlist) != null;

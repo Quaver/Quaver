@@ -18,7 +18,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             Size = new ScalableVector2(Math.Max(1, list.ContentContainer.Width), PlaylistList.RowHeight);
             Tint = Color.Transparent;
-            Card = new PlaylistCard(list.CoverCache, list.Open, list.ShowContextMenu)
+            Card = new PlaylistCard(list.PlaylistConfig, list.CoverCache, list.Open, list.ShowContextMenu)
             {
                 Parent = this,
                 Size = Size

@@ -229,25 +229,19 @@ namespace Quaver.Shared.Screens.V2.Selection
             ListRegion = new Container { Parent = RightPanel };
             PlaylistCoverCache = new RoundedTextureCache(80, 80, 6, true);
 
-            PlaylistList = new PlaylistList(Config.List, PlaylistCoverCache,
-                () => SelectionScreen.CanHandleInput && !LeftPanel.IsLeaderboardScrollHovered && !LeftPanel.IsMapPreviewSeekBarHovered,
-                () => SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered()),
+            PlaylistList = new PlaylistList(Config.List, Config.Playlist, PlaylistCoverCache, CanHandleListInput, CanHandleListPointerInput,
                 SelectionScreen.OpenPlaylist, RightClickOptions.ShowPlaylist)
             {
                 Parent = ListRegion
             };
             MapsetHost = new Container { Parent = ListRegion };
-            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty,
-                () => SelectionScreen.CanHandleInput && !MapsetRefreshTransitionActive &&
-                      (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists || SelectionScreen.OpenedPlaylist != null) &&
-                      !LeftPanel.IsLeaderboardScrollHovered && !LeftPanel.IsMapPreviewSeekBarHovered,
-                () => SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered()),
+            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty, CanHandleMapsetListInput, CanHandleListPointerInput,
                 SelectionScreen.SelectMapset, SelectionScreen.SelectMap, SelectionScreen.ExitToGameplay, RightClickOptions.ShowMap)
             {
                 Parent = MapsetHost
             };
             List.TopContentInset = SelectionScreen.OpenedPlaylist != null ? PlaylistList.RowHeight + Config.List.Gap : 0;
-            PlaylistHeader = new PlaylistCard(PlaylistCoverCache, playlist => SelectionScreen.ClosePlaylist(), RightClickOptions.ShowPlaylist)
+            PlaylistHeader = new PlaylistCard(Config.Playlist, PlaylistCoverCache, playlist => SelectionScreen.ClosePlaylist(), RightClickOptions.ShowPlaylist)
             {
                 Parent = List.ContentContainer,
                 Size = new ScalableVector2(1, PlaylistList.RowHeight),
@@ -282,13 +276,23 @@ namespace Quaver.Shared.Screens.V2.Selection
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
         }
 
+        private bool CanHandleListInput() => 
+            SelectionScreen.CanHandleInput && !LeftPanel.IsLeaderboardScrollHovered && !LeftPanel.IsMapPreviewSeekBarHovered;
+
+        private bool CanHandleMapsetListInput() => CanHandleListInput() && 
+            !MapsetRefreshTransitionActive && (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists || SelectionScreen.OpenedPlaylist != null);
+
+        private bool CanHandleListPointerInput() => 
+            SelectionScreen.CanHandleInput && (FilterPanel == null || !FilterPanel.IsHovered());
+
         private void ConfigureNavigation(ScreenNavigation navigation)
         {
             navigation.ShowApplicationTopBar(QuaverScreenType.Select);
             navigation.ShowSelectionFooter(SelectionScreen.HandleBackAction,
                 SelectionScreen.ExitToEditor,
                 SelectionScreen.HandleFooterPlayAction,
-                () => Wobble.Graphics.UI.Dialogs.DialogManager.Show(new PlaylistV2Dialog()),
+                () => Wobble.Graphics.UI.Dialogs.DialogManager.Show(new PlaylistV2Dialog()), 
+                SelectionScreen.ToggleMapPreview,
                 ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && SelectionScreen.OpenedPlaylist == null,
                 () => SelectionScreen.MoveDifficultyOrMapsetSelection(-1),
                 () => SelectionScreen.MoveDifficultyOrMapsetSelection(1));
@@ -301,7 +305,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Selection.Background", Background),
                 new("selection-left-panel", LocalizationManager.Get("Screen_V2_SelectionScreen"), "Screens.Selection.LeftPanel", LeftPanel),
                 new("selection-leaderboard", "Leaderboard", "Screens.Selection.Leaderboard", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.LeaderboardEditorSurface),
-                new("selection-personal-best", SelectionLocalization.Get("Personal Best"), "Screens.Selection.PersonalBest", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.PersonalBestEditorSurface),
+                new("selection-personal-best", "Personal Best", "Screens.Selection.PersonalBest", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.PersonalBestEditorSurface),
                 new("selection-modifiers", SelectionLocalization.Get("Modifiers"), "Screens.Selection.Modifiers",
                     () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers, LeftPanel.ModifiersEditorSurface),
                 new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", () => FilterPanel.Expand(), FilterPanel),
@@ -312,7 +316,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                         "Screens.Selection.Mapset.HoveredBackgroundColor",
                         "Screens.Selection.Mapset.SelectedBackgroundColor",
                         "Screens.Selection.Mapset.DifficultyPillColor"
-                    }, List),
+                    }, () => FilterPanel.SelectGroup(false), List),
                 new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), new[] { "Screens.Selection.Difficulty", "Screens.Selection.List.ExpandedMapsetBackgroundColor" },
                     new[]
                     {
@@ -321,8 +325,26 @@ namespace Quaver.Shared.Screens.V2.Selection
                         "Screens.Selection.Difficulty.CreatorTextColor",
                         "Screens.Selection.Difficulty.PillTextColor",
                         "Screens.Selection.Difficulty.BannerStatPillColor"
-                    }, List)
+                    }, () => FilterPanel.SelectGroup(false), List),
+                new("selection-playlists", "Playlists", "Screens.Selection.Playlist",
+                    () =>
+                    {
+                        if (SelectionScreen.OpenedPlaylist != null)
+                            SelectionScreen.ClosePlaylist();
+                        else
+                            FilterPanel.SelectGroup(true);
+                    }, PlaylistList, PlaylistHeader)
             };
+            Targets.Add(new SkinEditorTarget("footer-music-player-selection-stats", "Stat Panel", new[]
+            {
+                "Shared.MusicPlayer.SelectionStatsDisplay",
+                "Shared.MusicPlayer.SelectionStatsBackgroundColor",
+                "Shared.MusicPlayer.SelectionStatsColor",
+                "Shared.MusicPlayer.SelectionStats"
+            }, navigation.SelectionStatsEditorSurface)
+            {
+                IsSharedComponent = false
+            });
             Targets.AddRange(navigation.GetSkinEditorTargets());
         }
 
@@ -429,13 +451,13 @@ namespace Quaver.Shared.Screens.V2.Selection
             ListRegion.Position = new ScalableVector2(0, Config.Filter.Height + Config.Layout.FilterListGap);
             ListRegion.Size = new ScalableVector2(RightPanel.Width, Math.Max(1, RightPanel.Height - ListRegion.Y));
             MapsetHost.Size = new ScalableVector2(ListRegion.Width + horizontalPadding, ListRegion.Height);
-            PlaylistList.Resize(new ScalableVector2(
-                Math.Min(1005 + Config.List.ScrollbarWidth + 20, MapsetHost.Width), 
-                MapsetHost.Height));
+            PlaylistList.Resize(MapsetHost.Size);
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && SelectionScreen.OpenedPlaylist == null && !MapsetHost.Visible)
+                PlaylistList.X = 0;
             
             List.Size = new ScalableVector2(MapsetHost.Width, ListRegion.Height);
-            PlaylistHeader.Width = Math.Min(1005, V2Scrollbar.GetContentWidth(List));
-            PlaylistHeader.X = V2Scrollbar.GetContentWidth(List) - PlaylistHeader.Width;
+            PlaylistHeader.Width = V2Scrollbar.GetContentWidth(List);
+            PlaylistHeader.X = 0;
             PlaylistHeader.RefreshLayout();
 
             EmptyState.Text = SelectionLocalization.Get("No maps found!");

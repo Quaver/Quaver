@@ -9,7 +9,6 @@ using Quaver.Shared.Audio;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Modifiers;
-using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Audio.Tracks;
@@ -30,12 +29,14 @@ namespace Quaver.Shared.Screens.V2.UI
         private const float GridStatsWidth = 160;
         internal const float SelectionStatsGap = 8;
 
-        internal static float GetSelectionStatsReservedWidth(SkinV2SelectionStatsDisplay display) => display switch
+        internal static float GetSelectionStatsReservedWidth(SkinV2FooterMusicPlayerConfig config)
         {
-            SkinV2SelectionStatsDisplay.Grid => GridStatsWidth + SelectionStatsGap,
-            SkinV2SelectionStatsDisplay.Hidden => 0,
-            _ => InlineStatsWidth + SelectionStatsGap
-        };
+            if (config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Hidden ||
+                !(config.SelectionStats.ShowKeymode || config.SelectionStats.ShowBpm || config.SelectionStats.ShowLongNotePercentage || config.SelectionStats.ShowNotesPerSecond))
+                return 0;
+
+            return (config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? GridStatsWidth : InlineStatsWidth) + SelectionStatsGap;
+        }
 
         private const double SeekThresholdMilliseconds = 200;
         private const double ProgressAnimationMilliseconds = 250;
@@ -93,19 +94,24 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private RoundedButton SelectionStats { get; }
 
+        internal Drawable SelectionStatsEditorSurface => SelectionStats;
+
+        internal float SelectionStatsReservedWidth => SelectionMode && SelectionStats.Visible
+            ? SelectionStats.Width + SelectionStatsGap : 0;
+
         private FlexContainer SelectionStatsLayout { get; }
 
         private FlexContainer SelectionStatsTopRow { get; }
 
         private FlexContainer SelectionStatsBottomRow { get; }
 
-        private SpriteTextPlus ModeValue { get; }
+        private SpriteTextPlus? ModeValue { get; }
 
-        private SpriteTextPlus BpmValue { get; }
+        private SpriteTextPlus? BpmValue { get; }
 
-        private SpriteTextPlus LongNoteValue { get; }
+        private SpriteTextPlus? LongNoteValue { get; }
 
-        private SpriteTextPlus NotesPerSecondValue { get; }
+        private SpriteTextPlus? NotesPerSecondValue { get; }
 
         private Texture2D PlayIcon { get; }
 
@@ -261,39 +267,51 @@ namespace Quaver.Shared.Screens.V2.UI
             };
             if (Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid)
             {
-                SelectionStatsTopRow = new FlexContainer
+                if (Config.SelectionStats.ShowKeymode || Config.SelectionStats.ShowBpm)
                 {
-                    Parent = SelectionStatsLayout,
-                    Size = new ScalableVector2(statsWidth - 20, 20),
-                    Direction = FlexDirection.Row,
-                    AlignItems = FlexAlignItems.Center,
-                    JustifyContent = FlexJustifyContent.Center,
-                    ColumnGap = 8
-                };
-                SelectionStatsBottomRow = new FlexContainer
+                    SelectionStatsTopRow = new FlexContainer
+                    {
+                        Parent = SelectionStatsLayout,
+                        Size = new ScalableVector2(statsWidth - 20, 20),
+                        Direction = FlexDirection.Row,
+                        AlignItems = FlexAlignItems.Center,
+                        JustifyContent = FlexJustifyContent.Center,
+                        ColumnGap = 8
+                    };
+                }
+                if (Config.SelectionStats.ShowLongNotePercentage || Config.SelectionStats.ShowNotesPerSecond)
                 {
-                    Parent = SelectionStatsLayout,
-                    Size = new ScalableVector2(statsWidth - 20, 20),
-                    Direction = FlexDirection.Row,
-                    AlignItems = FlexAlignItems.Center,
-                    JustifyContent = FlexJustifyContent.Center,
-                    ColumnGap = 8
+                    SelectionStatsBottomRow = new FlexContainer
+                    {
+                        Parent = SelectionStatsLayout,
+                        Size = new ScalableVector2(statsWidth - 20, 20),
+                        Direction = FlexDirection.Row,
+                        AlignItems = FlexAlignItems.Center,
+                        JustifyContent = FlexJustifyContent.Center,
+                        ColumnGap = 8
+                    };
+                }
+            }
+            if (Config.SelectionStats.ShowKeymode)
+            {
+                ModeValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, null);
+                ModeValue.X = 24;
+                new Sprite
+                {
+                    Parent = ModeValue.Parent,
+                    Alignment = Alignment.MidLeft,
+                    Size = new ScalableVector2(16, 16),
+                    Region = CapsuleIcons.Get(CapsuleIcon.Time),
+                    Tint = SkinV2Color.Parse(Config.SelectionStatsColor),
+                    UsePreviousSpriteBatchOptions = true
                 };
             }
-            ModeValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, null);
-            ModeValue.X = 24;
-            new Sprite
-            {
-                Parent = ModeValue.Parent,
-                Alignment = Alignment.MidLeft,
-                Size = new ScalableVector2(16, 16),
-                Region = CapsuleIcons.Get(CapsuleIcon.Time),
-                Tint = SkinV2Color.Parse(Config.SelectionStatsColor),
-                UsePreviousSpriteBatchOptions = true
-            };
-            BpmValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, UserInterface.SelectionBpm);
-            LongNoteValue = CreateSelectionStat(SelectionStatsBottomRow ?? SelectionStatsLayout, UserInterface.SelectionLongNotePercentage);
-            NotesPerSecondValue = CreateSelectionStat(SelectionStatsBottomRow ?? SelectionStatsLayout, UserInterface.SelectionNotesPerSecond);
+            if (Config.SelectionStats.ShowBpm)
+                BpmValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, UserInterface.SelectionBpm);
+            if (Config.SelectionStats.ShowLongNotePercentage)
+                LongNoteValue = CreateSelectionStat(SelectionStatsBottomRow ?? SelectionStatsLayout, UserInterface.SelectionLongNotePercentage);
+            if (Config.SelectionStats.ShowNotesPerSecond)
+                NotesPerSecondValue = CreateSelectionStat(SelectionStatsBottomRow ?? SelectionStatsLayout, UserInterface.SelectionNotesPerSecond);
 
             QueueButton = CreateIconButton(skin.LoadTexture(Config.Icons.Queue, UserInterface.JukeboxHamburgerIconV2),
                 new Vector2(Config.ListIconWidth, Config.ListIconHeight), () => showQueue(this));
@@ -390,7 +408,7 @@ namespace Quaver.Shared.Screens.V2.UI
             ProgressButton.Parent = enabled ? HiddenControls : Controls;
             SelectionTitle.Parent = enabled ? Controls : HiddenControls;
             SelectionTitle.IsActive = enabled;
-            SelectionStats.Visible = enabled && Config.SelectionStatsDisplay != SkinV2SelectionStatsDisplay.Hidden && MapManager.Selected?.Value != null;
+            SelectionStats.Visible = enabled && GetSelectionStatsReservedWidth(Config) > 0 && MapManager.Selected?.Value != null;
 
             if (enabled)
                 Controls.SetItemOptions(SelectionTitle, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
@@ -492,6 +510,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 Parent = parent,
                 Size = new ScalableVector2(24, 20)
             };
+            parent.SetItemOptions(item, new FlexItemOptions { Shrink = 0 });
 
             if (icon != null)
             {
@@ -652,27 +671,59 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             SelectionTitle.TextSprite.Text = map == null ? string.Empty : $"{map.Artist} - {map.Title} [{map.DifficultyName}]";
             SelectionTitle.ResetPosition();
-            SelectionStats.Visible = map != null && Config.SelectionStatsDisplay != SkinV2SelectionStatsDisplay.Hidden;
+            SelectionStats.Visible = map != null && GetSelectionStatsReservedWidth(Config) > 0;
 
             if (map == null)
                 return;
 
-            ModeValue.Text = ModeHelper.ToShortHand(map.Mode, map.HasScratchKey);
-            ModeValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 55 : ModeValue.X + ModeValue.Width;
+            if (ModeValue != null)
+            {
+                ModeValue.Text = ModeHelper.ToShortHand(map.Mode, map.HasScratchKey);
+                ModeValue.Parent.Width = ModeValue.X + ModeValue.Width;
+            }
 
-            BpmValue.Text = $"{map.Bpm * ModHelper.GetRateFromMods(ModManager.Mods):0}";
-            BpmValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 75 : BpmValue.X + BpmValue.Width;
+            if (BpmValue != null)
+            {
+                BpmValue.Text = $"{map.Bpm * ModHelper.GetRateFromMods(ModManager.Mods):0}";
+                BpmValue.Parent.Width = BpmValue.X + BpmValue.Width;
+            }
 
-            LongNoteValue.Text = $"{(int) map.LNPercentage}%";
-            LongNoteValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 55 : LongNoteValue.X + LongNoteValue.Width;
+            if (LongNoteValue != null)
+            {
+                LongNoteValue.Text = $"{(int) map.LNPercentage}%";
+                LongNoteValue.Parent.Width = LongNoteValue.X + LongNoteValue.Width;
+            }
 
-            NotesPerSecondValue.Text = $"{Math.Floor(map.NotesPerSecond * 100) / 100:0.##}";
-            NotesPerSecondValue.Parent.Width = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid ? 75 : NotesPerSecondValue.X + NotesPerSecondValue.Width;
+            if (NotesPerSecondValue != null)
+            {
+                NotesPerSecondValue.Text = $"{Math.Floor(map.NotesPerSecond * 100) / 100:0.##}";
+                NotesPerSecondValue.Parent.Width = NotesPerSecondValue.X + NotesPerSecondValue.Width;
+            }
 
-
+            var contentWidth = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid
+                ? Math.Max(GetStatsRowWidth(SelectionStatsTopRow, 8), GetStatsRowWidth(SelectionStatsBottomRow, 8))
+                : GetStatsRowWidth(SelectionStatsLayout, SelectionStatsLayout.ColumnGap);
+            SelectionStats.Width = contentWidth + 20;
+            SelectionStatsLayout.Width = contentWidth;
+            if (SelectionStatsTopRow != null)
+                SelectionStatsTopRow.Width = contentWidth;
+            if (SelectionStatsBottomRow != null)
+                SelectionStatsBottomRow.Width = contentWidth;
             SelectionStatsTopRow?.RefreshLayout();
             SelectionStatsBottomRow?.RefreshLayout();
             SelectionStatsLayout.RefreshLayout();
+        }
+
+        private static float GetStatsRowWidth(FlexContainer row, float gap)
+        {
+            if (row == null)
+                return 0;
+
+            var width = 0f;
+            foreach (var item in row.Children)
+                width += item.Width;
+
+            return width + Math.Max(0, row.Children.Count - 1) * gap;
         }
 
         private void EnsureBanner()

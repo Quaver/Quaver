@@ -29,6 +29,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Func<bool> CanHandleInput { get; }
         private Func<bool> CanHandlePointerInput { get; }
         private SkinV2SelectionListConfig Config { get; }
+        internal SkinV2SelectionPlaylistConfig PlaylistConfig { get; }
         internal RoundedTextureCache CoverCache { get; }
         private bool IsActive { get; set; }
         internal bool CanInteract => IsActive && AvailableItems.Count > 0 && CanHandleInput();
@@ -37,11 +38,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal event Action Scrolled;
 
-        internal PlaylistList(SkinV2SelectionListConfig config, RoundedTextureCache coverCache,
+        internal PlaylistList(SkinV2SelectionListConfig config, SkinV2SelectionPlaylistConfig playlistConfig, RoundedTextureCache coverCache,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Playlist> openPlaylist, Action<Playlist> showMenu)
             : base(new List<Playlist>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
+            PlaylistConfig = playlistConfig;
             CoverCache = coverCache;
             CanHandleInput = canHandleInput;
             CanHandlePointerInput = canHandlePointerInput;
@@ -52,13 +54,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             TimeToCompleteScroll = config.ScrollMilliseconds;
             ScrollSpeed = config.ScrollSpeed;
             Tint = Color.Transparent;
-            V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(config.ScrollbarColor), SkinV2Color.Parse(config.ScrollbarTrackColor), config.ScrollbarWidth / 2f);
+            V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(playlistConfig.ScrollbarColor), SkinV2Color.Parse(playlistConfig.ScrollbarTrackColor), config.ScrollbarWidth / 2f);
 
             EmptyState = new SpriteTextPlus(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), "No playlists created!", 24)
             {
                 Parent = this,
                 Alignment = Alignment.MidCenter,
-                Tint = Color.White,
+                Tint = SkinV2Color.Parse(playlistConfig.EmptyTextColor),
                 Visible = false
             };
         }

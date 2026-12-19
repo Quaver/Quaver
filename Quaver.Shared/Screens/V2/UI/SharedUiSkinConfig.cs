@@ -12,6 +12,21 @@ namespace Quaver.Shared.Screens.V2.UI
         Hidden
     }
 
+    public sealed class SkinV2SelectionStatsConfig
+    {
+        [ConfigEditable, Display(Name = "View Keymode")]
+        public bool ShowKeymode { get; set; } = true;
+
+        [ConfigEditable, Display(Name = "View BPM")]
+        public bool ShowBpm { get; set; } = true;
+
+        [ConfigEditable, Display(Name = "View LN %")]
+        public bool ShowLongNotePercentage { get; set; } = true;
+
+        [ConfigEditable, Display(Name = "View Notes per second")]
+        public bool ShowNotesPerSecond { get; set; } = true;
+    }
+
     /// <summary>
     ///     Shared visual and layout defaults for the music controls hosted by the V2 footer.
     /// </summary>
@@ -19,14 +34,17 @@ namespace Quaver.Shared.Screens.V2.UI
     {
         public bool ShowBanner { get; set; } = true;
 
-        [ConfigEditable, EnumDataType(typeof(SkinV2SelectionStatsDisplay)), Display(Name = "Song Select Stats")]
+        [ConfigEditable, EnumDataType(typeof(SkinV2SelectionStatsDisplay)), Display(Name = "Panel Display Style")]
         public SkinV2SelectionStatsDisplay SelectionStatsDisplay { get; set; } = SkinV2SelectionStatsDisplay.Inline;
 
-        [ConfigEditable, SkinColor, Display(Name = "Song Select Stats Background")]
+        [ConfigEditable, SkinColor, Display(Name = "Panel Background")]
         public string SelectionStatsBackgroundColor { get; set; } = "#354451FF";
 
-        [ConfigEditable, SkinColor, Display(Name = "Song Select Stats Color")]
+        [ConfigEditable, SkinColor, Display(Name = "Stats Color")]
         public string SelectionStatsColor { get; set; } = "#FFFFFFFF";
+
+        [Required]
+        public SkinV2SelectionStatsConfig SelectionStats { get; set; } = new();
 
         [Range(-1920, 1920)]
         public float PositionOffsetX { get; set; } = 0;
