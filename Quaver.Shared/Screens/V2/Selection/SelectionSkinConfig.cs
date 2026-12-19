@@ -79,6 +79,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             HoveredBackgroundColor = "#364E67FF",
             SelectedBackgroundColor = "#6B83B2FF"
         };
+        [Required] public SkinV2SelectionSingleDifficultyConfig SingleDifficulty { get; set; } = new();
         [Required] public SkinV2SelectionDetailsConfig Details { get; set; } = new();
     }
 
@@ -132,7 +133,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public float RangeTrackHeight { get; set; } = 30;
         [Range(1, 256)] public float RangeThumbWidth { get; set; } = 16;
         [Range(1, 256)] public float RangeThumbHeight { get; set; } = 40;
-        [Range(1, 1024)] public float SortDropdownWidth { get; set; } = 254;
+        [Range(1, 1024)] public float SortDropdownWidth { get; set; } = 264;
         [Range(0, 10000)] public int ExpansionMilliseconds { get; set; } = 180;
         [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26313BFF";
         [ConfigEditable, SkinColor, Display(Name = "Button Color")]
@@ -366,6 +367,135 @@ namespace Quaver.Shared.Screens.V2.Selection
             new("#222C3AF5", "#222C3AE3", "#222C3A7D", "#222C3A66");
         [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig SelectedGradient { get; set; } =
             new("#394458FF", "#394458E3", "#3944587D", "#3944585C");
+    }
+
+    public sealed class SkinV2SelectionSingleDifficultyConfig
+    {
+        [ConfigEditable, SkinColor] public string DifficultyBackgroundColor { get; set; } = "#181D25FF";
+        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#273038FF";
+        [ConfigEditable, SkinColor] public string DifficultyStatColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable] public bool ShowLengthStat { get; set; } = true;
+        [ConfigEditable] public bool ShowBpmStat { get; set; } = true;
+        [ConfigEditable] public bool ShowLongNoteStat { get; set; } = true;
+        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#181D25FF";
+        [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string CreatorTextColor { get; set; } = "#F2C94CFF";
+        [ConfigEditable, SkinColor] public string PillTextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string LeftBorderColor { get; set; } = "#181D25FF";
+        [ConfigEditable, SkinColor] public string SelectedLeftBorderColor { get; set; } = "#6B83B2FF";
+        [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig NormalGradient { get; set; } =
+            new("#181D25F5", "#181D25D9", "#181D2559", "#181D2540");
+        [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig HoveredGradient { get; set; } =
+            new("#222C3AF5", "#222C3AE3", "#222C3A7D", "#222C3A66");
+        [Required, ConfigEditable] public SkinV2SelectionRowGradientConfig SelectedGradient { get; set; } =
+            new("#394458FF", "#394458E3", "#3944587D", "#3944585C");
+
+        internal SkinV2SelectionMapsetRowConfig ToMapsetRowConfig(SkinV2SelectionMapsetRowConfig mapset) => new()
+        {
+            Width = mapset.Width,
+            Height = mapset.Height,
+            CornerRadius = mapset.CornerRadius,
+            Padding = mapset.Padding,
+            Font = mapset.Font,
+            TitleFont = mapset.TitleFont,
+            TitleFontSize = mapset.TitleFontSize,
+            ArtistFontSize = mapset.ArtistFontSize,
+            CreatorFontSize = mapset.CreatorFontSize,
+            PillHeight = mapset.PillHeight,
+            PillMinimumWidth = mapset.PillMinimumWidth,
+            PillGap = mapset.PillGap,
+            PillHorizontalPadding = mapset.PillHorizontalPadding,
+            PillFontSize = mapset.PillFontSize,
+            DifficultyPillHeight = mapset.DifficultyPillHeight,
+            DifficultyGradeSize = mapset.DifficultyGradeSize,
+            DifficultyLeftPadding = mapset.DifficultyLeftPadding,
+            DifficultyGradeGap = mapset.DifficultyGradeGap,
+            DifficultyPillMinimumWidth = mapset.DifficultyPillMinimumWidth,
+            DifficultyPillHorizontalPadding = mapset.DifficultyPillHorizontalPadding,
+            DifficultyPillFontSize = mapset.DifficultyPillFontSize,
+            DifficultyContentGap = mapset.DifficultyContentGap,
+            DifficultyStatsGap = mapset.DifficultyStatsGap,
+            DifficultyStatGroupGap = mapset.DifficultyStatGroupGap,
+            DifficultyStatItemGap = mapset.DifficultyStatItemGap,
+            DifficultyRightPadding = mapset.DifficultyRightPadding,
+            DifficultyStatIconSize = mapset.DifficultyStatIconSize,
+            DifficultyStatFontSize = mapset.DifficultyStatFontSize,
+            BannerStatPillHeight = mapset.BannerStatPillHeight,
+            BannerStatPillPadding = mapset.BannerStatPillPadding,
+            BannerStatInset = mapset.BannerStatInset,
+            BannerStatIconSize = mapset.BannerStatIconSize,
+            BannerStatFontSize = mapset.BannerStatFontSize,
+            DisplayStyle = mapset.DisplayStyle,
+            PartialBannerWidth = mapset.PartialBannerWidth,
+            PartialBannerHeight = mapset.PartialBannerHeight,
+            PartialBannerRightInset = mapset.PartialBannerRightInset,
+            PartialBannerCornerRadius = mapset.PartialBannerCornerRadius,
+            PartialBannerStatPillHeight = mapset.PartialBannerStatPillHeight,
+            LeftBorderWidth = mapset.LeftBorderWidth,
+            ContentStripGap = mapset.ContentStripGap,
+            BackgroundColor = BackgroundColor,
+            HoveredBackgroundColor = mapset.HoveredBackgroundColor,
+            SelectedBackgroundColor = mapset.SelectedBackgroundColor,
+            TextColor = TextColor,
+            SecondaryTextColor = mapset.SecondaryTextColor,
+            CreatorTextColor = CreatorTextColor,
+            PillTextColor = PillTextColor,
+            DifficultyPillColor = DifficultyPillColor,
+            DifficultyStatColor = DifficultyStatColor,
+            BannerStatPillColor = mapset.BannerStatPillColor,
+            LeftBorderColor = LeftBorderColor,
+            SelectedLeftBorderColor = SelectedLeftBorderColor,
+            NormalGradient = NormalGradient,
+            HoveredGradient = HoveredGradient,
+            SelectedGradient = SelectedGradient
+        };
+
+        internal SkinV2SelectionRowConfig ToDifficultyRowConfig(SkinV2SelectionRowConfig difficulty) => new()
+        {
+            Width = difficulty.Width,
+            Height = difficulty.Height,
+            CornerRadius = difficulty.CornerRadius,
+            Padding = difficulty.Padding,
+            Font = difficulty.Font,
+            TitleFont = difficulty.TitleFont,
+            TitleFontSize = difficulty.TitleFontSize,
+            ArtistFontSize = difficulty.ArtistFontSize,
+            CreatorFontSize = difficulty.CreatorFontSize,
+            PillHeight = difficulty.PillHeight,
+            PillMinimumWidth = difficulty.PillMinimumWidth,
+            PillGap = difficulty.PillGap,
+            PillHorizontalPadding = difficulty.PillHorizontalPadding,
+            PillFontSize = difficulty.PillFontSize,
+            DifficultyPillHeight = difficulty.DifficultyPillHeight,
+            DifficultyGradeSize = difficulty.DifficultyGradeSize,
+            DifficultyLeftPadding = difficulty.DifficultyLeftPadding,
+            DifficultyGradeGap = difficulty.DifficultyGradeGap,
+            DifficultyPillMinimumWidth = difficulty.DifficultyPillMinimumWidth,
+            DifficultyPillHorizontalPadding = difficulty.DifficultyPillHorizontalPadding,
+            DifficultyPillFontSize = difficulty.DifficultyPillFontSize,
+            DifficultyContentGap = difficulty.DifficultyContentGap,
+            DifficultyStatsGap = difficulty.DifficultyStatsGap,
+            DifficultyStatGroupGap = difficulty.DifficultyStatGroupGap,
+            DifficultyStatItemGap = difficulty.DifficultyStatItemGap,
+            DifficultyRightPadding = difficulty.DifficultyRightPadding,
+            DifficultyStatIconSize = difficulty.DifficultyStatIconSize,
+            DifficultyStatFontSize = difficulty.DifficultyStatFontSize,
+            BannerStatPillHeight = difficulty.BannerStatPillHeight,
+            BannerStatPillPadding = difficulty.BannerStatPillPadding,
+            BannerStatInset = difficulty.BannerStatInset,
+            BannerStatIconSize = difficulty.BannerStatIconSize,
+            BannerStatFontSize = difficulty.BannerStatFontSize,
+            BackgroundColor = DifficultyBackgroundColor,
+            HoveredBackgroundColor = difficulty.HoveredBackgroundColor,
+            SelectedBackgroundColor = difficulty.SelectedBackgroundColor,
+            TextColor = difficulty.TextColor,
+            SecondaryTextColor = difficulty.SecondaryTextColor,
+            CreatorTextColor = difficulty.CreatorTextColor,
+            PillTextColor = difficulty.PillTextColor,
+            DifficultyPillColor = DifficultyPillColor,
+            DifficultyStatColor = DifficultyStatColor,
+            BannerStatPillColor = difficulty.BannerStatPillColor
+        };
     }
 
     public sealed class SkinV2SelectionRowGradientConfig

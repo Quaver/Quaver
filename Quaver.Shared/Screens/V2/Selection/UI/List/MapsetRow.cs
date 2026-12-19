@@ -35,9 +35,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private static readonly Color StatusUnrankedColor = SkinV2Color.Parse("#F9645DFF");
         private static readonly Color StatusUnsubmittedColor = SkinV2Color.Parse("#808080FF");
 
+        private Color TextColor { get; }
+        private Color CreatorTextColor { get; }
         private Color PillTextColor { get; }
+        private Color SingleDifficultyBackgroundColor { get; }
+        private Color SingleDifficultyTextColor { get; }
+        private Color SingleDifficultyCreatorTextColor { get; }
+        private Color SingleDifficultyPillTextColor { get; }
         private Color DifficultyStatColor { get; }
         private Color BannerStatPillColor { get; }
+        protected override Color NormalBackgroundColor => List.UsesSingleDifficultyRows ? SingleDifficultyBackgroundColor : base.NormalBackgroundColor;
         private WobbleFontStore RowFont { get; }
         private bool BannerStatsDirty { get; set; } = true;
 
@@ -74,7 +81,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal MapsetRow(MapsetList list, SelectionListEntry item, int index) : base(list, item, index, list.MapsetConfig)
         {
+            TextColor = SkinV2Color.Parse(Config.TextColor);
+            CreatorTextColor = SkinV2Color.Parse(Config.CreatorTextColor);
             PillTextColor = SkinV2Color.Parse(Config.PillTextColor);
+            SingleDifficultyBackgroundColor = SkinV2Color.Parse(list.SingleDifficultyConfig.BackgroundColor);
+            SingleDifficultyTextColor = SkinV2Color.Parse(list.SingleDifficultyConfig.TextColor);
+            SingleDifficultyCreatorTextColor = SkinV2Color.Parse(list.SingleDifficultyConfig.CreatorTextColor);
+            SingleDifficultyPillTextColor = SkinV2Color.Parse(list.SingleDifficultyConfig.PillTextColor);
             DifficultyStatColor = SkinV2Color.Parse(Config.DifficultyStatColor);
             BannerStatPillColor = SkinV2Color.Parse(Config.BannerStatPillColor);
             RowFont = FontManager.GetWobbleFont(Config.Font);
@@ -299,6 +312,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private void UpdateLayoutParents()
         {
             SingleDifficultyHeaderLayout.Visible = List.UsesSingleDifficultyRows;
+            Title.TextSprite.Tint = List.UsesSingleDifficultyRows ? SingleDifficultyTextColor : TextColor;
+            Creator.TextSprite.Tint = List.UsesSingleDifficultyRows ? SingleDifficultyCreatorTextColor : CreatorTextColor;
 
             if (List.UsesSingleDifficultyRows)
             {
@@ -391,14 +406,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (!PillLayout.Visible)
                 return;
 
+            var pillTextColor = List.UsesSingleDifficultyRows ? SingleDifficultyPillTextColor : PillTextColor;
             ModePill.Height = StatusPill.Height = Config.PillHeight;
             ModePill.AutoSizePadding = StatusPill.AutoSizePadding = new Vector2(Config.PillHorizontalPadding, 0);
             ModePill.CornerRadius = StatusPill.CornerRadius = Config.PillHeight / 2f;
-            ModePill.SetLabel(RowFont, GetModeText(), Config.PillFontSize, PillTextColor);
+            ModePill.SetLabel(RowFont, GetModeText(), Config.PillFontSize, pillTextColor);
             ModePill.Width = Math.Max(Config.PillMinimumWidth, ModePill.Label.Width + Config.PillHorizontalPadding);
             ModePill.Tint = GetModePillColor();
 
-            StatusPill.SetLabel(RowFont, GetStatusText(), Config.PillFontSize, PillTextColor);
+            StatusPill.SetLabel(RowFont, GetStatusText(), Config.PillFontSize, pillTextColor);
             StatusPill.Width = StatusPillWidth;
             StatusPill.Tint = GetStatusPillColor();
         }

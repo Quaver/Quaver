@@ -87,22 +87,23 @@ namespace Quaver.Shared.Database.Maps
         ///     Returns if in song select, we're sorting by single difficulties
         /// </summary>
         /// <returns></returns>
-        internal static bool IsSingleDifficultySorted()
-        {
-            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists)
-                return true;
+        internal static bool IsSingleDifficultySorted() =>
+            ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists ||
+            IsSingleDifficultyOrder(ConfigManager.SelectOrderMapsetsBy.Value);
 
-            switch (ConfigManager.SelectOrderMapsetsBy.Value)
-            {
-                case OrderMapsetsBy.Difficulty:
-                case OrderMapsetsBy.OnlineGrade:
-                case OrderMapsetsBy.LongNotePercentage:
-                case OrderMapsetsBy.NotesPerSecond:
-                    return true;
-                default:
-                    return false;
-            }
-        }
+        /// <summary>
+        ///     Returns if the given sort order displays maps individually instead of grouped by mapset
+        /// </summary>
+        /// <param name="order"></param>
+        /// <returns></returns>
+        internal static bool IsSingleDifficultyOrder(OrderMapsetsBy order) => order switch
+        {
+            OrderMapsetsBy.Difficulty => true,
+            OrderMapsetsBy.OnlineGrade => true,
+            OrderMapsetsBy.LongNotePercentage => true,
+            OrderMapsetsBy.NotesPerSecond => true,
+            _ => false
+        };
 
         /// <summary>
         ///     Responsible for taking a list of maps, and grouping each directory.

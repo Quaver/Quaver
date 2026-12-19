@@ -45,7 +45,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SingleDifficultyRowContent(MapsetList list)
         {
             List = list;
-            Config = list.DifficultyConfig;
+            Config = list.SingleDifficultyRowConfig;
             DifficultyStatColor = SkinV2Color.Parse(Config.DifficultyStatColor);
             TitleFont = FontManager.GetWobbleFont(Config.TitleFont);
 
@@ -162,9 +162,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             DifficultyPill.Width = Math.Max(Config.DifficultyPillMinimumWidth, DifficultyPill.Icon.Width + 8 + DifficultyPill.Label.Width + Config.DifficultyPillHorizontalPadding);
 
             SetGrade(map);
-            DurationValue.Text = DifficultyRow.GetDurationStatText(map);
-            BpmValue.Text = DifficultyRow.GetBpmStatText(map);
-            LongNoteValue.Text = DifficultyRow.GetLongNoteStatText(map);
+            if (List.SingleDifficultyConfig.ShowLengthStat)
+                DurationValue.Text = DifficultyRow.GetDurationStatText(map);
+            if (List.SingleDifficultyConfig.ShowBpmStat)
+                BpmValue.Text = DifficultyRow.GetBpmStatText(map);
+            if (List.SingleDifficultyConfig.ShowLongNoteStat)
+                LongNoteValue.Text = DifficultyRow.GetLongNoteStatText(map);
 
             UpdateLayout(width);
         }
@@ -188,14 +191,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             DurationValue.FontSize = BpmValue.FontSize = LongNoteValue.FontSize = Config.DifficultyStatFontSize;
             DurationValue.Tint = BpmValue.Tint = LongNoteValue.Tint = DifficultyStatColor;
 
-            ConfigureStatColumn(DurationStatLayout, List.DifficultyDurationStatWidth, -2);
-            ConfigureStatColumn(BpmStatLayout, List.DifficultyBpmStatWidth, -1);
-            ConfigureStatColumn(LongNoteStatLayout, List.DifficultyLongNoteStatWidth, 0);
+            var statsWidth = 0f;
+            var visibleStats = 0;
+            UpdateStatVisibility(DurationStatLayout, List.SingleDifficultyConfig.ShowLengthStat, List.DifficultyDurationStatWidth, -2, ref statsWidth, ref visibleStats);
+            UpdateStatVisibility(BpmStatLayout, List.SingleDifficultyConfig.ShowBpmStat, List.DifficultyBpmStatWidth, -1, ref statsWidth, ref visibleStats);
+            UpdateStatVisibility(LongNoteStatLayout, List.SingleDifficultyConfig.ShowLongNoteStat, List.DifficultyLongNoteStatWidth, 0, ref statsWidth, ref visibleStats);
 
+            if (visibleStats > 1)
+                statsWidth += Config.DifficultyStatGroupGap * (visibleStats - 1);
+
+            var hasStats = visibleStats > 0;
+            StatsLayout.Visible = hasStats;
+            StatsLayout.Parent = hasStats ? Layout : this;
+            if (hasStats)
+                Layout.SetItemOptions(StatsLayout, new FlexItemOptions { Shrink = 0 });
             StatsLayout.ColumnGap = Config.DifficultyStatGroupGap;
-            var statsWidth = DurationStatLayout.Width + Config.DifficultyStatGroupGap +
-                             BpmStatLayout.Width + Config.DifficultyStatGroupGap +
-                             LongNoteStatLayout.Width;
             StatsLayout.Size = new ScalableVector2(statsWidth, height);
 
             BadgeLayout.ColumnGap = Config.DifficultyGradeGap;
@@ -203,27 +213,44 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 DifficultyPill.Width + (GradeSprite.Visible ? List.Config.SingleDifficultyGradeSize + Config.DifficultyGradeGap : 0),
                 height);
 
+            var statsGap = hasStats ? Config.DifficultyStatsGap : 0;
             MainLayout.ColumnGap = Config.DifficultyContentGap;
             MainLayout.Size = new ScalableVector2(
-                Math.Max(1, width - List.Config.SingleDifficultyLeftPadding - Config.DifficultyRightPadding - Config.DifficultyStatsGap - StatsLayout.Width),
+                Math.Max(1, width - List.Config.SingleDifficultyLeftPadding - Config.DifficultyRightPadding - statsGap - StatsLayout.Width),
                 height);
 
             var titleWidth = Math.Max(1, MainLayout.Width - BadgeLayout.Width - Config.DifficultyContentGap);
             Title.Size = new ScalableVector2(titleWidth, Title.TextSprite.Height);
 
-            Layout.ColumnGap = Config.DifficultyStatsGap;
+            Layout.ColumnGap = statsGap;
             Layout.Position = new ScalableVector2(List.Config.SingleDifficultyLeftPadding, 0);
             Layout.Size = new ScalableVector2(
                 Math.Max(1, width - List.Config.SingleDifficultyLeftPadding - Config.DifficultyRightPadding),
                 height);
 
-            DurationStatLayout.RefreshLayout();
-            BpmStatLayout.RefreshLayout();
-            LongNoteStatLayout.RefreshLayout();
-            StatsLayout.RefreshLayout();
+            if (DurationStatLayout.Visible)
+                DurationStatLayout.RefreshLayout();
+            if (BpmStatLayout.Visible)
+                BpmStatLayout.RefreshLayout();
+            if (LongNoteStatLayout.Visible)
+                LongNoteStatLayout.RefreshLayout();
+            if (hasStats)
+                StatsLayout.RefreshLayout();
             BadgeLayout.RefreshLayout();
             MainLayout.RefreshLayout();
             Layout.RefreshLayout();
+        }
+
+        private void UpdateStatVisibility(FlexContainer layout, bool visible, float width, int order, ref float statsWidth, ref int visibleStats)
+        {
+            layout.Visible = visible;
+            layout.Parent = visible ? StatsLayout : this;
+            if (!visible)
+                return;
+
+            ConfigureStatColumn(layout, width, order);
+            statsWidth += width;
+            visibleStats++;
         }
 
         private void ConfigureStatColumn(FlexContainer layout, float width, int order)
