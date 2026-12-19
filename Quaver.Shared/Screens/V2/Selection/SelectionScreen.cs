@@ -64,8 +64,11 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal List<Playlist> AvailablePlaylists { get; private set; } = new();
         internal Playlist OpenedPlaylist { get; private set; }
         internal bool UsesSingleDifficultyRows => OpenedPlaylist == null && MapsetHelper.IsSingleDifficultySorted();
-        internal Bindable<string> SearchQuery { get; } = new(string.Empty);
-        internal Bindable<string> PlaylistSearchQuery { get; } = new(string.Empty);
+        private static string PreviousSearchQuery { get; set; } = string.Empty;
+        private static string PreviousPlaylistSearchQuery { get; set; } = string.Empty;
+
+        internal Bindable<string> SearchQuery { get; } = new(PreviousSearchQuery);
+        internal Bindable<string> PlaylistSearchQuery { get; } = new(PreviousPlaylistSearchQuery);
         internal BindableFloat MinimumDifficulty { get; } = new(0, 0, 99.99f);
         internal BindableFloat MaximumDifficulty { get; } = new(99.99f, 0, 99.99f);
         internal Bindable<SelectionMapOriginFilter> MapOrigin => ConfigManager.SelectMapOrigin;
@@ -98,6 +101,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal bool IsRefreshingDifficultyFilter { get; private set; }
         private bool Destroyed { get; set; }
         private bool SuppressSelectedPlaylistRefresh { get; set; }
+        private bool SuppressSearchQueryRefresh { get; set; }
         private NavigationBar SelectionBackground { get; set; }
         private BackgroundImage MapBackground { get; set; }
         private SkinV2SelectionBackgroundConfig BackgroundConfig { get; set; }
@@ -436,6 +440,18 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             OpenedPlaylist = playlist;
             PlaylistManager.Selected.Value = playlist;
+            if (!string.IsNullOrEmpty(SearchQuery.Value))
+            {
+                SuppressSearchQueryRefresh = true;
+                try
+                {
+                    SearchQuery.Value = string.Empty;
+                }
+                finally
+                {
+                    SuppressSearchQueryRefresh = false;
+                }
+            }
             RefreshLibrary();
             LibraryChanged?.Invoke(false);
             ((SelectionScreenView)View).ShowPlaylist(playlist);
@@ -731,11 +747,16 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnKeymodeChanged(object sender, BindableValueChangedEventArgs<GameMode> args) =>
             ScheduleLibraryRefresh(animate: true);
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) =>
-            ScheduleLibraryRefresh(animate: true);
+        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args)
+        {
+            PreviousSearchQuery = args.Value ?? string.Empty;
+            if (!SuppressSearchQueryRefresh)
+                ScheduleLibraryRefresh(animate: true);
+        }
 
         private void OnPlaylistSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args)
         {
+            PreviousPlaylistSearchQuery = args.Value ?? string.Empty;
             if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
                 ScheduleLibraryRefresh();
         }

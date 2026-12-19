@@ -62,6 +62,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             Cursor.Tint = style.CursorColor;
             Scrollbar.Visible = false;
             InputEnabled = false;
+            AllowSubmission = false;
             StoppedTypingActionCalltime = 250;
             ApplySize();
         }
