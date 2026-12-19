@@ -50,7 +50,7 @@ namespace Quaver.Shared.Skinning.V2
             {
                 var message = $"Skin V2 ({ConfigPath}): {warning}";
                 warnings.Add(message);
-                Logger.Warning(message, LogType.Runtime, false);
+                Logger.Warning(message, LogType.Runtime);
             }
         }
 
@@ -251,7 +251,7 @@ namespace Quaver.Shared.Skinning.V2
                 {
                     var message = $"Skin V2 asset '{relativePath}' was ignored because {reason}.";
                     warnings.Add(message);
-                    Logger.Warning(message, LogType.Runtime, false);
+                    Logger.Warning(message, LogType.Runtime);
                 }
             }
 
