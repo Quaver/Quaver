@@ -32,6 +32,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private SkinV2SelectionFilterConfig Config { get; }
         private Bindable<string> SearchQuery { get; }
+        private Bindable<string> PlaylistSearchQuery { get; }
         private Func<bool> CanAutoFocusSearch { get; }
         private Func<bool> IsPlaylistOpen { get; }
         private NineSliceSprite Background { get; }
@@ -53,12 +54,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private bool Expanded { get; set; }
         private bool FocusSearchWhenAvailable { get; set; } = true;
         private bool PlaylistsSelected => ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists;
+        private bool IsSearchingPlaylists => PlaylistsSelected && !IsPlaylistOpen();
 
-        internal SelectionFilterPanel(SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, 
+        internal SelectionFilterPanel(SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, Bindable<string> playlistSearchQuery,
             BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch, Func<bool> isPlaylistOpen)
         {
             Config = config;
             SearchQuery = searchQuery;
+            PlaylistSearchQuery = playlistSearchQuery;
             CanAutoFocusSearch = canAutoFocusSearch;
             IsPlaylistOpen = isPlaylistOpen;
             Size = new ScalableVector2(1, Config.Height);
@@ -88,7 +91,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandButtonSize));
             randomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
 
-            SearchBox = new V2FilterSearchTextbox(searchQuery, LocalizationManager.Get("Screen_Download_SearchMaps"), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize, 
+            SearchBox = new V2FilterSearchTextbox(GetActiveSearchQuery(), GetSearchPlaceholder(), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize,
                 CreateSearchStyle(), Config.SearchWidth, resultsAction: SelectionSearchHelpDialog.Show, resultsActionIconSize: Config.SearchHelpIconSize, resultsActionGap: Config.RowGap)
             {
                 Parent = this,
@@ -479,7 +482,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             SortDropdown.UpdateWhenInvisible = SortDropdown.Visible;
             PlaylistSortDropdown.Visible = Expanded && PlaylistsSelected && !IsPlaylistOpen();
             PlaylistSortDropdown.UpdateWhenInvisible = PlaylistSortDropdown.Visible;
+            RefreshSearchBox();
         }
+
+        private Bindable<string> GetActiveSearchQuery() => IsSearchingPlaylists ? PlaylistSearchQuery : SearchQuery;
+
+        private string GetSearchPlaceholder() => LocalizationManager.Get(
+            IsSearchingPlaylists ? "Screen_Download_SearchPlaylists" : "Screen_Download_SearchMaps");
+
+        internal void RefreshSearchBox() => SearchBox.SetQuery(GetActiveSearchQuery(), GetSearchPlaceholder());
 
         private V2FilterRangeStyle CreateRangeStyle(float width) => new()
         {

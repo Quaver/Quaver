@@ -32,6 +32,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SkinV2SelectionPlaylistConfig PlaylistConfig { get; }
         internal RoundedTextureCache CoverCache { get; }
         private bool IsActive { get; set; }
+        private bool IsFiltered { get; set; }
         internal bool CanInteract => IsActive && AvailableItems.Count > 0 && CanHandleInput();
         internal bool CanInteractWithPointer => CanInteract && CanHandlePointerInput() && IsHovered();
         private SpriteTextPlus EmptyState { get; }
@@ -79,7 +80,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 row.SetInputEnabled(active);
         }
 
-        internal void SetPlaylists(List<Playlist> playlists)
+        internal void SetPlaylists(List<Playlist> playlists, bool isFiltered = false)
         {
             if (Pool != null)
                 DestroyPool();
@@ -94,8 +95,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             PreviousTargetY = 0;
             PreviousContentContainerY = 0;
             CreatePool();
-            EmptyState.Visible = playlists.Count == 0;
+            UpdateEmptyState(isFiltered);
             SetActive(IsActive);
+        }
+
+        internal void UpdateEmptyState(bool isFiltered)
+        {
+            IsFiltered = isFiltered;
+            EmptyState.Text = isFiltered ? "No playlists found!" : "No playlists created!";
+            EmptyState.Visible = AvailableItems.Count == 0;
         }
 
         internal void RefreshContent()
@@ -117,7 +125,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             if (Pool == null || widthChanged || PoolSize != poolSize)
             {
-                SetPlaylists(AvailableItems);
+                SetPlaylists(AvailableItems, IsFiltered);
                 ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = MathHelper.Clamp(previousY, Math.Min(0, Height - ContentContainer.Height), 0);
                 HandlePoolShifting();
                 return;

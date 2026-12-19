@@ -256,7 +256,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 Tint = SkinV2Color.Parse(Config.Details.SecondaryTextColor)
             };
 
-            FilterPanel = new SelectionFilterPanel(Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, 
+            FilterPanel = new SelectionFilterPanel(Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, SelectionScreen.PlaylistSearchQuery,
                 SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap,
                 () => SelectionScreen.CanHandleInput && !SelectionScreen.IsPlayTestingInPreview.Value && !LeftPanel.IsRateInputFocused,
                 () => SelectionScreen.OpenedPlaylist != null)
@@ -269,7 +269,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             UpdateResponsiveLayout();
             List.Initialize(List.Size, SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows, listState);
             List.Scrolled += OnListScrolled;
-            PlaylistList.SetPlaylists(SelectionScreen.AvailablePlaylists);
+            PlaylistList.SetPlaylists(SelectionScreen.AvailablePlaylists, !string.IsNullOrWhiteSpace(SelectionScreen.PlaylistSearchQuery.Value));
             PlaylistList.Scrolled += OnListScrolled;
             ShowPlaylist(SelectionScreen.OpenedPlaylist, false);
             
@@ -491,10 +491,14 @@ namespace Quaver.Shared.Screens.V2.Selection
             List.TopContentInset = SelectionScreen.OpenedPlaylist != null || PlaylistHeader.Visible
                 ? PlaylistHeader.Height + Config.List.Gap : 0;
             List.SetMapsets(SelectionScreen.AvailableMapsets, MapManager.Selected.Value, SelectionScreen.UsesSingleDifficultyRows);
+            var hasPlaylistSearch = !string.IsNullOrWhiteSpace(SelectionScreen.PlaylistSearchQuery.Value);
             if (!PlaylistList.AvailableItems.SequenceEqual(SelectionScreen.AvailablePlaylists))
-                PlaylistList.SetPlaylists(SelectionScreen.AvailablePlaylists);
+                PlaylistList.SetPlaylists(SelectionScreen.AvailablePlaylists, hasPlaylistSearch);
             else
+            {
+                PlaylistList.UpdateEmptyState(hasPlaylistSearch);
                 PlaylistList.RefreshContent();
+            }
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
             UpdateFilterMapCount();
             if (SelectionScreen.OpenedPlaylist != null && PlaylistHeader.Visible)

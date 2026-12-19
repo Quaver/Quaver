@@ -129,7 +129,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
     internal sealed class V2FilterSearchTextbox : V2FilterTextbox
     {
-        private Bindable<string> Query { get; }
+        private Bindable<string> Query { get; set; }
 
         private HorizontalClippingContainer InputClip { get; }
 
@@ -226,6 +226,27 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         public void SetResultsText(string text)
         {
             ResultsText.Text = text;
+            UpdateInputClip();
+        }
+
+        public void SetQuery(Bindable<string> query, string placeholder)
+        {
+            PlaceholderText = placeholder ?? string.Empty;
+
+            if (!ReferenceEquals(Query, query))
+            {
+                Query.ValueChanged -= OnBoundQueryChanged;
+                Query = query;
+                Query.ValueChanged += OnBoundQueryChanged;
+            }
+
+            var value = Query.Value ?? string.Empty;
+            if (RawText != value || string.IsNullOrEmpty(value))
+            {
+                RawText = value;
+                MoveCaretTo(value.Length);
+            }
+
             UpdateInputClip();
         }
 
