@@ -63,7 +63,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal List<Mapset> AvailableMapsets { get; private set; }
         internal List<Playlist> AvailablePlaylists { get; private set; } = new();
         internal Playlist OpenedPlaylist { get; private set; }
-        internal bool UsesSingleDifficultyRows => OpenedPlaylist == null && MapsetHelper.IsSingleDifficultySorted();
+        private static Playlist PreviousOpenedPlaylist { get; set; }
+        internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultyOrder(ConfigManager.SelectOrderMapsetsBy.Value);
         private static string PreviousSearchQuery { get; set; } = string.Empty;
         private static string PreviousPlaylistSearchQuery { get; set; } = string.Empty;
 
@@ -103,7 +104,6 @@ namespace Quaver.Shared.Screens.V2.Selection
         private bool SuppressSelectedPlaylistRefresh { get; set; }
         private bool SuppressSearchQueryRefresh { get; set; }
         private NavigationBar SelectionBackground { get; set; }
-        private BackgroundImage MapBackground { get; set; }
         private SkinV2SelectionBackgroundConfig BackgroundConfig { get; set; }
         private Map RequestedBackgroundMap { get; set; }
 
@@ -114,9 +114,23 @@ namespace Quaver.Shared.Screens.V2.Selection
         // Keep the factory signature compatible while the remaining panels are rebuilt.
         internal SelectionScreen(SelectScrollContainerType? activeScrollContainer = null, SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
         {
-            ConfigManager.SelectGroupMapsetsBy.Value = activeScrollContainer == SelectScrollContainerType.Playlists
-                ? GroupMapsetsBy.Playlists
-                : GroupMapsetsBy.None;
+            if (activeScrollContainer == SelectScrollContainerType.Playlists)
+            {
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
+                SetOpenedPlaylist(null);
+            }
+            else if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists &&
+                     PreviousOpenedPlaylist != null &&
+                     PlaylistManager.Playlists.Contains(PreviousOpenedPlaylist) &&
+                     PreviousOpenedPlaylist.Maps.Count > 0)
+            {
+                OpenedPlaylist = PreviousOpenedPlaylist;
+                PlaylistManager.Selected.Value = OpenedPlaylist;
+            }
+            else
+            {
+                PreviousOpenedPlaylist = null;
+            }
             
             ActiveLeftPanel.Value = activeLeftPanel;
             if (activeLeftPanel is SelectContainerPanel.Leaderboard or SelectContainerPanel.Modifiers)
@@ -275,13 +289,9 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             SelectionBackground.Background = new NavigationBarBackgroundOptions
             {
-                Type = NavigationBarBackgroundType.SolidColor,
-                SolidColor = Color.Transparent
-            };
-
-            MapBackground = new BackgroundImage(UserInterface.TrianglesWallpaper, 0, false)
-            {
-                Parent = SelectionBackground
+                Type = NavigationBarBackgroundType.Image,
+                Image = UserInterface.TrianglesWallpaper,
+                ImageFit = NavigationBarImageFit.Cover
             };
 
             BackgroundConfig = config.Background;
@@ -294,14 +304,13 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ReleaseSelectionBackground()
         {
-            if (MapBackground != null)
+            if (BackgroundConfig != null)
             {
                 MapManager.Selected.ValueChanged -= OnBackgroundMapChanged;
                 BackgroundHelper.Loaded -= OnBackgroundLoaded;
             }
 
             SelectionBackground = null;
-            MapBackground = null;
             BackgroundConfig = null;
             RequestedBackgroundMap = null;
         }
@@ -319,8 +328,8 @@ namespace Quaver.Shared.Screens.V2.Selection
                     return;
 
                 RequestedBackgroundMap = MapManager.Selected.Value;
-                MapBackground.BrightnessSprite.ClearAnimations();
-                MapBackground.BrightnessSprite.FadeTo(1, Easing.Linear, 250);
+                background.ClearAnimations();
+                background.FadeToColor(Color.Black, Easing.Linear, 250);
                 BackgroundHelper.Load(RequestedBackgroundMap);
             });
         }
@@ -328,18 +337,24 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs args)
         {
             var background = SelectionBackground;
-            var image = MapBackground;
             var config = BackgroundConfig;
-            if (background == null || background.IsDisposed || image == null || config == null ||
+            if (background == null || background.IsDisposed || config == null ||
                 args.Map != RequestedBackgroundMap || args.Map != MapManager.Selected.Value ||
                 args.Texture == null || args.Texture.IsDisposed)
                 return;
 
-            image.Image = args.Texture;
-            image.BrightnessSprite.ClearAnimations();
+            var startTint = background.Tint;
+            background.Background = new NavigationBarBackgroundOptions
+            {
+                Type = NavigationBarBackgroundType.Image,
+                Image = args.Texture,
+                ImageFit = NavigationBarImageFit.Cover
+            };
+            background.Tint = startTint;
+            background.ClearAnimations();
 
-            var brightness = Math.Clamp(config.MapBackgroundBrightness, 0, 100);
-            image.BrightnessSprite.FadeTo((100 - brightness) / 100f, Easing.Linear, 250);
+            var brightness = Math.Clamp(config.MapBackgroundBrightness, 0, 100) / 100f;
+            background.FadeToColor(new Color(brightness, brightness, brightness, 1f), Easing.Linear, 250);
         }
 
         internal void SelectMapset(Mapset mapset) => SelectMapset(mapset, true);
@@ -438,7 +453,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
             }
 
-            OpenedPlaylist = playlist;
+            SetOpenedPlaylist(playlist);
             PlaylistManager.Selected.Value = playlist;
             if (!string.IsNullOrEmpty(SearchQuery.Value))
             {
@@ -462,7 +477,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (OpenedPlaylist == null)
                 return;
 
-            OpenedPlaylist = null;
+            SetOpenedPlaylist(null);
             ((SelectionScreenView)View).ShowPlaylist(null);
             RefreshLibrary();
             LibraryChanged?.Invoke(false);
@@ -609,10 +624,16 @@ namespace Quaver.Shared.Screens.V2.Selection
             return (float)Math.Round(next, 2);
         }
 
+        private void SetOpenedPlaylist(Playlist playlist)
+        {
+            OpenedPlaylist = playlist;
+            PreviousOpenedPlaylist = playlist;
+        }
+
         private void RefreshLibrary()
         {
             if (OpenedPlaylist != null && !PlaylistManager.Playlists.Contains(OpenedPlaylist))
-                OpenedPlaylist = null;
+                SetOpenedPlaylist(null);
 
             AvailablePlaylists = OrderPlaylists(FilterPlaylists(PlaylistManager.Playlists, PlaylistSearchQuery.Value));
             var browsingPlaylists = ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null;
@@ -668,7 +689,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             ApplyExtendedFilters(mapsets, searchFilters);
 
             var gameModeFilter = searchFilters.Contains(SearchFilterOption.Keys) ? UnfilteredGameMode : ConfigManager.SelectFilterGameModeBy;
-            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, playlist == null, gameModeFilter, ConfigManager.SelectOrderMapsetsBy);
+            var separateMapsets = playlist == null || UsesSingleDifficultyRows;
+            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, separateMapsets, gameModeFilter, ConfigManager.SelectOrderMapsetsBy);
 
             var selected = MapManager.Selected.Value;
             var current = selected == null ? null : AvailableMapsets.SelectMany(set => set.Maps)
@@ -693,7 +715,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (OpenedPlaylist == args.Playlist)
             {
-                OpenedPlaylist = null;
+                SetOpenedPlaylist(null);
                 ((SelectionScreenView)View).ShowPlaylist(null, false);
             }
 
@@ -718,7 +740,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
         {
             if (args.Value != GroupMapsetsBy.Playlists)
-                OpenedPlaylist = null;
+                SetOpenedPlaylist(null);
 
             ScheduleLibraryRefresh();
         }

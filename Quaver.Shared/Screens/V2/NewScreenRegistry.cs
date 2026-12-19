@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.V2
                 new Multiplayer.MultiplayerScreen(game, playTrackOnFirstUpdate),
             MusicPlayer = () => new Music.MusicPlayerScreen(),
             Theater = () => new Theater.TheaterScreen(),
-            Results = context => new Results.ResultsScreen(context)
+            // Results = context => new Results.ResultsScreen(context)
 #else
             MainMenu = () => new Main.MainMenuScreen(),
             Selection = (activeScrollContainer, activeLeftPanel) =>

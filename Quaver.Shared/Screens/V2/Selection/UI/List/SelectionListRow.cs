@@ -28,6 +28,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private NineSliceSprite Background { get; }
         private RowButton Button { get; }
         private Color NormalColor { get; }
+        protected virtual Color NormalBackgroundColor => NormalColor;
         private Color HoverColor { get; }
         private Color SelectedColor { get; }
         private float BoundContentWidth { get; set; }
@@ -154,8 +155,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             Background.Tint = DrawsCustomBackground
                 ? Color.Transparent
-                : UsesInteractionOverlay ? NormalColor
-                : List.IsSelected(Item) ? SelectedColor : Button.IsHovered ? HoverColor : NormalColor;
+                : UsesInteractionOverlay ? NormalBackgroundColor
+                : List.IsSelected(Item) ? SelectedColor : Button.IsHovered ? HoverColor : NormalBackgroundColor;
         }
 
         protected MarqueeSpriteText CreateText(string font, int size, string color)

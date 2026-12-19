@@ -32,6 +32,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SkinV2SelectionListConfig Config { get; }
         internal SkinV2SelectionMapsetRowConfig MapsetConfig { get; }
         internal SkinV2SelectionRowConfig DifficultyConfig { get; }
+        internal SkinV2SelectionSingleDifficultyConfig SingleDifficultyConfig { get; }
+        internal SkinV2SelectionRowConfig SingleDifficultyRowConfig { get; }
         private Texture2D MapsetBackground { get; }
         private Texture2D DifficultyBackground { get; }
         private Func<bool> CanHandleInput { get; }
@@ -96,19 +98,22 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal event Action Scrolled;
 
-        internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig, SkinV2SelectionRowConfig difficultyConfig,
+        internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig,
+            SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleDifficultyConfig,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap, Action startSelectedMap, Action<SelectionListEntry> showMenu)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
             MapsetConfig = mapsetConfig;
+            SingleDifficultyConfig = singleDifficultyConfig;
 
             MapsetBackground = CreateRowBackground(mapsetConfig);
             MapsetSurfaceCache = new MapsetRowSurfaceCache(mapsetConfig, mapsetConfig.Height, MapsetLeftBorderWidth);
-            SingleDifficultyMapsetSurfaceCache = new MapsetRowSurfaceCache(mapsetConfig, config.SingleDifficultyRowHeight, MapsetLeftBorderWidth);
+            SingleDifficultyMapsetSurfaceCache = new MapsetRowSurfaceCache(singleDifficultyConfig.ToMapsetRowConfig(mapsetConfig), config.SingleDifficultyRowHeight, MapsetLeftBorderWidth);
             PartialBannerCache = new RoundedTextureCache(mapsetConfig.PartialBannerWidth, mapsetConfig.PartialBannerHeight, mapsetConfig.PartialBannerCornerRadius, true);
 
             DifficultyConfig = difficultyConfig;
+            SingleDifficultyRowConfig = singleDifficultyConfig.ToDifficultyRowConfig(difficultyConfig);
             DifficultyBackground = difficultyConfig.CornerRadius == mapsetConfig.CornerRadius ? MapsetBackground : CreateRowBackground(difficultyConfig);
 
             CanHandleInput = canHandleInput;

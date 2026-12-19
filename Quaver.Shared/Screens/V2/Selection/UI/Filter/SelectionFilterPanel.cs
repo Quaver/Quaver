@@ -92,7 +92,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             randomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
 
             SearchBox = new V2FilterSearchTextbox(GetActiveSearchQuery(), GetSearchPlaceholder(), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize,
-                CreateSearchStyle(), Config.SearchWidth, resultsAction: SelectionSearchHelpDialog.Show, resultsActionIconSize: Config.SearchHelpIconSize, resultsActionGap: Config.RowGap)
+                CreateSearchStyle(), Config.SearchWidth, resultsAction: SelectionSearchHelpDialog.Show, resultsActionIconSize: Config.SearchHelpIconSize, resultsActionGap: Config.RowGap,
+                resultsActionTooltip: "View search filters")
             {
                 Parent = this,
                 X = randomButton.X + randomButton.Width + Config.RowGap,

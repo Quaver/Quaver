@@ -10,6 +10,7 @@ using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Form;
+using Wobble.Graphics.UI.Tooltips;
 using Wobble.Input;
 
 namespace Quaver.Shared.Screens.V2.UI.Filters
@@ -138,6 +139,8 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         private RoundedButton ResultsActionButton { get; }
 
+        private IDisposable ResultsActionTooltipRegistration { get; }
+
         private RoundedButton ClearButton { get; }
 
         private float ResultsTextInset { get; }
@@ -145,7 +148,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private float IconSize { get; }
 
         public V2FilterSearchTextbox(Bindable<string> query, string placeholder, WobbleFontStore font, int fontSize, V2FilterFieldStyle style, 
-            float width, bool showClearButton = false, Action resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10)
+            float width, bool showClearButton = false, Action resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10, string resultsActionTooltip = null)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize, query.Value, placeholder)
         {
             Query = query;
@@ -200,6 +203,13 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 };
                 ResultsActionButton.SetIcon(GlobalIcons.Get(GlobalIcon.QuestionMark), new Vector2(actionIconSize));
                 ResultsActionButton.Icon.Tint = style.PlaceholderColor;
+                if (!string.IsNullOrWhiteSpace(resultsActionTooltip))
+                {
+                    ResultsActionTooltipRegistration = ResultsActionButton.AddTooltip(new TooltipOptions(resultsActionTooltip)
+                    {
+                        Anchor = TooltipAnchor.BottomCenter
+                    });
+                }
                 ResultsText.X -= ResultsActionButton.Width + ResultsActionGap;
             }
 
@@ -300,6 +310,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         public override void Destroy()
         {
+            ResultsActionTooltipRegistration?.Dispose();
             OnStoppedTyping -= OnQueryChanged;
             Query.ValueChanged -= OnBoundQueryChanged;
             base.Destroy();

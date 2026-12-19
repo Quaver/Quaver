@@ -235,7 +235,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 Parent = ListRegion
             };
             MapsetHost = new Container { Parent = ListRegion };
-            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty, CanHandleMapsetListInput, CanHandleListPointerInput,
+            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty, Config.SingleDifficulty, CanHandleMapsetListInput, CanHandleListPointerInput,
                 SelectionScreen.SelectMapset, SelectionScreen.SelectMap, SelectionScreen.ExitToGameplay, RightClickOptions.ShowMap)
             {
                 Parent = MapsetHost
@@ -326,6 +326,8 @@ namespace Quaver.Shared.Screens.V2.Selection
                         "Screens.Selection.Difficulty.PillTextColor",
                         "Screens.Selection.Difficulty.BannerStatPillColor"
                     }, () => FilterPanel.SelectGroup(false), List),
+                new("selection-single-difficulty", "Maps", "Screens.Selection.SingleDifficulty",
+                    () => FilterPanel.SelectGroup(false), List),
                 new("selection-playlists", "Playlists", "Screens.Selection.Playlist",
                     () =>
                     {
@@ -386,7 +388,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             PlaylistHeader.UpdateWhenInvisible = PlaylistHeader.Visible;
             if (playlist != null)
             {
-                List.ScrollToTop();
+                if (animate)
+                    List.ScrollToTop();
                 PlaylistHeader.SetPlaylist(playlist);
                 PlaylistHeader.SetSelected(true);
             }
