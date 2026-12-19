@@ -22,10 +22,11 @@ using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.Selection.UI.Maps;
 using Quaver.Shared.Screens.Selection.UI.Mapsets;
-using Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create;
+using Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs;
 using Quaver.Shared.Screens.Selection.UI.Playlists.Management.Maps;
 using Quaver.Shared.Screens.Selection.UI.Playlists.Management.Mapsets;
 using Quaver.Shared.Screens.V2.Selection.UI.List;
+using Quaver.Shared.Screens.V2.Selection.UI;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
@@ -110,6 +111,76 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
 
             Show(GetScoreOptions(score), action => PerformScoreAction(score, action));
+        }
+
+        internal void ShowPlaylist(Playlist playlist)
+        {
+            if (!Screen.CanHandleInput || playlist == null)
+                return;
+
+            var options = new List<DropdownEntry<PlaylistAction>>
+            {
+                Option(PlaylistAction.Play, "Play", Color.White),
+                Option(PlaylistAction.Edit, "Edit", "#F2994A"),
+                Option(PlaylistAction.Delete, "Delete", "#FF6868"),
+                Option(PlaylistAction.ExportZip, "Export To Zip", "#99D1F8"),
+                Option(PlaylistAction.ExportPlaylist, "Export Playlist", "#27B06E"),
+                Option(PlaylistAction.Copy, "Copy Playlist", "#0FBAE5")
+            };
+
+            if (playlist.IsOnlineMapPool())
+                options.Add(Option(PlaylistAction.Sync, "Sync Map Pool", "#27B06E"));
+
+            if (playlist.PlaylistGame == MapGame.Quaver && (playlist.OnlineMapPoolCreatorId == -1 || playlist.OnlineMapPoolCreatorId == OnlineManager.Self?.OnlineUser.Id))
+                options.Add(Option(PlaylistAction.Upload, "Upload Playlist", "#FFE76B"));
+
+            Show(options, action => PerformPlaylistAction(playlist, action));
+        }
+
+        private void PerformPlaylistAction(Playlist playlist, PlaylistAction action)
+        {
+            switch (action)
+            {
+                case PlaylistAction.Play:
+                    if (Screen.OpenedPlaylist != playlist)
+                        Screen.OpenPlaylist(playlist);
+                    break;
+                case PlaylistAction.Edit:
+                    if (playlist.PlaylistGame != MapGame.Quaver ||
+                        playlist.IsOnlineMapPool() && playlist.OnlineMapPoolCreatorId != OnlineManager.Self?.OnlineUser.Id)
+                    {
+                        NotificationManager.Show(NotificationLevel.Error, "You cannot edit this playlist.");
+                        return;
+                    }
+
+                    DialogManager.Show(new PlaylistV2Dialog(playlist));
+                    break;
+                case PlaylistAction.Delete:
+                    if (playlist.PlaylistGame != MapGame.Quaver)
+                    {
+                        NotificationManager.Show(NotificationLevel.Error, "You cannot delete a playlist loaded from another game.");
+                        return;
+                    }
+
+                    DialogManager.Show(new DeletePlaylistDialog(playlist));
+                    break;
+                case PlaylistAction.Sync:
+                    if (playlist.IsOnlineMapPool())
+                        DialogManager.Show(new SyncPlaylistDialog(playlist));
+                    break;
+                case PlaylistAction.ExportZip:
+                    DialogManager.Show(new ExportPlaylistDialog(playlist, Playlist.ExportMode.Zip));
+                    break;
+                case PlaylistAction.ExportPlaylist:
+                    DialogManager.Show(new ExportPlaylistDialog(playlist, Playlist.ExportMode.Playlist));
+                    break;
+                case PlaylistAction.Upload:
+                    DialogManager.Show(new UploadPlaylistConfirmationDialog(playlist));
+                    break;
+                case PlaylistAction.Copy:
+                    PlaylistManager.CopyPlaylist(playlist);
+                    break;
+            }
         }
 
         internal void Dismiss()
@@ -211,7 +282,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             var playlists = PlaylistManager.Playlists.Where(playlist => playlist.PlaylistGame == MapGame.Quaver).ToList();
             if (playlists.Count == 0)
             {
-                DialogManager.Show(new CreatePlaylistDialog());
+                DialogManager.Show(new PlaylistV2Dialog());
                 return;
             }
 
@@ -388,6 +459,18 @@ namespace Quaver.Shared.Screens.V2.Selection
             AddFriend,
             RemoveFriend,
             Delete
+        }
+
+        private enum PlaylistAction
+        {
+            Play,
+            Edit,
+            Delete,
+            Sync,
+            ExportZip,
+            ExportPlaylist,
+            Upload,
+            Copy
         }
     }
 }

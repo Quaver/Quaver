@@ -7,7 +7,6 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Form.Dropdowns;
-using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.V2.UI;
@@ -33,7 +32,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private SkinV2SelectionFilterConfig Config { get; }
         private Bindable<string> SearchQuery { get; }
+        private Bindable<string> PlaylistSearchQuery { get; }
         private Func<bool> CanAutoFocusSearch { get; }
+        private Func<bool> IsPlaylistOpen { get; }
         private NineSliceSprite Background { get; }
         private V2FilterSearchTextbox SearchBox { get; }
         private RoundedButton MapsetsButton { get; }
@@ -46,19 +47,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private V2FilterNumericTextbox MaximumDifficultyInput { get; set; }
         private V2Dropdown<SelectionMapOriginFilter> GameDropdown { get; }
         private V2Dropdown<OrderMapsetsBy> SortDropdown { get; }
+        private V2Dropdown<OrderPlaylistsBy> PlaylistSortDropdown { get; }
 
         private float ExpandedHeight => SortDropdown.Y + SortDropdown.Height + Config.ExpandButtonRightInset;
 
         private bool Expanded { get; set; }
         private bool FocusSearchWhenAvailable { get; set; } = true;
         private bool PlaylistsSelected => ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists;
+        private bool IsSearchingPlaylists => PlaylistsSelected && !IsPlaylistOpen();
 
-        internal SelectionFilterPanel(SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, 
-            BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch)
+        internal SelectionFilterPanel(SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, Bindable<string> playlistSearchQuery,
+            BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch, Func<bool> isPlaylistOpen)
         {
             Config = config;
             SearchQuery = searchQuery;
+            PlaylistSearchQuery = playlistSearchQuery;
             CanAutoFocusSearch = canAutoFocusSearch;
+            IsPlaylistOpen = isPlaylistOpen;
             Size = new ScalableVector2(1, Config.Height);
 
             var margin = (int) Math.Ceiling(Config.CornerRadius);
@@ -83,10 +88,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 Tint = SkinV2Color.Parse(Config.ExpandButtonColor),
                 UsePreviousSpriteBatchOptions = true
             };
-            randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandIconSize));
+            randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandButtonSize));
             randomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
 
-            SearchBox = new V2FilterSearchTextbox(searchQuery, LocalizationManager.Get("Screen_Download_SearchMaps"), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize, 
+            SearchBox = new V2FilterSearchTextbox(GetActiveSearchQuery(), GetSearchPlaceholder(), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize,
                 CreateSearchStyle(), Config.SearchWidth, resultsAction: SelectionSearchHelpDialog.Show, resultsActionIconSize: Config.SearchHelpIconSize, resultsActionGap: Config.RowGap)
             {
                 Parent = this,
@@ -148,6 +153,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 UpdateWhenInvisible = false
             };
             SortDropdown.SetExternalAlpha(0);
+
+            PlaylistSortDropdown = new V2Dropdown<OrderPlaylistsBy>(Config.SortDropdownWidth, ConfigManager.SelectOrderPlaylistsBy, CreatePlaylistSortEntries(),
+                FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(sharedDropdownConfig), overlayHost, GlobalIcons.Get(GlobalIcon.ReverseSortAscending))
+            {
+                Parent = this,
+                Alignment = Alignment.TopRight,
+                X = SortDropdown.X,
+                Y = SortDropdown.Y,
+                Size = SortDropdown.Size,
+                MaxVisibleItems = 0,
+                Visible = false,
+                UpdateWhenInvisible = false
+            };
+            PlaylistSortDropdown.SetExternalAlpha(0);
 
             DifficultyRange = CreateDifficultyRange(minimumDifficulty, maximumDifficulty);
             DifficultyRange.Parent = this;
@@ -215,9 +234,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
             if (Expanded)
             {
-                SortDropdown.Visible = true;
-                SortDropdown.UpdateWhenInvisible = true;
+                SortDropdown.Visible = !PlaylistsSelected || IsPlaylistOpen();
+                SortDropdown.UpdateWhenInvisible = SortDropdown.Visible;
                 SortDropdown.SetExternalAlpha(0);
+                PlaylistSortDropdown.Visible = PlaylistsSelected && !IsPlaylistOpen();
+                PlaylistSortDropdown.UpdateWhenInvisible = PlaylistSortDropdown.Visible;
+                PlaylistSortDropdown.SetExternalAlpha(0);
 
                 DifficultyRange.Visible = true;
                 DifficultyRange.UpdateWhenInvisible = true;
@@ -230,6 +252,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             else
             {
                 SortDropdown.CloseImmediately();
+                PlaylistSortDropdown.CloseImmediately();
                 GameDropdown.CloseImmediately();
             }
 
@@ -258,13 +281,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private RoundedButton CreateGroupButton(Container parent, string label, bool playlists, RoundedRectCornerRadii cornerRadii)
         {
-            var button = new RoundedButton((sender, args) =>
-            {
-                if (playlists)
-                    NotificationManager.Show(NotificationLevel.Info, "Playlist view is not available yet. Use V1 screens instead");
-                else
-                    ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
-            })
+            var button = new RoundedButton((sender, args) => SelectGroup(playlists))
             {
                 Parent = parent,
                 Size = new ScalableVector2(Config.GroupToggleWidth / 2f, Config.ExpandButtonSize),
@@ -274,6 +291,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             };
             button.SetLabel(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), label, Config.SearchFontSize, SkinV2Color.Parse(Config.SearchTextColor));
             return button;
+        }
+
+        internal void SelectGroup(bool playlists)
+        {
+            if (PlaylistsSelected == playlists)
+                return;
+
+            ConfigManager.SelectGroupMapsetsBy.Value = playlists ? GroupMapsetsBy.Playlists : GroupMapsetsBy.None;
         }
 
         private void UpdateGroupButtonTints()
@@ -287,7 +312,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         /// </summary>
         private void UpdateExpandedContentVisibility()
         {
-            if (!SortDropdown.Visible)
+            if (!SortDropdown.Visible && !PlaylistSortDropdown.Visible)
                 return;
 
             var range = ExpandedHeight - Config.Height;
@@ -295,6 +320,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             var alpha = MathHelper.Clamp((progress - ExpandedContentRevealStart) / (1 - ExpandedContentRevealStart), 0, 1);
 
             SortDropdown.SetExternalAlpha(alpha);
+            PlaylistSortDropdown.SetExternalAlpha(alpha);
             SetDifficultyRangeAlpha(alpha);
             GameDropdown.SetExternalAlpha(alpha);
 
@@ -303,6 +329,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
             SortDropdown.Visible = false;
             SortDropdown.UpdateWhenInvisible = false;
+            PlaylistSortDropdown.Visible = false;
+            PlaylistSortDropdown.UpdateWhenInvisible = false;
 
             DifficultyRange.Visible = false;
             DifficultyRange.UpdateWhenInvisible = false;
@@ -344,6 +372,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                     SelectionLocalization.Get("Long Note %")),
                 new DropdownOption<OrderMapsetsBy>(OrderMapsetsBy.NotesPerSecond,
                     SelectionLocalization.Get("Notes Per Sec."))
+            };
+
+        private static IReadOnlyList<DropdownEntry<OrderPlaylistsBy>> CreatePlaylistSortEntries() =>
+            new List<DropdownEntry<OrderPlaylistsBy>>
+            {
+                new DropdownOption<OrderPlaylistsBy>(OrderPlaylistsBy.Title, SelectionLocalization.Get("Title")),
+                new DropdownOption<OrderPlaylistsBy>(OrderPlaylistsBy.Creator, SelectionLocalization.Get("Creator")),
+                new DropdownOption<OrderPlaylistsBy>(OrderPlaylistsBy.DateAdded, SelectionLocalization.Get("Date Added")),
+                new DropdownOption<OrderPlaylistsBy>(OrderPlaylistsBy.Game, SelectionLocalization.Get("Game")),
+                new DropdownOption<OrderPlaylistsBy>(OrderPlaylistsBy.Length, SelectionLocalization.Get("Length")),
+                new DropdownOption<OrderPlaylistsBy>(OrderPlaylistsBy.Difficulty, SelectionLocalization.Get("Difficulty"))
             };
 
         private static IReadOnlyList<DropdownEntry<GameMode>> CreateKeymodeEntries()
@@ -429,7 +468,29 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
         private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => UpdateSearchOwnedControls(args.Value);
 
-        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args) => UpdateGroupButtonTints();
+        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
+        {
+            UpdateGroupButtonTints();
+            RefreshSortDropdown();
+        }
+
+        internal void RefreshSortDropdown()
+        {
+            SortDropdown.CloseImmediately();
+            PlaylistSortDropdown.CloseImmediately();
+            SortDropdown.Visible = Expanded && (!PlaylistsSelected || IsPlaylistOpen());
+            SortDropdown.UpdateWhenInvisible = SortDropdown.Visible;
+            PlaylistSortDropdown.Visible = Expanded && PlaylistsSelected && !IsPlaylistOpen();
+            PlaylistSortDropdown.UpdateWhenInvisible = PlaylistSortDropdown.Visible;
+            RefreshSearchBox();
+        }
+
+        private Bindable<string> GetActiveSearchQuery() => IsSearchingPlaylists ? PlaylistSearchQuery : SearchQuery;
+
+        private string GetSearchPlaceholder() => LocalizationManager.Get(
+            IsSearchingPlaylists ? "Screen_Download_SearchPlaylists" : "Screen_Download_SearchMaps");
+
+        internal void RefreshSearchBox() => SearchBox.SetQuery(GetActiveSearchQuery(), GetSearchPlaceholder());
 
         private V2FilterRangeStyle CreateRangeStyle(float width) => new()
         {

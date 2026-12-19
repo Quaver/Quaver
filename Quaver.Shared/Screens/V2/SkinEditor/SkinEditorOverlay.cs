@@ -328,12 +328,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             };
 
             var editableTargets = GetEditableTargets();
-            AddTargetGroup(host.EditorGroupLabel,
-                editableTargets.Where(x =>
-                    !x.ConfigPath.StartsWith("Shared.", StringComparison.Ordinal)));
-            AddTargetGroup(LocalizationManager.Get("SkinEditor_Group_SharedComponents"),
-                editableTargets.Where(x =>
-                    x.ConfigPath.StartsWith("Shared.", StringComparison.Ordinal)));
+            AddTargetGroup(host.EditorGroupLabel, editableTargets.Where(x => !x.IsSharedComponent));
+            AddTargetGroup(LocalizationManager.Get("SkinEditor_Group_SharedComponents"), editableTargets.Where(x => x.IsSharedComponent));
             targetRoot.RefreshLayout();
             BringSurfaceSelectorToFront();
         }
@@ -626,6 +622,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 if (drawable is SkinEditorTextbox textbox)
                     textbox.Button.IsInteractionEnabled = visible && !readOnly;
+                else if (drawable is CheckboxV2 checkbox)
+                    checkbox.SetInteractionEnabled(visible && !readOnly);
                 else if (drawable is ToggleV2 toggle)
                     toggle.IsClickable = visible && !readOnly;
                 else if (drawable is Wobble.Graphics.UI.Buttons.Button button)
@@ -680,6 +678,21 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             if (property.ValueType == typeof(bool))
             {
+                if (selectedTarget.Id == "footer-music-player-selection-stats")
+                {
+                    var checkbox = new CheckboxV2
+                    {
+                        Parent = inspectorContent,
+                        Y = controlY + 8,
+                        IsChecked = (bool)value
+                    };
+                    checkbox.SetInteractionEnabled(!readOnly);
+                    checkbox.ValueEdited += (sender, args) => CommitValue(property, checkbox.IsChecked);
+                    AddInspectorDrawable(checkbox);
+                    CreateInspectorResetButton(controlY, () => ResetProperty(property));
+                    return controlY + 42;
+                }
+
                 var bindable = new Bindable<bool>((bool) value);
                 var toggle = new ToggleV2(bindable)
                 {

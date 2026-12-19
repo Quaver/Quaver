@@ -453,6 +453,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             var regions = new List<TextureRegion>();
             var scoreMods = (ModIdentifier) score.Mods;
+            if (scoreMods != ModIdentifier.None && scoreMods.HasFlag(ModIdentifier.HeatlthAdjust))
+                scoreMods = (scoreMods & ~ModIdentifier.HeatlthAdjust) | ModIdentifier.Paused;
+
             var rate = ModHelper.GetRateFromMods(scoreMods);
             var rateMod = ModHelper.GetModsFromRate(rate);
 

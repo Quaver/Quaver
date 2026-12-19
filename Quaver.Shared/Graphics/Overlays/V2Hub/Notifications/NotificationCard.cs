@@ -38,6 +38,8 @@ public class NotificationCard : Container
 
     private bool ShowTimestamp { get; }
 
+    private float TitleRightPadding { get; }
+
     private NotificationInfo Item { get; set; }
 
     private Sprite Bar { get; }
@@ -64,9 +66,10 @@ public class NotificationCard : Container
 
     public bool IsCardHovered => Row.IsHovered;
 
-    public NotificationCard(NotificationInfo item, float width, bool showTimestamp, ScrollContainer viewport = null, bool allowInputWhenDialogOpen = false)
+    public NotificationCard(NotificationInfo item, float width, bool showTimestamp, ScrollContainer viewport = null, bool allowInputWhenDialogOpen = false, float titleRightPadding = ContentPadding)
     {
         ShowTimestamp = showTimestamp;
+        TitleRightPadding = Math.Max(ContentPadding, titleRightPadding);
         Size = new ScalableVector2(width, MinimumHeight);
 
         Bar = new Sprite
@@ -207,8 +210,9 @@ public class NotificationCard : Container
         var rowWidth = GetRowWidth(Width);
         var textX = ContentPadding + ImageSlotSize + ImageTextGap;
         var textWidth = Math.Max(1, rowWidth - textX - ContentPadding);
+        var titleWidth = Math.Max(1, rowWidth - textX - TitleRightPadding);
 
-        Title.MaxWidth = textWidth;
+        Title.MaxWidth = titleWidth;
         Description.MaxWidth = textWidth;
 
         var textHeight = Title.Height;
@@ -259,13 +263,14 @@ public class NotificationCard : Container
         }
     }
 
-    public static float MeasureHeight(NotificationInfo item, float width, bool showTimestamp, float footerHeight = 0)
+    public static float MeasureHeight(NotificationInfo item, float width, bool showTimestamp, float footerHeight = 0, float titleRightPadding = ContentPadding)
     {
         var rowWidth = GetRowWidth(width);
         var textX = ContentPadding + ImageSlotSize + ImageTextGap;
         var textWidth = Math.Max(1, rowWidth - textX - ContentPadding);
+        var titleWidth = Math.Max(1, rowWidth - textX - Math.Max(ContentPadding, titleRightPadding));
 
-        var textHeight = MeasureTextHeight(GetTitle(item), 18, textWidth);
+        var textHeight = MeasureTextHeight(GetTitle(item), 18, titleWidth);
         var description = GetDescription(item);
         if (!string.IsNullOrWhiteSpace(description))
             textHeight += TextGap + MeasureTextHeight(description, 16, textWidth);

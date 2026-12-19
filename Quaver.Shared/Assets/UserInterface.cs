@@ -90,6 +90,7 @@ namespace Quaver.Shared.Assets
         public static Texture2D Clock => TextureManager.Load(@"Quaver.Resources/Textures/UI/SongSelect/clock.png");
         public static Texture2D ClockV2 => TextureManager.Load(@"Quaver.Resources/Textures/UI/SongSelect/clock-v2.png");
         public static Texture2D SelectionMapPreview => TextureManager.Load(@"Quaver.Resources/Textures/UI/Screens/Selection/Icons/map-preview.png");
+        public static Texture2D SelectionPlaylistPreview => TextureManager.Load(@"Quaver.Resources/Textures/UI/Screens/Selection/playlist-preview.png");
         public static Texture2D SelectionLongNotePercentage => TextureManager.Load(@"Quaver.Resources/Textures/UI/Screens/Selection/Icons/long-note-percentage.png");
         public static Texture2D SelectionNotesPerSecond => TextureManager.Load(@"Quaver.Resources/Textures/UI/Screens/Selection/Icons/notes-per-second.png");
         public static Texture2D SelectionBpm => TextureManager.Load(@"Quaver.Resources/Textures/UI/Screens/Selection/Icons/bpm.png");

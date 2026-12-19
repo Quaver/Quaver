@@ -46,6 +46,7 @@ namespace Quaver.Shared.Screens.V2.UI
         private float FormItemsHeight { get; set; }
         private bool Closing { get; set; }
         private bool ClosedCallbackInvoked { get; set; }
+        protected float FormWidth => FormLayout.Width;
 
         public ModalDialog(string title, string description, Action onClosed = null) : base(0)
         {
@@ -177,8 +178,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var inputBackground = new Sprite
             {
-                Size = new ScalableVector2(Config.FormWidth, Config.InputHeight),
-                Image = RoundedRectTextureCache.Get(Config.FormWidth, Config.InputHeight, Config.CornerRadius),
+                Size = new ScalableVector2(FormWidth, Config.InputHeight),
+                Image = RoundedRectTextureCache.Get(FormWidth, Config.InputHeight, Config.CornerRadius),
                 Tint = SkinV2Color.Parse(Config.InputColor)
             };
             AddContent(inputBackground, Config.InputHeight);
@@ -195,6 +196,8 @@ namespace Quaver.Shared.Screens.V2.UI
             TextInputs.Add((inputBackground, textbox));
             return textbox;
         }
+
+        protected void SetFormRightInset(float inset) => FormLayout.Width = Math.Max(1, Panel.Width - FormLayout.X - inset);
 
         public T AddContent<T>(T content, float height) where T : Drawable
         {

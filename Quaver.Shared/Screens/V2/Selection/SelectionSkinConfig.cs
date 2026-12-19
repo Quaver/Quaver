@@ -56,6 +56,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Required] public SkinV2SelectionLayoutConfig Layout { get; set; } = new();
         [Required] public SkinV2SelectionListConfig List { get; set; } = new();
         [Required] public SkinV2SelectionFilterConfig Filter { get; set; } = new();
+        [Required] public SkinV2SelectionPlaylistConfig Playlist { get; set; } = new();
         [Required] public SkinV2SelectionLeftPanelConfig LeftPanel { get; set; } = new();
         [Required] public SkinV2SelectionLeaderboardConfig Leaderboard { get; set; } = new();
         [Required] public SkinV2SelectionPersonalBestConfig PersonalBest { get; set; } = new();
@@ -79,6 +80,25 @@ namespace Quaver.Shared.Screens.V2.Selection
             SelectedBackgroundColor = "#6B83B2FF"
         };
         [Required] public SkinV2SelectionDetailsConfig Details { get; set; } = new();
+    }
+
+    public sealed class SkinV2SelectionPlaylistConfig
+    {
+        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26323CFF";
+        [ConfigEditable, SkinColor] public string SelectedBackgroundColor { get; set; } = "#405D75FF";
+        [ConfigEditable, SkinColor] public string TitleColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string DescriptionColor { get; set; } = "#C3C3C3FF";
+        [ConfigEditable, SkinColor] public string CreatorColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string PillTextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string MapCountPillColor { get; set; } = "#181E25FF";
+        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#181E25FF";
+        [ConfigEditable, SkinColor] public string ModePillColor { get; set; } = "#137DD0FF";
+        [ConfigEditable, SkinColor] public string RankedStatusPillColor { get; set; } = "#27B06EFF";
+        [ConfigEditable, SkinColor] public string UnrankedStatusPillColor { get; set; } = "#F05280FF";
+        [ConfigEditable, SkinColor] public string OtherStatusPillColor { get; set; } = "#778391FF";
+        [ConfigEditable, SkinColor] public string EmptyTextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#C5D3E7FF";
+        [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
     }
 
     public sealed class SkinV2SelectionLayoutConfig

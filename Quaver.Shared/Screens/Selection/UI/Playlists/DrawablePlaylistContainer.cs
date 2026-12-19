@@ -203,7 +203,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
                 // No maps inside playlist. Prevent opening
                 if (PlaylistManager.Selected.Value.Maps.Count == 0)
                 {
-                    NotificationManager.Show(NotificationLevel.Error, "There are no maps inside of this playlist! You can right-click maps to add to it");
+                    NotificationManager.Show(NotificationLevel.Warning, "There are no maps inside of this playlist! You can right-click maps to add to it");
                     return;
                 }
 

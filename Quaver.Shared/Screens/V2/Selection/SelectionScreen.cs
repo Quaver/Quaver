@@ -12,6 +12,7 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
+using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Discord;
 using Quaver.Shared.Graphics.Backgrounds;
@@ -55,24 +56,33 @@ namespace Quaver.Shared.Screens.V2.Selection
     {
         private const double DifficultyFilterDebounceMilliseconds = 200;
 
-        internal const float MinimumDifficultyGap = 0.1f;
+        internal const float MinimumDifficultyGap = 5f;
 
         public override QuaverScreenType Type { get; } = QuaverScreenType.Select;
 
         internal List<Mapset> AvailableMapsets { get; private set; }
-        internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultySorted();
-        internal Bindable<string> SearchQuery { get; } = new(string.Empty);
+        internal List<Playlist> AvailablePlaylists { get; private set; } = new();
+        internal Playlist OpenedPlaylist { get; private set; }
+        internal bool UsesSingleDifficultyRows => OpenedPlaylist == null && MapsetHelper.IsSingleDifficultySorted();
+        private static string PreviousSearchQuery { get; set; } = string.Empty;
+        private static string PreviousPlaylistSearchQuery { get; set; } = string.Empty;
+
+        internal Bindable<string> SearchQuery { get; } = new(PreviousSearchQuery);
+        internal Bindable<string> PlaylistSearchQuery { get; } = new(PreviousPlaylistSearchQuery);
         internal BindableFloat MinimumDifficulty { get; } = new(0, 0, 99.99f);
         internal BindableFloat MaximumDifficulty { get; } = new(99.99f, 0, 99.99f);
         internal Bindable<SelectionMapOriginFilter> MapOrigin => ConfigManager.SelectMapOrigin;
         internal Bindable<bool> IsPlayTestingInPreview { get; } = new(false);
         private Bindable<GameMode> UnfilteredGameMode { get; } = new((GameMode) 0);
 
-        internal event Action LibraryChanged;
+        internal event Action<bool> LibraryChanged;
 
         public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = new Bindable<SelectContainerPanel>(SelectContainerPanel.Leaderboard);
 
-        SelectScrollContainerType ISelectionScreenState.ActiveScrollContainer => SelectScrollContainerType.Mapsets;
+        SelectScrollContainerType ISelectionScreenState.ActiveScrollContainer =>
+            ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null
+                ? SelectScrollContainerType.Playlists
+                : SelectScrollContainerType.Mapsets;
 
         SelectContainerPanel ISelectionScreenState.ActiveLeftPanel => ActiveLeftPanel.Value;
 
@@ -87,8 +97,11 @@ namespace Quaver.Shared.Screens.V2.Selection
         private float AppliedMaximumDifficulty { get; set; }
         private bool LibraryRefreshScheduled { get; set; }
         private bool DifficultyRefreshScheduled { get; set; }
+        private bool AnimateLibraryRefreshScheduled { get; set; }
         internal bool IsRefreshingDifficultyFilter { get; private set; }
         private bool Destroyed { get; set; }
+        private bool SuppressSelectedPlaylistRefresh { get; set; }
+        private bool SuppressSearchQueryRefresh { get; set; }
         private NavigationBar SelectionBackground { get; set; }
         private BackgroundImage MapBackground { get; set; }
         private SkinV2SelectionBackgroundConfig BackgroundConfig { get; set; }
@@ -101,8 +114,9 @@ namespace Quaver.Shared.Screens.V2.Selection
         // Keep the factory signature compatible while the remaining panels are rebuilt.
         internal SelectionScreen(SelectScrollContainerType? activeScrollContainer = null, SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
         {
-            // Temporary while we setup playlist view for song select v2
-            ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
+            ConfigManager.SelectGroupMapsetsBy.Value = activeScrollContainer == SelectScrollContainerType.Playlists
+                ? GroupMapsetsBy.Playlists
+                : GroupMapsetsBy.None;
             
             ActiveLeftPanel.Value = activeLeftPanel;
             if (activeLeftPanel is SelectContainerPanel.Leaderboard or SelectContainerPanel.Modifiers)
@@ -116,6 +130,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             AppliedMaximumDifficulty = MaximumDifficulty.Value;
 
             RefreshLibrary();
+            if (PlaylistManager.Selected.Value == null && AvailablePlaylists.Count > 0)
+                PlaylistManager.Selected.Value = AvailablePlaylists[0];
             Jukebox = new SelectJukebox(this);
             View = new SelectionScreenView(this);
             InputToken = new SelectionInputToken(this);
@@ -123,10 +139,17 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapsetDeleted += OnLibraryChanged;
             MapManager.MapDeleted += OnLibraryChanged;
             MapManager.MapUpdated += OnLibraryChanged;
+            PlaylistManager.PlaylistCreated += OnPlaylistCreated;
+            PlaylistManager.PlaylistDeleted += OnPlaylistDeleted;
+            PlaylistManager.PlaylistMapsManaged += OnPlaylistMapsManaged;
+            PlaylistManager.Selected.ValueChanged += OnSelectedPlaylistChanged;
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
             ConfigManager.SelectOrderMapsetsBy.ValueChanged += OnSortChanged;
+            ConfigManager.SelectOrderPlaylistsBy.ValueChanged += OnPlaylistSortChanged;
+            ConfigManager.SelectGroupMapsetsBy.ValueChanged += OnGroupChanged;
             ConfigManager.SelectFilterGameModeBy.ValueChanged += OnKeymodeChanged;
             SearchQuery.ValueChanged += OnSearchQueryChanged;
+            PlaylistSearchQuery.ValueChanged += OnPlaylistSearchQueryChanged;
             MinimumDifficulty.ValueChanged += OnDifficultyRangeChanged;
             MaximumDifficulty.ValueChanged += OnDifficultyRangeChanged;
             MapOrigin.ValueChanged += OnMapOriginChanged;
@@ -168,6 +191,19 @@ namespace Quaver.Shared.Screens.V2.Selection
         /// </summary>
         private void HandleKeyboardInput()
         {
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+            {
+                if (KeyboardManager.IsUniqueKeyPress(Keys.Down) || KeyboardManager.IsUniqueKeyPress(Keys.Right))
+                    ((SelectionScreenView)View).MovePlaylistSelection(1);
+                else if (KeyboardManager.IsUniqueKeyPress(Keys.Up) || KeyboardManager.IsUniqueKeyPress(Keys.Left))
+                    ((SelectionScreenView)View).MovePlaylistSelection(-1);
+
+                if (ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard)
+                    HandleKeyPressTab();
+
+                return;
+            }
+
             if (KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.PageDown))
                 MoveSingleDifficultySelection(1);
             else if (KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.PageUp))
@@ -332,6 +368,13 @@ namespace Quaver.Shared.Screens.V2.Selection
         /// </summary>
         internal void SelectRandomMap()
         {
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+            {
+                OpenPlaylist(PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault());
+                if (OpenedPlaylist == null)
+                    return;
+            }
+
             if (!CanHandleInput || AvailableMapsets.Count == 0)
                 return;
 
@@ -361,8 +404,68 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void HandleBackAction()
         {
-            if (CanHandleInput)
+            if (!CanHandleInput)
+                return;
+
+            if (OpenedPlaylist != null)
+                ClosePlaylist();
+            else
                 ExitToMenu();
+        }
+
+        internal void HandleFooterPlayAction()
+        {
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+                OpenPlaylist(PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault());
+            else
+                ExitToGameplay();
+        }
+
+        internal void OpenPlaylist(Playlist playlist)
+        {
+            if (!CanHandleInput || playlist == null)
+                return;
+
+            if (OpenedPlaylist == playlist)
+            {
+                ClosePlaylist();
+                return;
+            }
+
+            if (playlist.Maps.Count == 0)
+            {
+                NotificationManager.Show(NotificationLevel.Warning, "There are no maps inside of this playlist! You can right-click maps to add to it");
+                return;
+            }
+
+            OpenedPlaylist = playlist;
+            PlaylistManager.Selected.Value = playlist;
+            if (!string.IsNullOrEmpty(SearchQuery.Value))
+            {
+                SuppressSearchQueryRefresh = true;
+                try
+                {
+                    SearchQuery.Value = string.Empty;
+                }
+                finally
+                {
+                    SuppressSearchQueryRefresh = false;
+                }
+            }
+            RefreshLibrary();
+            LibraryChanged?.Invoke(false);
+            ((SelectionScreenView)View).ShowPlaylist(playlist);
+        }
+
+        internal void ClosePlaylist()
+        {
+            if (OpenedPlaylist == null)
+                return;
+
+            OpenedPlaylist = null;
+            ((SelectionScreenView)View).ShowPlaylist(null);
+            RefreshLibrary();
+            LibraryChanged?.Invoke(false);
         }
 
         private void MoveSelection(int direction, bool expand = true)
@@ -378,6 +481,12 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (!CanHandleInput)
                 return;
+
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+            {
+                ((SelectionScreenView)View).MovePlaylistSelection(direction);
+                return;
+            }
 
             if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).IsSelectedMapsetExpanded)
             {
@@ -413,6 +522,12 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (KeyboardManager.IsAltDown())
                 return;
+
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+            {
+                OpenPlaylist(PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault());
+                return;
+            }
 
             if (!UsesSingleDifficultyRows && ((SelectionScreenView)View).TryExpandSelectedMapset())
                 return;
@@ -496,7 +611,41 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void RefreshLibrary()
         {
-            var sourceMapsets = MapManager.Mapsets.Where(set => set.Maps != null && set.Maps.Count > 0);
+            if (OpenedPlaylist != null && !PlaylistManager.Playlists.Contains(OpenedPlaylist))
+                OpenedPlaylist = null;
+
+            AvailablePlaylists = OrderPlaylists(FilterPlaylists(PlaylistManager.Playlists, PlaylistSearchQuery.Value));
+            var browsingPlaylists = ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null;
+            if (browsingPlaylists && (PlaylistManager.Selected.Value == null || !AvailablePlaylists.Contains(PlaylistManager.Selected.Value)))
+            {
+                var nextPlaylist = AvailablePlaylists.Count > 0 ? AvailablePlaylists[0] : null;
+                if (!ReferenceEquals(PlaylistManager.Selected.Value, nextPlaylist))
+                {
+                    SuppressSelectedPlaylistRefresh = true;
+                    try
+                    {
+                        PlaylistManager.Selected.Value = nextPlaylist;
+                    }
+                    finally
+                    {
+                        SuppressSelectedPlaylistRefresh = false;
+                    }
+                }
+            }
+
+            var playlist = ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists
+                ? OpenedPlaylist ?? PlaylistManager.Selected.Value
+                : null;
+            
+            var sourceMapsets = playlist == null
+                ? MapManager.Mapsets.Where(set => set.Maps != null && set.Maps.Count > 0)
+                : playlist.Maps.GroupBy(map => map.Directory).Select(group => new Mapset
+                {
+                    Directory = group.Key,
+                    Maps = group.ToList(),
+                    PreferredMap = group.First()
+                });
+            
             List<Mapset> mapsets;
             HashSet<SearchFilterOption> searchFilters;
 
@@ -519,7 +668,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             ApplyExtendedFilters(mapsets, searchFilters);
 
             var gameModeFilter = searchFilters.Contains(SearchFilterOption.Keys) ? UnfilteredGameMode : ConfigManager.SelectFilterGameModeBy;
-            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, true, gameModeFilter, ConfigManager.SelectOrderMapsetsBy);
+            AvailableMapsets = MapsetHelper.OrderMapsetsByConfigValue(mapsets, playlist == null, gameModeFilter, ConfigManager.SelectOrderMapsetsBy);
 
             var selected = MapManager.Selected.Value;
             var current = selected == null ? null : AvailableMapsets.SelectMany(set => set.Maps)
@@ -538,20 +687,86 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void OnLibraryChanged(object sender, EventArgs args) => ScheduleLibraryRefresh();
 
-        private void OnSortChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) => ScheduleLibraryRefresh();
+        private void OnPlaylistCreated(object sender, PlaylistCreatedEventArgs args) => ScheduleLibraryRefresh();
+
+        private void OnPlaylistDeleted(object sender, PlaylistDeletedEventArgs args)
+        {
+            if (OpenedPlaylist == args.Playlist)
+            {
+                OpenedPlaylist = null;
+                ((SelectionScreenView)View).ShowPlaylist(null, false);
+            }
+
+            ScheduleLibraryRefresh();
+        }
+
+        private void OnPlaylistMapsManaged(object sender, PlaylistMapsManagedEventArgs args) => ScheduleLibraryRefresh();
+
+        private void OnSelectedPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> args)
+        {
+            if (SuppressSelectedPlaylistRefresh)
+                return;
+
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+                ScheduleLibraryRefresh();
+        }
+
+        private void OnSortChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) => ScheduleLibraryRefresh(animate: true);
+
+        private void OnPlaylistSortChanged(object sender, BindableValueChangedEventArgs<OrderPlaylistsBy> args) => ScheduleLibraryRefresh();
+
+        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
+        {
+            if (args.Value != GroupMapsetsBy.Playlists)
+                OpenedPlaylist = null;
+
+            ScheduleLibraryRefresh();
+        }
+
+        private static IEnumerable<Playlist> FilterPlaylists(IEnumerable<Playlist> playlists, string query)
+        {
+            query = query?.Trim();
+            if (string.IsNullOrEmpty(query))
+                return playlists;
+
+            return playlists.Where(playlist =>
+                playlist.Name?.Contains(query, StringComparison.OrdinalIgnoreCase) == true ||
+                playlist.Description?.Contains(query, StringComparison.OrdinalIgnoreCase) == true);
+        }
+
+        private static List<Playlist> OrderPlaylists(IEnumerable<Playlist> playlists) => ConfigManager.SelectOrderPlaylistsBy.Value switch
+        {
+            OrderPlaylistsBy.Creator => playlists.OrderBy(x => x.Creator).ThenBy(x => x.Name).ToList(),
+            OrderPlaylistsBy.DateAdded => playlists.OrderByDescending(x => x.Id).ThenBy(x => x.Name).ToList(),
+            OrderPlaylistsBy.Game => playlists.OrderBy(x => x.PlaylistGame).ThenBy(x => x.Name).ToList(),
+            OrderPlaylistsBy.Difficulty => playlists.OrderBy(x => x.Maps.Count == 0 ? 0 : x.Maps.Min(map => map.DifficultyFromMods(ModManager.Mods))).ThenBy(x => x.Name).ToList(),
+            OrderPlaylistsBy.Length => playlists.OrderBy(x => x.Maps.Count).ThenBy(x => x.Name).ToList(),
+            _ => playlists.OrderBy(x => x.Name).ToList()
+        };
 
         private void OnKeymodeChanged(object sender, BindableValueChangedEventArgs<GameMode> args) =>
-            ScheduleLibraryRefresh();
+            ScheduleLibraryRefresh(animate: true);
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) =>
-            ScheduleLibraryRefresh();
+        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args)
+        {
+            PreviousSearchQuery = args.Value ?? string.Empty;
+            if (!SuppressSearchQueryRefresh)
+                ScheduleLibraryRefresh(animate: true);
+        }
+
+        private void OnPlaylistSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args)
+        {
+            PreviousPlaylistSearchQuery = args.Value ?? string.Empty;
+            if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
+                ScheduleLibraryRefresh();
+        }
 
         private void OnDifficultyRangeChanged(object sender, BindableValueChangedEventArgs<float> args) =>
             DifficultyFilterRefreshTimeRemaining = DifficultyFilterDebounceMilliseconds;
 
         private void OnMapOriginChanged(object sender,
             BindableValueChangedEventArgs<SelectionMapOriginFilter> args) =>
-            ScheduleLibraryRefresh();
+            ScheduleLibraryRefresh(animate: true);
 
         private void ApplyExtendedFilters(List<Mapset> mapsets, HashSet<SearchFilterOption> searchFilters)
         {
@@ -605,15 +820,16 @@ namespace Quaver.Shared.Screens.V2.Selection
             AppliedMinimumDifficulty = MinimumDifficulty.Value;
             AppliedMaximumDifficulty = MaximumDifficulty.Value;
             
-            ScheduleLibraryRefresh(true);
+            ScheduleLibraryRefresh(true, true);
         }
 
-        private void ScheduleLibraryRefresh(bool difficultyChanged = false)
+        private void ScheduleLibraryRefresh(bool difficultyChanged = false, bool animate = false)
         {
             if (Destroyed || Exiting)
                 return;
 
             DifficultyRefreshScheduled |= difficultyChanged;
+            AnimateLibraryRefreshScheduled |= animate;
             if (LibraryRefreshScheduled)
                 return;
 
@@ -629,11 +845,12 @@ namespace Quaver.Shared.Screens.V2.Selection
                 try
                 {
                     RefreshLibrary();
-                    LibraryChanged?.Invoke();
+                    LibraryChanged?.Invoke(AnimateLibraryRefreshScheduled);
                 }
                 finally
                 {
                     IsRefreshingDifficultyFilter = false;
+                    AnimateLibraryRefreshScheduled = false;
                 }
             });
         }
@@ -862,10 +1079,17 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapsetDeleted -= OnLibraryChanged;
             MapManager.MapDeleted -= OnLibraryChanged;
             MapManager.MapUpdated -= OnLibraryChanged;
+            PlaylistManager.PlaylistCreated -= OnPlaylistCreated;
+            PlaylistManager.PlaylistDeleted -= OnPlaylistDeleted;
+            PlaylistManager.PlaylistMapsManaged -= OnPlaylistMapsManaged;
+            PlaylistManager.Selected.ValueChanged -= OnSelectedPlaylistChanged;
             MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
             ConfigManager.SelectOrderMapsetsBy.ValueChanged -= OnSortChanged;
+            ConfigManager.SelectOrderPlaylistsBy.ValueChanged -= OnPlaylistSortChanged;
+            ConfigManager.SelectGroupMapsetsBy.ValueChanged -= OnGroupChanged;
             ConfigManager.SelectFilterGameModeBy.ValueChanged -= OnKeymodeChanged;
             SearchQuery.ValueChanged -= OnSearchQueryChanged;
+            PlaylistSearchQuery.ValueChanged -= OnPlaylistSearchQueryChanged;
             MinimumDifficulty.ValueChanged -= OnDifficultyRangeChanged;
             MaximumDifficulty.ValueChanged -= OnDifficultyRangeChanged;
             MapOrigin.ValueChanged -= OnMapOriginChanged;
@@ -879,6 +1103,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             ActiveLeftPanel.Dispose();
             IsPlayTestingInPreview.Dispose();
             SearchQuery.Dispose();
+            PlaylistSearchQuery.Dispose();
             MinimumDifficulty.Dispose();
             MaximumDifficulty.Dispose();
             UnfilteredGameMode.Dispose();
