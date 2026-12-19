@@ -278,16 +278,16 @@ namespace Quaver.Shared.Screens.V2.UI
             var footer = showCreatePlaylist ? FooterLayout.SelectionPlaylist : FooterLayout.Selection;
             ShowBuiltInFooter(footer, footer, false, layout =>
             {
-                layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Back), LocalizationManager.Get("Screen_Selection_Back"), () => SelectionBackAction?.Invoke());
-                layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Options), LocalizationManager.Get("Screen_Main_Options"), () => DialogManager.Show(new OptionsV2Dialog()));
-                var viewMapOptions = CreateFooterActionButtonOptions(GlobalIcon.ViewMap, "Screen_Selection_ViewMap", () => SelectionViewMapAction?.Invoke());
-                viewMapOptions.AutoSizePadding = new Vector2(32, 0);
-                layout.AddRoundedButton(NavigationBarRegion.Left, viewMapOptions);
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Back, "Screen_Selection_Back", () => SelectionBackAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Options, "Screen_Main_Options", () => DialogManager.Show(new OptionsV2Dialog())));
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.ViewMap, "Screen_Selection_ViewMap", () => SelectionViewMapAction?.Invoke()));
                 if (showCreatePlaylist)
                 {
-                    var createPlaylistOptions = CreateFooterActionButtonOptions(GlobalIcon.CreatePlaylist, "Screen_Selection_CreatePlaylist", () => SelectionCreatePlaylistAction?.Invoke());
-                    createPlaylistOptions.AutoSizePadding = new Vector2(32, 0);
-                    layout.AddRoundedButton(NavigationBarRegion.Right, createPlaylistOptions);
+                    layout.AddRoundedButton(NavigationBarRegion.Right,
+                        CreateFooterActionButtonOptions(GlobalIcon.CreatePlaylist, "Screen_Selection_CreatePlaylist", () => SelectionCreatePlaylistAction?.Invoke()));
                 }
                 layout.AddRoundedButton(NavigationBarRegion.Right,
                     CreateFooterActionButtonOptions(GlobalIcon.Edit, "Screen_Selection_Edit", () => SelectionEditAction?.Invoke()));
@@ -311,6 +311,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Text = LocalizationManager.Get(localizationKey),
             Font = FontManager.GetWobbleFont(Fonts.InterBold),
             FontSize = SkinV2FontSizesConfig.TextBase,
+            Width = Config.Button.Size,
             WidthMode = ButtonSizeMode.Auto,
             Height = Config.Button.Size,
             AutoSizePadding = new Vector2(Config.EdgePadding, 0),
@@ -318,6 +319,7 @@ namespace Quaver.Shared.Screens.V2.UI
             BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
             ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
             AlwaysShowLabel = true,
+            ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
             ClickAction = (sender, args) => action()
         };
 

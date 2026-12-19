@@ -85,7 +85,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 Tint = SkinV2Color.Parse(Config.ExpandButtonColor),
                 UsePreviousSpriteBatchOptions = true
             };
-            randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandIconSize));
+            randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandButtonSize));
             randomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
 
             SearchBox = new V2FilterSearchTextbox(searchQuery, LocalizationManager.Get("Screen_Download_SearchMaps"), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize, 
