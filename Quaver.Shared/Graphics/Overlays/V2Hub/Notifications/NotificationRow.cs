@@ -20,6 +20,10 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
     private const float MeasurementWidth = 701;
     private const float RowSpacing = 10;
     private const float ActionsHeight = 40;
+    private const float CloseButtonSize = 20;
+    private const float CloseButtonInset = 10;
+    private const float CloseButtonGap = 10;
+    private const float TitleRightPadding = CloseButtonInset + CloseButtonSize + CloseButtonGap;
 
     public override int HEIGHT => Container == null ? GetCardHeight(Item) : GetHeight(Item);
 
@@ -47,7 +51,7 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
         if (container == null)
             Alpha = 0;
 
-        Card = new NotificationCard(item, Width, true, container, container == null)
+        Card = new NotificationCard(item, Width, true, container, container == null, TitleRightPadding)
         {
             Parent = this
         };
@@ -147,9 +151,9 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
         {
             Parent = Card,
             Alignment = Alignment.TopRight,
-            Position = new ScalableVector2(-10, 10),
-            Size = new ScalableVector2(20, 20),
-            CornerRadius = 10,
+            Position = new ScalableVector2(-CloseButtonInset, CloseButtonInset),
+            Size = new ScalableVector2(CloseButtonSize, CloseButtonSize),
+            CornerRadius = CloseButtonSize / 2,
             Tint = Color.Transparent,
             Depth = -1,
             AllowInputWhenDialogOpen = Container == null
@@ -162,7 +166,7 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
     private static int GetCardHeight(NotificationInfo item)
     {
         var footerHeight = item.Type == NotificationType.MultiplayerInvite ? ActionsHeight : 0;
-        return (int)Math.Ceiling(NotificationCard.MeasureHeight(item, MeasurementWidth, true, footerHeight));
+        return (int)Math.Ceiling(NotificationCard.MeasureHeight(item, MeasurementWidth, true, footerHeight, TitleRightPadding));
     }
 
     private sealed class ViewportRoundedButton : RoundedButton

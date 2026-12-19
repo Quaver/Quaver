@@ -434,7 +434,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             if (playlist.Maps.Count == 0)
             {
-                NotificationManager.Show(NotificationLevel.Error, "There are no maps inside of this playlist! You can right-click maps to add to it");
+                NotificationManager.Show(NotificationLevel.Warning, "There are no maps inside of this playlist! You can right-click maps to add to it");
                 return;
             }
 
