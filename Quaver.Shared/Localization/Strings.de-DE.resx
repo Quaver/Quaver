@@ -508,7 +508,7 @@
     <value>Anzahl der Pass/Fehler</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>PERSÖNLICHE BESTLEISTUNG</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>Spielen</value>
