@@ -508,7 +508,7 @@
     <value>通过/失败计数</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>个人最佳</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>游玩</value>
