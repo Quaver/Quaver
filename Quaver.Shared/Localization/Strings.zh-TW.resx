@@ -508,7 +508,7 @@
     <value>通關/失敗次數</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>最佳成績</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>遊玩</value>
