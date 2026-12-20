@@ -508,7 +508,7 @@
     <value>클리어/실패 비율</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>개인 최고기록</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>플레이</value>
