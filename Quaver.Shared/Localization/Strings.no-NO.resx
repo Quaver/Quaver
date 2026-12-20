@@ -508,7 +508,7 @@
     <value>Antall Bestått/Feil</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>PERSONLIG BESTE</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>Spill</value>
