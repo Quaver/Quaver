@@ -508,7 +508,7 @@
     <value>จำนวนการผ่าน/ล้มเหลว</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>สถิติส่วนตัวที่ดีที่สุด</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>เล่น</value>
