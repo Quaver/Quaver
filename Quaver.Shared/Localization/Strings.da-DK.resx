@@ -508,7 +508,7 @@
     <value>Antal gennemførte/fejlede</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>PERSONLIGT BEDSTE</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>Spil</value>
