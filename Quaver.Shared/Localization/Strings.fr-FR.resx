@@ -508,7 +508,7 @@
     <value>Nombre de Réussites/Échecs</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>RECORD PERSONNEL</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>Jouer</value>
