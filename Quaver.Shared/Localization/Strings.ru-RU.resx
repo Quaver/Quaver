@@ -508,7 +508,7 @@
     <value>Кол-во Побед/Поражений</value>
   </data>
   <data name="Screen_Selection_PersonalBest" xml:space="preserve">
-    <value>ЛИЧНЫЙ РЕКОРД</value>
+    <value>Personal Best</value>
   </data>
   <data name="Screen_Selection_Play" xml:space="preserve">
     <value>Играть</value>
