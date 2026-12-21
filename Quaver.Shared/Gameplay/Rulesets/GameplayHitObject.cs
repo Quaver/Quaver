@@ -1,7 +1,6 @@
-using Quaver.API.Enums;
 using Quaver.API.Maps.Structures;
 
-namespace Quaver.Shared.Gameplay.Rulesets.Keys;
+namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal sealed class GameplayHitObject(HitObjectInfo info)
 {

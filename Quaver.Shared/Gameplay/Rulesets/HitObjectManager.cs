@@ -1,8 +1,8 @@
 using Quaver.API.Maps;
 
-namespace Quaver.Shared.Gameplay.Rulesets.Keys;
+namespace Quaver.Shared.Gameplay.Rulesets;
 
-public class HitObjectManagerKeys(Qua map)
+public class HitObjectManager(Qua map)
 {
     public Qua Map { get; } = map;
     public bool Complete { get; }
