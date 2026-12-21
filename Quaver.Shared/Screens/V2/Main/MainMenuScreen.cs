@@ -17,6 +17,7 @@ using Quaver.Shared.Screens.Importing;
 using Quaver.Shared.Screens.Main.Cheats;
 using Quaver.Shared.Screens.Main.UI;
 using Quaver.Shared.Screens.Selection.UI.Dialogs;
+using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
@@ -209,7 +210,8 @@ namespace Quaver.Shared.Screens.V2.Main
 #if DEBUG
             if (KeyboardManager.IsUniqueKeyPress(Keys.F6))
             {
-                Exit(() => new Gameplay.GameplayScreen());
+                // TODO Remove this when we complete gameplay v2
+                Exit(() => new GameplayScreen(new GameplayScreenInfo.Normal()));
                 return;
             }
 #endif

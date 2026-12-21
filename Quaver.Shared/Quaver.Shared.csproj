@@ -2,6 +2,7 @@
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
     <Configurations>Debug;Release;Visual Tests</Configurations>
+    <LangVersion>15</LangVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Visual Tests|AnyCPU'">
     <DefineConstants>TRACE;DEBUG;VISUAL_TESTS</DefineConstants>

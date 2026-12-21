@@ -18,11 +18,14 @@ internal sealed class GameplayScreen : SkinV2Screen
     /// <inheritdoc />
     protected override bool UsesNavigation => false;
 
+    internal GameplayScreenInfo Info { get; }
+
     /// <inheritdoc />
-    public GameplayScreen()
+    public GameplayScreen(GameplayScreenInfo info)
     {
         SetRichPresence();
         base.View = new GameplayScreenView(this);
+        Info = info;
     }
 
     /// <inheritdoc />
