@@ -8,7 +8,7 @@ using Wobble.Graphics.Animations;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
-internal sealed class SVIntegral
+internal sealed class SvIntegral
 {
     /// <summary>
     ///     Used to Round TrackPosition from Long to Float
@@ -18,7 +18,7 @@ internal sealed class SVIntegral
     private ScrollGroup TimingGroup { get; }
     private Qua Map { get; }
 
-    public SVIntegral(ScrollGroup timingGroup, Qua map)
+    public SvIntegral(ScrollGroup timingGroup, Qua map)
     {
         TimingGroup = timingGroup;
         Map = map;
@@ -125,6 +125,9 @@ internal sealed class SVIntegral
     private float GetScrollSpeedFactorFromTime(double time, int sfIndex)
     {
         sfIndex = Math.Min(sfIndex, ScrollSpeedFactorInfos.Count - 1);
+        if (sfIndex < 0)
+            return 1;
+
         var sf = ScrollSpeedFactorInfos[sfIndex];
         if (sfIndex == ScrollSpeedFactorInfos.Count - 1)
             return sf.Multiplier;
@@ -212,17 +215,12 @@ internal sealed class SVIntegral
         return ScrollVelocityInfos[i].Multiplier < 0;
     }
 
-    public sealed class Tracker(SVIntegral svIntegral)
+    public sealed class Tracker(SvIntegral svIntegral)
     {
-        private SVIntegral SvIntegral { get; } = svIntegral;
+        private SvIntegral SvIntegral { get; } = svIntegral;
 
-        /// <summary>
-        ///     Current SV index used for optimization when using UpdateCurrentPosition()
-        ///     Default value is 0. "0" means that Current time has not passed first SV point yet.
-        /// </summary>
-        private int CurrentSvIndex { get; set; }
-
-        private int CurrentSfIndex { get; set; } = -1;
+        private int NextSvIndex { get; set; }
+        private int NextSfIndex { get; set; }
 
         public float CurrentScrollSpeedFactor { get; private set; } = 1;
 
@@ -231,39 +229,28 @@ internal sealed class SVIntegral
         /// </summary>
         public long CurrentTrackPosition { get; private set; }
 
-        public void HandleSkip()
-        {
-            CurrentSvIndex = 0;
-            CurrentSfIndex = -1;
-        }
-
         /// <summary>
-        ///     Update Current position of the hit objects
+        ///     Updates the track position and scroll speed factor in either time direction.
         /// </summary>
-        /// <remarks>Time has to be forward! No backward movement allowed.</remarks>
-        /// <param name="time"></param>
         public void AdvanceTo(double time)
         {
-            // Update SV index if necessary. Afterwards update Position.
-            while (CurrentSvIndex < SvIntegral.ScrollVelocityInfos.Count &&
-                   time >= SvIntegral.ScrollVelocityInfos[CurrentSvIndex].StartTime)
-            {
-                CurrentSvIndex++;
-            }
+            NextSvIndex = FindNextIndex(SvIntegral.ScrollVelocityInfos, NextSvIndex, time);
+            NextSfIndex = FindNextIndex(SvIntegral.ScrollSpeedFactorInfos, NextSfIndex, time);
 
-            while (CurrentSfIndex < SvIntegral.ScrollSpeedFactorInfos.Count - 1 &&
-                   time >=
-                   SvIntegral.ScrollSpeedFactorInfos[CurrentSfIndex + 1].StartTime)
-            {
-                CurrentSfIndex++;
-            }
+            CurrentScrollSpeedFactor = SvIntegral.GetScrollSpeedFactorFromTime(time, NextSfIndex - 1);
+            CurrentTrackPosition = SvIntegral.GetPositionFromTime(time, NextSvIndex);
+        }
 
-            CurrentScrollSpeedFactor =
-                SvIntegral.GetScrollSpeedFactorFromTime(time, CurrentSfIndex);
+        // Find the first point strictly after time, starting from the previous frame's index.
+        private static int FindNextIndex<T>(List<T> points, int index, double time) where T : IStartTime
+        {
+            while (index < points.Count && time >= points[index].StartTime)
+                index++;
 
+            while (index > 0 && time < points[index - 1].StartTime)
+                index--;
 
-            CurrentTrackPosition =
-                SvIntegral.GetPositionFromTime(time, CurrentSvIndex);
+            return index;
         }
     }
 }
