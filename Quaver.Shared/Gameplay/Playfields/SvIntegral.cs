@@ -215,6 +215,8 @@ internal sealed class SvIntegral
         return ScrollVelocityInfos[i].Multiplier < 0;
     }
 
+    public Tracker CreateTracker() => new(this);
+
     public sealed class Tracker(SvIntegral svIntegral)
     {
         private SvIntegral SvIntegral { get; } = svIntegral;
@@ -237,12 +239,14 @@ internal sealed class SvIntegral
             NextSvIndex = FindNextIndex(SvIntegral.ScrollVelocityInfos, NextSvIndex, time);
             NextSfIndex = FindNextIndex(SvIntegral.ScrollSpeedFactorInfos, NextSfIndex, time);
 
-            CurrentScrollSpeedFactor = SvIntegral.GetScrollSpeedFactorFromTime(time, NextSfIndex - 1);
+            CurrentScrollSpeedFactor =
+                SvIntegral.GetScrollSpeedFactorFromTime(time, NextSfIndex - 1);
             CurrentTrackPosition = SvIntegral.GetPositionFromTime(time, NextSvIndex);
         }
 
         // Find the first point strictly after time, starting from the previous frame's index.
-        private static int FindNextIndex<T>(List<T> points, int index, double time) where T : IStartTime
+        private static int FindNextIndex<T>(List<T> points, int index, double time)
+            where T : IStartTime
         {
             while (index < points.Count && time >= points[index].StartTime)
                 index++;
