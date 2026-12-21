@@ -8,11 +8,13 @@ internal class GameplayPlayer
 {
     public IGameplayInputSource Input { get; }
     public GameplayRuleset Ruleset { get; }
-    public ScoreProcessor ScoreProcessor { get; }
+
+    public ReplayRecorder? Recorder { get; }
 
     public void Update(double time)
     {
         Input.Update(time);
         Ruleset.Update(time, Input.CurrentState);
+        Recorder?.Update(time, Input.CurrentState);
     }
 }

@@ -1,5 +1,5 @@
+using Quaver.API.Replays;
+
 namespace Quaver.Shared.Gameplay.Inputs;
 
-internal class GameplayInputState
-{
-}
+internal readonly record struct GameplayInputState(ReplayKeyPressState Keys);
