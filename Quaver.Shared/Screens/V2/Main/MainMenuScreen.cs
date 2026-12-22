@@ -211,7 +211,7 @@ namespace Quaver.Shared.Screens.V2.Main
             if (KeyboardManager.IsUniqueKeyPress(Keys.F6))
             {
                 // TODO Remove this when we complete gameplay v2
-                Exit(() => new GameplayScreen(new GameplayScreenInfo.Normal()));
+                Exit(() => new GameplayScreen(new IGameplayScreenInfo.Normal(null!)));
                 return;
             }
 #endif

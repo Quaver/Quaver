@@ -3,22 +3,17 @@ using Quaver.Shared.Online;
 
 namespace Quaver.Shared.Screens.V2.Gameplay;
 
-internal union GameplayScreenInfo(
-    GameplayScreenInfo.Normal,
-    GameplayScreenInfo.Coop,
-    GameplayScreenInfo.Playtest,
-    GameplayScreenInfo.Calibration,
-    GameplayScreenInfo.Replay,
-    GameplayScreenInfo.Spectate)
+internal interface IGameplayScreenInfo
 {
-    internal record Normal(Qua Map);
-    internal record Coop(Qua Map);
+    internal record Normal(Qua Map) : IGameplayScreenInfo;
 
-    internal record Playtest(Qua Map, double StartTime);
+    internal record Coop(Qua Map) : IGameplayScreenInfo;
 
-    internal record Calibration;
+    internal record Playtest(Qua Map, double StartTime) : IGameplayScreenInfo;
 
-    internal record Replay(Qua Map, Replay ReplayData);
+    internal record Calibration : IGameplayScreenInfo;
 
-    internal record Spectate(SpectatorClient Client);
+    internal record Replay(Qua Map, Replay ReplayData) : IGameplayScreenInfo;
+
+    internal record Spectate(SpectatorClient Client) : IGameplayScreenInfo;
 }

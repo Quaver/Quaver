@@ -9,11 +9,3 @@ internal sealed class GameplayHitObject(HitObjectInfo info)
     public HitObjectState State { get; internal set; }
 
 }
-
-internal enum HitObjectState
-{
-    Pending,
-    Holding,
-    Complete,
-    Missed,
-}
