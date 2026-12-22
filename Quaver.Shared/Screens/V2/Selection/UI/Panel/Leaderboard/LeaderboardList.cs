@@ -148,6 +148,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal void SetActive(bool active)
         {
             IsActive = active;
+            Visible = active;
             if (!active)
             {
                 LeftPressedScore = null;
