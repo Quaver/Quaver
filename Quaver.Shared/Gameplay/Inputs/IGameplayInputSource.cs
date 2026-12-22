@@ -2,6 +2,6 @@ namespace Quaver.Shared.Gameplay.Inputs;
 
 internal interface IGameplayInputSource
 {
-    GameplayInputState CurrentState { get; }
+    GameplayInputFrame? ConsumeFrame();
     void Update(double time);
 }

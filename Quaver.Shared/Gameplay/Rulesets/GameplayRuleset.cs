@@ -4,20 +4,33 @@ using Quaver.Shared.Gameplay.Inputs;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
-internal class GameplayRuleset(Qua map, ScoreProcessor scoreProcessor)
+internal sealed class GameplayRuleset
 {
-    public Qua Map { get; } = map;
-    public HitObjectManager HitObjectManager { get; } = new(map);
+    public GameplayRuleset(Qua map, ScoreProcessor scoreProcessor)
+    {
+        Map = map;
+        HitObjectManager = new HitObjectManager(map);
+        ScoreProcessor = scoreProcessor;
+        JudgementProcessor = new JudgementProcessor(HitObjectManager, ScoreProcessor);
+    }
 
-    public ScoreProcessor ScoreProcessor { get; } = scoreProcessor;
+    public Qua Map { get; }
+    private HitObjectManager HitObjectManager { get; }
+    private ScoreProcessor ScoreProcessor { get; }
+    private JudgementProcessor JudgementProcessor { get; }
 
     public bool Complete => HitObjectManager.Complete;
 
     public bool Failed => ScoreProcessor.Health <= 0;
 
-    public void Update(double time, GameplayInputState currentState)
+    public void AdvanceTo(double time)
     {
-        throw new System.NotImplementedException();
+        JudgementProcessor.AdvanceTo(time);
+    }
+
+    public void HandleInput(GameplayInputFrame frame)
+    {
+        JudgementProcessor.HandleInput(frame);
     }
 
     public void Seek(double time)
