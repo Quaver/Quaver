@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using Quaver.API.Enums;
 using Quaver.API.Maps.Processors.Scoring;
@@ -17,6 +18,8 @@ internal sealed class JudgementProcessor(
     private GameplayInputState LastGameplayInputState { get; set; }
     private int PreviousTime { get; set; }
 
+    private List<JudgementResult> PendingJudgements { get; } = [];
+
     public void AdvanceTo(int time)
     {
         for (int lane = 0; lane < HitObjectManager.Map.KeyCount; lane++)
@@ -27,8 +30,25 @@ internal sealed class JudgementProcessor(
             ProcessHeldMines(lane, time);
         }
 
+        FlushJudgements();
+
         PreviousTime = time;
     }
+
+    private void FlushJudgements()
+    {
+        if (PendingJudgements.Count == 0)
+            return;
+
+        if (PendingJudgements.Count > 1)
+            PendingJudgements.Sort(JudgementResult.PendingJudgementComparer);
+
+        foreach (var result in PendingJudgements)
+            SubmitJudgement(result);
+
+        PendingJudgements.Clear();
+    }
+
 
     public void HandleInput(GameplayInputFrame frame)
     {
@@ -43,12 +63,19 @@ internal sealed class JudgementProcessor(
                 HandleRelease(lane, frame.AudioTime);
         }
 
+        FlushJudgements();
+
         LastGameplayInputState = currentState;
+    }
+
+    private void QueueJudgement(JudgementResult judgementResult)
+    {
+        PendingJudgements.Add(judgementResult);
     }
 
     private void SubmitJudgement(JudgementResult judgementResult)
     {
-        throw new System.NotImplementedException();
+        throw new NotImplementedException();
     }
 
 
@@ -57,7 +84,7 @@ internal sealed class JudgementProcessor(
         if (!LastGameplayInputState.Pressed(lane))
             return;
 
-        var marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
+        double marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
         while (HitObjectManager.PeekMine(lane) is { } mine)
         {
             var info = mine.Info;
@@ -78,8 +105,8 @@ internal sealed class JudgementProcessor(
             HitObjectManager.CompleteMine(lane);
 
             var hitTime = Math.Max(PreviousTime, info.StartTime - marvWindow);
-            SubmitJudgement(new JudgementResult(mine, JudgementType.MineTrigger, Judgement.Miss,
-                hitTime));
+            QueueJudgement(new JudgementResult(mine, JudgementType.MineTrigger, Judgement.Miss,
+                hitTime, hitTime));
         }
     }
 
@@ -88,7 +115,7 @@ internal sealed class JudgementProcessor(
         if (LastGameplayInputState.Pressed(lane))
             return;
 
-        var marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
+        double marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
         while (HitObjectManager.PeekMine(lane) is { } mine)
         {
             var info = mine.Info;
@@ -110,31 +137,34 @@ internal sealed class JudgementProcessor(
 
         var info = held.Info;
         // The release window. (Window * Multiplier)
-        var window = ScoreProcessor.JudgementWindow[Judgement.Okay] *
-                     ScoreProcessor.WindowReleaseMultiplier[Judgement.Okay];
+        double window = ScoreProcessor.JudgementWindow[Judgement.Okay] *
+                        ScoreProcessor.WindowReleaseMultiplier[Judgement.Okay];
         var missedReleaseJudgement = ScoreProcessor.Windows.LNMissJudgement ?? Judgement.Good;
 
-        if (time <= info.EndTime + window)
+        var judgementTime = info.EndTime + window;
+        if (time <= judgementTime)
             return;
 
         HitObjectManager.Release(lane);
-        SubmitJudgement(new JudgementResult(
-            held, JudgementType.Release, missedReleaseJudgement, null));
+        QueueJudgement(new JudgementResult(
+            held, JudgementType.Release, missedReleaseJudgement, judgementTime, null));
     }
 
     private void ProcessMissedHits(int lane, int time)
     {
-        var okayWindow = ScoreProcessor.JudgementWindow[Judgement.Okay];
+        double okayWindow = ScoreProcessor.JudgementWindow[Judgement.Okay];
         while (HitObjectManager.PeekHit(lane) is { } hit)
         {
             var info = hit.Info;
             Debug.Assert(info.Type is HitObjectType.Normal);
-            if (time <= info.StartTime + okayWindow)
+            var judgementTime = info.StartTime + okayWindow;
+            if (time <= judgementTime)
                 break;
 
             HitObjectManager.CompleteHit(lane);
             var judgementType = info.IsLongNote ? JudgementType.Whole : JudgementType.Hit;
-            SubmitJudgement(new JudgementResult(hit, judgementType, Judgement.Miss, null));
+            QueueJudgement(new JudgementResult(hit, judgementType, Judgement.Miss,
+                judgementTime, null));
         }
     }
 
@@ -155,7 +185,7 @@ internal sealed class JudgementProcessor(
 
         HitObjectManager.Release(lane);
 
-        SubmitJudgement(new JudgementResult(held, JudgementType.Release, judgement, time));
+        QueueJudgement(new JudgementResult(held, JudgementType.Release, judgement, time, time));
     }
 
     private void HandlePress(int lane, int time)
@@ -177,7 +207,7 @@ internal sealed class JudgementProcessor(
         {
             HitObjectManager.CompleteHit(lane);
             var judgementType = info.IsLongNote ? JudgementType.Whole : JudgementType.Hit;
-            SubmitJudgement(new JudgementResult(hit, judgementType, Judgement.Miss, time));
+            QueueJudgement(new JudgementResult(hit, judgementType, Judgement.Miss, time, time));
         }
         else
         {
@@ -187,7 +217,7 @@ internal sealed class JudgementProcessor(
                 HitObjectManager.CompleteHit(lane);
 
             var judgementType = info.IsLongNote ? JudgementType.Press : JudgementType.Hit;
-            SubmitJudgement(new JudgementResult(hit, judgementType, judgement, time));
+            QueueJudgement(new JudgementResult(hit, judgementType, judgement, time, time));
         }
     }
 }
