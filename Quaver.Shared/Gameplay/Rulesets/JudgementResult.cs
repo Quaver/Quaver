@@ -20,7 +20,7 @@ internal readonly record struct JudgementResult(
         _ => throw new ArgumentOutOfRangeException()
     };
 
-    private bool IsTimeout =>
+    public bool IsTimeout =>
         HitTime is null && JudgementType != JudgementType.MineTrigger;
 
     private sealed class JudgementOrderComparer : IComparer<JudgementResult>

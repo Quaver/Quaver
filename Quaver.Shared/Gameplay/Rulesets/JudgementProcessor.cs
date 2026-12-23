@@ -12,6 +12,7 @@ internal sealed class JudgementProcessor(
     HitObjectManager hitObjectManager,
     ScoreProcessorKeys scoreProcessor)
 {
+    public event Action<JudgementResult>? JudgementApplied;
     private HitObjectManager HitObjectManager { get; } = hitObjectManager;
     private ScoreProcessorKeys ScoreProcessor { get; } = scoreProcessor;
 
@@ -73,11 +74,48 @@ internal sealed class JudgementProcessor(
         PendingJudgements.Add(judgementResult);
     }
 
-    private void SubmitJudgement(JudgementResult judgementResult)
+    private void SubmitJudgement(JudgementResult result)
     {
-        throw new NotImplementedException();
-    }
+        switch (result.JudgementType)
+        {
+            case JudgementType.Hit:
+            case JudgementType.Press:
+            case JudgementType.MineTrigger:
+                Apply(KeyPressType.Press);
+                break;
+            case JudgementType.Release:
+                Apply(KeyPressType.Release);
+                break;
+            case JudgementType.Whole:
+                // Missing the head also scores the tail, without a separate release input.
+                Apply(KeyPressType.Press);
+                Apply(KeyPressType.Release);
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(result));
+        }
 
+        JudgementApplied?.Invoke(result);
+        return;
+
+        void Apply(KeyPressType part)
+        {
+            var isRelease = part == KeyPressType.Release;
+            var isMine = result.JudgementType == JudgementType.MineTrigger;
+            var hasInput = !result.IsTimeout && !(isRelease && result.JudgementType is JudgementType.Whole);
+
+            ScoreProcessor.CalculateScore(result.Judgement, isRelease, isMine);
+            ScoreProcessor.Stats.Add(new HitStat(
+                hasInput && !isMine ? HitStatType.Hit : HitStatType.Miss,
+                hasInput ? part : KeyPressType.None,
+                result.HitObject.Info,
+                (int)result.JudgementTime,
+                result.Judgement,
+                hasInput && result.HitError is { } error ? (int)error : int.MinValue,
+                ScoreProcessor.Accuracy,
+                ScoreProcessor.Health));
+        }
+    }
 
     private void ProcessHeldMines(int lane, int time)
     {
