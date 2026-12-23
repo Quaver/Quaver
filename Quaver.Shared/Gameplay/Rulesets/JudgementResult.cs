@@ -1,10 +1,20 @@
+using System;
 using Quaver.API.Enums;
-using Quaver.API.Maps.Structures;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal readonly record struct JudgementResult(
-    HitObjectInfo HitObjectInfo,
+    GameplayHitObject HitObject,
+    JudgementType JudgementType,
     Judgement Judgement,
-    double HitTime,
-    double HitError);
+    double? HitTime)
+{
+    public double? HitError => JudgementType switch
+    {
+        JudgementType.Hit or JudgementType.Press or JudgementType.Whole
+            or JudgementType.MineTrigger =>
+            HitObject.Info.StartTime - HitTime,
+        JudgementType.Release => HitObject.Info.EndTime - HitTime,
+        _ => throw new ArgumentOutOfRangeException()
+    };
+}

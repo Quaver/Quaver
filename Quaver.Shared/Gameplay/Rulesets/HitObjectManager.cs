@@ -1,142 +1,102 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
-using System.Linq;
-using Quaver.API.Enums;
-using Quaver.API.Maps;
-using Quaver.API.Maps.Structures;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal sealed class HitObjectManager
 {
-    public HitObjectManager(Qua map)
+    public HitObjectManager(GameplayMap map)
     {
         Map = map;
-        var keyCount = map.GetKeyCount();
-        IncomingHitObjects = CreateQueues(keyCount);
-        IncomingMines = CreateQueues(keyCount);
-        HeldLongNotes = CreateQueues(keyCount);
+        var keyCount = map.KeyCount;
+        HitCursors = new uint[keyCount];
+        MineCursors = new uint[keyCount];
+        HeldLongNotes = new GameplayHitObjectId?[keyCount];
         Reset();
     }
 
-    public Qua Map { get; }
+    public GameplayMap Map { get; }
 
-    public bool Complete => IncomingHitObjects.All(q => q.Count == 0) &&
-                            IncomingMines.All(q => q.Count == 0) &&
-                            HeldLongNotes.All(q => q.Count == 0);
-
-    private Queue<GameplayHitObject>[] IncomingHitObjects { get; }
-
-    private Queue<GameplayHitObject>[] IncomingMines { get; }
-
-    private Queue<GameplayHitObject>[] HeldLongNotes { get; }
-
-    public GameplayHitObject? PeekHit(int lane) =>
-        IncomingHitObjects[lane].TryPeek(out var hitObject) ? hitObject : null;
-
-    public GameplayHitObject? CompleteHit(int lane)
+    public bool Complete
     {
-        if (!IncomingHitObjects[lane].TryDequeue(out var hitObject))
-            return null;
-        Debug.Assert(hitObject.State is HitObjectState.Pending);
-        hitObject.State = HitObjectState.Complete;
-        return hitObject;
+        get
+        {
+            for (var lane = 0; lane < Map.KeyCount; lane++)
+            {
+                if (HitCursors[lane] < Map.GetHits(lane).Length ||
+                    MineCursors[lane] < Map.GetMines(lane).Length ||
+                    HeldLongNotes[lane] != null)
+                    return false;
+            }
+
+            return true;
+        }
     }
 
-    public GameplayHitObject? MissHit(int lane)
+    private uint[] HitCursors { get; }
+
+    private uint[] MineCursors { get; }
+
+    private GameplayHitObjectId?[] HeldLongNotes { get; }
+
+    public GameplayHitObject? PeekHit(int lane)
     {
-        if (!IncomingHitObjects[lane].TryDequeue(out var hitObject))
-            return null;
-        Debug.Assert(hitObject.State is not HitObjectState.Complete);
-        hitObject.State = HitObjectState.Missed;
-        return hitObject;
+        var incomingHitObject = HitCursors[lane];
+        return incomingHitObject < Map.GetHits(lane).Length
+            ? Map[Map.GetHits(lane)[(int)incomingHitObject]]
+            : null;
     }
 
-    public GameplayHitObject? PeekMine(int lane) =>
-        IncomingMines[lane].TryPeek(out var hitObject) ? hitObject : null;
-
-    public GameplayHitObject? CompleteMine(int lane)
+    public void CompleteHit(int lane)
     {
-        if (!IncomingMines[lane].TryDequeue(out var hitObject))
-            return null;
-        Debug.Assert(hitObject.State is HitObjectState.Pending);
-        hitObject.State = HitObjectState.Complete;
-        return hitObject;
+        if (PeekHit(lane) is null)
+            throw new InvalidOperationException();
+        HitCursors[lane]++;
     }
 
-    public GameplayHitObject? MissMine(int lane)
+    public GameplayHitObject? PeekMine(int lane)
     {
-        if (!IncomingMines[lane].TryDequeue(out var hitObject))
-            return null;
-        Debug.Assert(hitObject.State is not HitObjectState.Complete);
-        hitObject.State = HitObjectState.Missed;
-        return hitObject;
+        var incomingMine = MineCursors[lane];
+        return incomingMine < Map.GetMines(lane).Length
+            ? Map[Map.GetMines(lane)[(int)incomingMine]]
+            : null;
     }
 
-    public GameplayHitObject? PeekHeld(int lane) =>
-        HeldLongNotes[lane].TryPeek(out var obj) ? obj : null;
-
-    public GameplayHitObject? Hold(int lane)
+    public void CompleteMine(int lane)
     {
-        if (!IncomingHitObjects[lane].TryDequeue(out var hitObject))
-            return null;
-        Debug.Assert(hitObject.Info.IsLongNote && hitObject.State is HitObjectState.Pending);
-        hitObject.State = HitObjectState.Holding;
-        HeldLongNotes[lane].Enqueue(hitObject);
-        return hitObject;
+        if (PeekMine(lane) is null)
+            throw new InvalidOperationException();
+        MineCursors[lane]++;
     }
 
-    public GameplayHitObject? Release(int lane)
+    public GameplayHitObject? PeekHeld(int lane) => HeldLongNotes[lane] is { } id ? Map[id] : null;
+
+    public void Hold(int lane)
     {
-        if (!HeldLongNotes[lane].TryDequeue(out var releaseNote))
-            return null;
-        Debug.Assert(releaseNote.Info.IsLongNote &&
-                     releaseNote.State is HitObjectState.Holding);
-        releaseNote.State = HitObjectState.Complete;
-        return releaseNote;
+        if (PeekHit(lane) is not { } hitObject)
+            throw new InvalidOperationException();
+
+        Debug.Assert(hitObject.Info.IsLongNote);
+        Debug.Assert(HeldLongNotes[lane] is null, "Held LN not released");
+
+        HitCursors[lane]++;
+        HeldLongNotes[lane] = hitObject.Id;
     }
 
-    public GameplayHitObject? MissRelease(int lane)
+    public void Release(int lane)
     {
-        if (!HeldLongNotes[lane].TryDequeue(out var obj))
-            return null;
-
-        Debug.Assert(obj.State == HitObjectState.Holding);
-
-        obj.State = HitObjectState.Missed;
-        return obj;
+        if (HeldLongNotes[lane] is null)
+            throw new InvalidOperationException();
+        HeldLongNotes[lane] = null;
     }
 
     private void Reset()
     {
-        for (var i = 0; i < Map.GetKeyCount(); i++)
+        for (var i = 0; i < Map.KeyCount; i++)
         {
-            IncomingHitObjects[i].Clear();
-            IncomingMines[i].Clear();
-            HeldLongNotes[i].Clear();
-        }
-
-        foreach (HitObjectInfo info in Map.HitObjects)
-        {
-            int lane = info.Lane - 1;
-            switch (info.Type)
-            {
-                case HitObjectType.Normal:
-                    IncomingHitObjects[lane].Enqueue(new GameplayHitObject(info));
-                    break;
-                case HitObjectType.Mine:
-                    IncomingMines[lane].Enqueue(new GameplayHitObject(info));
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
+            HitCursors[i] = 0;
+            MineCursors[i] = 0;
+            HeldLongNotes[i] = null;
         }
     }
-
-    private static Queue<GameplayHitObject>[] CreateQueues(int count) =>
-    [
-        .. Enumerable.Range(0, count)
-            .Select(_ => new Queue<GameplayHitObject>())
-    ];
 }

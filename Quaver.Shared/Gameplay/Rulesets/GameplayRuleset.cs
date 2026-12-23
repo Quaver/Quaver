@@ -1,4 +1,3 @@
-using Quaver.API.Maps;
 using Quaver.API.Maps.Processors.Scoring;
 using Quaver.Shared.Gameplay.Inputs;
 
@@ -6,7 +5,7 @@ namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal sealed class GameplayRuleset
 {
-    public GameplayRuleset(Qua map, ScoreProcessor scoreProcessor)
+    public GameplayRuleset(GameplayMap map, ScoreProcessorKeys scoreProcessor)
     {
         Map = map;
         HitObjectManager = new HitObjectManager(map);
@@ -14,9 +13,9 @@ internal sealed class GameplayRuleset
         JudgementProcessor = new JudgementProcessor(HitObjectManager, ScoreProcessor);
     }
 
-    public Qua Map { get; }
+    public GameplayMap Map { get; }
     private HitObjectManager HitObjectManager { get; }
-    private ScoreProcessor ScoreProcessor { get; }
+    private ScoreProcessorKeys ScoreProcessor { get; }
     private JudgementProcessor JudgementProcessor { get; }
 
     public bool Complete => HitObjectManager.Complete;
@@ -25,7 +24,7 @@ internal sealed class GameplayRuleset
 
     public void AdvanceTo(double time)
     {
-        JudgementProcessor.AdvanceTo(time);
+        JudgementProcessor.AdvanceTo((int)time);
     }
 
     public void HandleInput(GameplayInputFrame frame)
