@@ -4,7 +4,7 @@ internal readonly record struct GameplayOffsets(
     double Global,
     double Local,
     double Online,
-    double Visual)
+    double Visual) : IGameplayOffsetProvider
 {
     public GameplayTime Calculate(double time, double rate)
     {

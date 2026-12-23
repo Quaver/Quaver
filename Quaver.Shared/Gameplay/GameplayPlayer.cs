@@ -13,7 +13,7 @@ internal sealed class GameplayPlayer
 
     public ReplayRecorder? Recorder { get; }
 
-    public GameplayOffsets Offsets { get; set; }
+    public IGameplayOffsetProvider Offsets { get; set; }
 
     public void Update(double time, double rate)
     {
