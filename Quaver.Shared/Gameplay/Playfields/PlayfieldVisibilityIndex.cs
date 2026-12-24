@@ -22,7 +22,7 @@ internal sealed class PlayfieldVisibilityIndex
     public PlayfieldVisibilityIndex(GameplayMap map, SvIntegrationMode mode = SvIntegrationMode.Standard)
     {
         groupIndices = new int[map.Objects.Length];
-        var positions = new NotePosition[map.Objects.Length];
+        var positions = new ScrollNote[map.Objects.Length];
         var timingGroups = map.TimingGroups;
         var byGroup = new Dictionary<string, List<GameplayHitObject>>();
         var defaultNotes = new List<GameplayHitObject>();

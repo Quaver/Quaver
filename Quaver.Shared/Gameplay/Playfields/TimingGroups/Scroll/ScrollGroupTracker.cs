@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using Quaver.Shared.Gameplay.Playfields.Culling;
 using Quaver.Shared.Gameplay.Rulesets;
 
@@ -10,14 +11,17 @@ internal sealed class ScrollGroupTracker : ITimingGroupTracker
     private readonly PointSweep<GameplayHitObjectId> taps;
     private readonly IntervalSweep<GameplayHitObjectId> holds;
 
-    private readonly NotePosition[] positions;
+    private readonly ScrollNote[] positions;
+    private readonly SvIntegral integral;
+    private double VisualTime { get; set; }
 
     public (double Left, double Right) Window { get; private set; }
 
     public ScrollGroupTracker(ScrollGroupIndex index, IVisibilitySink sink)
     {
         positions = index.Positions;
-        scroll = index.Integral.CreateTracker();
+        integral = index.Integral;
+        scroll = integral.CreateTracker();
         Action<GameplayHitObjectId, bool> changed = sink.SetVisible;
         taps = new PointSweep<GameplayHitObjectId>(index.Taps, changed);
         holds = new IntervalSweep<GameplayHitObjectId>(index.Starts, index.Ends, changed);
@@ -31,8 +35,28 @@ internal sealed class ScrollGroupTracker : ITimingGroupTracker
         return new NotePosition((note.Start - center) * factor, (note.End - center) * factor);
     }
 
+    [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
+    public LongNoteGeometry GetLongNoteGeometry(GameplayHitObjectId id, double fromTime)
+    {
+        ref readonly var note = ref positions[id.Value];
+        var center = scroll.CurrentTrackPosition;
+        var factor = scroll.CurrentScrollSpeedFactor;
+        var time = Math.Clamp(fromTime, note.StartTime, note.EndTime);
+        var start = time == note.StartTime ? note.Start
+            : time == note.EndTime ? note.End
+            : time == VisualTime ? center
+            : integral.GetPositionFromTime(time);
+
+        var (min, max) = note.BoundsFrom(time, start);
+        var a = (min - center) * factor;
+        var b = (max - center) * factor;
+        return new LongNoteGeometry((start - center) * factor, (note.End - center) * factor,
+            Math.Min(a, b), Math.Max(a, b));
+    }
+
     public void AdvanceTo(double visualTime, double baseRadius)
     {
+        VisualTime = visualTime;
         scroll.AdvanceTo(visualTime);
         var center = scroll.CurrentTrackPosition;
         var factor = Math.Abs(scroll.CurrentScrollSpeedFactor);

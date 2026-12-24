@@ -172,6 +172,7 @@ public sealed class VisibilityTests
             tracker.AdvanceTo(i % 500, 50);
             foreach (var id in tracker.VisibleNotes)
                 _ = tracker.GetPosition(id);
+            _ = tracker.GetLongNoteGeometry(new(1), i % 500);
         }
         Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
     }

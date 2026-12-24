@@ -46,6 +46,9 @@ internal sealed class PlayfieldVisibilityTracker : IVisibilitySink
     public NotePosition GetPosition(GameplayHitObjectId id) =>
         groups[groupIndices[id.Value]].GetPosition(id);
 
+    public LongNoteGeometry GetLongNoteGeometry(GameplayHitObjectId id, double fromTime) =>
+        groups[groupIndices[id.Value]].GetLongNoteGeometry(id, fromTime);
+
     public void AdvanceTo(double visualTime, double baseRadius)
     {
         if (double.IsNaN(baseRadius) || baseRadius < 0)
