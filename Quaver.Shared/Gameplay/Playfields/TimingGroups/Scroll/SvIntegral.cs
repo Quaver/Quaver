@@ -3,116 +3,104 @@ using System.Collections.Generic;
 using Quaver.API.Helpers;
 using Quaver.API.Maps;
 using Quaver.API.Maps.Structures;
-using Quaver.Shared.Screens.Gameplay.Rulesets.Keys;
 using Wobble.Graphics.Animations;
 
 namespace Quaver.Shared.Gameplay.Playfields.TimingGroups.Scroll;
 
+internal enum SvIntegrationMode
+{
+    Standard,
+    Legacy
+}
+
+internal readonly record struct SvDirectionChange(double StartTime, double Position);
+
 internal sealed class SvIntegral
 {
-    /// <summary>
-    ///     Used to Round TrackPosition from Long to Float
-    /// </summary>
-    private const float TrackRounding = 100;
+    private const float LegacyScale = 100;
+    private readonly List<SliderVelocityInfo> ScrollVelocityInfos;
+    private readonly List<ScrollSpeedFactorInfo> ScrollSpeedFactorInfos;
+    private readonly float initialVelocity;
+    private readonly double[] markers = [];
+    private readonly long[]? legacyMarkers;
 
-    private ScrollGroup TimingGroup { get; }
-    private Qua Map { get; }
-
-    public SvIntegral(ScrollGroup timingGroup, Qua map)
+    public SvIntegral(ScrollGroup group, Qua map, SvIntegrationMode mode = SvIntegrationMode.Standard)
     {
-        TimingGroup = timingGroup;
-        Map = map;
-        // Initialize SV
-        Populate();
-        InitializePositionMarkers();
-    }
-
-    private List<SliderVelocityInfo> ScrollVelocityInfos { get; set; } = new();
-
-    private List<ScrollSpeedFactorInfo> ScrollSpeedFactorInfos { get; set; } = new();
-
-    /// <summary>
-    ///     List of added hit object positions calculated from SV. Used for optimization
-    /// </summary>
-    public List<long> VelocityPositionMarkers { get; set; } = new List<long>();
-
-    /// <summary>
-    ///     Create SV-position points for computation optimization
-    /// </summary>
-    private void InitializePositionMarkers()
-    {
-        if (ScrollVelocityInfos.Count == 0)
-            return;
-
-        // Compute for Change Points
-        var position = (long)(ScrollVelocityInfos[0].StartTime * TimingGroup.InitialScrollVelocity *
-                              TrackRounding);
-        VelocityPositionMarkers.Add(position);
-
-        for (var i = 1; i < ScrollVelocityInfos.Count; i++)
+        initialVelocity = group.InitialScrollVelocity;
+        ScrollVelocityInfos = [.. group.ScrollVelocities];
+        ScrollSpeedFactorInfos = [.. group.ScrollSpeedFactors];
+        if (!ReferenceEquals(group, map.GlobalScrollGroup))
         {
-            var multiplier = ScrollVelocityInfos[i - 1].Multiplier;
-            if (float.IsNaN(multiplier))
-                multiplier = 0;
-            position += (long)((ScrollVelocityInfos[i].StartTime -
-                                ScrollVelocityInfos[i - 1].StartTime)
-                               * multiplier * TrackRounding);
-            VelocityPositionMarkers.Add(position);
+            ScrollVelocityInfos.InsertSorted(map.GlobalScrollGroup.ScrollVelocities);
+            ScrollSpeedFactorInfos.InsertSorted(map.GlobalScrollGroup.ScrollSpeedFactors);
+        }
+
+        var count = ScrollVelocityInfos.Count;
+        if (mode == SvIntegrationMode.Legacy)
+            legacyMarkers = new long[count];
+        else
+            markers = new double[count];
+
+        for (var i = 0; i < count; i++)
+        {
+            var time = ScrollVelocityInfos[i].StartTime;
+            var start = i == 0 ? 0f : ScrollVelocityInfos[i - 1].StartTime;
+            var velocity = Velocity(i);
+            if (legacyMarkers != null)
+            {
+                // V1 builds markers in float and truncates each segment before addition.
+                var delta = (long)((time - start) * velocity * LegacyScale);
+                legacyMarkers[i] = (i == 0 ? 0L : legacyMarkers[i - 1]) + delta;
+            }
+            else
+                markers[i] = (i == 0 ? 0d : markers[i - 1]) + ((double)time - start) * velocity;
         }
     }
 
-    /// <summary>
-    ///     Generates the actual list of scroll velocities used.
-    ///     This combines the SVs in its own group + the SVs from the global SV group.
-    /// </summary>
-    private void Populate()
+    private float Velocity(int next)
     {
-        ScrollVelocityInfos = [.. TimingGroup.ScrollVelocities];
-        ScrollSpeedFactorInfos = [.. TimingGroup.ScrollSpeedFactors];
-        if (!ReferenceEquals(TimingGroup, Map.GlobalScrollGroup))
-        {
-            ScrollVelocityInfos.InsertSorted(Map.GlobalScrollGroup.ScrollVelocities);
-            ScrollSpeedFactorInfos.InsertSorted(Map.GlobalScrollGroup.ScrollSpeedFactors);
-        }
+        if (next == 0)
+            return initialVelocity;
+        var multiplier = ScrollVelocityInfos[next - 1].Multiplier;
+        return float.IsNaN(multiplier) ? 0 : multiplier;
     }
 
-    /// <summary>
-    ///     Get Hit Object (End/Start) position from audio time
-    /// </summary>
-    /// <param name="time"></param>
-    /// <returns></returns>
-    public long GetPositionFromTime(double time)
-    {
-        var i = Math.Clamp(ScrollVelocityInfos.IndexAtTime((float)time) + 1, 0,
-            ScrollVelocityInfos.Count);
-        return GetPositionFromTime(time, i);
-    }
+    private double Marker(int index) => legacyMarkers == null
+        ? markers[index]
+        : legacyMarkers[index] / (double)LegacyScale;
 
-    /// <summary>
-    ///     Get Hit Object (End/Start) position from audio time and SV Index.
-    ///     Index used for optimization
-    /// </summary>
-    /// <param name="time"></param>
-    /// <param name="index"></param>
-    /// <returns></returns>
-    public long GetPositionFromTime(double time, int index)
+    private int NextIndex(double time)
     {
-        if (index == 0)
+        if (legacyMarkers != null)
+            return ScrollVelocityInfos.IndexAtTime((float)time) + 1;
+
+        // Preserve sub-float times immediately before a change.
+        var low = 0;
+        var high = ScrollVelocityInfos.Count;
+        while (low < high)
         {
-            // Time starts before the first SV point
-            return (long)(time * TimingGroup.InitialScrollVelocity * TrackRounding);
+            var mid = low + (high - low) / 2;
+            if (ScrollVelocityInfos[mid].StartTime <= time)
+                low = mid + 1;
+            else
+                high = mid;
         }
 
-        index--;
+        return low;
+    }
 
-        var curPos = VelocityPositionMarkers[index];
-        var multiplier = ScrollVelocityInfos[index].Multiplier;
-        if (float.IsNaN(multiplier))
-            multiplier = 0;
-        curPos += (long)((time - ScrollVelocityInfos[index].StartTime) *
-                         multiplier *
-                         TrackRounding);
-        return curPos;
+    public double GetPositionFromTime(double time) => GetPositionFromTime(time, NextIndex(time));
+
+    private double GetPositionFromTime(double time, int next)
+    {
+        var start = next == 0 ? 0 : ScrollVelocityInfos[next - 1].StartTime;
+        var delta = (time - start) * Velocity(next);
+        if (legacyMarkers == null)
+            return (next == 0 ? 0 : markers[next - 1]) + delta;
+
+        // V1 queries use double for the partial segment, then add in fixed point.
+        var position = (next == 0 ? 0L : legacyMarkers[next - 1]) + (long)(delta * LegacyScale);
+        return position / (double)LegacyScale;
     }
 
     /// <summary>
@@ -137,17 +125,17 @@ internal sealed class SvIntegral
     }
 
     // A piecewise linear path can only have interior extrema at SV markers.
-    public (long Min, long Max) GetBounds(int startTime, int endTime)
+    public (double Min, double Max) GetBounds(int startTime, int endTime)
     {
-        var first = ScrollVelocityInfos.IndexAtTime(startTime) + 1;
+        var first = NextIndex(startTime);
         var start = GetPositionFromTime(startTime, first);
         var end = GetPositionFromTime(endTime);
         var min = Math.Min(start, end);
         var max = Math.Max(start, end);
         for (var i = first; i < ScrollVelocityInfos.Count && ScrollVelocityInfos[i].StartTime < endTime; i++)
         {
-            min = Math.Min(min, VelocityPositionMarkers[i]);
-            max = Math.Max(max, VelocityPositionMarkers[i]);
+            min = Math.Min(min, Marker(i));
+            max = Math.Max(max, Marker(i));
         }
 
         return (min, max);
@@ -159,9 +147,9 @@ internal sealed class SvIntegral
     /// <param name="startTime"></param>
     /// <param name="endTime"></param>
     /// <returns></returns>
-    public List<SVDirectionChange> GetSVDirectionChanges(double startTime, double endTime)
+    public List<SvDirectionChange> GetSVDirectionChanges(double startTime, double endTime)
     {
-        var changes = new List<SVDirectionChange>();
+        var changes = new List<SvDirectionChange>();
 
         // Find the first SV index.
         int i;
@@ -173,7 +161,7 @@ internal sealed class SvIntegral
 
         bool forward;
         if (i == 0)
-            forward = TimingGroup.InitialScrollVelocity >= 0;
+            forward = initialVelocity >= 0;
         else
             forward = ScrollVelocityInfos[i - 1].Multiplier >= 0;
 
@@ -191,11 +179,7 @@ internal sealed class SvIntegral
                 continue;
 
             forward = multiplier > 0;
-            changes.Add(new SVDirectionChange
-            {
-                StartTime = ScrollVelocityInfos[i].StartTime,
-                Position = VelocityPositionMarkers[i]
-            });
+            changes.Add(new SvDirectionChange(ScrollVelocityInfos[i].StartTime, Marker(i)));
         }
 
         return changes;
@@ -227,7 +211,7 @@ internal sealed class SvIntegral
         }
 
         if (i == -1)
-            return TimingGroup.InitialScrollVelocity < 0;
+            return initialVelocity < 0;
 
         return ScrollVelocityInfos[i].Multiplier < 0;
     }
@@ -246,7 +230,7 @@ internal sealed class SvIntegral
         /// <summary>
         ///     Current position of the receptors
         /// </summary>
-        public long CurrentTrackPosition { get; private set; }
+        public double CurrentTrackPosition { get; private set; }
 
         /// <summary>
         ///     Updates the track position and scroll speed factor in either time direction.

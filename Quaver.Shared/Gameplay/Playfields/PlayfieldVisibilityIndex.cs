@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Quaver.API.Maps;
 using Quaver.API.Maps.Structures;
 using Quaver.Shared.Gameplay.Playfields.TimingGroups;
@@ -10,17 +9,20 @@ using Quaver.Shared.Gameplay.Rulesets;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
-/// <summary>Shared spatial data for one prepared map. Each playfield owns its own tracker.</summary>
+/// <summary>
+///     Shared spatial data for one prepared map. Each playfield owns its own tracker.
+/// </summary>
 internal sealed class PlayfieldVisibilityIndex
 {
     private readonly ScrollGroupIndex defaultGroup;
     private readonly ITimingGroupIndex[] otherGroups;
     private readonly TimingLineIndex lines;
-    private readonly int noteCount;
+    private readonly int[] groupIndices;
 
-    public PlayfieldVisibilityIndex(GameplayMap map)
+    public PlayfieldVisibilityIndex(GameplayMap map, SvIntegrationMode mode = SvIntegrationMode.Standard)
     {
-        noteCount = map.Objects.Length;
+        groupIndices = new int[map.Objects.Length];
+        var positions = new NotePosition[map.Objects.Length];
         var timingGroups = map.TimingGroups;
         var byGroup = new Dictionary<string, List<GameplayHitObject>>();
         var defaultNotes = new List<GameplayHitObject>();
@@ -42,24 +44,25 @@ internal sealed class PlayfieldVisibilityIndex
         // The default group drives measure lines even when every note belongs to a different group.
         var source = map.Source;
         defaultGroup = new ScrollGroupIndex(source, Qua.DefaultScrollGroupId,
-            source.DefaultScrollGroup, defaultNotes);
+            source.DefaultScrollGroup, defaultNotes, positions, mode);
         lines = new TimingLineIndex(TimingLineGenerator.Generate(source), defaultGroup.Integral);
-        otherGroups =
-        [
-            .. byGroup.Select(pair =>
-                CreateGroup(source, pair.Key, timingGroups[pair.Key], pair.Value))
-        ];
+        otherGroups = new ITimingGroupIndex[byGroup.Count];
+        var index = 0;
+        foreach (var (id, notes) in byGroup)
+        {
+            // Slot zero belongs to the default group, including notes with unknown IDs.
+            foreach (var note in notes)
+                groupIndices[note.Id.Value] = index + 1;
+
+            otherGroups[index++] = timingGroups[id] switch
+            {
+                ScrollGroup scroll => new ScrollGroupIndex(source, id, scroll, notes, positions, mode),
+                var group => throw new NotSupportedException(
+                    $"Unsupported timing group '{id}' ({group.GetType().Name}).")
+            };
+        }
     }
 
-    private static ITimingGroupIndex CreateGroup(Qua map, string id, TimingGroup group,
-        List<GameplayHitObject> notes)
-        => group switch
-        {
-            ScrollGroup scroll => new ScrollGroupIndex(map, id, scroll, notes),
-            _ => throw new NotSupportedException(
-                $"Unsupported timing group '{id}' ({group.GetType().Name}).")
-        };
-
     public PlayfieldVisibilityTracker CreateTracker() =>
-        new(defaultGroup, otherGroups, lines, noteCount);
+        new(defaultGroup, otherGroups, lines, groupIndices);
 }

@@ -2,7 +2,7 @@ using System;
 
 namespace Quaver.Shared.Gameplay.Playfields.Culling;
 
-internal readonly record struct Interval<T>(T Value, long Min, long Max);
+internal readonly record struct Interval<T>(T Value, double Min, double Max);
 
 internal sealed class IntervalSweep<T>(
     Point<Interval<T>>[] starts,
@@ -12,7 +12,7 @@ internal sealed class IntervalSweep<T>(
     private int startCursor;
     private int endCursor;
 
-    public void AdvanceTo(long left, long right)
+    public void AdvanceTo(double left, double right)
     {
         // A jump can cross both endpoints. Test the final window in both cases.
         foreach ((_, Interval<T> interval) in PointSweep<Interval<T>>.Crossed(starts,

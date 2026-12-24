@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using Quaver.Shared.Gameplay.Playfields.Culling;
 using Quaver.Shared.Gameplay.Playfields.TimingGroups;
 using Quaver.Shared.Gameplay.Playfields.TimingGroups.Scroll;
@@ -14,7 +13,8 @@ namespace Quaver.Shared.Gameplay.Playfields;
 /// </summary>
 internal sealed class PlayfieldVisibilityTracker : IVisibilitySink
 {
-    private readonly ITimingGroupTracker[] otherGroups;
+    private readonly ITimingGroupTracker[] groups;
+    private readonly int[] groupIndices;
     private readonly ScrollGroupTracker defaultGroup;
     private readonly TimingLineTracker lines;
 
@@ -30,24 +30,30 @@ internal sealed class PlayfieldVisibilityTracker : IVisibilitySink
 
     internal PlayfieldVisibilityTracker(ScrollGroupIndex defaultIndex,
         ITimingGroupIndex[] otherIndices,
-        TimingLineIndex lineIndex, int noteCount)
+        TimingLineIndex lineIndex, int[] groupIndices)
     {
-        slots = new int[noteCount];
-        active = new GameplayHitObjectId[noteCount];
+        this.groupIndices = groupIndices;
+        slots = new int[groupIndices.Length];
+        active = new GameplayHitObjectId[groupIndices.Length];
         defaultGroup = new ScrollGroupTracker(defaultIndex, this);
-        otherGroups = [.. otherIndices.Select(index => index.CreateTracker(this))];
+        groups = new ITimingGroupTracker[otherIndices.Length + 1];
+        groups[0] = defaultGroup;
+        for (var i = 0; i < otherIndices.Length; i++)
+            groups[i + 1] = otherIndices[i].CreateTracker(this);
         lines = lineIndex.CreateTracker();
     }
+
+    public NotePosition GetPosition(GameplayHitObjectId id) =>
+        groups[groupIndices[id.Value]].GetPosition(id);
 
     public void AdvanceTo(double visualTime, double baseRadius)
     {
         if (double.IsNaN(baseRadius) || baseRadius < 0)
             throw new ArgumentOutOfRangeException(nameof(baseRadius));
 
-        defaultGroup.AdvanceTo(visualTime, baseRadius);
-        lines.AdvanceTo(defaultGroup.Window);
-        foreach (var group in otherGroups)
+        foreach (var group in groups)
             group.AdvanceTo(visualTime, baseRadius);
+        lines.AdvanceTo(defaultGroup.Window);
     }
 
     void IVisibilitySink.SetVisible(GameplayHitObjectId id, bool visible)

@@ -10,28 +10,32 @@ namespace Quaver.Shared.Gameplay.Playfields.TimingGroups.Scroll;
 internal sealed class ScrollGroupIndex : ITimingGroupIndex
 {
     public string Id { get; }
+    public NotePosition[] Positions { get; }
     public SvIntegral Integral { get; }
     public Point<GameplayHitObjectId>[] Taps { get; }
     public Point<Interval<GameplayHitObjectId>>[] Starts { get; }
     public Point<Interval<GameplayHitObjectId>>[] Ends { get; }
 
     public ScrollGroupIndex(Qua map, string id, ScrollGroup group,
-        IEnumerable<GameplayHitObject> notes)
+        IEnumerable<GameplayHitObject> notes, NotePosition[] positions, SvIntegrationMode mode)
     {
         Id = id;
-        Integral = new SvIntegral(group, map);
+        Positions = positions;
+        Integral = new SvIntegral(group, map, mode);
         var taps = new List<Point<GameplayHitObjectId>>();
         var intervals = new List<Interval<GameplayHitObjectId>>();
         foreach (var (noteId, info) in notes)
         {
+            var start = Integral.GetPositionFromTime(info.StartTime);
+            var end = info.IsLongNote ? Integral.GetPositionFromTime(info.EndTime) : start;
+            positions[noteId.Value] = new NotePosition(start, end);
             if (info.IsLongNote)
             {
-                (long min, long max) = Integral.GetBounds(info.StartTime, info.EndTime);
+                var (min, max) = Integral.GetBounds(info.StartTime, info.EndTime);
                 intervals.Add(new Interval<GameplayHitObjectId>(noteId, min, max));
             }
             else
-                taps.Add(new Point<GameplayHitObjectId>(
-                    Integral.GetPositionFromTime(info.StartTime), noteId));
+                taps.Add(new Point<GameplayHitObjectId>(start, noteId));
         }
 
         Taps = [.. taps.OrderBy(p => p.Position)];

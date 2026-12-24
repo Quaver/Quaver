@@ -2,7 +2,7 @@ using System;
 
 namespace Quaver.Shared.Gameplay.Playfields.Culling;
 
-internal readonly record struct Point<T>(long Position, T Value);
+internal readonly record struct Point<T>(double Position, T Value);
 
 /// <summary>Tracks one sorted slice inside a closed window, in either direction.</summary>
 internal sealed class PointSweep<T>(Point<T>[] points, Action<T, bool>? changed = null)
@@ -12,7 +12,7 @@ internal sealed class PointSweep<T>(Point<T>[] points, Action<T, bool>? changed 
 
     public ReadOnlySpan<Point<T>> Visible => points.AsSpan(leftCursor, rightCursor - leftCursor);
 
-    public void AdvanceTo(long left, long right)
+    public void AdvanceTo(double left, double right)
     {
         var oldLeft = leftCursor;
         var oldRight = rightCursor;
@@ -36,7 +36,7 @@ internal sealed class PointSweep<T>(Point<T>[] points, Action<T, bool>? changed 
     }
 
     // Move to lower_bound(left) or upper_bound(right), including all ties.
-    internal static ReadOnlySpan<Point<T>> Crossed(Point<T>[] sorted, ref int cursor, long edge,
+    internal static ReadOnlySpan<Point<T>> Crossed(Point<T>[] sorted, ref int cursor, double edge,
         bool inclusive)
     {
         var old = cursor;
