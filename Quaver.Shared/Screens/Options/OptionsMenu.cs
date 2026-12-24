@@ -471,14 +471,6 @@ namespace Quaver.Shared.Screens.Options
                 });
             }
 
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                options.Add(new OptionsItemCheckbox(containerRect, "Prefer macOS Input Handling", ConfigManager.PreferCocoaEventLoop)
-                {
-                    Tags = new List<string> {"macos", "cocoa", "sdl", "input"}
-                });
-            }
-
             options.Add(new OptionsSlider(containerRect, "Editor ImGui Scale", ConfigManager.EditorImGuiScalePercentage));
             options.Add(new OptionsSlider(containerRect, "Editor ImGui Font Size", ConfigManager.EditorImGuiFontSize,
                 value => $"{value}px"));

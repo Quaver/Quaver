@@ -206,10 +206,6 @@ namespace Quaver.Shared.Config
         internal static Bindable<bool> PreferWayland { get; private set; }
 
         /// <summary>
-        /// </summary>
-        internal static Bindable<bool> PreferCocoaEventLoop { get; private set; }
-
-        /// <summary>
         ///     Should the game display the FPS Counter?
         /// </summary>
         internal static Bindable<bool> FpsCounter { get; private set; }
@@ -1161,10 +1157,14 @@ namespace Quaver.Shared.Config
             WindowBorderless = ReadValue(@"WindowBorderless", false, data);
             PlayfieldScale = ReadInt(@"PlayfieldScale", 100, 25, 100, data);
             PreferWayland = ReadValue(@"PreferWayland", false, data);
-            PreferCocoaEventLoop = ReadValue(@"PreferCocoaEventLoop", true, data);
             DisplaySongTimeProgress = ReadValue(@"DisplaySongTimeProgress", true, data);
             WindowFullScreen = ReadValue(@"WindowFullScreen", false, data);
             FpsCounter = ReadValue(@"FpsCounter", false, data);
+
+            // Migrate removed WaylandVsync enum entries to Vsync (FrameSync handles Wayland VSync automatically).
+            if (string.Equals(data[@"FpsLimiterType"], @"WaylandVsync", StringComparison.OrdinalIgnoreCase))
+                data[@"FpsLimiterType"] = nameof(FpsLimitType.Vsync);
+
             FpsLimiterType = ReadValue(@"FpsLimiterType", FpsLimitType.Unlimited, data);
             CustomFpsLimit = ReadInt(@"CustomFpsLimit", 240, 60, 5000, data);
             SmoothAudioTimingGameplay = ReadValue(@"SmoothAudioTimingGameplay", false, data);

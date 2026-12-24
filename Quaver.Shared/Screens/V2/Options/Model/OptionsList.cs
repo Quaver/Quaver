@@ -317,7 +317,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                 ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)));
 
             AddSection(options, OptionCategory.Video, "FrameTime",
-                ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType, limit => limit != FpsLimitType.WaylandVsync || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))),
+                ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType)),
                 ("video.frame-time.custom-fps", "SetCustomFPS", ActionButton("SET FPS", () => OptionsActions.SetCustomFps(onChanged: () => RecordChanged("video.frame-time.custom-fps"), useV2Dialog: true))),
                 ("video.frame-time.fps-counter", "DisplayFPSCounter", Toggle(() => ConfigManager.FpsCounter)));
 
@@ -511,9 +511,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                 options.Add(CreateOption("advanced.video.prefer-wayland", OptionCategory.Advanced, "Screen_Options_Video", "Screen_Options_PreferWayland", null,
                     Toggle(() => ConfigManager.PreferWayland)));
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                options.Add(CreateOption("advanced.video.prefer-macos-input", OptionCategory.Advanced, "Screen_Options_Video", "Screen_Options_PrefermacOSInputHandling", null,
-                    Toggle(() => ConfigManager.PreferCocoaEventLoop)));
 
             AddSection(options, OptionCategory.Advanced, "Video",
                 ("advanced.video.editor-imgui-scale", "EditorImGuiScale", Slider(() => ConfigManager.EditorImGuiScalePercentage)),

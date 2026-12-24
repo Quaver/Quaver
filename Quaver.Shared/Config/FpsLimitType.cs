@@ -12,7 +12,6 @@ namespace Quaver.Shared.Config
         Unlimited,
         Limited,
         Vsync,
-        WaylandVsync,
         Vrr,
         Custom
     }
