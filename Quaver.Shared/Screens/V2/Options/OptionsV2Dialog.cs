@@ -17,7 +17,6 @@ using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Screens.V2.UI.Filters;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
-using SkiaSharp;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
@@ -197,16 +196,19 @@ namespace Quaver.Shared.Screens.V2.Options
 
             var dropdownStyle = new SkinV2DropdownConfig
             {
-                Height = Config.Layout.HeaderHeight,
-                ItemHeight = Config.Layout.HeaderHeight,
-                FontSize = Config.Header.FontSize,
-                TriggerColor = Config.Header.BackgroundColor,
+                Height = 40,
+                ItemHeight = 40,
+                HorizontalPadding = 10,
+                CornerRadius = 6,
+                IconSize = 30,
+                Font = SkinV2FontWeightsConfig.Bold,
+                FontSize = 18,
+                TriggerColor = "#161D26FF",
                 ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-                HoverColor = Config.Header.HoverColor,
-                SelectedItemColor = Config.Sidebar.SelectedColor,
+                HoverColor = "#174E76FF",
+                SelectedItemColor = "#256EAAFF",
                 TextColor = Config.Header.AccentTextColor,
-                IconColor = Config.Header.IconColor,
-                CornerRadius = Config.Layout.CornerRadius
+                IconColor = "#FFFFFFFF"
             };
 
             var presets = OptionsPressetStore.LoadAll();
@@ -239,7 +241,7 @@ namespace Quaver.Shared.Screens.V2.Options
                 LocalizationManager.Get("Screen_Options_CreatePreset"), CreatePresetActionColor));
 
             PressetDropdown = new V2Dropdown<Guid>(Config.Header.PresetWidth, SelectedPresetId, presetEntries,
-                FontManager.GetWobbleFont(Config.Header.Font), dropdownStyle, Container)
+                FontManager.GetWobbleFont(dropdownStyle.Font), dropdownStyle, Container)
             {
                 Parent = HeaderContentLayout
             };

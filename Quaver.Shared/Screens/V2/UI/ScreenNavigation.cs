@@ -8,30 +8,22 @@ using Quaver.Server.Client;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
-using Quaver.Shared.Graphics;
-using Quaver.Shared.Graphics.Menu.Border.Components.Users;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Graphics.Overlays.Hub;
 using Quaver.Shared.Graphics.Overlays.V2Chatting;
-using Quaver.Shared.Graphics.Overlays.V2Hub;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Main.UI;
-using Quaver.Shared.Screens.Options;
 using Quaver.Shared.Screens.V2.Options;
 using Quaver.Shared.Screens.V2.Profile;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
-using Steamworks;
 using Wobble;
-using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
-using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
-using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Dialogs;
 using Wobble.Graphics.UI.Navigation;
 using Wobble.Graphics.UI.Tooltips;
@@ -90,11 +82,15 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private FooterMusicPlayer MusicPlayer { get; set; }
 
-        internal Drawable VolumeDialogAnchor => MusicPlayer?.VolumeDialogAnchor;
+        private bool HasMusicPlayer => MusicPlayer != null && !MusicPlayer.IsDisposed && MusicPlayerHost.Parent == BottomBar;
 
-        internal Drawable QueueDialogAnchor => MusicPlayer?.QueueDialogAnchor;
+        internal Drawable VolumeDialogAnchor => HasMusicPlayer ? MusicPlayer.VolumeDialogAnchor : null;
+
+        internal Drawable QueueDialogAnchor => HasMusicPlayer ? MusicPlayer.QueueDialogAnchor : null;
 
         internal MusicPlaybackController MusicPlaybackController => MusicPlayback;
+
+        internal Drawable SelectionStatsEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null;
 
         private VolumeDialog VolumeDialog { get; set; }
 
@@ -122,6 +118,20 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private List<Drawable> TopLayoutButtons { get; } = new List<Drawable>();
 
+        private Container InactiveControls { get; }
+
+        private Dictionary<string, (QuaverScreenType Screen, RoundedButton Button)> ApplicationButtons { get; } = new();
+
+        private Dictionary<FooterLayout, List<(Drawable Item, NavigationBarRegion Region)>> CachedFooters { get; } = new();
+
+        private Action SelectionBackAction { get; set; }
+
+        private Action SelectionEditAction { get; set; }
+
+        private Action SelectionPlayAction { get; set; }
+        private Action SelectionCreatePlaylistAction { get; set; }
+        private Action SelectionViewMapAction { get; set; }
+
         private List<DelayedButtonReveal> DelayedButtonReveals { get; } =
             new List<DelayedButtonReveal>();
 
@@ -144,16 +154,24 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private QuaverScreenType CurrentActiveScreen { get; set; } = QuaverScreenType.None;
 
+        private string Language { get; } = ConfigManager.Language.Value;
+
         private ScreenNavigation(SkinV2Config previewConfig = null)
         {
             Skin = SkinManager.AcquireV2();
             var rootConfig = previewConfig ?? Skin.Config;
+            InactiveControls = new Container
+            {
+                Parent = this,
+                Visible = false,
+                UpdateWhenInvisible = false
+            };
             Config = rootConfig.Shared.Navigation;
             BrandConfig = rootConfig.Shared.Brand;
             MusicPlayerConfig = rootConfig.Shared.MusicPlayer;
             Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
 
-            MusicPlayback = new MusicPlaybackController(() => MusicPlayer != null && !MusicPlayer.IsDisposed);
+            MusicPlayback = new MusicPlaybackController(() => HasMusicPlayer);
 
             TopBar = CreateBar(Alignment.TopLeft, Config.Bar);
             BottomBar = CreateBar(Alignment.BotLeft, Config.Footer);
@@ -193,6 +211,8 @@ namespace Quaver.Shared.Screens.V2.UI
             {
                 buttons.Add(layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Chat),
                     LocalizationManager.Get("Screen_Options_ToggleChatOverlay"), ToggleChat));
+                buttons.Add(layout.AddIconButton(NavigationBarRegion.Left, GlobalIcons.Get(GlobalIcon.Edit),
+                    LocalizationManager.Get("SkinEditor_Title"), ToggleSkinEditor));
                 layout.AddSharedRightControls();
             });
 
@@ -206,8 +226,16 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public void ShowApplicationTopBar(QuaverScreenType activeScreen)
         {
-            if (CurrentTopLayout == TopLayout.Application && CurrentActiveScreen == activeScreen)
+            if (CurrentTopLayout == TopLayout.Application)
+            {
+                if (CurrentActiveScreen != activeScreen)
+                {
+                    foreach (var entry in ApplicationButtons.Values)
+                        entry.Button.AlwaysShowLabel = IsApplicationButtonActive(entry.Screen, activeScreen);
+                    CurrentActiveScreen = activeScreen;
+                }
                 return;
+            }
 
             var animateLogoEntrance = CurrentTopLayout != TopLayout.Application;
             DestroyOutgoingApplicationLogo();
@@ -216,20 +244,12 @@ namespace Quaver.Shared.Screens.V2.UI
             SetTopBar(layout =>
             {
                 layout.AddApplicationLogo();
-                buttons.Add(layout.AddApplicationButton(GlobalIcon.Home, "Screen_Main_Menu_Home", NavigateHome,
-                    activeScreen == QuaverScreenType.Menu));
-                buttons.Add(layout.AddApplicationButton(GlobalIcon.SinglePlayer, "Screen_Main_SinglePlayer",
-                    NavigateSinglePlayer, activeScreen == QuaverScreenType.Select));
-                buttons.Add(layout.AddApplicationButton(GlobalIcon.Multiplayer, "Screen_Main_Multiplayer",
-                    NavigateMultiplayer, activeScreen == QuaverScreenType.Lobby ||
-                                         activeScreen == QuaverScreenType.Multiplayer));
-                buttons.Add(layout.AddApplicationButton(GlobalIcon.Download, "Screen_Download_Download",
-                    NavigateDownload, activeScreen == QuaverScreenType.Download));
-                buttons.Add(layout.AddApplicationButton(GlobalIcon.Chat, "Screen_Main_Menu_Chat",
-                    ToggleChat, false));
-                buttons.Add(layout.AddApplicationButton(GlobalIcon.Jukebox,
-                    "Screen_Overlay_VolumeControl_Music",
-                    ShowMusicQueue, activeScreen == QuaverScreenType.Music));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Home, "Screen_Main_Menu_Home", NavigateHome, QuaverScreenType.Menu, activeScreen));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.SinglePlayer, "Screen_Main_SinglePlayer", NavigateSinglePlayer, QuaverScreenType.Select, activeScreen));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Multiplayer, "Screen_Main_Multiplayer", NavigateMultiplayer, QuaverScreenType.Multiplayer, activeScreen));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Download, "Screen_Download_Download", NavigateDownload, QuaverScreenType.Download, activeScreen));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Chat, "Screen_Main_Menu_Chat", ToggleChat, QuaverScreenType.None, activeScreen));
+                buttons.Add(AddBuiltInApplicationButton(layout, GlobalIcon.Edit, "SkinEditor_Title", ToggleSkinEditor, QuaverScreenType.None, activeScreen));
                 layout.AddSharedRightControls();
             });
 
@@ -245,59 +265,88 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public void ShowDefaultFooter()
         {
-            if (CurrentFooterLayout == FooterLayout.Default)
-                return;
-
-            SetFooter(layout =>
-            {
-                AddDefaultFooterButtons(layout);
-                AddMusicPlayer(layout, false);
-            });
-
-            CurrentFooterLayout = FooterLayout.Default;
+            ShowBuiltInFooter(FooterLayout.Default, FooterLayout.Default, false, AddDefaultFooterButtons);
         }
 
         public void ShowMainFooter()
         {
-            if (CurrentFooterLayout == FooterLayout.Main)
-                return;
-
-            SetFooter(layout =>
-            {
-                AddDefaultFooterButtons(layout);
-                AddMusicPlayer(layout, true);
-            });
-
-            CurrentFooterLayout = FooterLayout.Main;
+            ShowBuiltInFooter(FooterLayout.Main, FooterLayout.Default, true, AddDefaultFooterButtons);
         }
 
-        public void ShowSelectionFooter()
+        public void ShowSelectionFooter(Action backAction, Action editAction, Action playAction, Action createPlaylistAction, Action viewMapAction, bool showCreatePlaylist, Action previousAction, Action nextAction)
         {
-            if (CurrentFooterLayout == FooterLayout.Selection)
-                return;
-
-            SetFooter(layout =>
+            var footer = showCreatePlaylist ? FooterLayout.SelectionPlaylist : FooterLayout.Selection;
+            ShowBuiltInFooter(footer, footer, false, layout =>
             {
-                layout.AddRoundedButton(NavigationBarRegion.Right, new NavigationBarButtonOptions
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Back, "Screen_Selection_Back", () => SelectionBackAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Options, "Screen_Main_Options", () => DialogManager.Show(new OptionsV2Dialog())));
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.ViewMap, "Screen_Selection_ViewMap", () => SelectionViewMapAction?.Invoke()));
+                if (showCreatePlaylist)
                 {
-                    IconRegion = GlobalIcons.Get(GlobalIcon.Play),
-                    IconSize = new Vector2(Config.Button.IconSize, Config.Button.IconSize),
-                    Text = LocalizationManager.Get("Screen_Selection_Play"),
-                    Font = FontManager.GetWobbleFont(Fonts.InterBold),
-                    FontSize = SkinV2FontSizesConfig.TextBase,
-                    WidthMode = ButtonSizeMode.Auto,
-                    Height = Config.Button.Size,
-                    AutoSizePadding = new Vector2(Config.EdgePadding, 0),
-                    CornerRadius = Config.Button.CornerRadius,
-                    BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
-                    ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
-                    AlwaysShowLabel = true,
-                    ClickAction = (sender, args) => ShowSelectionPlayUnavailable()
-                });
-                AddMusicPlayer(layout, false);
+                    layout.AddRoundedButton(NavigationBarRegion.Right,
+                        CreateFooterActionButtonOptions(GlobalIcon.CreatePlaylist, "Screen_Selection_CreatePlaylist", () => SelectionCreatePlaylistAction?.Invoke()));
+                }
+                layout.AddRoundedButton(NavigationBarRegion.Right,
+                    CreateFooterActionButtonOptions(GlobalIcon.Edit, "Screen_Selection_Edit", () => SelectionEditAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Right,
+                    CreateFooterActionButtonOptions(GlobalIcon.Play, "Screen_Selection_Play", () => SelectionPlayAction?.Invoke()));
             });
 
-            CurrentFooterLayout = FooterLayout.Selection;
+            // Cached controls must always invoke the current screen, including after a skin reload.
+            SelectionBackAction = backAction;
+            SelectionEditAction = editAction;
+            SelectionPlayAction = playAction;
+            SelectionCreatePlaylistAction = createPlaylistAction;
+            SelectionViewMapAction = viewMapAction;
+            MusicPlayer.SetSelectionActions(previousAction, nextAction);
+        }
+
+        private NavigationBarButtonOptions CreateFooterActionButtonOptions(GlobalIcon icon, string localizationKey, Action action) => new()
+        {
+            IconRegion = GlobalIcons.Get(icon),
+            IconSize = new Vector2(Config.Button.IconSize, Config.Button.IconSize),
+            Text = LocalizationManager.Get(localizationKey),
+            Font = FontManager.GetWobbleFont(Fonts.InterBold),
+            FontSize = SkinV2FontSizesConfig.TextBase,
+            Width = Config.Button.Size,
+            WidthMode = ButtonSizeMode.Auto,
+            Height = Config.Button.Size,
+            AutoSizePadding = new Vector2(Config.EdgePadding, 0),
+            CornerRadius = Config.Button.CornerRadius,
+            BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
+            ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
+            AlwaysShowLabel = true,
+            ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
+            ClickAction = (sender, args) => action()
+        };
+
+        private void ShowBuiltInFooter(FooterLayout layoutType, FooterLayout cacheKey, bool expanded, Action<ScreenNavigationLayout> configure)
+        {
+            if (CurrentFooterLayout == layoutType)
+                return;
+
+            ClearFooter();
+            var layout = new ScreenNavigationLayout(this, BottomBar, FooterButtons, TooltipAnchor.TopCenter);
+            if (CachedFooters.TryGetValue(cacheKey, out var items))
+            {
+                foreach (var entry in items)
+                {
+                    layout.Add(entry.Item, entry.Region);
+                    NavigationButtons.Add(entry.Item);
+                }
+            }
+            else
+            {
+                items = new List<(Drawable, NavigationBarRegion)>();
+                configure(new ScreenNavigationLayout(this, BottomBar, FooterButtons, TooltipAnchor.TopCenter, items));
+                CachedFooters.Add(cacheKey, items);
+            }
+
+            AddMusicPlayer(layout, expanded, layoutType is FooterLayout.Selection or FooterLayout.SelectionPlaylist);
+            CurrentFooterLayout = layoutType;
         }
 
         /// <summary>
@@ -327,8 +376,7 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             if (ScreenManager.TryGetElement<ScreenNavigation>(ElementKey, out var navigation))
             {
-                if (previewConfig == null &&
-                    navigation.Skin.Generation == SkinManager.SkinV2?.Generation)
+                if (previewConfig == null && navigation.Skin.Generation == SkinManager.SkinV2?.Generation && navigation.Language == ConfigManager.Language.Value)
                 {
                     if (navigation.Parent != parent)
                         navigation.Parent = parent;
@@ -379,16 +427,18 @@ namespace Quaver.Shared.Screens.V2.UI
                     "Shared.Brand", ApplicationLogo));
             }
 
-            if (MusicPlayer != null && !MusicPlayer.IsDisposed)
-            {
+            if (HasMusicPlayer)
                 targets.Add(new SkinEditorTarget("footer-music-player",
                     LocalizationManager.Get("Screen_Main_Menu_Jukebox"), "Shared.MusicPlayer",
                     new[]
                     {
                         "Shared.MusicPlayer.VolumeDialog",
-                        "Shared.MusicPlayer.MusicQueueDialog"
+                        "Shared.MusicPlayer.MusicQueueDialog",
+                        "Shared.MusicPlayer.SelectionStats",
+                        "Shared.MusicPlayer.SelectionStatsDisplay",
+                        "Shared.MusicPlayer.SelectionStatsBackgroundColor",
+                        "Shared.MusicPlayer.SelectionStatsColor"
                     }, MusicPlayer));
-            }
 
             return targets;
         }
@@ -418,6 +468,11 @@ namespace Quaver.Shared.Screens.V2.UI
                 SubscribedOnlineHub.UnreadStateChanged -= OnHubUnreadStateChanged;
 
             ProfileButton.Clicked -= OnProfileClicked;
+            SelectionBackAction = null;
+            SelectionEditAction = null;
+            SelectionPlayAction = null;
+            SelectionCreatePlaylistAction = null;
+            SelectionViewMapAction = null;
 
             MusicPlayback.Destroy();
 
@@ -431,7 +486,7 @@ namespace Quaver.Shared.Screens.V2.UI
         }
 
         private NavigationBar CreateBar(Alignment alignment, SkinV2NavigationBarConfig config) => new NavigationBar(
-            WindowManager.Width, Config.Button.Size + Config.EdgePadding * 2, Color.Transparent)
+            WindowManager.Width, Config.GetBarHeight(), Color.Transparent)
         {
             Parent = this,
             Alignment = alignment,
@@ -659,6 +714,26 @@ namespace Quaver.Shared.Screens.V2.UI
             return button;
         }
 
+        private RoundedButton AddBuiltInApplicationButton(ScreenNavigationLayout layout, GlobalIcon icon, string localizationKey, Action action, QuaverScreenType buttonScreen, QuaverScreenType activeScreen)
+        {
+            var active = IsApplicationButtonActive(buttonScreen, activeScreen);
+            if (!ApplicationButtons.TryGetValue(localizationKey, out var entry))
+            {
+                var button = layout.AddApplicationButton(icon, localizationKey, action, active);
+                ApplicationButtons.Add(localizationKey, (buttonScreen, button));
+                return button;
+            }
+
+            entry.Button.AlwaysShowLabel = active;
+            layout.Add(entry.Button, NavigationBarRegion.Left);
+            NavigationButtons.Add(entry.Button);
+            return entry.Button;
+        }
+
+        private static bool IsApplicationButtonActive(QuaverScreenType buttonScreen, QuaverScreenType activeScreen) =>
+            buttonScreen != QuaverScreenType.None && 
+            buttonScreen == (activeScreen == QuaverScreenType.Lobby ? QuaverScreenType.Multiplayer : activeScreen);
+
         private void AddSharedRightControls()
         {
             TopBar.Add(NavigationBarRegion.Right, HeaderControls);
@@ -709,11 +784,21 @@ namespace Quaver.Shared.Screens.V2.UI
         private void ClearTopLayout()
         {
             TopBar.Clear(destroy: false);
+            DelayedButtonReveals.RemoveAll(reveal => TopLayoutButtons.Contains(reveal.Button));
 
             foreach (var button in TopLayoutButtons)
             {
                 NavigationButtons.Remove(button);
-                button.Destroy();
+                if (button is RoundedButton rounded && ApplicationButtons.Values.Any(entry => entry.Button == rounded))
+                {
+                    rounded.ClearAnimations();
+                    rounded.Alpha = 1;
+                    rounded.Visible = true;
+                    rounded.IsInteractionEnabled = true;
+                    rounded.Parent = InactiveControls;
+                }
+                else
+                    button.Destroy();
             }
 
             TopLayoutButtons.Clear();
@@ -724,13 +809,27 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void ClearFooter()
         {
+            SelectionBackAction = null;
+            SelectionEditAction = null;
+            SelectionPlayAction = null;
+            SelectionCreatePlaylistAction = null;
+            SelectionViewMapAction = null;
+            MusicPlayer?.ResetInteractionState();
+            MusicPlayer?.SetExpanded(false);
+            MusicPlayer?.SetSelectionMode(false);
+            MusicPlayer?.SetSelectionActions(null, null);
             foreach (var button in FooterButtons)
+            {
                 NavigationButtons.Remove(button);
+                BottomBar.Remove(button);
+                if (button == MusicPlayerHost || CachedFooters.Values.Any(items => items.Any(entry => entry.Item == button)))
+                    button.Parent = InactiveControls;
+                else
+                    button.Destroy();
+            }
 
             FooterButtons.Clear();
             BottomBar.Clear(destroy: true);
-            MusicPlayerHost = null;
-            MusicPlayer = null;
         }
 
         private void AddDefaultFooterButtons(ScreenNavigationLayout layout)
@@ -748,29 +847,40 @@ namespace Quaver.Shared.Screens.V2.UI
                 () => DialogManager.Show(new QuitDialog()));
         }
 
-        private void AddMusicPlayer(ScreenNavigationLayout layout, bool expanded)
+        private void AddMusicPlayer(ScreenNavigationLayout layout, bool expanded, bool selection)
         {
-            var width = GetMusicPlayerWidth();
-            MusicPlayerHost = new Container
+            var width = GetMusicPlayerWidth(selection);
+            if (MusicPlayerHost == null)
             {
-                Size = new ScalableVector2(width, Config.Button.Size)
-            };
-            MusicPlayer = new FooterMusicPlayer(Skin, MusicPlayerConfig, MusicPlayback, expanded, ShowMusicQueue, ShowVolume)
-            {
-                Parent = MusicPlayerHost,
-                Alignment = Alignment.BotCenter
-            };
+                MusicPlayerHost = new Container
+                {
+                    Size = new ScalableVector2(width, Config.Button.Size)
+                };
+                MusicPlayer = new FooterMusicPlayer(Skin, MusicPlayerConfig, MusicPlayback, expanded, ShowMusicQueue, ShowVolume)
+                {
+                    Parent = MusicPlayerHost,
+                    Alignment = Alignment.BotLeft
+                };
+            }
+            MusicPlayer.SetExpanded(expanded);
             MusicPlayback.EnsureDefaultTrack();
+            MusicPlayer.SetSelectionMode(selection);
+            width = GetMusicPlayerWidth(selection);
             MusicPlayer.ApplyWidth(width);
+            MusicPlayerHost.Width = width + GetSelectionStatsWidth(selection);
             layout.Add(MusicPlayerHost, NavigationBarRegion.Center);
         }
 
-        private float GetMusicPlayerWidth()
+        private float GetSelectionStatsWidth(bool selection) => selection
+            ? MusicPlayer?.SelectionStatsReservedWidth ?? FooterMusicPlayer.GetSelectionStatsReservedWidth(MusicPlayerConfig)
+            : 0;
+
+        private float GetMusicPlayerWidth(bool selection)
         {
             var reservedSideWidth = Config.EdgePadding + (Config.Button.Size + Config.ItemSpacing) * 3;
             var availableWidth = WindowManager.Width - reservedSideWidth * 2;
             var preferredWidth = MusicPlayerConfig.BannerWidth + MusicPlayerConfig.Padding * 2;
-            return Math.Min(preferredWidth, Math.Max(MusicPlayerConfig.MinimumWidth, availableWidth));
+            return Math.Min(preferredWidth, Math.Max(MusicPlayerConfig.MinimumWidth, availableWidth - GetSelectionStatsWidth(selection)));
         }
 
         private void EnsureOnlineHubSubscription()
@@ -812,10 +922,11 @@ namespace Quaver.Shared.Screens.V2.UI
                 BottomBar.Width = WindowManager.Width;
             }
 
-            if (MusicPlayerHost != null && MusicPlayer != null)
+            if (HasMusicPlayer)
             {
-                var width = GetMusicPlayerWidth();
-                MusicPlayerHost.Width = width;
+                var selection = CurrentFooterLayout is FooterLayout.Selection or FooterLayout.SelectionPlaylist;
+                var width = GetMusicPlayerWidth(selection);
+                MusicPlayerHost.Width = width + GetSelectionStatsWidth(selection);
                 MusicPlayer.ApplyWidth(width);
             }
         }
@@ -823,12 +934,6 @@ namespace Quaver.Shared.Screens.V2.UI
         private void ResetTransientState()
         {
             AccountDropdownOpen = false;
-        }
-
-        private void ShowMusicQueue()
-        {
-            if (MusicPlayer != null && !MusicPlayer.IsDisposed)
-                ShowMusicQueue(MusicPlayer.QueueDialogAnchor);
         }
 
         private static void NavigateHome()
@@ -984,7 +1089,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void HandleVolumeShortcut()
         {
-            if (!KeyboardManager.IsAltDown() || MusicPlayer == null || MusicPlayer.IsDisposed)
+            if (!KeyboardManager.IsAltDown() || !HasMusicPlayer)
                 return;
 
             var increase = KeyboardManager.IsUniqueKeyPress(Keys.Up);
@@ -1012,14 +1117,16 @@ namespace Quaver.Shared.Screens.V2.UI
             DialogManager.Show(VolumeDialog);
         }
 
-        private static void ShowSelectionPlayUnavailable() =>
-            NotificationManager.Show(NotificationLevel.Warning,
-                LocalizationManager.Get("Screen_Main_NotImplemented"));
-
         private static void ToggleOnlineHub()
         {
             if (GameBase.Game is QuaverGame game)
                 game.ToggleOnlineHub();
+        }
+
+        private static void ToggleSkinEditor()
+        {
+            if (GameBase.Game is QuaverGame { CurrentScreen: SkinV2Screen screen })
+                screen.ToggleSkinEditor();
         }
 
         private enum FooterLayout
@@ -1027,6 +1134,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Main,
             Default,
             Selection,
+            SelectionPlaylist,
             Custom
         }
 
@@ -1056,19 +1164,23 @@ namespace Quaver.Shared.Screens.V2.UI
 
             private TooltipAnchor TooltipAnchor { get; }
 
+            private List<(Drawable Item, NavigationBarRegion Region)> CachedItems { get; }
+
             public ScreenNavigationLayout(ScreenNavigation navigation, NavigationBar bar,
-                List<Drawable> items, TooltipAnchor tooltipAnchor)
+                List<Drawable> items, TooltipAnchor tooltipAnchor, List<(Drawable Item, NavigationBarRegion Region)> cachedItems = null)
             {
                 Navigation = navigation;
                 Bar = bar;
                 Items = items;
                 TooltipAnchor = tooltipAnchor;
+                CachedItems = cachedItems;
             }
 
             public void Add(Drawable drawable, NavigationBarRegion region)
             {
                 Bar.Add(region, drawable);
                 Items.Add(drawable);
+                CachedItems?.Add((drawable, region));
             }
 
             public RoundedButton AddRoundedButton(NavigationBarRegion region,
@@ -1077,12 +1189,17 @@ namespace Quaver.Shared.Screens.V2.UI
                 var button = Bar.AddRoundedButton(region, options);
                 Navigation.NavigationButtons.Add(button);
                 Items.Add(button);
+                CachedItems?.Add((button, region));
                 return button;
             }
 
             public RoundedButton AddIconButton(NavigationBarRegion region, TextureRegion icon,
-                string tooltip, Action action) =>
-                Navigation.AddIconButton(Bar, region, icon, tooltip, action, TooltipAnchor, Items);
+                string tooltip, Action action)
+            {
+                var button = Navigation.AddIconButton(Bar, region, icon, tooltip, action, TooltipAnchor, Items);
+                CachedItems?.Add((button, region));
+                return button;
+            }
 
             public void AddApplicationLogo()
             {
@@ -1109,10 +1226,5 @@ namespace Quaver.Shared.Screens.V2.UI
                 Navigation.AddSharedRightControls();
             }
         }
-
-        /// <summary>
-        ///     Replacement-screen account control. This deliberately avoids the legacy menu-border drawable,
-        ///     whose transparent root sprite is styled by the legacy header.
-        /// </summary>
     }
 }

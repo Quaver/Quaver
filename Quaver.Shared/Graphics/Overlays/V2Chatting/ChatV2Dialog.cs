@@ -922,19 +922,25 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private static void ShowProfileViewer(User user, RectangleF anchor) => ProfileViewerDialog.Show(user, anchor);
 
-        private static SkinV2DropdownConfig CreateUserMenuStyle() => new SkinV2DropdownConfig
+        private SkinV2DropdownConfig CreateUserMenuStyle()
         {
-            Height = 40,
-            ItemHeight = 40,
-            FontSize = 18,
-            TriggerColor = "#181E25FF",
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = "#354451FF",
-            SelectedItemColor = "#6B83B2FF",
-            TextColor = "#8CAFEAFF",
-            IconColor = "#8CAFEAFF",
-            CornerRadius = SkinV2BorderRadiusConfig.Normal
-        };
+            return new SkinV2DropdownConfig
+            {
+                Height = 40,
+                ItemHeight = 40,
+                HorizontalPadding = 10,
+                CornerRadius = 6,
+                IconSize = 30,
+                Font = SkinV2FontWeightsConfig.Bold,
+                FontSize = 18,
+                TriggerColor = "#161D26FF",
+                ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+                HoverColor = "#174E76FF",
+                SelectedItemColor = "#256EAAFF",
+                TextColor = "#8CAFEAFF",
+                IconColor = "#FFFFFFFF"
+            };
+        }
 
         private void OnEmotePickerRequested(object sender, EventArgs args)
         {

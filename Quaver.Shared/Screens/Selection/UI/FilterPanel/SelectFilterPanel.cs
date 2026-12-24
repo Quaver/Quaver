@@ -148,7 +148,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
 
             FilterMapsetsTask = new TaskHandler<int, int>(StartFilterMapsetsTask);
 
-            CurrentSearchQuery.ValueChanged += (sender, args) => StartFilterMapsetsTask();
+            CurrentSearchQuery.ValueChanged += OnSearchQueryChanged;
 
             if (ConfigManager.SelectOrderMapsetsBy != null)
                 ConfigManager.SelectOrderMapsetsBy.ValueChanged += OnSelectOrderMapsetsChanged;
@@ -173,6 +173,8 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         public override void Destroy()
         {
             // ReSharper disable twice DelegateSubtraction
+            CurrentSearchQuery.ValueChanged -= OnSearchQueryChanged;
+
             if (ConfigManager.SelectOrderMapsetsBy != null)
                 ConfigManager.SelectOrderMapsetsBy.ValueChanged -= OnSelectOrderMapsetsChanged;
 
@@ -191,6 +193,8 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
 
             base.Destroy();
         }
+
+        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => StartFilterMapsetsTask();
 
         /// <summary>
         ///     Creates <see cref="SortDropdown"/>

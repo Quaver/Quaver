@@ -136,7 +136,7 @@ public class NotificationsSection : Container
     private void CreateContent()
     {
         var availableHeight = Height - SectionConfig.HeaderHeight - SectionConfig.ContentPadding * 2;
-        Scroll = new NotificationList(new List<NotificationInfo>(NotificationManager.NewNotificationsFeed), (int) Math.Ceiling(Math.Max(0, availableHeight) / 80) + 3, 0, new ScalableVector2(Width, 1), new ScalableVector2(Width, 1))
+        Scroll = new NotificationList(new List<NotificationInfo>(NotificationManager.NewNotificationsFeed), (int) Math.Ceiling(Math.Max(0, availableHeight) / 80) + 3, 0, new ScalableVector2(Layout.Width, 1), new ScalableVector2(Layout.Width, 1))
         {
             Parent = Layout,
             Tint = SkinV2Color.Parse(SectionConfig.BackgroundColor),

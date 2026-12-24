@@ -32,6 +32,13 @@ namespace Quaver.Shared.Helpers
         private static Dictionary<int, Task<Texture2D>> ProfileCoverTasks { get; } =
             new Dictionary<int, Task<Texture2D>>();
 
+        private static readonly object PlaylistCoverLock = new object();
+
+        private static Dictionary<int, Texture2D> PlaylistCovers { get; } = new Dictionary<int, Texture2D>();
+
+        private static Dictionary<int, Task<Texture2D>> PlaylistCoverTasks { get; } =
+            new Dictionary<int, Task<Texture2D>>();
+
         /// <summary>
         ///     Downloads a mapset banner and returns a stream for it
         /// </summary>
@@ -82,6 +89,59 @@ namespace Quaver.Shared.Helpers
             {
                 MapsetBanners[id] = texture;
                 MapsetBannerTasks.Remove(id);
+            }
+
+            return texture;
+        }
+
+        /// <summary>
+        ///     Downloads and caches an online playlist cover.
+        /// </summary>
+        public static async Task<Texture2D> DownloadPlaylistCover(int onlineId)
+        {
+            Task<Texture2D> task;
+
+            lock (PlaylistCoverLock)
+            {
+                if (PlaylistCovers.TryGetValue(onlineId, out var cover))
+                    return cover;
+
+                if (!PlaylistCoverTasks.TryGetValue(onlineId, out task))
+                {
+                    task = DownloadPlaylistCoverTask(onlineId);
+                    PlaylistCoverTasks[onlineId] = task;
+                }
+            }
+
+            return await task;
+        }
+
+        private static async Task<Texture2D> DownloadPlaylistCoverTask(int onlineId)
+        {
+            Texture2D texture = null;
+
+            try
+            {
+                using (var webClient = new WebClient())
+                {
+                    var url = $"https://cdn.quavergame.com/playlists/{onlineId}.jpg";
+                    var data = await webClient.DownloadDataTaskAsync(url);
+
+                    using (var mem = new MemoryStream(data))
+                        texture = AssetLoader.LoadTexture2D(mem);
+                }
+            }
+            catch (Exception)
+            {
+                // Missing covers use the default playlist preview.
+            }
+
+            lock (PlaylistCoverLock)
+            {
+                if (texture != null)
+                    PlaylistCovers[onlineId] = texture;
+
+                PlaylistCoverTasks.Remove(onlineId);
             }
 
             return texture;

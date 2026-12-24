@@ -83,7 +83,6 @@ namespace Quaver.Shared.Screens.Tournament
         /// <param name="replays"></param>
         public TournamentScreen(List<Replay> replays)
         {
-            GlobalInputToken = new Token(this);
             TournamentType = TournamentScreenType.Replay;
             UserSkin = SkinManager.Skin;
             LoadPlayer2Skin(replays.Count);
@@ -120,6 +119,7 @@ namespace Quaver.Shared.Screens.Tournament
             ModManager.AddSpeedMods(ModHelper.GetRateFromMods(replays.First().Mods));
 
             SetRichPresenceForTournamentViewer();
+            GlobalInputToken = new Token(this);
             View = new TournamentScreenView(this);
         }
 
@@ -265,6 +265,12 @@ namespace Quaver.Shared.Screens.Tournament
         {
             if (Exiting)
                 return GlobalInputHandleResult.Pass;
+
+            if (TournamentType == TournamentScreenType.Replay && action == GlobalKeybindActions.GameplayQuickExit && isKeyPress && !isRelease)
+            {
+                Exit(() => QuaverScreenFactory.CreateSelection());
+                return GlobalInputHandleResult.Consumed;
+            }
 
             if (action == GlobalKeybindActions.GameplayPause)
             {

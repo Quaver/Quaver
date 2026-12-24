@@ -71,6 +71,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 {
                     Parent = host.EditorRoot
                 };
+                SetSystemCursor(true);
             }
             catch (Exception e)
             {
@@ -78,6 +79,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 overlay = null;
                 session = null;
                 host.SetSkinEditorLayout(false);
+                SetSystemCursor(false);
                 ResumeWatcher();
                 NotificationManager.Show(NotificationLevel.Error,
                     LocalizationManager.Get("SkinEditor_OpenFailed", e.Message));
@@ -115,6 +117,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 overlay = null;
                 session = null;
                 watcherWasActive = false;
+                SetSystemCursor(false);
             }
 
             globalInputToken.Dispose();
@@ -292,7 +295,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             overlay.Destroy();
             overlay = null;
             host.SetSkinEditorLayout(false);
+            SetSystemCursor(false);
             ResumeWatcher();
+        }
+
+        private static void SetSystemCursor(bool visible)
+        {
+            var game = GameBase.Game;
+            if (game == null)
+                return;
+
+            game.IsMouseVisible = visible;
+            if (game.GlobalUserInterface?.Cursor != null)
+                game.GlobalUserInterface.Cursor.Alpha = visible ? 0 : 1;
         }
 
         private void ResumeWatcher()

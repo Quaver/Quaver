@@ -44,20 +44,30 @@ namespace Quaver.Shared.Screens.V2
 
             if (DialogManager.Dialogs.Count == 0 && KeyboardManager.IsCtrlDown() &&
                 IsShiftDown() && KeyboardManager.IsUniqueKeyPress(Keys.E))
-            {
-                if (skinEditor?.IsOpen == true)
-                    skinEditor.RequestClose();
-                else
-                {
-                    skinEditor ??= new SkinEditorController(SkinEditorHost);
-                    skinEditor.Open();
-                }
-            }
-            else if (skinEditor?.IsOpen == true && DialogManager.Dialogs.Count == 0 &&
-                     KeyboardManager.IsUniqueKeyPress(Keys.Escape))
-                skinEditor.RequestClose();
-
+                ToggleSkinEditor();
             base.Update(gameTime);
+
+            // this sucks but i can't find another way to do it
+            if (skinEditor?.IsOpen == true && DialogManager.Dialogs.Count == 0 &&
+                KeyboardManager.IsUniqueKeyPress(Keys.Escape))
+            {
+                SkinEditorHost.EditorRoot.AddScheduledUpdate(skinEditor.RequestClose);
+            }
+        }
+
+        internal void ToggleSkinEditor()
+        {
+            if (Exiting || DialogManager.Dialogs.Count > 0)
+                return;
+
+            if (skinEditor?.IsOpen == true)
+            {
+                skinEditor.RequestClose();
+                return;
+            }
+
+            skinEditor ??= new SkinEditorController(SkinEditorHost);
+            skinEditor.Open();
         }
 
         public override void Destroy()

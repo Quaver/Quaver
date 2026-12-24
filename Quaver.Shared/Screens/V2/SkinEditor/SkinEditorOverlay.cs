@@ -4,18 +4,20 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Form;
+using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
-using Wobble.Assets;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -75,6 +77,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Dictionary<int, SkinEditorAssetButton> assetButtons =
             new Dictionary<int, SkinEditorAssetButton>();
         private readonly SkinEditorColorPicker colorPicker = new SkinEditorColorPicker();
+        private readonly SkinEditorGradientPicker gradientPicker = new SkinEditorGradientPicker();
+        private readonly List<Texture2D> inspectorTextures = new List<Texture2D>();
+        private static readonly Regex PropertyWordBoundary =
+            new Regex("(?<!^)([A-Z])", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private Sprite leftPanel;
         private Sprite rightPanel;
@@ -189,6 +195,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             base.Draw(gameTime);
             if (colorPicker.IsOpen)
                 colorPicker.Draw(gameTime);
+            if (gradientPicker.IsOpen)
+                gradientPicker.Draw(gameTime);
         }
 
         public override void Destroy()
@@ -206,14 +214,16 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             RestoreButtonClickability();
             previewInteractionBlocker?.Destroy();
             previewInteractionBlocker = null;
+            DisposeInspectorTextures();
             colorPicker.Destroy();
+            gradientPicker.Destroy();
             skin.Dispose();
             base.Destroy();
         }
 
         private void UpdateColorPickerInputCapture()
         {
-            if (colorPicker.IsOpen)
+            if (colorPicker.IsOpen || gradientPicker.IsOpen)
             {
                 CaptureButtonClickability();
                 return;
@@ -329,12 +339,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             };
 
             var editableTargets = GetEditableTargets();
-            AddTargetGroup(host.EditorGroupLabel,
-                editableTargets.Where(x =>
-                    !x.ConfigPath.StartsWith("Shared.", StringComparison.Ordinal)));
-            AddTargetGroup(LocalizationManager.Get("SkinEditor_Group_SharedComponents"),
-                editableTargets.Where(x =>
-                    x.ConfigPath.StartsWith("Shared.", StringComparison.Ordinal)));
+            AddTargetGroup(host.EditorGroupLabel, editableTargets.Where(x => !x.IsSharedComponent));
+            AddTargetGroup(LocalizationManager.Get("SkinEditor_Group_SharedComponents"), editableTargets.Where(x => x.IsSharedComponent));
             targetRoot.RefreshLayout();
             BringSurfaceSelectorToFront();
         }
@@ -383,6 +389,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             colorPicker.Close();
+            gradientPicker.Close();
             session.FocusedAssetProperty = null;
             multiSurfaceHost.SelectEditorSurface(surface.Id, session.Working);
             selectedTarget = GetEditableTargets().FirstOrDefault();
@@ -396,7 +403,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             .ToArray();
 
         private IReadOnlyList<SkinEditorProperty> GetTargetProperties(SkinEditorTarget target) =>
-            session.GetProperties(target.ConfigPath)
+            target.ConfigPaths.SelectMany(session.GetProperties)
                 .Where(property => target.IncludesConfigPath(property.Path))
                 .ToArray();
 
@@ -450,6 +457,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private void BuildInspector()
         {
             colorPicker.Close();
+            gradientPicker.Close();
+            DisposeInspectorTextures();
             inspectorRoot.Destroy();
             inspectorRoot = new Container { Parent = rightPanel };
             var top = readOnly ? 184 : 108;
@@ -627,6 +636,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 if (drawable is SkinEditorTextbox textbox)
                     textbox.Button.IsInteractionEnabled = visible && !readOnly;
+                else if (drawable is CheckboxV2 checkbox)
+                    checkbox.SetInteractionEnabled(visible && !readOnly);
                 else if (drawable is ToggleV2 toggle)
                     toggle.IsClickable = visible && !readOnly;
                 else if (drawable is Wobble.Graphics.UI.Buttons.Button button)
@@ -644,7 +655,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             IReadOnlyList<SkinEditorProperty> properties)
         {
             var backgroundType = properties.FirstOrDefault(x =>
-                x.ValueType == typeof(NavigationBarBackgroundType) &&
+                (x.ValueType == typeof(NavigationBarBackgroundType) ||
+                 x.ValueType == typeof(SkinV2SelectionBackgroundType)) &&
                 (x.Path == selectedTarget.ConfigPath + ".Type" ||
                  x.Path == selectedTarget.ConfigPath + ".Background.Type"));
             if (backgroundType == null)
@@ -652,7 +664,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             var root = backgroundType.Path.Substring(0,
                 backgroundType.Path.Length - ".Type".Length);
-            var selectedType = (NavigationBarBackgroundType) backgroundType.GetValue(session.Working);
+            var selectedType = backgroundType.GetValue(session.Working).ToString();
             return properties.Where(property =>
             {
                 if (!property.Path.StartsWith(root + ".", StringComparison.Ordinal) ||
@@ -661,11 +673,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 var relative = property.Path.Substring(root.Length + 1);
                 if (relative == "SolidColor")
-                    return selectedType == NavigationBarBackgroundType.SolidColor;
+                    return selectedType == nameof(NavigationBarBackgroundType.SolidColor);
                 if (relative.StartsWith("Image.", StringComparison.Ordinal))
-                    return selectedType == NavigationBarBackgroundType.Image;
+                    return selectedType == nameof(NavigationBarBackgroundType.Image);
                 if (relative.StartsWith("Gradient.", StringComparison.Ordinal))
-                    return selectedType == NavigationBarBackgroundType.Gradient;
+                    return selectedType == nameof(NavigationBarBackgroundType.Gradient);
+                if (relative == "MapBackgroundBrightness")
+                    return selectedType == nameof(SkinV2SelectionBackgroundType.MapBackground);
                 return true;
             }).ToArray();
         }
@@ -678,6 +692,21 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             if (property.ValueType == typeof(bool))
             {
+                if (selectedTarget.Id == "footer-music-player-selection-stats")
+                {
+                    var checkbox = new CheckboxV2
+                    {
+                        Parent = inspectorContent,
+                        Y = controlY + 8,
+                        IsChecked = (bool)value
+                    };
+                    checkbox.SetInteractionEnabled(!readOnly);
+                    checkbox.ValueEdited += (sender, args) => CommitValue(property, checkbox.IsChecked);
+                    AddInspectorDrawable(checkbox);
+                    CreateInspectorResetButton(controlY, () => ResetProperty(property));
+                    return controlY + 42;
+                }
+
                 var bindable = new Bindable<bool>((bool) value);
                 var toggle = new ToggleV2(bindable)
                 {
@@ -795,101 +824,138 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private float AddGradientStops(SkinEditorProperty property, float y)
         {
-            AddInspectorText(LocalizeProperty(property), y, MutedColor, 13);
-            CreateInspectorResetButton(y, () => ResetProperty(property), 28);
-            y += 34;
-            var stops = ((IEnumerable<SkinV2GradientStopConfig>) property.GetValue(session.Working)).ToList();
-            for (var i = 0; i < stops.Count; i++)
+            var label = GetGradientDisplayLabel(property);
+            AddInspectorText(label, y, MutedColor, 13);
+            var controlY = y + 18;
+            var barWidth = SkinEditorController.RightPanelWidth - 92;
+            const int barHeight = 36;
+            var innerWidth = Math.Max(2, (int) barWidth - 4);
+            var innerHeight = barHeight - 4;
+
+            var checker = CreateCheckerboardTexture(innerWidth, innerHeight, 8);
+            inspectorTextures.Add(checker);
+
+            Texture2D previewTexture = null;
+            var stops = CurrentStops(property);
+            previewTexture = CreateGradientPreviewTexture(stops, innerWidth, innerHeight);
+            inspectorTextures.Add(previewTexture);
+
+            Sprite previewSprite = null;
+            var button = new RoundedButton((sender, args) =>
             {
-                var index = i;
-                var stop = stops[i];
-                var positionPath = $"{property.Path}[{index}].Position";
-                var colorPath = $"{property.Path}[{index}].Color";
-                var position = new SkinEditorTextbox(new ScalableVector2(82, 34),
-                    FontManager.GetWobbleFont(Fonts.InterMedium), 13,
-                    invalidText.TryGetValue(positionPath, out var invalidPosition)
-                        ? invalidPosition
-                        : stop.Position.ToString(CultureInfo.InvariantCulture),
-                    onApply: text =>
-                    {
-                        if (!float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsed))
-                        {
-                            MarkInvalid(positionPath, text);
-                            return;
-                        }
-                        var edited = CurrentStops(property);
-                        edited[index].Position = parsed;
-                        CommitGradientValue(property, edited, positionPath, text);
-                    })
+                colorPicker.Close();
+                CaptureButtonClickability();
+                gradientPicker.Open(label, CurrentStops(property), edited =>
                 {
-                    Parent = inspectorContent,
-                    X = 0,
-                    Y = y,
-                    Tint = FieldColor
-                };
-                position.Button.IsInteractionEnabled = !readOnly;
-                AddInspectorDrawable(position);
-
-                var color = new SkinEditorTextbox(new ScalableVector2(150, 34),
-                    FontManager.GetWobbleFont(Fonts.InterMedium), 13,
-                    invalidText.TryGetValue(colorPath, out var invalidColor) ? invalidColor : stop.Color,
-                    onApply: text =>
-                    {
-                        var edited = CurrentStops(property);
-                        edited[index].Color = text;
-                        CommitGradientValue(property, edited, colorPath, text);
-                    })
-                {
-                    Parent = inspectorContent,
-                    X = 92,
-                    Y = y,
-                    Tint = FieldColor
-                };
-                color.Button.IsInteractionEnabled = !readOnly;
-                AddInspectorDrawable(color);
-
-                var colorSwatch = CreateColorSwatch(color, SkinV2Color.Parse(stop.Color), picked =>
-                {
-                    color.SetAppliedText(picked);
-                    var edited = CurrentStops(property);
-                    edited[index].Color = picked;
-                    CommitGradientValue(property, edited, colorPath, picked);
-                });
-                colorSwatch.IsClickable = !readOnly;
-
-                var remove = CreateInspectorButton("−", y, () =>
-                {
-                    var edited = CurrentStops(property);
-                    if (edited.Count <= 2)
+                    if (!CommitValue(property, edited))
                         return;
-                    edited.RemoveAt(index);
-                    if (CommitValue(property, edited))
+
+                    ClearInvalidPrefix(property.Path + "[");
+                    var updated = CreateGradientPreviewTexture(edited, innerWidth, innerHeight);
+                    inspectorTextures.Add(updated);
+                    if (previewTexture != null && !previewTexture.IsDisposed)
                     {
-                        ClearInvalidPrefix(property.Path + "[");
-                        BuildInspector();
+                        inspectorTextures.Remove(previewTexture);
+                        previewTexture.Dispose();
                     }
-                }, 42, 252);
-                remove.IsClickable = !readOnly && stops.Count > 2;
-                y += 38;
+
+                    previewTexture = updated;
+                    previewSprite.Image = updated;
+                });
+            })
+            {
+                Parent = inspectorContent,
+                Y = controlY,
+                Size = new ScalableVector2(barWidth, barHeight),
+                Tint = FieldColor,
+                CornerRadius = 5,
+                IsClickable = !readOnly
+            };
+            button.SetLabel(FontManager.GetWobbleFont(Fonts.InterMedium), "", 12, Color.Transparent);
+            AddInspectorDrawable(button);
+
+            new Sprite
+            {
+                Parent = button,
+                Alignment = Alignment.MidCenter,
+                Size = new ScalableVector2(innerWidth, innerHeight),
+                Image = checker
+            };
+
+            previewSprite = new Sprite
+            {
+                Parent = button,
+                Alignment = Alignment.MidCenter,
+                Size = new ScalableVector2(innerWidth, innerHeight),
+                Image = previewTexture
+            };
+
+            CreateInspectorResetButton(controlY, () => ResetProperty(property));
+            return controlY + 52;
+        }
+
+        private void DisposeInspectorTextures()
+        {
+            foreach (var texture in inspectorTextures)
+            {
+                if (texture != null && !texture.IsDisposed)
+                    texture.Dispose();
             }
 
-            var add = CreateInspectorButton(LocalizationManager.Get("SkinEditor_AddStop"), y, () =>
+            inspectorTextures.Clear();
+        }
+
+        private static string GetGradientDisplayLabel(SkinEditorProperty property)
+        {
+            if (property.Name == "Stops")
             {
-                var edited = CurrentStops(property);
-                var largest = edited.Zip(edited.Skip(1), (left, right) =>
-                        new { Left = left, Right = right, Gap = right.Position - left.Position })
-                    .OrderByDescending(x => x.Gap).First();
-                edited.Add(new SkinV2GradientStopConfig(
-                    (largest.Left.Position + largest.Right.Position) / 2f, largest.Left.Color));
-                edited = edited.OrderBy(x => x.Position).ToList();
-                if (CommitValue(property, edited))
+                var parts = property.Path.Split('.');
+                if (parts.Length >= 2)
+                    return PropertyWordBoundary.Replace(parts[parts.Length - 2], " $1");
+            }
+
+            return LocalizeProperty(property);
+        }
+
+        private static Texture2D CreateGradientPreviewTexture(IReadOnlyList<SkinV2GradientStopConfig> stops,
+            int width, int height)
+        {
+            var options = new NavigationBarGradientOptions
+            {
+                Type = NavigationBarGradientType.Linear,
+                AngleDegrees = 0,
+                Stops = stops.Select(stop => new NavigationBarGradientStop
                 {
-                    ClearInvalidPrefix(property.Path + "[");
-                    BuildInspector();
-                }
-            });
-            add.IsClickable = !readOnly;
-            return y + 42;
+                    Position = stop.Position,
+                    Color = SkinV2Color.Parse(stop.Color)
+                }).ToArray()
+            };
+
+            var texture = GradientTexture.Create(options, Math.Max(2, width), Math.Max(1, height));
+            if (texture != null)
+                return texture;
+
+            var fallback = new Texture2D(GameBase.Game.GraphicsDevice, 1, 1, false, SurfaceFormat.Color);
+            fallback.SetData(new[] { Color.Transparent });
+            return fallback;
+        }
+
+        private static Texture2D CreateCheckerboardTexture(int width, int height, int cellSize)
+        {
+            var texture = new Texture2D(GameBase.Game.GraphicsDevice, width, height, false, SurfaceFormat.Color);
+            var data = new Color[width * height];
+            var light = new Color(82, 82, 82);
+            var dark = new Color(52, 52, 52);
+
+            for (var py = 0; py < height; py++)
+            {
+                var row = py / cellSize;
+                for (var px = 0; px < width; px++)
+                    data[py * width + px] = (row + px / cellSize) % 2 == 0 ? light : dark;
+            }
+
+            texture.SetData(data);
+            return texture;
         }
 
         private static List<SkinV2GradientStopConfig> CloneStops(
@@ -902,6 +968,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             RoundedButton swatch = null;
             swatch = new RoundedButton((sender, args) =>
             {
+                gradientPicker.Close();
                 CaptureButtonClickability();
                 colorPicker.Open(swatch.Tint, picked =>
                 {

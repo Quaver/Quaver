@@ -10,18 +10,19 @@ using Quaver.Server.Client.Objects;
 using Quaver.Server.Client.Objects.Multiplayer;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
+using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Online;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Screens.Gameplay;
 using Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield;
-using Quaver.Shared.Screens.MultiplayerLobby;
 using Quaver.Shared.Screens.Tournament.Gameplay;
 using Quaver.Shared.Screens.Tournament.Overlay;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI;
+using Wobble.Logging;
 using Wobble.Managers;
 using Wobble.Screens;
 using Wobble.Window;
@@ -123,15 +124,40 @@ namespace Quaver.Shared.Screens.Tournament
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        public override void Destroy() => Container?.Destroy();
+        public override void Destroy()
+        {
+            BackgroundHelper.Loaded -= OnBackgroundLoaded;
+            Background?.Destroy();
+            Container?.Destroy();
+        }
 
         /// <summary>
         ///     Creates the <see cref="Background"/> for the map
         /// </summary>
-        private void CreateBackground() => Background = new BackgroundImage(BackgroundHelper.RawTexture,
-            100 - ConfigManager.BackgroundBrightness.Value, false)
+        private void CreateBackground()
         {
-        };
+            Background = new BackgroundImage(UserInterface.MenuBackgroundClear,
+                100 - ConfigManager.BackgroundBrightness.Value, false);
+
+            var map = MapManager.Selected.Value;
+            if (map == null)
+                return;
+
+            BackgroundHelper.Loaded += OnBackgroundLoaded;
+            BackgroundHelper.Load(map);
+        }
+
+        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs args)
+        {
+            if (args.Map != MapManager.Selected.Value || args.Texture == null || args.Texture.IsDisposed)
+                return;
+
+            Background.AddScheduledUpdate(() =>
+            {
+                if (!Background.IsDisposed && !args.Texture.IsDisposed && args.Map == MapManager.Selected.Value)
+                    Background.Image = args.Texture;
+            });
+        }
 
         /// <summary>
         ///     Sets the positions of each playfield
@@ -282,7 +308,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// </summary>
         private void PositionPlayfieldItems()
         {
-            if (TournamentScreen.GameplayScreens.Count == 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
+            if (TournamentScreen.GameplayScreens.Count <= 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
                 return;
 
             foreach (var screen in TournamentScreen.GameplayScreens)
@@ -315,7 +341,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// </summary>
         private void CreateUsernames()
         {
-            if (TournamentScreen.GameplayScreens.Count == 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
+            if (TournamentScreen.GameplayScreens.Count <= 2 && !ConfigManager.TournamentDisplay1v1PlayfieldScores.Value)
                 return;
 
             Usernames = new List<SpriteTextPlus>();
@@ -345,6 +371,12 @@ namespace Quaver.Shared.Screens.Tournament
             if (TournamentScreen.GameplayScreens.Count > 2 || !ConfigManager.Display1v1TournamentOverlay.Value)
                 return;
 
+            if (!TournamentOverlay.HasSettings)
+            {
+                Logger.Important("Skipping tournament overlay because settings.ini is missing.", LogType.Runtime);
+                return;
+            }
+
             // Create overlay for spectator
             if (OnlineManager.CurrentGame != null)
             {
@@ -355,7 +387,7 @@ namespace Quaver.Shared.Screens.Tournament
                     TournamentPlayers.Add(new TournamentPlayer(screen.SpectatorClient.Player, screen.Ruleset.StandardizedReplayPlayer.ScoreProcessor, difficulty));
                 }
 
-                Overlay = new TournamentOverlay(TournamentScreen.MainGameplayScreen.Map, OnlineManager.CurrentGame, TournamentPlayers) { Parent = Container };
+                TryCreateOverlay(OnlineManager.CurrentGame);
                 return;
             }
 
@@ -374,7 +406,19 @@ namespace Quaver.Shared.Screens.Tournament
                 Ruleset = MultiplayerGameRuleset.Free_For_All,
             };
 
-            Overlay = new TournamentOverlay(TournamentScreen.MainGameplayScreen.Map, game, TournamentPlayers) { Parent = Container };
+            TryCreateOverlay(game);
+        }
+
+        private void TryCreateOverlay(MultiplayerGame game)
+        {
+            try
+            {
+                Overlay = new TournamentOverlay(TournamentScreen.MainGameplayScreen.Map, game, TournamentPlayers) { Parent = Container };
+            }
+            catch (Exception exception)
+            {
+                Logger.Error(exception, LogType.Runtime);
+            }
         }
 
         /// <summary>

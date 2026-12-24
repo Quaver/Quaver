@@ -6,10 +6,10 @@ using Quaver.Server.Client.Objects.Listening;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
-using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Music.Components;
+using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Managers;
@@ -33,10 +33,9 @@ namespace Quaver.Shared.Screens.V2.UI
         public MusicPlaybackController(Func<bool> isActive)
         {
             RefreshAvailableSongs();
-            Jukebox = new MusicPlayerJukebox(AvailableSongs, isActive);
+            Jukebox = new MusicPlayerJukebox(AvailableSongs, isActive, () => ((QuaverGame)GameBase.Game).CurrentScreen?.Type != QuaverScreenType.Select);
 
             ConfigManager.MusicPlayerOrderMapsBy.ValueChanged += OnOrderMapsByChanged;
-            PlaylistManager.Selected.ValueChanged += OnPlaylistChanged;
 
             var track = AudioEngine.Track;
             if (track != null && !track.IsDisposed && track.IsPaused)
@@ -129,33 +128,31 @@ namespace Quaver.Shared.Screens.V2.UI
             MapManager.Selected.Value = mapset.Maps[Random.Next(0, mapset.Maps.Count)];
         }
 
-        public void Seek(double normalizedPosition)
+        public bool Seek(double normalizedPosition)
         {
             var track = AudioEngine.Track;
             if (track == null || track.IsDisposed || !CanControlListeningParty())
-                return;
+                return false;
 
             lock (track)
             {
                 track.Seek(Math.Max(0, Math.Min(1, normalizedPosition)) * track.Length);
                 OnlineManager.UpdateListeningPartyState(ListeningPartyAction.Seek);
             }
+
+            return true;
         }
 
         public void Destroy()
         {
             IsDestroyed = true;
             ConfigManager.MusicPlayerOrderMapsBy.ValueChanged -= OnOrderMapsByChanged;
-            PlaylistManager.Selected.ValueChanged -= OnPlaylistChanged;
             Jukebox.Destroy();
         }
 
-        private void RefreshAvailableSongs() => AvailableSongs.Value = MapsetHelper.FilterMapsets(EmptySearchQuery, true);
+        private void RefreshAvailableSongs() => AvailableSongs.Value = MapsetHelper.FilterMapsets(EmptySearchQuery, true, ignorePlaylistSelection: true);
 
         private void OnOrderMapsByChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) =>
-            RefreshAvailableSongs();
-
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> args) =>
             RefreshAvailableSongs();
 
         private static bool CanControlListeningParty()

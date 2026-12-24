@@ -122,7 +122,7 @@ namespace Quaver.Shared.Screens.Results
         /// <summary>
         /// </summary>
         private void CreateBackground() => Background = new BackgroundImage(SkinManager.Skin.Results.ResultsBackgroundType == ResultsBackgroundType.Background ?
-           BackgroundHelper.RawTexture : SkinManager.Skin?.Results?.ResultsBackground ?? UserInterface.Triangles, 0, false)
+           BackgroundHelper.RawTexture ?? UserInterface.MenuBackgroundClear : SkinManager.Skin?.Results?.ResultsBackground ?? UserInterface.Triangles, 0, false)
         {
             Parent = Container,
             Y = 0,
