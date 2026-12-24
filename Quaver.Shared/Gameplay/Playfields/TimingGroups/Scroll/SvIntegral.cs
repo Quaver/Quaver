@@ -68,7 +68,14 @@ internal sealed class SvIntegral
         ? markers[index]
         : legacyMarkers[index] / (double)LegacyScale;
 
-    private int NextIndex(double time) => scrollVelocityInfos.IndexAtTime((float)time) + 1;
+    private int NextIndex(double time)
+    {
+        // SV timestamps are floats. Round down for Standard so a future marker stays excluded.
+        var query = (float)time;
+        if (legacyMarkers == null && query > time)
+            query = MathF.BitDecrement(query);
+        return scrollVelocityInfos.IndexAtTime(query) + 1;
+    }
 
     public double GetPositionFromTime(double time) => GetPositionFromTime(time, NextIndex(time));
 

@@ -11,6 +11,31 @@ namespace Quaver.Shared.Tests;
 
 public sealed class LongNoteGeometryTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void LegacyBodyIgnoresTurnsButCullingKeepsBothExtrema(bool legacySv)
+    {
+        var mode = legacySv ? SvIntegrationMode.Legacy : SvIntegrationMode.Standard;
+        var map = new Qua { Mode = GameMode.Keys4, InitialScrollVelocity = 1, LegacyLNRendering = true };
+        map.SliderVelocities.Add(new() { StartTime = 500, Multiplier = -1 });
+        map.SliderVelocities.Add(new() { StartTime = 1300, Multiplier = 1 });
+        map.HitObjects.Add(new() { Lane = 1, StartTime = 100, EndTime = 1800 });
+        var tracker = new PlayfieldVisibilityIndex(new GameplayMap(map), mode).CreateTracker();
+
+        // The path visits 100, 500, -300, 200. Neither turn lies in the unheld body.
+        tracker.AdvanceTo(500, 0);
+        var id = Assert.Single(tracker.VisibleNotes.ToArray());
+        Assert.Equal(new LongNoteGeometry(-400, -300, -400, -300), tracker.GetLongNoteGeometry(id, 100));
+        tracker.AdvanceTo(1300, 0);
+        Assert.Equal(id, Assert.Single(tracker.VisibleNotes.ToArray()));
+        Assert.Equal(new LongNoteGeometry(400, 500, 400, 500), tracker.GetLongNoteGeometry(id, 100));
+
+        // Backtrack to where the held head coincides with the tail despite a future turn.
+        tracker.AdvanceTo(800, 0);
+        Assert.Equal(new LongNoteGeometry(0, 0, 0, 0), tracker.GetLongNoteGeometry(id, 800));
+    }
+
     [Fact]
     public void StandardKeepsSubFloatTimesBeforeSvChange()
     {

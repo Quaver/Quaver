@@ -32,6 +32,10 @@ internal sealed class ScrollGroupIndex : ITimingGroupIndex
             {
                 var (min, max) = note.BoundsFrom(note.StartTime, note.Start);
                 intervals.Add(new Interval<GameplayHitObjectId>(noteId, min, max));
+
+                // Keep the full path for culling. Legacy bodies only span the remaining endpoints.
+                if (map.LegacyLNRendering)
+                    note = new ScrollNote(note.StartTime, note.EndTime, note.Start, note.End, []);
             }
             else
                 taps.Add(new Point<GameplayHitObjectId>(note.Start, noteId));
