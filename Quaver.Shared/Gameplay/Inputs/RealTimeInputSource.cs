@@ -1,18 +1,18 @@
-using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using Quaver.API.Replays;
-using Quaver.Shared.Screens.Gameplay.Rulesets.Input;
+using Wobble.Bindables;
 using Wobble.Input;
 
 namespace Quaver.Shared.Gameplay.Inputs;
 
-internal sealed class RealTimeInputSource(List<InputBindingKeys> bindingStore)
+internal sealed class RealTimeInputSource(List<Bindable<GenericKey>> bindingStore)
     : IGameplayInputSource
 {
     /// <summary>
     ///     The list of button containers for these keys.
     /// </summary>
-    private List<InputBindingKeys> BindingStore { get; set; } = bindingStore;
+    private List<Bindable<GenericKey>> BindingStore { get; set; } = bindingStore;
 
     private GameplayInputFrame? PendingFrame { get; set; }
     private GameplayInputState LastState { get; set; }
@@ -30,10 +30,11 @@ internal sealed class RealTimeInputSource(List<InputBindingKeys> bindingStore)
     /// <inheritdoc />
     public void Update(double time)
     {
+        Debug.Assert(!PendingFrame.HasValue);
         ReplayKeyPressState newState = 0;
         for (var lane = 0; lane < BindingStore.Count; lane++)
         {
-            if (GenericKeyManager.IsDown(BindingStore[lane].Key.Value))
+            if (GenericKeyManager.IsDown(BindingStore[lane].Value))
             {
                 newState |= (ReplayKeyPressState)(1 << lane);
             }
@@ -50,6 +51,7 @@ internal sealed class RealTimeInputSource(List<InputBindingKeys> bindingStore)
     /// <inheritdoc />
     public void Reset()
     {
-        throw new InvalidOperationException("Why resetting a Real-time input source?");
+        PendingFrame = null;
+        LastState = default;
     }
 }
