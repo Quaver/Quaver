@@ -16,8 +16,8 @@ internal sealed class ScrollGroupTracker : ITimingGroupTracker
     {
         scroll = index.Integral.CreateTracker();
         Action<GameplayHitObjectId, bool> changed = sink.SetVisible;
-        taps = new(index.Taps, changed);
-        holds = new(index.Starts, index.Ends, changed);
+        taps = new PointSweep<GameplayHitObjectId>(index.Taps, changed);
+        holds = new IntervalSweep<GameplayHitObjectId>(index.Starts, index.Ends, changed);
     }
 
     public void AdvanceTo(double visualTime, double baseRadius)

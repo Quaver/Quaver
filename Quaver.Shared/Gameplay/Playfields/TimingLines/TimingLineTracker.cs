@@ -9,5 +9,6 @@ internal sealed class TimingLineTracker(Point<double>[] lines)
 
     public ReadOnlySpan<Point<double>> Visible => sweep.Visible;
 
-    public void AdvanceTo((long Left, long Right) window) => sweep.AdvanceTo(window.Left, window.Right);
+    public void AdvanceTo((long Left, long Right) window) =>
+        sweep.AdvanceTo(window.Left, window.Right);
 }

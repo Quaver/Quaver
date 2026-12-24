@@ -28,7 +28,8 @@ internal sealed class PlayfieldVisibilityTracker : IVisibilitySink
     public event Action<GameplayHitObjectId>? Entered;
     public event Action<GameplayHitObjectId>? Exited;
 
-    internal PlayfieldVisibilityTracker(ScrollGroupIndex defaultIndex, ITimingGroupIndex[] otherIndices,
+    internal PlayfieldVisibilityTracker(ScrollGroupIndex defaultIndex,
+        ITimingGroupIndex[] otherIndices,
         TimingLineIndex lineIndex, int noteCount)
     {
         slots = new int[noteCount];

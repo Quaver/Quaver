@@ -36,12 +36,16 @@ internal sealed class PointSweep<T>(Point<T>[] points, Action<T, bool>? changed 
     }
 
     // Move to lower_bound(left) or upper_bound(right), including all ties.
-    internal static ReadOnlySpan<Point<T>> Crossed(Point<T>[] sorted, ref int cursor, long edge, bool inclusive)
+    internal static ReadOnlySpan<Point<T>> Crossed(Point<T>[] sorted, ref int cursor, long edge,
+        bool inclusive)
     {
         var old = cursor;
-        while (cursor < sorted.Length && (inclusive ? sorted[cursor].Position <= edge : sorted[cursor].Position < edge))
+        while (cursor < sorted.Length &&
+               (inclusive ? sorted[cursor].Position <= edge : sorted[cursor].Position < edge))
             cursor++;
-        while (cursor > 0 && (inclusive ? sorted[cursor - 1].Position > edge : sorted[cursor - 1].Position >= edge))
+        while (cursor > 0 && (inclusive
+                   ? sorted[cursor - 1].Position > edge
+                   : sorted[cursor - 1].Position >= edge))
             cursor--;
 
         return sorted.AsSpan(Math.Min(old, cursor), Math.Abs(old - cursor));

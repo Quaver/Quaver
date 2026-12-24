@@ -5,7 +5,9 @@ namespace Quaver.Shared.Gameplay.Playfields.Culling;
 internal readonly record struct Interval<T>(T Value, long Min, long Max);
 
 internal sealed class IntervalSweep<T>(
-    Point<Interval<T>>[] starts, Point<Interval<T>>[] ends, Action<T, bool> changed)
+    Point<Interval<T>>[] starts,
+    Point<Interval<T>>[] ends,
+    Action<T, bool> changed)
 {
     private int startCursor;
     private int endCursor;
@@ -13,9 +15,11 @@ internal sealed class IntervalSweep<T>(
     public void AdvanceTo(long left, long right)
     {
         // A jump can cross both endpoints. Test the final window in both cases.
-        foreach (var (_, interval) in PointSweep<Interval<T>>.Crossed(starts, ref startCursor, right, inclusive: true))
+        foreach ((_, Interval<T> interval) in PointSweep<Interval<T>>.Crossed(starts,
+                     ref startCursor, right, inclusive: true))
             changed(interval.Value, interval.Min <= right && interval.Max >= left);
-        foreach (var (_, interval) in PointSweep<Interval<T>>.Crossed(ends, ref endCursor, left, inclusive: false))
+        foreach ((_, Interval<T> interval) in PointSweep<Interval<T>>.Crossed(ends, ref endCursor,
+                     left, inclusive: false))
             changed(interval.Value, interval.Min <= right && interval.Max >= left);
     }
 }

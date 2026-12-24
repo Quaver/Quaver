@@ -27,7 +27,8 @@ internal sealed class PlayfieldVisibilityIndex
         foreach (var note in map.Objects)
         {
             var id = note.Info.TimingGroup;
-            if (string.IsNullOrEmpty(id) || id == Qua.DefaultScrollGroupId || !timingGroups.ContainsKey(id))
+            if (string.IsNullOrEmpty(id) || id == Qua.DefaultScrollGroupId ||
+                !timingGroups.ContainsKey(id))
             {
                 defaultNotes.Add(note);
                 continue;
@@ -40,18 +41,25 @@ internal sealed class PlayfieldVisibilityIndex
 
         // The default group drives measure lines even when every note belongs to a different group.
         var source = map.Source;
-        defaultGroup = new ScrollGroupIndex(source, Qua.DefaultScrollGroupId, source.DefaultScrollGroup, defaultNotes);
+        defaultGroup = new ScrollGroupIndex(source, Qua.DefaultScrollGroupId,
+            source.DefaultScrollGroup, defaultNotes);
         lines = new TimingLineIndex(TimingLineGenerator.Generate(source), defaultGroup.Integral);
-        otherGroups = [.. byGroup.Select(pair =>
-            CreateGroup(source, pair.Key, timingGroups[pair.Key], pair.Value))];
+        otherGroups =
+        [
+            .. byGroup.Select(pair =>
+                CreateGroup(source, pair.Key, timingGroups[pair.Key], pair.Value))
+        ];
     }
 
-    private static ITimingGroupIndex CreateGroup(Qua map, string id, TimingGroup group, List<GameplayHitObject> notes)
+    private static ITimingGroupIndex CreateGroup(Qua map, string id, TimingGroup group,
+        List<GameplayHitObject> notes)
         => group switch
         {
             ScrollGroup scroll => new ScrollGroupIndex(map, id, scroll, notes),
-            _ => throw new NotSupportedException($"Unsupported timing group '{id}' ({group.GetType().Name}).")
+            _ => throw new NotSupportedException(
+                $"Unsupported timing group '{id}' ({group.GetType().Name}).")
         };
 
-    public PlayfieldVisibilityTracker CreateTracker() => new(defaultGroup, otherGroups, lines, noteCount);
+    public PlayfieldVisibilityTracker CreateTracker() =>
+        new(defaultGroup, otherGroups, lines, noteCount);
 }

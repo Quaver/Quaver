@@ -11,8 +11,11 @@ internal sealed class TimingLineIndex
 
     public TimingLineIndex(IEnumerable<double> times, SvIntegral integral)
     {
-        lines = [.. times.Select(t => new Point<double>(integral.GetPositionFromTime(t), t))
-            .OrderBy(p => p.Position)];
+        lines =
+        [
+            .. times.Select(t => new Point<double>(integral.GetPositionFromTime(t), t))
+                .OrderBy(p => p.Position)
+        ];
     }
 
     public TimingLineTracker CreateTracker() => new(lines);
