@@ -10,8 +10,11 @@ internal sealed class GameplayRuleset
         Map = map;
         HitObjectManager = new HitObjectManager(map);
         ScoreProcessor = scoreProcessor;
-        JudgementProcessor = new JudgementProcessor(HitObjectManager, ScoreProcessor);
+        Layout = new GameplayInputLayout(map);
+        JudgementProcessor = new JudgementProcessor(HitObjectManager, ScoreProcessor, Layout);
     }
+
+    private GameplayInputLayout Layout { get; }
 
     public GameplayMap Map { get; }
     private HitObjectManager HitObjectManager { get; }

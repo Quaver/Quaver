@@ -5,16 +5,19 @@ using Quaver.API.Enums;
 using Quaver.API.Maps.Processors.Scoring;
 using Quaver.API.Maps.Processors.Scoring.Data;
 using Quaver.Shared.Gameplay.Inputs;
+using Quaver.Shared.Graphics;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal sealed class JudgementProcessor(
     HitObjectManager hitObjectManager,
-    ScoreProcessorKeys scoreProcessor)
+    ScoreProcessorKeys scoreProcessor,
+    GameplayInputLayout layout)
 {
     public event Action<JudgementResult>? JudgementApplied;
     private HitObjectManager HitObjectManager { get; } = hitObjectManager;
     private ScoreProcessorKeys ScoreProcessor { get; } = scoreProcessor;
+    private GameplayInputLayout Layout { get; } = layout;
 
     private GameplayInputState LastGameplayInputState { get; set; }
     private int PreviousTime { get; set; }
@@ -54,13 +57,19 @@ internal sealed class JudgementProcessor(
     public void HandleInput(GameplayInputFrame frame)
     {
         var currentState = frame.State;
-        for (int lane = 0; lane < HitObjectManager.Map.KeyCount; lane++)
+        for (int binding = 0; binding < HitObjectManager.Map.KeyCount; binding++)
         {
-            bool wasPressed = LastGameplayInputState.Pressed(lane);
-            bool pressed = currentState.Pressed(lane);
-            if (!wasPressed && pressed)
+            bool wasPressed = LastGameplayInputState.Pressed(binding);
+            bool pressed = currentState.Pressed(binding);
+
+            if (wasPressed == pressed)
+                continue;
+
+            var lane = Layout.GetLane(binding);
+
+            if (pressed)
                 HandlePress(lane, frame.AudioTime);
-            else if (wasPressed && !pressed)
+            else
                 HandleRelease(lane, frame.AudioTime);
         }
 
@@ -102,7 +111,8 @@ internal sealed class JudgementProcessor(
         {
             var isRelease = part == KeyPressType.Release;
             var isMine = result.JudgementType == JudgementType.MineTrigger;
-            var hasInput = !result.IsTimeout && !(isRelease && result.JudgementType is JudgementType.Whole);
+            var hasInput = !result.IsTimeout &&
+                           !(isRelease && result.JudgementType is JudgementType.Whole);
 
             ScoreProcessor.CalculateScore(result.Judgement, isRelease, isMine);
             ScoreProcessor.Stats.Add(new HitStat(
@@ -119,7 +129,7 @@ internal sealed class JudgementProcessor(
 
     private void ProcessHeldMines(int lane, int time)
     {
-        if (!LastGameplayInputState.Pressed(lane))
+        if (!Layout.IsLanePressed(LastGameplayInputState, lane))
             return;
 
         double marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
