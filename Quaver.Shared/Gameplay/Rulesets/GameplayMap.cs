@@ -1,17 +1,23 @@
 using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using Quaver.API.Enums;
 using Quaver.API.Maps;
+using Quaver.API.Maps.Structures;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal sealed class GameplayMap
 {
     public int KeyCount { get; }
+    public Qua Source { get; }
+    public ReadOnlySpan<GameplayHitObject> Objects => HitObjects;
     private GameplayHitObject[] HitObjects { get; }
     private GameplayHitObjectId[][] HitIndices { get; }
     private GameplayHitObjectId[][] MineIndices { get; }
+
+    public ReadOnlyDictionary<string, TimingGroup> TimingGroups => Source.TimingGroups.AsReadOnly();
 
     public ReadOnlySpan<GameplayHitObjectId> GetHits(int lane) => HitIndices[lane];
 
@@ -21,6 +27,7 @@ internal sealed class GameplayMap
 
     public GameplayMap(Qua qua)
     {
+        Source = qua;
         KeyCount = qua.GetKeyCount();
         HitObjects =
         [

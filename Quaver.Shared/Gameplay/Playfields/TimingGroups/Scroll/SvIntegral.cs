@@ -6,7 +6,7 @@ using Quaver.API.Maps.Structures;
 using Quaver.Shared.Screens.Gameplay.Rulesets.Keys;
 using Wobble.Graphics.Animations;
 
-namespace Quaver.Shared.Gameplay.Playfields;
+namespace Quaver.Shared.Gameplay.Playfields.TimingGroups.Scroll;
 
 internal sealed class SvIntegral
 {
@@ -134,6 +134,23 @@ internal sealed class SvIntegral
         var nextSf = ScrollSpeedFactorInfos[sfIndex + 1];
         return EasingFunctions.Linear(sf.Multiplier, nextSf.Multiplier,
             ((float)time - sf.StartTime) / (nextSf.StartTime - sf.StartTime));
+    }
+
+    // A piecewise linear path can only have interior extrema at SV markers.
+    public (long Min, long Max) GetBounds(int startTime, int endTime)
+    {
+        var first = ScrollVelocityInfos.IndexAtTime(startTime) + 1;
+        var start = GetPositionFromTime(startTime, first);
+        var end = GetPositionFromTime(endTime);
+        var min = Math.Min(start, end);
+        var max = Math.Max(start, end);
+        for (var i = first; i < ScrollVelocityInfos.Count && ScrollVelocityInfos[i].StartTime < endTime; i++)
+        {
+            min = Math.Min(min, VelocityPositionMarkers[i]);
+            max = Math.Max(max, VelocityPositionMarkers[i]);
+        }
+
+        return (min, max);
     }
 
     /// <summary>
