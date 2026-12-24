@@ -19,7 +19,7 @@ internal sealed class GameplayPlayer
     {
         Time = Offsets.Calculate(time, rate);
         Input.Update(Time.AudioTime);
-        while (Input.ConsumeFrame() is { } frame)
+        while (Input.TryReadFrame(out GameplayInputFrame frame))
         {
             Ruleset.AdvanceTo(frame.AudioTime);
             Ruleset.HandleInput(frame);
