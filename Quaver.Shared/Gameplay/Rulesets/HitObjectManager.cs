@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
@@ -11,7 +13,7 @@ internal sealed class HitObjectManager
         var keyCount = map.KeyCount;
         HitCursors = new uint[keyCount];
         MineCursors = new uint[keyCount];
-        HeldLongNotes = new GameplayHitObjectId?[keyCount];
+        HeldLongNotes = CreateQueues<GameplayHitObjectId>(keyCount);
         Reset();
     }
 
@@ -25,7 +27,7 @@ internal sealed class HitObjectManager
             {
                 if (HitCursors[lane] < Map.GetHits(lane).Length ||
                     MineCursors[lane] < Map.GetMines(lane).Length ||
-                    HeldLongNotes[lane] != null)
+                    HeldLongNotes[lane].Count == 0)
                     return false;
             }
 
@@ -37,7 +39,7 @@ internal sealed class HitObjectManager
 
     private uint[] MineCursors { get; }
 
-    private GameplayHitObjectId?[] HeldLongNotes { get; }
+    private Queue<GameplayHitObjectId>[] HeldLongNotes { get; }
 
     public GameplayHitObject? PeekHit(int lane)
     {
@@ -69,7 +71,8 @@ internal sealed class HitObjectManager
         MineCursors[lane]++;
     }
 
-    public GameplayHitObject? PeekHeld(int lane) => HeldLongNotes[lane] is { } id ? Map[id] : null;
+    public GameplayHitObject? PeekHeld(int lane) =>
+        HeldLongNotes[lane].TryPeek(out var id) ? Map[id] : null;
 
     public void Hold(int lane)
     {
@@ -77,17 +80,14 @@ internal sealed class HitObjectManager
             throw new InvalidOperationException();
 
         Debug.Assert(hitObject.Info.IsLongNote);
-        Debug.Assert(HeldLongNotes[lane] is null, "Held LN not released");
 
         HitCursors[lane]++;
-        HeldLongNotes[lane] = hitObject.Id;
+        HeldLongNotes[lane].Enqueue(hitObject.Id);
     }
 
     public void Release(int lane)
     {
-        if (HeldLongNotes[lane] is null)
-            throw new InvalidOperationException();
-        HeldLongNotes[lane] = null;
+        HeldLongNotes[lane].Dequeue();
     }
 
     private void Reset()
@@ -96,7 +96,10 @@ internal sealed class HitObjectManager
         {
             HitCursors[i] = 0;
             MineCursors[i] = 0;
-            HeldLongNotes[i] = null;
+            HeldLongNotes[i].Clear();
         }
     }
+
+    private static Queue<T>[] CreateQueues<T>(int count) =>
+        [.. Enumerable.Range(0, count).Select(_ => new Queue<T>())];
 }
