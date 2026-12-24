@@ -139,7 +139,11 @@ namespace Quaver.Shared.Screens.Options
                     {
                         new OptionsItemScreenResolution(containerRect, "Screen Resolution"),
                         new OptionsItemCheckbox(containerRect, "Enable Fullscreen", ConfigManager.WindowFullScreen),
-                        new OptionsItemCheckbox(containerRect, "Enable Borderless Window", ConfigManager.WindowBorderless)
+                        new OptionsItemCheckbox(containerRect, "Enable Borderless Window", ConfigManager.WindowBorderless),
+                        new OptionsItemCheckbox(containerRect, "Hardware Mode Switch", ConfigManager.HardwareModeSwitch)
+                        {
+                            Tags = new List<string> {"fullscreen", "exclusive", "display", "mode", "switch"}
+                        }
                     }),
                     new OptionsSubcategory("Frame Time", new List<OptionsItem>()
                     {
@@ -148,6 +152,10 @@ namespace Quaver.Shared.Screens.Options
                             Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland", "vrr", "freesync", "gsync"}
                         },
                         new OptionsItemCustomFps(containerRect, "Set Custom FPS"),
+                        new OptionsItemCheckbox(containerRect, "Uncapped Updates", ConfigManager.UncappedUpdates)
+                        {
+                            Tags = new List<string> {"ups", "fps", "input", "latency", "update", "frame", "pacing", "vrr"}
+                        },
                         new OptionsItemCheckbox(containerRect, "Display FPS Counter", ConfigManager.FpsCounter),
                     })
                 }),

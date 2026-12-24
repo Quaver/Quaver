@@ -314,11 +314,13 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             AddSection(options, OptionCategory.Video, "Window",
                 ("video.window.screen-resolution", "ScreenResolution", (OptionsV2Dropdowns.ScreenResolution, null)),
                 ("video.window.fullscreen", "EnableFullscreen", Toggle(() => ConfigManager.WindowFullScreen)),
-                ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)));
+                ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)),
+                ("video.window.hardware-mode-switch", "HardwareModeSwitch", Toggle(() => ConfigManager.HardwareModeSwitch)));
 
             AddSection(options, OptionCategory.Video, "FrameTime",
                 ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType)),
                 ("video.frame-time.custom-fps", "SetCustomFPS", ActionButton("SET FPS", () => OptionsActions.SetCustomFps(onChanged: () => RecordChanged("video.frame-time.custom-fps"), useV2Dialog: true))),
+                ("video.frame-time.uncapped-updates", "UncappedUpdates", Toggle(() => ConfigManager.UncappedUpdates)),
                 ("video.frame-time.fps-counter", "DisplayFPSCounter", Toggle(() => ConfigManager.FpsCounter)));
 
             // Audio

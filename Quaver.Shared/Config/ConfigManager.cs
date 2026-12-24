@@ -11,6 +11,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using IniFileParser;
@@ -198,6 +199,11 @@ namespace Quaver.Shared.Config
         internal static Bindable<bool> WindowBorderless { get; private set; }
 
         /// <summary>
+        ///     Whether fullscreen uses a hardware display mode switch. Forced off on Linux.
+        /// </summary>
+        internal static Bindable<bool> HardwareModeSwitch { get; private set; }
+
+        /// <summary>
         /// </summary>
         internal static BindableInt PlayfieldScale { get; private set; }
 
@@ -214,6 +220,11 @@ namespace Quaver.Shared.Config
         ///     The type of FPS limiter that is activated
         /// </summary>
         internal static Bindable<FpsLimitType> FpsLimiterType { get; private set; }
+
+        /// <summary>
+        ///     Whether paced frame limit modes decouple Update (UPS) from Draw (FPS).
+        /// </summary>
+        internal static Bindable<bool> UncappedUpdates { get; private set; }
 
         /// <summary>
         ///     The custom value for FPS limiting
@@ -1155,6 +1166,9 @@ namespace Quaver.Shared.Config
             WindowHeight = ReadInt(@"WindowHeight", 768, 360, short.MaxValue, data);
             WindowWidth = ReadInt(@"WindowWidth", 1366, 640, short.MaxValue, data);
             WindowBorderless = ReadValue(@"WindowBorderless", false, data);
+            HardwareModeSwitch = ReadValue(@"HardwareModeSwitch", !RuntimeInformation.IsOSPlatform(OSPlatform.Linux), data);
+            if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                HardwareModeSwitch.ChangeWithoutTrigger(false);
             PlayfieldScale = ReadInt(@"PlayfieldScale", 100, 25, 100, data);
             PreferWayland = ReadValue(@"PreferWayland", false, data);
             DisplaySongTimeProgress = ReadValue(@"DisplaySongTimeProgress", true, data);
@@ -1166,6 +1180,7 @@ namespace Quaver.Shared.Config
                 data[@"FpsLimiterType"] = nameof(FpsLimitType.Vsync);
 
             FpsLimiterType = ReadValue(@"FpsLimiterType", FpsLimitType.Unlimited, data);
+            UncappedUpdates = ReadValue(@"UncappedUpdates", false, data);
             CustomFpsLimit = ReadInt(@"CustomFpsLimit", 240, 60, 5000, data);
             SmoothAudioTimingGameplay = ReadValue(@"SmoothAudioTimingGameplay", false, data);
             NormaliseScrollVelocityByRatePercentage = ReadInt(@"NormaliseScrollVelocityByRatePercentage", 0, 0, 100, data);

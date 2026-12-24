@@ -766,11 +766,17 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Options_EnableBorderlessWindow" xml:space="preserve">
     <value>Enable Borderless Window</value>
   </data>
+  <data name="Screen_Options_HardwareModeSwitch" xml:space="preserve">
+    <value>Hardware Mode Switch</value>
+  </data>
   <data name="Screen_Options_FrameLimiter" xml:space="preserve">
     <value>Frame Limiter</value>
   </data>
   <data name="Screen_Options_SetCustomFPS" xml:space="preserve">
     <value>Set Custom FPS</value>
+  </data>
+  <data name="Screen_Options_UncappedUpdates" xml:space="preserve">
+    <value>Uncapped Updates</value>
   </data>
   <data name="Screen_Options_CustomFpsDescription" xml:space="preserve">
     <value>Enter a custom FPS value.</value>

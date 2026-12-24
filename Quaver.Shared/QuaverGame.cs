@@ -335,7 +335,14 @@ namespace Quaver.Shared
             // Don't change the actual display mode. Especially considering our support for arbitrary resolutions, this
             // can lead to completely locking up user's session (on Linux).
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                ConfigManager.HardwareModeSwitch.ChangeWithoutTrigger(false);
                 Graphics.HardwareModeSwitch = false;
+            }
+            else
+            {
+                Graphics.HardwareModeSwitch = ConfigManager.HardwareModeSwitch.Value;
+            }
 
             // Apply all graphics changes
             Graphics.ApplyChanges();
@@ -531,6 +538,7 @@ namespace Quaver.Shared
             };
 
             ConfigManager.FpsLimiterType.ValueChanged += (sender, e) => InitializeFpsLimiting();
+            ConfigManager.UncappedUpdates.ValueChanged += (sender, e) => InitializeFpsLimiting();
             ConfigManager.CustomFpsLimit.ValueChanged += (sender, e) => InitializeFpsLimiting();
             ConfigManager.Language.ValueChanged += (sender, e) =>
             {
@@ -563,6 +571,23 @@ namespace Quaver.Shared
             };
             
             ConfigManager.WindowBorderless.ValueChanged += (sender, e) => Window.IsBorderless = e.Value;
+            ConfigManager.HardwareModeSwitch.ValueChanged += (sender, e) =>
+            {
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                {
+                    NotificationManager.Show(NotificationLevel.Warning,
+                        "Hardware mode switch is not supported on Linux to prevent locking up your session.");
+                    ConfigManager.HardwareModeSwitch.ChangeWithoutTrigger(false);
+                    Graphics.HardwareModeSwitch = false;
+                }
+                else
+                {
+                    Graphics.HardwareModeSwitch = e.Value;
+
+                    if (Graphics.IsFullScreen)
+                        Graphics.ApplyChanges();
+                }
+            };
             ConfigManager.SelectedGameMode.ValueChanged += (sender, args) =>
             {
                 DiscordHelper.Presence.LargeImageText = OnlineManager.GetRichPresenceLargeKeyText(args.Value);
@@ -658,24 +683,26 @@ namespace Quaver.Shared
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         public void SetFps(FpsLimitType fpsLimitType, int customFpsLimit)
         {
+            var uncappedUpdates = ConfigManager.UncappedUpdates.Value;
+
             switch (fpsLimitType)
             {
                 case FpsLimitType.Unlimited:
-                    FrameSync.SetUncappedUpdates(null);
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
                     FrameSync.SetMode(FrameSyncMode.Unlimited);
                     break;
                 case FpsLimitType.Limited:
-                    FrameSync.SetUncappedUpdates(true);
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
                     FrameSync.SetCustomFpsLimit(240);
                     FrameSync.ResetPacer();
                     break;
                 case FpsLimitType.Vsync:
-                    FrameSync.SetUncappedUpdates(null);
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
                     FrameSync.SetUseWaylandVsync(true);
                     FrameSync.SetMode(FrameSyncMode.Vsync);
                     break;
                 case FpsLimitType.Vrr:
-                    FrameSync.SetUncappedUpdates(true);
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
                     FrameSync.SetMode(FrameSyncMode.Vrr);
                     FrameSync.ResetPacer();
                     break;
@@ -684,7 +711,7 @@ namespace Quaver.Shared
                         throw new ArgumentOutOfRangeException(nameof(customFpsLimit), customFpsLimit,
                             "Custom FPS limit must be greater than zero.");
 
-                    FrameSync.SetUncappedUpdates(true);
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
                     FrameSync.SetCustomFpsLimit(customFpsLimit);
                     FrameSync.ResetPacer();
                     break;
