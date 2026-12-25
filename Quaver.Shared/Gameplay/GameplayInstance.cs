@@ -22,7 +22,7 @@ internal sealed class GameplayInstance(
         Clock.Update(gameTime);
         foreach (var player in Players)
         {
-            player.Update(Clock.Time, Clock.Rate);
+            player.Update(Clock.RawTime, Clock.Rate);
         }
     }
 }
