@@ -21,7 +21,7 @@ public sealed class JudgementTests
         {
             Notes = new HitObjectManager(map);
             Score = new ScoreProcessorKeys(map.Source, 0, windows);
-            processor = new JudgementProcessor(Notes, Score);
+            processor = new JudgementProcessor(Notes, Score, new GameplayInputLayout(map));
             processor.JudgementApplied += result =>
             {
                 Assert.Equal(Score.TotalJudgementCount, Score.Stats.Count);
@@ -40,6 +40,123 @@ public sealed class JudgementTests
             Advance(time);
             processor.HandleInput(new(time, new(keys)));
         }
+    }
+
+    // 4K + scratch uses K5 and K6 for the same logical lane (zero-based index 4).
+    private const ReplayKeyPressState A = ReplayKeyPressState.K5;
+    private const ReplayKeyPressState B = ReplayKeyPressState.K6;
+
+    [Theory]
+    [InlineData(A, B)]
+    [InlineData(B, A)]
+    public void ScratchAcceptsAlternatingBindings(ReplayKeyPressState first, ReplayKeyPressState second)
+    {
+        var qua = new Qua { Mode = GameMode.Keys4, HasScratchKey = true };
+        foreach (var time in new[] { 1000, 1100, 1200 })
+            qua.HitObjects.Add(new() { Lane = 5, StartTime = time });
+        var play = new Play(new GameplayMap(qua));
+
+        play.Input(1000, first);
+        play.Input(1100, first | second);
+        play.Input(1150, second);
+        play.Input(1200, first);
+        play.Input(1250, 0);
+
+        Assert.Equal(new double[] { 1000, 1100, 1200 }, play.Results.Select(r => r.JudgementTime));
+        Assert.All(play.Results, r =>
+        {
+            Assert.Equal(JudgementType.Hit, r.JudgementType);
+            Assert.Equal(Judgement.Marv, r.Judgement);
+        });
+        Assert.True(play.Notes.Complete);
+    }
+
+    private static GameplayMap ScratchLongNotes()
+    {
+        var qua = new Qua { Mode = GameMode.Keys4, HasScratchKey = true };
+        qua.HitObjects.Add(new() { Lane = 5, StartTime = 1000, EndTime = 1500 });
+        qua.HitObjects.Add(new() { Lane = 5, StartTime = 1510, EndTime = 2000 });
+        return new GameplayMap(qua);
+    }
+
+    [Theory]
+    [InlineData(A)]
+    [InlineData(B)]
+    public void EitherScratchReleaseDequeuesOldestHold(ReplayKeyPressState remaining)
+    {
+        var play = new Play(ScratchLongNotes());
+        play.Input(1000, A);
+        play.Input(1495, A | B);
+        Assert.Null(play.Notes.PeekHit(4));
+        Assert.Equal(1000, play.Notes.PeekHeld(4)!.Info.StartTime);
+        Assert.False(play.Notes.Complete);
+
+        play.Input(1500, remaining);
+        Assert.Equal(1510, play.Notes.PeekHeld(4)!.Info.StartTime);
+        Assert.False(play.Notes.Complete);
+        play.Input(2000, 0);
+
+        Assert.True(play.Notes.Complete);
+        Assert.Equal(new[] { JudgementType.Press, JudgementType.Press, JudgementType.Release,
+            JudgementType.Release }, play.Results.Select(r => r.JudgementType));
+        Assert.Equal(new uint[] { 0, 1, 0, 1 }, play.Results.Select(r => r.HitObject.Id.Value));
+        Assert.All(play.Results, r => Assert.Equal(Judgement.Marv, r.Judgement));
+    }
+
+    [Fact]
+    public void ScratchHoldsBothExpireInOneAdvance()
+    {
+        var map = ScratchLongNotes();
+        Play Simulate(int step)
+        {
+            var play = new Play(map, new JudgementWindows { Okay = 127 });
+            play.Input(1000, A);
+            play.Input(1495, A | B);
+            for (var t = 1495 + step; t < 2500; t += step)
+                play.Advance(t);
+            play.Advance(2500);
+            Assert.True(play.Notes.Complete);
+            return play;
+        }
+
+        var jump = Simulate(1005);
+        Assert.Equal(Simulate(1).Results, jump.Results);
+        var releases = jump.Results.Where(r => r.JudgementType == JudgementType.Release).ToArray();
+        Assert.Equal(new[] { 1690.5, 2190.5 }, releases.Select(r => r.JudgementTime));
+        Assert.All(releases, r => Assert.True(r.IsTimeout));
+    }
+
+    [Theory]
+    [InlineData(B, true)]
+    [InlineData(A | B, true)]
+    [InlineData(ReplayKeyPressState.K4, false)]
+    public void ScratchMineUsesEitherBindingAcrossEntireWindow(ReplayKeyPressState keys, bool trigger)
+    {
+        var qua = new Qua { Mode = GameMode.Keys4, HasScratchKey = true };
+        qua.HitObjects.Add(new() { Lane = 5, StartTime = 1000, Type = HitObjectType.Mine });
+        qua.HitObjects.Add(new() { Lane = 1, StartTime = 2000 });
+        var map = new GameplayMap(qua);
+        Play Simulate(int step)
+        {
+            var play = new Play(map);
+            play.Input(900, keys);
+            for (var t = 900 + step; t <= 1100; t += step)
+                play.Advance(t);
+            Assert.Null(play.Notes.PeekMine(4));
+            Assert.Equal(trigger ? 1 : 0, play.Score.CountMineHit);
+            return play;
+        }
+
+        var jump = Simulate(200);
+        Assert.Equal(Simulate(1).Results, jump.Results);
+        if (trigger)
+        {
+            var result = Assert.Single(jump.Results);
+            Assert.Equal(JudgementType.MineTrigger, result.JudgementType);
+            Assert.Equal(982d, result.JudgementTime);
+        }
+        else
+            Assert.Empty(jump.Results);
     }
 
     private static GameplayMap LongNoteMap()

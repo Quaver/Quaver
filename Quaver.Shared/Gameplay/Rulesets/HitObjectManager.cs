@@ -27,7 +27,7 @@ internal sealed class HitObjectManager
             {
                 if (HitCursors[lane] < Map.GetHits(lane).Length ||
                     MineCursors[lane] < Map.GetMines(lane).Length ||
-                    HeldLongNotes[lane].Count == 0)
+                    HeldLongNotes[lane].Count > 0)
                     return false;
             }
 
@@ -101,5 +101,5 @@ internal sealed class HitObjectManager
     }
 
     private static Queue<T>[] CreateQueues<T>(int count) =>
-        [.. Enumerable.Range(0, count).Select(_ => new Queue<T>())];
+        [.. Enumerable.Range(0, count).Select(_ => new Queue<T>(2))];
 }

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using Quaver.API.Enums;
 using Quaver.API.Maps.Processors.Scoring;
 using Quaver.API.Maps.Processors.Scoring.Data;
+using Quaver.API.Maps.Structures;
 using Quaver.Shared.Gameplay.Inputs;
 using Quaver.Shared.Graphics;
 
@@ -30,8 +31,10 @@ internal sealed class JudgementProcessor(
         {
             ProcessMissedHits(lane, time);
             ProcessMissedReleases(lane, time);
-            ProcessExpiredMines(lane, time);
-            ProcessHeldMines(lane, time);
+            if (Layout.IsLanePressed(LastGameplayInputState, lane))
+                ProcessHeldMines(lane, time);
+            else
+                ProcessExpiredMines(lane, time);
         }
 
         FlushJudgements();
@@ -57,7 +60,7 @@ internal sealed class JudgementProcessor(
     public void HandleInput(GameplayInputFrame frame)
     {
         var currentState = frame.State;
-        for (int binding = 0; binding < HitObjectManager.Map.KeyCount; binding++)
+        for (int binding = 0; binding < Layout.BindingCount; binding++)
         {
             bool wasPressed = LastGameplayInputState.Pressed(binding);
             bool pressed = currentState.Pressed(binding);
@@ -67,6 +70,15 @@ internal sealed class JudgementProcessor(
 
             var lane = Layout.GetLane(binding);
 
+            /* Asymmetric behaviour here: consider two scratch bindings K1 and K2
+                 Frame 1: K1 down, K2 up
+                 Frame 2: K1 up  , K2 down
+                 If there's an LN to be held,
+                 Frame 2 would hold the next one: K1 does nothing, K2 presses.
+                 But for reverse situation (K1 up, K2 down -> K1 down, K2 up)
+                 It would cause: K1 presses, K2 releases immediately.
+               The old judgement logic does this too, so I'm keeping this behaviour for now.
+             */
             if (pressed)
                 HandlePress(lane, frame.AudioTime);
             else
@@ -127,11 +139,14 @@ internal sealed class JudgementProcessor(
         }
     }
 
+    /// <summary>
+    ///     Removes mines that are moved past while pressed
+    /// </summary>
+    /// <remarks>PRE: the said lane is pressed</remarks>
+    /// <param name="lane"></param>
+    /// <param name="time"></param>
     private void ProcessHeldMines(int lane, int time)
     {
-        if (!Layout.IsLanePressed(LastGameplayInputState, lane))
-            return;
-
         double marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
         while (HitObjectManager.PeekMine(lane) is { } mine)
         {
@@ -158,11 +173,14 @@ internal sealed class JudgementProcessor(
         }
     }
 
+    /// <summary>
+    ///     Removes mines that are moved past while not pressed
+    /// </summary>
+    /// <remarks>PRE: the said lane is not pressed</remarks>
+    /// <param name="lane"></param>
+    /// <param name="time"></param>
     private void ProcessExpiredMines(int lane, int time)
     {
-        if (LastGameplayInputState.Pressed(lane))
-            return;
-
         double marvWindow = ScoreProcessor.JudgementWindow[Judgement.Marv];
         while (HitObjectManager.PeekMine(lane) is { } mine)
         {
@@ -180,22 +198,22 @@ internal sealed class JudgementProcessor(
 
     private void ProcessMissedReleases(int lane, int time)
     {
-        if (HitObjectManager.PeekHeld(lane) is not { } held)
-            return;
-
-        var info = held.Info;
         // The release window. (Window * Multiplier)
         double window = ScoreProcessor.JudgementWindow[Judgement.Okay] *
                         ScoreProcessor.WindowReleaseMultiplier[Judgement.Okay];
         var missedReleaseJudgement = ScoreProcessor.Windows.LNMissJudgement ?? Judgement.Good;
 
-        var judgementTime = info.EndTime + window;
-        if (time <= judgementTime)
-            return;
+        while (HitObjectManager.PeekHeld(lane) is { } held)
+        {
+            var judgementTime = held.Info.EndTime + window;
 
-        HitObjectManager.Release(lane);
-        QueueJudgement(new JudgementResult(
-            held, JudgementType.Release, missedReleaseJudgement, judgementTime, null));
+            if (time <= judgementTime)
+                return;
+
+            HitObjectManager.Release(lane);
+            QueueJudgement(new JudgementResult(
+                held, JudgementType.Release, missedReleaseJudgement, judgementTime, null));
+        }
     }
 
     private void ProcessMissedHits(int lane, int time)

@@ -4,6 +4,12 @@ using Quaver.Shared.Gameplay.Inputs;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 
+/// <summary>
+///     Distinguishes between a BINDING and a LANE:
+///     A lane is the actual logical lane,
+///     Multiple binding can map to one lane.
+///     For example, there can be two bindings for the scratch lane.
+/// </summary>
 internal sealed class GameplayInputLayout
 {
     private int[] BindingToLane { get; }
