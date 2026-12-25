@@ -1,19 +1,22 @@
-using Quaver.API.Maps.Processors.Scoring;
 using Quaver.Shared.Gameplay.Clocks;
 using Quaver.Shared.Gameplay.Inputs;
 using Quaver.Shared.Gameplay.Rulesets;
 
 namespace Quaver.Shared.Gameplay;
 
-internal sealed class GameplayPlayer
+internal sealed class GameplayPlayer(
+    IGameplayInputSource input,
+    GameplayRuleset ruleset,
+    ReplayRecorder? recorder,
+    IGameplayOffsetProvider offsets)
 {
-    public GameplayTime Time { get; private set; }
-    public IGameplayInputSource Input { get; }
-    public GameplayRuleset Ruleset { get; }
+    private GameplayTime Time { get; set; }
+    private IGameplayInputSource Input { get; } = input;
+    private GameplayRuleset Ruleset { get; } = ruleset;
 
-    public ReplayRecorder? Recorder { get; }
+    private ReplayRecorder? Recorder { get; } = recorder;
 
-    public IGameplayOffsetProvider Offsets { get; set; }
+    private IGameplayOffsetProvider Offsets { get; set; } = offsets;
 
     public void Update(double time, double rate)
     {

@@ -4,9 +4,7 @@ using System.Diagnostics;
 using Quaver.API.Enums;
 using Quaver.API.Maps.Processors.Scoring;
 using Quaver.API.Maps.Processors.Scoring.Data;
-using Quaver.API.Maps.Structures;
 using Quaver.Shared.Gameplay.Inputs;
-using Quaver.Shared.Graphics;
 
 namespace Quaver.Shared.Gameplay.Rulesets;
 

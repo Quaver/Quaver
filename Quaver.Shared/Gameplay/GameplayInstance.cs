@@ -1,18 +1,15 @@
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
-using Quaver.API.Maps;
 using Quaver.Shared.Gameplay.Clocks;
 
 namespace Quaver.Shared.Gameplay;
 
 internal sealed class GameplayInstance(
     IGameplayClock clock,
-    Qua map,
     IReadOnlyList<GameplayPlayer> players)
 {
-    public IGameplayClock Clock { get; } = clock;
-    public Qua Map { get; } = map;
-    public IReadOnlyList<GameplayPlayer> Players { get; } = players;
+    private IGameplayClock Clock { get; } = clock;
+    private IReadOnlyList<GameplayPlayer> Players { get; } = players;
     public GameplayState State { get; private set; }
 
     public void Update(GameTime gameTime)
