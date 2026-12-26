@@ -22,6 +22,7 @@ using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.UI.Buttons;
 using Wobble.Input;
+using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.Options
 {
@@ -142,19 +143,22 @@ namespace Quaver.Shared.Screens.Options
                         new OptionsItemCheckbox(containerRect, "Enable Borderless Window", ConfigManager.WindowBorderless),
                         new OptionsItemCheckbox(containerRect, "Hardware Mode Switch", ConfigManager.HardwareModeSwitch)
                         {
-                            Tags = new List<string> {"fullscreen", "exclusive", "display", "mode", "switch"}
+                            Tags = new List<string> {"fullscreen", "exclusive", "display", "mode", "switch"},
+                            Tooltip = LocalizationManager.Get("Screen_Options_HardwareModeSwitchTooltip")
                         }
                     }),
                     new OptionsSubcategory("Frame Time", new List<OptionsItem>()
                     {
                         new OptionsItemFrameLimiter(containerRect, "Frame Limiter")
                         {
-                            Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland", "vrr", "freesync", "gsync"}
+                            Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland", "vrr", "freesync", "gsync"},
+                            Tooltip = LocalizationManager.Get("Screen_Options_VrrTooltip")
                         },
                         new OptionsItemCustomFps(containerRect, "Set Custom FPS"),
                         new OptionsItemCheckbox(containerRect, "Uncapped Updates", ConfigManager.UncappedUpdates)
                         {
-                            Tags = new List<string> {"ups", "fps", "input", "latency", "update", "frame", "pacing", "vrr"}
+                            Tags = new List<string> {"ups", "fps", "input", "latency", "update", "frame", "pacing", "vrr"},
+                            Tooltip = LocalizationManager.Get("Screen_Options_UncappedUpdatesTooltip")
                         },
                         new OptionsItemCheckbox(containerRect, "Display FPS Counter", ConfigManager.FpsCounter),
                     })

@@ -15,6 +15,7 @@ using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Dialogs;
+using Wobble.Graphics.UI.Tooltips;
 using Wobble.Input;
 using Wobble.Window;
 
@@ -41,14 +42,17 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         public Color? TextColor { get; }
         public TextureRegion? Icon { get; }
+        public string Tooltip { get; }
 
-        public DropdownOption(T value, string label, Color? textColor = null, string shortLabel = null, TextureRegion? icon = null)
+        public DropdownOption(T value, string label, Color? textColor = null, string shortLabel = null,
+            TextureRegion? icon = null, string tooltip = null)
         {
             Value = value;
             TextColor = textColor;
             Label = label ?? string.Empty;
             ShortLabel = shortLabel;
             Icon = icon;
+            Tooltip = tooltip;
         }
         
         public DropdownOption(T value, string label, Texture2D icon, string shortLabel = null)
@@ -139,6 +143,10 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         private Container OverlayHost { get; }
 
         private DropdownTrigger Trigger { get; }
+
+        private IDisposable TriggerTooltipRegistration { get; set; }
+
+        private string TriggerTooltipText { get; set; }
 
         private Container Menu { get; set; }
 
@@ -309,6 +317,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             if (Value != null)
                 Value.ValueChanged -= OnValueChanged;
 
+            ClearTriggerTooltip();
             V2DropdownRegistry.Deactivate(this);
             DestroyMenu();
             base.Destroy();
@@ -335,6 +344,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             V2DropdownRegistry.Activate(this);
             BringOverlayHostToFront();
             DestroyMenu();
+            ClearTriggerTooltip();
             Opened = true;
             IsClosing = false;
             CloseImmediatelyRequested = false;
@@ -673,6 +683,38 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
             Trigger.SetContent(label, icon, Config, textColor);
             Trigger.CornerRadii = GetTriggerRadii();
+            UpdateTriggerTooltip(selected);
+        }
+
+        private void UpdateTriggerTooltip(IReadOnlyList<DropdownOption<T>> selected)
+        {
+            var tooltip = !Opened && SelectionMode == DropdownSelectionMode.Single && selected.Count == 1
+                ? selected[0].Tooltip
+                : null;
+
+            if (string.IsNullOrWhiteSpace(tooltip))
+            {
+                ClearTriggerTooltip();
+                return;
+            }
+
+            if (TriggerTooltipRegistration != null && TriggerTooltipText == tooltip)
+                return;
+
+            ClearTriggerTooltip();
+            TriggerTooltipText = tooltip;
+            TriggerTooltipRegistration = Trigger.AddTooltip(new TooltipOptions(tooltip)
+            {
+                Anchor = TooltipAnchor.CenterLeft,
+                MaximumWidth = 360
+            });
+        }
+
+        private void ClearTriggerTooltip()
+        {
+            TriggerTooltipRegistration?.Dispose();
+            TriggerTooltipRegistration = null;
+            TriggerTooltipText = null;
         }
 
         private void RefreshOptionButtons()
@@ -1096,15 +1138,21 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private sealed class V2DropdownOptionButton : RoundedButton
         {
+            private const float TooltipIconSize = 26;
+
             private SkinV2DropdownConfig Config { get; set; }
 
             private Func<bool> ViewportHitTest { get; set; }
 
             private Sprite OptionIcon { get; }
 
+            private Sprite TooltipIcon { get; }
+
             private MarqueeSpriteText MarqueeLabel { get; set; }
 
             private float LastMarqueeWidth { get; set; } = -1;
+
+            private IDisposable TooltipRegistration { get; set; }
 
             public DropdownOption<T> Option { get; }
 
@@ -1120,6 +1168,17 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                     Alignment = Alignment.MidLeft,
                     Size = new ScalableVector2(config.IconSize, config.IconSize),
                     Tint = SkinV2Color.Parse(config.IconColor),
+                    UsePreviousSpriteBatchOptions = true
+                };
+                TooltipIcon = new Sprite
+                {
+                    Parent = this,
+                    Alignment = Alignment.MidRight,
+                    Size = new ScalableVector2(TooltipIconSize, TooltipIconSize),
+                    Region = GlobalIcons.Get(GlobalIcon.QuestionMark),
+                    Tint = SkinV2Color.Parse(config.TextColor),
+                    Alpha = 0.85f,
+                    Visible = false,
                     UsePreviousSpriteBatchOptions = true
                 };
                 Hovered += OnHovered;
@@ -1145,7 +1204,25 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 else
                     OptionIcon.Visible = false;
 
+                var hasTooltip = !string.IsNullOrWhiteSpace(Option.Tooltip);
+                TooltipIcon.Visible = hasTooltip;
                 SetSelected(selected);
+
+                TooltipRegistration?.Dispose();
+                TooltipRegistration = hasTooltip
+                    ? this.AddTooltip(new TooltipOptions(Option.Tooltip)
+                    {
+                        Anchor = TooltipAnchor.CenterLeft,
+                        MaximumWidth = 360
+                    })
+                    : null;
+            }
+
+            public override void Destroy()
+            {
+                TooltipRegistration?.Dispose();
+                TooltipRegistration = null;
+                base.Destroy();
             }
 
             public void SetSelected(bool selected)
@@ -1155,6 +1232,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 if (MarqueeLabel != null)
                     MarqueeLabel.TextSprite.Tint = Option.TextColor ?? SkinV2Color.Parse(
                         selected ? Config.SelectedTextColor : Config.TextColor);
+                TooltipIcon.Tint = Option.TextColor ?? SkinV2Color.Parse(
+                    selected ? Config.SelectedTextColor : Config.TextColor);
                 LayoutContent();
             }
 
@@ -1202,7 +1281,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
                 var left = Config.HorizontalPadding +
                            (OptionIcon.Visible ? Config.IconSize + 8 : 0);
-                var right = Config.HorizontalPadding;
+                var right = Config.HorizontalPadding +
+                            (TooltipIcon.Visible ? TooltipIconSize + 4 : 0);
                 MarqueeLabel.Alignment = Alignment.MidLeft;
                 MarqueeLabel.X = left;
                 var marqueeWidth = Math.Max(1, Width - left - right);
@@ -1214,6 +1294,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
                 MarqueeLabel.Width = marqueeWidth;
                 OptionIcon.X = Config.HorizontalPadding;
+                TooltipIcon.X = -Config.HorizontalPadding;
             }
         }
     }

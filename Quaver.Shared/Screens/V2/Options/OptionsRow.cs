@@ -1,10 +1,12 @@
 using System;
+using Microsoft.Xna.Framework;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Screens.V2.Options.Model;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
+using Wobble.Graphics.UI.Tooltips;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.Options
@@ -15,6 +17,10 @@ namespace Quaver.Shared.Screens.V2.Options
         private OptionsDefinition Definition { get; }
 
         private RoundedButton Label { get; }
+
+        private RoundedButton TooltipIcon { get; }
+
+        private IDisposable TooltipRegistration { get; set; }
 
         private Drawable Control { get; set; }
 
@@ -41,6 +47,32 @@ namespace Quaver.Shared.Screens.V2.Options
             Label.SetLabel(FontManager.GetWobbleFont(Fonts.InterBold), labelText, 18, SkinV2Color.Parse(config.RowTextColor));
             Label.Label.Alignment = Alignment.MidLeft;
             Label.Label.X = 15;
+
+            if (!string.IsNullOrWhiteSpace(Definition.TooltipName))
+            {
+                const float iconSize = 32;
+                const float hitSize = 32;
+                TooltipIcon = new RoundedButton
+                {
+                    Parent = Label,
+                    Alignment = Alignment.MidLeft,
+                    X = Label.Label.X + Label.Label.Width + 2,
+                    Size = new ScalableVector2(hitSize, hitSize),
+                    CornerRadius = hitSize / 2f,
+                    Tint = Color.Transparent,
+                    PerformHoverFade = false,
+                    IsClickable = false,
+                    UsePreviousSpriteBatchOptions = true
+                };
+                TooltipIcon.SetIcon(GlobalIcons.Get(GlobalIcon.QuestionMark), new Vector2(iconSize));
+                TooltipIcon.Icon.Tint = SkinV2Color.Parse(config.RowTextColor);
+                TooltipIcon.Icon.Alpha = 0.85f;
+                TooltipRegistration = TooltipIcon.AddTooltip(new TooltipOptions(LocalizationManager.Get(Definition.TooltipName))
+                {
+                    Anchor = TooltipAnchor.TopCenter,
+                    MaximumWidth = 360
+                });
+            }
 
             SetItemOptions(Label, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 0 });
         }
@@ -70,6 +102,13 @@ namespace Quaver.Shared.Screens.V2.Options
             }
 
             RefreshLayout();
+        }
+
+        public override void Destroy()
+        {
+            TooltipRegistration?.Dispose();
+            TooltipRegistration = null;
+            base.Destroy();
         }
     }
 }

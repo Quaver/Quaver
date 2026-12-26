@@ -769,14 +769,23 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Options_HardwareModeSwitch" xml:space="preserve">
     <value>Hardware Mode Switch</value>
   </data>
+  <data name="Screen_Options_HardwareModeSwitchTooltip" xml:space="preserve">
+    <value>Uses exclusive fullscreen display mode switching instead of borderless fullscreen. Can improve latency or VRR behavior on some setups; disabling it can improve game capture compatibility (e.g. OBS). Disabled on Linux because it can lock up the session.</value>
+  </data>
   <data name="Screen_Options_FrameLimiter" xml:space="preserve">
     <value>Frame Limiter</value>
+  </data>
+  <data name="Screen_Options_VrrTooltip" xml:space="preserve">
+    <value>Variable Refresh Rate paces FPS just below your display's refresh rate to reduce tearing and stutter. Only enable this if your monitor and GPU support FreeSync or G-Sync.</value>
   </data>
   <data name="Screen_Options_SetCustomFPS" xml:space="preserve">
     <value>Set Custom FPS</value>
   </data>
   <data name="Screen_Options_UncappedUpdates" xml:space="preserve">
     <value>Uncapped Updates</value>
+  </data>
+  <data name="Screen_Options_UncappedUpdatesTooltip" xml:space="preserve">
+    <value>Decouples game updates (UPS) from rendering (FPS) in paced frame limiter modes (Limited, VRR, Custom) for lower input latency at the cost of higher CPU usage.</value>
   </data>
   <data name="Screen_Options_CustomFpsDescription" xml:space="preserve">
     <value>Enter a custom FPS value.</value>

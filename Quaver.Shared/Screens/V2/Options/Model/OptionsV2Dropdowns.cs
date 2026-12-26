@@ -35,8 +35,11 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                     value,
                     value == FpsLimitType.Vrr
                         ? QuaverGame.GetVrrLabel(GameBase.Game?.FrameSync)
-                        : value.ToString()
-                )).ToArray(), 260);
+                        : value.ToString(),
+                    tooltip: value == FpsLimitType.Vrr
+                        ? LocalizationManager.Get("Screen_Options_VrrTooltip")
+                        : null
+                )).ToArray(), 300);
         }
 
         public static Drawable ScrollDirection(Container host, GameMode mode) => 
