@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
                 CopyFileToFolder(screen, file);
 
                 // Removes existing map background file if it exists.
-                if (!string.IsNullOrEmpty(backgroundFile))
+                if (!string.IsNullOrEmpty(backgroundFile) && !SamePath(backgroundFile, name))
                 {
                     foreach (var map in screen.Map.Mapset.Maps)
                     {
@@ -180,9 +180,17 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
             var name = Path.GetFileName(file);
 
             if (ConfigManager.SongDirectory == null)
-                Logger.Error($"Song directory does not exist. Visual testing?", LogType.Runtime);
+                throw new InvalidOperationException("Song directory is not configured.");
 
-            File.Copy(file, $"{ConfigManager.SongDirectory?.Value}/{screen.Map.Directory}/{name}", true);
+            var destination = Path.Combine(ConfigManager.SongDirectory.Value, screen.Map.Directory, name);
+            if (!SamePath(Path.GetFullPath(file), Path.GetFullPath(destination)))
+                File.Copy(file, destination, true);
+        }
+
+        private static bool SamePath(string first, string second)
+        {
+            var comparison = OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            return string.Equals(first, second, comparison);
         }
     }
 }
