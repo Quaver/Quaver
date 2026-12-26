@@ -12,6 +12,7 @@ using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Form;
 using Wobble.Graphics.UI.Tooltips;
 using Wobble.Input;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.UI.Filters
 {
@@ -265,6 +266,28 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         {
             Focused = true;
             MoveCaretTo(RawText.Length);
+        }
+
+        protected override void ChangeCursorLocation()
+        {
+            if (Cursor == null || InputText == null)
+                return;
+
+            if (string.IsNullOrEmpty(RawText))
+            {
+                Cursor.X = InputText.X;
+                return;
+            }
+
+            if (!AllowCursorMovement || CursorPosition == RawText.Length)
+            {
+                Cursor.X = InputText.X + InputText.Width;
+                return;
+            }
+
+            var scale = Math.Max(1, Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y));
+            InputText.Font.FontSize = InputText.FontSize * scale;
+            Cursor.X = InputText.X + InputText.Font.Store.MeasureString(RawText.Substring(0, CursorPosition)).X / scale;
         }
 
         protected override void OnRectangleRecalculated()
