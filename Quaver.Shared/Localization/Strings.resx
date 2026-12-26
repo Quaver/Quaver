@@ -4254,4 +4254,7 @@ You do not have any missed Notifications.</value>
   <data name="ProfileViewer_Action_Logout" xml:space="preserve">
     <value>Log out</value>
   </data>
+  <data name="SkinEditor_Group_Gameplay" xml:space="preserve">
+      <value>Gameplay</value>
+  </data>
 </root>

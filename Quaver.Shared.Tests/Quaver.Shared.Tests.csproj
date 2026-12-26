@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../Quaver.Resources/Quaver.Resources/Maps/PrincessOfWinter/2043.qua" Link="Maps/2043.qua" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../Quaver.API/Quaver.API.Tests/Quaver/Resources/symphony-normalized.qua" Link="Maps/symphony-normalized.qua" CopyToOutputDirectory="PreserveNewest" />
+    <ProjectReference Include="../Quaver.Shared/Quaver.Shared.csproj" />
+    <Reference Include="MonoGame.Framework">
+      <HintPath>../Wobble/MonoGame.Framework.dll</HintPath>
+    </Reference>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
