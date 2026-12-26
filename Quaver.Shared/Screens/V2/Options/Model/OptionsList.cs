@@ -31,6 +31,25 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         private static IReadOnlyDictionary<string, OptionsDefinition> ById { get; } = All.ToDictionary(option => option.Id, StringComparer.Ordinal);
         public static IReadOnlyList<OptionsDefinition> Recent =>  GroupBySection(GetRecentIds().Select(id => ById[id]));
 
+        private static readonly IReadOnlyDictionary<string, string[]> SearchAliases = new Dictionary<string, string[]>
+        {
+            ["video.frame-time.limiter"] = new[] { "fps", "limited", "unlimited", "vsync", "wayland" },
+            ["audio.volume.music"] = new[] { "gameplay", "in-game", "song" },
+            ["audio.volume.menu-music"] = new[] { "menu", "jukebox" },
+            ["audio.volume.effects"] = new[] { "fx", "sfx" },
+            ["audio.volume.mute-unfocused"] = new[] { "focus", "background" },
+            ["audio.effects.pitch-with-rate"] = new[] { "speed" },
+            ["gameplay.visuals.long-note-shrink"] = new[] { "percy", "ln" },
+            ["skin.configuration.note-scale"] = new[] { "mini" },
+            ["skin.configuration.playfield-scale"] = new[] { "mini" },
+            ["misc.installed-games.auto-load"] = new[] { "osu!", "other games", "db", "etterna", "sm", "stepmania" },
+            ["misc.installed-games.detect"] = new[] { "osu!", "other games", "db", "etterna", "sm", "stepmania" },
+            ["advanced.video.prefer-wayland"] = new[] { "linux" },
+            ["advanced.video.prefer-macos-input"] = new[] { "macos", "cocoa", "sdl", "input" }
+        };
+
+        private static readonly string[] KeybindSearchAliases = { "keybind", "keyboard", "keys" };
+
         private const int RecentOptionsLimit = 15;
         private static IReadOnlyList<string> GetRecentIds() => (ConfigManager.RecentlyChangedOptions?.Value ?? string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -53,10 +72,19 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             return GroupBySection(All.Where(option =>
                 MatchesSearch(GetOptionLabel(option), term) ||
                 MatchesSearch(LocalizationManager.Get(option.SectionName), term) ||
-                MatchesSearch(LocalizationManager.Get($"Screen_Options_{option.Category}"), term)));
+                MatchesSearch(LocalizationManager.Get($"Screen_Options_{option.Category}"), term) ||
+                MatchesSearchAlias(option, term)));
         }
         private static bool MatchesSearch(string text, string term) =>
             text.IndexOf(term, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+        private static bool MatchesSearchAlias(OptionsDefinition option, string term) =>
+            SearchAliases.TryGetValue(option.Id, out var aliases) && aliases.Any(alias => MatchesSearch(alias, term)) ||
+            option.Id.StartsWith("input.", StringComparison.Ordinal) &&
+            (option.Id.EndsWith(".gameplay-layout", StringComparison.Ordinal) ||
+             option.Id.EndsWith(".scratch-layout", StringComparison.Ordinal) ||
+             option.Id.EndsWith(".coop-layout", StringComparison.Ordinal)) &&
+            KeybindSearchAliases.Any(alias => MatchesSearch(alias, term));
 
         private static string GetOptionLabel(OptionsDefinition option) => option.LabelKeyCount.HasValue
             ? LocalizationManager.Get(option.LabelName, option.LabelKeyCount.Value)
