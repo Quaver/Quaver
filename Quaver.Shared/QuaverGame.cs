@@ -226,19 +226,9 @@ namespace Quaver.Shared
         private const int InactiveWindowFpsLimit = 30;
 
         /// <summary>
-        ///     Keeps SDL's Cocoa event pump from being throttled by fixed timestep sleeps on macOS.
+        ///     Accumulates milliseconds between Steamworks callback polls so high UPS does not spam native IPC.
         /// </summary>
-        private bool MacOsCocoaEventLoopDrawLimiter { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private double MacOsCocoaEventLoopDrawLimiterTicks { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private long MacOsCocoaEventLoopLastDrawTicks { get; set; }
-
-        private readonly FramePacer FramePacer = new FramePacer();
+        private double _steamCallbacksAccumulatorMs;
 
         /// <summary>
         ///     Sometimes we'd like to perform actions on the first update, such as
@@ -304,9 +294,9 @@ namespace Quaver.Shared
             {"ButtonPerformance", typeof(ButtonPerformanceTestScreen)},
         };
 
-        public QuaverGame(HotLoader hl) : base(hl, ConfigureSdlVideoBackend())
+        public QuaverGame(HotLoader hl) : base(hl, ConfigManager.PreferWayland.Value)
 #else
-        public QuaverGame() : base(ConfigureSdlVideoBackend())
+        public QuaverGame() : base(ConfigManager.PreferWayland.Value)
 #endif
         {
 #if VISUAL_TESTS
@@ -319,28 +309,6 @@ namespace Quaver.Shared
             if (Environment.GetEnvironmentVariable("QUAVER_LOGLEVEL") is null)
                 Logger.MinimumLogLevel = IsDeployedBuild ? LogLevel.Important : LogLevel.Debug;
         }
-
-        /// <summary>
-        ///     Applies SDL video backend preferences before MonoGame initializes SDL.
-        /// </summary>
-        /// <returns></returns>
-        private static bool ConfigureSdlVideoBackend()
-        {
-            if (PreferCocoaEventLoop() &&
-                string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SDL_VIDEODRIVER")))
-            {
-                Environment.SetEnvironmentVariable("SDL_VIDEODRIVER", "cocoa");
-            }
-
-            return ConfigManager.PreferWayland.Value;
-        }
-
-        /// <summary>
-        ///     Whether to use the macOS Cocoa SDL event loop behavior.
-        /// </summary>
-        /// <returns></returns>
-        private static bool PreferCocoaEventLoop() =>
-            RuntimeInformation.IsOSPlatform(OSPlatform.OSX) && ConfigManager.PreferCocoaEventLoop.Value;
 
         /// <inheritdoc />
         /// <summary>
@@ -367,7 +335,14 @@ namespace Quaver.Shared
             // Don't change the actual display mode. Especially considering our support for arbitrary resolutions, this
             // can lead to completely locking up user's session (on Linux).
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+            {
+                ConfigManager.HardwareModeSwitch.ChangeWithoutTrigger(false);
                 Graphics.HardwareModeSwitch = false;
+            }
+            else
+            {
+                Graphics.HardwareModeSwitch = ConfigManager.HardwareModeSwitch.Value;
+            }
 
             // Apply all graphics changes
             Graphics.ApplyChanges();
@@ -417,7 +392,6 @@ namespace Quaver.Shared
         /// </summary>
         protected override void UnloadContent()
         {
-            FramePacer.Dispose();
             AudioManager.OutputDeviceChanged -= OnAudioOutputDeviceChanged;
             AudioManager.ShouldSkipLostOutputDeviceCheck = null;
             ConfigManager.WriteConfigFileAsync().Wait();
@@ -448,7 +422,14 @@ namespace Quaver.Shared
             base.Update(gameTime);
 
             if (SteamManager.IsInitialized)
-                SteamAPI.RunCallbacks();
+            {
+                _steamCallbacksAccumulatorMs += gameTime.ElapsedGameTime.TotalMilliseconds;
+                if (_steamCallbacksAccumulatorMs >= 16)
+                {
+                    _steamCallbacksAccumulatorMs = 0;
+                    SteamAPI.RunCallbacks();
+                }
+            }
 
             if (!FirstUpdateCalled)
             {
@@ -484,20 +465,9 @@ namespace Quaver.Shared
             HandleMusicVolumeFade(gameTime);
             UpdateFpsCounterPosition();
 
-            Window.AllowUserResizing = QuaverWindowManager.CanChangeResolutionOnScene;
-        }
-
-        /// <inheritdoc />
-        /// <summary>
-        ///     Determines whether the game should draw this update.
-        /// </summary>
-        protected override bool BeginDraw() => base.BeginDraw() && ShouldRunMacOsDraw();
-
-        protected override void EndDraw()
-        {
-            base.EndDraw();
-            // SDL pumps events next, so input and the next variable timestep include this wait.
-            FramePacer.WaitForNextFrame();
+            var canResize = QuaverWindowManager.CanChangeResolutionOnScene;
+            if (Window.AllowUserResizing != canResize)
+                Window.AllowUserResizing = canResize;
         }
 
         /// <inheritdoc />
@@ -568,8 +538,8 @@ namespace Quaver.Shared
             };
 
             ConfigManager.FpsLimiterType.ValueChanged += (sender, e) => InitializeFpsLimiting();
+            ConfigManager.UncappedUpdates.ValueChanged += (sender, e) => InitializeFpsLimiting();
             ConfigManager.CustomFpsLimit.ValueChanged += (sender, e) => InitializeFpsLimiting();
-            ConfigManager.PreferCocoaEventLoop.ValueChanged += (sender, e) => InitializeFpsLimiting();
             ConfigManager.Language.ValueChanged += (sender, e) =>
             {
                 QuaverLocalization.SetCurrentCulture(e.Value);
@@ -601,6 +571,23 @@ namespace Quaver.Shared
             };
             
             ConfigManager.WindowBorderless.ValueChanged += (sender, e) => Window.IsBorderless = e.Value;
+            ConfigManager.HardwareModeSwitch.ValueChanged += (sender, e) =>
+            {
+                if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+                {
+                    NotificationManager.Show(NotificationLevel.Warning,
+                        "Hardware mode switch is not supported on Linux to prevent locking up your session.");
+                    ConfigManager.HardwareModeSwitch.ChangeWithoutTrigger(false);
+                    Graphics.HardwareModeSwitch = false;
+                }
+                else
+                {
+                    Graphics.HardwareModeSwitch = e.Value;
+
+                    if (Graphics.IsFullScreen)
+                        Graphics.ApplyChanges();
+                }
+            };
             ConfigManager.SelectedGameMode.ValueChanged += (sender, args) =>
             {
                 DiscordHelper.Presence.LargeImageText = OnlineManager.GetRichPresenceLargeKeyText(args.Value);
@@ -696,115 +683,51 @@ namespace Quaver.Shared
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         public void SetFps(FpsLimitType fpsLimitType, int customFpsLimit)
         {
-            MacOsCocoaEventLoopDrawLimiter = false;
-            FramePacer.SetLimit(0);
+            var uncappedUpdates = ConfigManager.UncappedUpdates.Value;
 
             switch (fpsLimitType)
             {
                 case FpsLimitType.Unlimited:
-                    Graphics.SynchronizeWithVerticalRetrace = false;
-                    IsFixedTimeStep = false;
-                    WaylandVsync = false;
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
+                    FrameSync.SetMode(FrameSyncMode.Unlimited);
                     break;
                 case FpsLimitType.Limited:
-                    Graphics.SynchronizeWithVerticalRetrace = false;
-                    if (PreferCocoaEventLoop())
-                        SetMacOsCocoaEventLoopDrawLimiter(240);
-                    else
-                    {
-                        IsFixedTimeStep = false;
-                        FramePacer.SetLimit(240);
-                    }
-                    WaylandVsync = false;
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
+                    FrameSync.SetCustomFpsLimit(240);
+                    FrameSync.ResetPacer();
                     break;
                 case FpsLimitType.Vsync:
-                    Graphics.SynchronizeWithVerticalRetrace = true;
-                    IsFixedTimeStep = false;
-                    WaylandVsync = false;
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
+                    FrameSync.SetUseWaylandVsync(true);
+                    FrameSync.SetMode(FrameSyncMode.Vsync);
                     break;
-                case FpsLimitType.WaylandVsync:
-                    Graphics.SynchronizeWithVerticalRetrace = false;
-                    IsFixedTimeStep = false;
-                    WaylandVsync = true;
+                case FpsLimitType.Vrr:
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
+                    FrameSync.SetMode(FrameSyncMode.Vrr);
+                    FrameSync.ResetPacer();
                     break;
                 case FpsLimitType.Custom:
                     if (customFpsLimit <= 0)
                         throw new ArgumentOutOfRangeException(nameof(customFpsLimit), customFpsLimit,
                             "Custom FPS limit must be greater than zero.");
 
-                    Graphics.SynchronizeWithVerticalRetrace = false;
-                    if (PreferCocoaEventLoop())
-                        SetMacOsCocoaEventLoopDrawLimiter(customFpsLimit);
-                    else
-                    {
-                        IsFixedTimeStep = false;
-                        FramePacer.SetLimit(customFpsLimit);
-                    }
-                    WaylandVsync = false;
+                    FrameSync.SetUncappedUpdates(uncappedUpdates);
+                    FrameSync.SetCustomFpsLimit(customFpsLimit);
+                    FrameSync.ResetPacer();
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
             }
-            Graphics.ApplyChanges();
         }
-
-        /// <summary>
-        ///     Limits rendered frames on macOS without using MonoGame's fixed timestep sleep.
-        /// </summary>
-        /// <param name="fps"></param>
-        private void SetMacOsCocoaEventLoopDrawLimiter(int fps)
-        {
-            IsFixedTimeStep = false;
-            MacOsCocoaEventLoopDrawLimiter = true;
-            MacOsCocoaEventLoopDrawLimiterTicks = Stopwatch.Frequency / (double)fps;
-            MacOsCocoaEventLoopLastDrawTicks = 0;
-        }
-
-        /// <summary>
-        ///     Allows draws only when the selected macOS FPS interval elapses, while updates still pump SDL events.
-        /// </summary>
-        /// <returns></returns>
-        private bool ShouldRunMacOsDraw()
-        {
-            var limitInactiveDraws = ShouldLimitMacOsInactiveDraws();
-
-            if (!MacOsCocoaEventLoopDrawLimiter && !limitInactiveDraws)
-                return true;
-
-            var now = Stopwatch.GetTimestamp();
-            var limiterTicks = limitInactiveDraws
-                ? Stopwatch.Frequency / (double)InactiveWindowFpsLimit
-                : MacOsCocoaEventLoopDrawLimiterTicks;
-
-            if (MacOsCocoaEventLoopLastDrawTicks != 0 &&
-                now - MacOsCocoaEventLoopLastDrawTicks < limiterTicks)
-                return false;
-
-            MacOsCocoaEventLoopLastDrawTicks = now;
-            return true;
-        }
-
-        /// <summary>
-        ///     Whether to throttle macOS inactive-window rendering without sleeping the Cocoa event loop.
-        /// </summary>
-        /// <returns></returns>
-        private bool ShouldLimitMacOsInactiveDraws() => PreferCocoaEventLoop() &&
-                                                        ConfigManager.LowerFpsOnWindowInactive.Value &&
-                                                        !IsActive &&
-                                                        OtherGameMapDatabaseCache.OnSyncableScreen() &&
-                                                        !(CurrentScreen != null && CurrentScreen.Exiting);
 
         /// <summary>
         ///     Gets the sleep time used when the inactive-window limiter is allowed to throttle the full game loop.
         /// </summary>
         /// <returns></returns>
-        private static TimeSpan GetInactiveSleepTime()
-        {
-            if (!ConfigManager.LowerFpsOnWindowInactive.Value || PreferCocoaEventLoop())
-                return TimeSpan.Zero;
-
-            return TimeSpan.FromSeconds(1d / InactiveWindowFpsLimit);
-        }
+        private static TimeSpan GetInactiveSleepTime() =>
+            ConfigManager.LowerFpsOnWindowInactive.Value
+                ? TimeSpan.FromSeconds(1d / InactiveWindowFpsLimit)
+                : TimeSpan.Zero;
 
         /// <summary>
         ///    Handles limiting/unlimiting FPS based on user config
@@ -874,9 +797,8 @@ namespace Quaver.Shared
                 case FpsLimitType.Vsync:
                     NotificationManager.Show(NotificationLevel.Info, $"Vsync Enabled");
                     break;
-                case FpsLimitType.WaylandVsync:
-                    NotificationManager.Show(NotificationLevel.Info,
-                        "Wayland VSync is enabled. Note: it only works on Linux under Wayland.");
+                case FpsLimitType.Vrr:
+                    NotificationManager.Show(NotificationLevel.Info, $"{GetVrrLabel(FrameSync)} enabled.");
                     break;
                 case FpsLimitType.Custom:
                     NotificationManager.Show(NotificationLevel.Info,
@@ -888,20 +810,30 @@ namespace Quaver.Shared
         }
 
         /// <summary>
+        ///     Formats the user-facing VRR label using the live display refresh rate when available.
         /// </summary>
+        /// <param name="frameSync"></param>
         /// <returns></returns>
-        private static List<FpsLimitType> GetAvailableFpsLimitTypes() =>
-            Enum.GetValues(typeof(FpsLimitType))
-                .Cast<FpsLimitType>()
-                .Where(IsFpsLimitTypeAvailable)
-                .ToList();
+        internal static string GetVrrLabel(FrameSyncManager? frameSync)
+        {
+            if (frameSync == null)
+                return "VRR";
+
+            if (!frameSync.DisplayInfo.IsValid)
+                frameSync.RefreshDisplayInfo();
+
+            return frameSync.DisplayInfo.IsValid
+                ? $"VRR ({frameSync.VrrTargetFps} FPS / {frameSync.DisplayInfo.RefreshRate} Hz)"
+                : $"VRR ({frameSync.VrrTargetFps} FPS)";
+        }
 
         /// <summary>
         /// </summary>
-        /// <param name="fpsLimitType"></param>
         /// <returns></returns>
-        private static bool IsFpsLimitTypeAvailable(FpsLimitType fpsLimitType) =>
-            fpsLimitType != FpsLimitType.WaylandVsync || RuntimeInformation.IsOSPlatform(OSPlatform.Linux);
+        internal static List<FpsLimitType> GetAvailableFpsLimitTypes() =>
+            Enum.GetValues(typeof(FpsLimitType))
+                .Cast<FpsLimitType>()
+                .ToList();
 
         /// <summary>
         ///     Handles when the user holds either Control (CTRL) button and presses O
@@ -1104,13 +1036,6 @@ namespace Quaver.Shared
         {
             if (!ConfigManager.LowerFpsOnWindowInactive.Value || CurrentScreen != null && CurrentScreen.Exiting)
                 return;
-
-            if (PreferCocoaEventLoop())
-            {
-                InactiveSleepTime = TimeSpan.Zero;
-                WindowActiveInPreviousFrame = IsActive;
-                return;
-            }
 
             if (!IsActive && WindowActiveInPreviousFrame && OtherGameMapDatabaseCache.OnSyncableScreen() ||
                 OtherGameMapDatabaseCache.OnSyncableScreen() && !IsActive && !WindowActiveInPreviousFrame)

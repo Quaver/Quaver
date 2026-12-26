@@ -342,12 +342,17 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             AddSection(options, OptionCategory.Video, "Window",
                 ("video.window.screen-resolution", "ScreenResolution", (OptionsV2Dropdowns.ScreenResolution, null)),
                 ("video.window.fullscreen", "EnableFullscreen", Toggle(() => ConfigManager.WindowFullScreen)),
-                ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)));
+                ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)),
+                ("video.window.hardware-mode-switch", "HardwareModeSwitch", Toggle(() => ConfigManager.HardwareModeSwitch)));
+            SetTooltip(options, "video.window.hardware-mode-switch", "Screen_Options_HardwareModeSwitchTooltip");
 
             AddSection(options, OptionCategory.Video, "FrameTime",
-                ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType, limit => limit != FpsLimitType.WaylandVsync || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))),
+                ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType)),
                 ("video.frame-time.custom-fps", "SetCustomFPS", ActionButton("SET FPS", () => OptionsActions.SetCustomFps(onChanged: () => RecordChanged("video.frame-time.custom-fps"), useV2Dialog: true))),
+                ("video.frame-time.uncapped-updates", "UncappedUpdates", Toggle(() => ConfigManager.UncappedUpdates)),
                 ("video.frame-time.fps-counter", "DisplayFPSCounter", Toggle(() => ConfigManager.FpsCounter)));
+            SetTooltip(options, "video.frame-time.limiter", "Screen_Options_VrrTooltip");
+            SetTooltip(options, "video.frame-time.uncapped-updates", "Screen_Options_UncappedUpdatesTooltip");
 
             // Audio
             AddSection(options, OptionCategory.Audio, "Output",
@@ -539,9 +544,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                 options.Add(CreateOption("advanced.video.prefer-wayland", OptionCategory.Advanced, "Screen_Options_Video", "Screen_Options_PreferWayland", null,
                     Toggle(() => ConfigManager.PreferWayland)));
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                options.Add(CreateOption("advanced.video.prefer-macos-input", OptionCategory.Advanced, "Screen_Options_Video", "Screen_Options_PrefermacOSInputHandling", null,
-                    Toggle(() => ConfigManager.PreferCocoaEventLoop)));
 
             AddSection(options, OptionCategory.Advanced, "Video",
                 ("advanced.video.editor-imgui-scale", "EditorImGuiScale", Slider(() => ConfigManager.EditorImGuiScalePercentage)),
@@ -597,6 +599,11 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             var sectionKey = "Screen_Options_" + sectionName;
             foreach (var entry in entries)
                 options.Add(CreateOption(entry.Id, category, sectionKey, "Screen_Options_" + entry.LabelName, null, entry.Control));
+        }
+
+        private static void SetTooltip(List<OptionsDefinition> options, string id, string tooltipName)
+        {
+            options.FirstOrDefault(option => option.Id == id)?.SetTooltip(tooltipName);
         }
 
         private static OptionsDefinition CreateOption(string id, OptionCategory category, string sectionName,
