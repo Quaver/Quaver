@@ -159,17 +159,13 @@ namespace Quaver.Shared.Screens.Download
 
         private void OnStatusUpdated(object o, DownloadStatusChangedEventArgs e)
         {
-            Status.Value = e;
             if (e.CancelledOrComplete)
             {
                 Logger.Important($"Finished downloading mapset: {MapsetId}. Cancelled: {e.Cancelled} | Error: {e.Error}", LogType.Network);
 
                 MapsetDownloadManager.CurrentActiveDownloads.Remove(this);
                 if (e.Status == FileDownloaderStatus.Complete)
-                {
                     MapsetImporter.Queue.Add(_path);
-                    RemoveDownload();
-                }
             }
             else if (e.Status == FileDownloaderStatus.Connecting)
             {
@@ -180,6 +176,11 @@ namespace Quaver.Shared.Screens.Download
                 // Record the current time so the player can retry download a certain amount of time after this.
                 _lastRetryTime = DateTime.Now;
             }
+
+            Status.Value = e;
+
+            if (e.Status == FileDownloaderStatus.Complete)
+                RemoveDownload();
         }
 
         private void OnDownloadProgressChanged(object o, DownloadProgressEventArgs e)
