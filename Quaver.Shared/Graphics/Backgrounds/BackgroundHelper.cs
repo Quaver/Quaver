@@ -136,7 +136,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     Queues a load of the background for a map
         /// </summary>
-        public static IWorkItemResult Load(Map map) => ThreadScheduler.Run(() =>
+        public static IWorkItemResult Load(Map map, bool forceReload = false) => ThreadScheduler.Run(() =>
         {
             try
             {
@@ -152,7 +152,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 var oldRawTexture = RawTexture;
                 var path = GetLoadPath(map);
 
-                if (RawTexture != null && RawTexturePath == path && !RawTexture.IsDisposed)
+                if (!forceReload && RawTexture != null && RawTexturePath == path && !RawTexture.IsDisposed)
                 {
                     Loaded?.Invoke(typeof(BackgroundHelper), new BackgroundLoadedEventArgs(map, RawTexture));
                     return;
