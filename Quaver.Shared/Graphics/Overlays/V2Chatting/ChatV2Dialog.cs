@@ -771,6 +771,12 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             if (!ShouldSelectDefaultChannel)
                 return;
 
+            if (ChatSession.ActiveChannel.Value?.IsPrivate == true)
+            {
+                ShouldSelectDefaultChannel = false;
+                return;
+            }
+
             var channel = ChatSession.JoinedChannels.Value.FirstOrDefault(x =>
                 string.Equals(x.Name, DefaultChannelName, StringComparison.OrdinalIgnoreCase));
             if (channel == null)
