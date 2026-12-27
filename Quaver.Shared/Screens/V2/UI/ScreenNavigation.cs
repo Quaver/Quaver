@@ -120,7 +120,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Container InactiveControls { get; }
 
-        private Dictionary<string, (QuaverScreenType Screen, RoundedButton Button)> ApplicationButtons { get; } = new();
+        private Dictionary<string, ApplicationButtonEntry> ApplicationButtons { get; } = new();
 
         private Dictionary<FooterLayout, List<(Drawable Item, NavigationBarRegion Region)>> CachedFooters { get; } = new();
 
@@ -231,7 +231,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 if (CurrentActiveScreen != activeScreen)
                 {
                     foreach (var entry in ApplicationButtons.Values)
-                        entry.Button.AlwaysShowLabel = IsApplicationButtonActive(entry.Screen, activeScreen);
+                        SetApplicationButtonActive(entry, IsApplicationButtonActive(entry.Screen, activeScreen));
                     CurrentActiveScreen = activeScreen;
                 }
                 return;
@@ -482,6 +482,10 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionCreatePlaylistAction = null;
             SelectionViewMapAction = null;
 
+            foreach (var entry in ApplicationButtons.Values)
+                entry.TooltipRegistration?.Dispose();
+            ApplicationButtons.Clear();
+
             MusicPlayback.Destroy();
 
             base.Destroy();
@@ -695,14 +699,15 @@ namespace Quaver.Shared.Screens.V2.UI
         }
 
         private RoundedButton AddApplicationButton(GlobalIcon icon, string localizationKey, Action action,
-            bool active, List<Drawable> layoutItems)
+            bool active, List<Drawable> layoutItems, bool attachTooltip = true)
         {
+            var label = LocalizationManager.Get(localizationKey);
             var button = TopBar.AddRoundedButton(NavigationBarRegion.Left,
                 new NavigationBarButtonOptions
                 {
                     IconRegion = GlobalIcons.Get(icon),
                     IconSize = new Vector2(Config.Button.IconSize, Config.Button.IconSize),
-                    Text = LocalizationManager.Get(localizationKey),
+                    Text = label,
                     Font = FontManager.GetWobbleFont(Fonts.InterBold),
                     FontSize = SkinV2FontSizesConfig.TextBase,
                     Width = Config.Button.Size,
@@ -711,15 +716,41 @@ namespace Quaver.Shared.Screens.V2.UI
                     CornerRadius = Config.Button.CornerRadius,
                     BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
                     ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
-                    ExpandLabelOnHover = true,
+                    CollapsibleLabel = true,
+                    ExpandLabelOnHover = false,
                     AlwaysShowLabel = active,
                     ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
                     ClickAction = (sender, args) => action()
                 });
 
+            if (attachTooltip && !active)
+                AttachApplicationButtonTooltip(button, label);
+
             NavigationButtons.Add(button);
             layoutItems.Add(button);
             return button;
+        }
+
+        private static IDisposable AttachApplicationButtonTooltip(RoundedButton button, string tooltip) =>
+            button.AddTooltip(new TooltipOptions(tooltip)
+            {
+                Anchor = TooltipAnchor.BottomCenter,
+                MaximumWidth = 240
+            });
+
+        private static void SetApplicationButtonActive(ApplicationButtonEntry entry, bool active)
+        {
+            entry.Button.AlwaysShowLabel = active;
+
+            if (active)
+            {
+                entry.TooltipRegistration?.Dispose();
+                entry.TooltipRegistration = null;
+            }
+            else if (entry.TooltipRegistration == null)
+            {
+                entry.TooltipRegistration = AttachApplicationButtonTooltip(entry.Button, entry.Tooltip);
+            }
         }
 
         private RoundedButton AddBuiltInApplicationButton(ScreenNavigationLayout layout, GlobalIcon icon, string localizationKey, Action action, QuaverScreenType buttonScreen, QuaverScreenType activeScreen)
@@ -727,12 +758,14 @@ namespace Quaver.Shared.Screens.V2.UI
             var active = IsApplicationButtonActive(buttonScreen, activeScreen);
             if (!ApplicationButtons.TryGetValue(localizationKey, out var entry))
             {
-                var button = layout.AddApplicationButton(icon, localizationKey, action, active);
-                ApplicationButtons.Add(localizationKey, (buttonScreen, button));
+                var button = AddApplicationButton(icon, localizationKey, action, active, TopLayoutButtons, attachTooltip: false);
+                entry = new ApplicationButtonEntry(buttonScreen, button, LocalizationManager.Get(localizationKey));
+                SetApplicationButtonActive(entry, active);
+                ApplicationButtons.Add(localizationKey, entry);
                 return button;
             }
 
-            entry.Button.AlwaysShowLabel = active;
+            SetApplicationButtonActive(entry, active);
             layout.Add(entry.Button, NavigationBarRegion.Left);
             NavigationButtons.Add(entry.Button);
             return entry.Button;
@@ -1151,6 +1184,24 @@ namespace Quaver.Shared.Screens.V2.UI
             Main,
             Application,
             Custom
+        }
+
+        private sealed class ApplicationButtonEntry
+        {
+            public QuaverScreenType Screen { get; }
+
+            public RoundedButton Button { get; }
+
+            public string Tooltip { get; }
+
+            public IDisposable? TooltipRegistration { get; set; }
+
+            public ApplicationButtonEntry(QuaverScreenType screen, RoundedButton button, string tooltip)
+            {
+                Screen = screen;
+                Button = button;
+                Tooltip = tooltip;
+            }
         }
 
         private sealed class DelayedButtonReveal
