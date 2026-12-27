@@ -17,6 +17,42 @@ namespace Quaver.Shared.Screens.V2.Downloading
         ClanRanked
     }
 
+    internal enum DownloadSearchLengthFilter
+    {
+        Any,
+        UnderThirtySeconds,
+        ThirtyToNinetySeconds,
+        NinetyToThreeHundredSeconds,
+        OverThreeHundredSeconds
+    }
+
+    internal enum DownloadSearchComboFilter
+    {
+        Any,
+        UnderFiveHundred,
+        FiveHundredToOneThousand,
+        OneThousandToTwoThousand,
+        OverTwoThousand
+    }
+
+    internal enum DownloadSearchMapCountFilter
+    {
+        Any,
+        One,
+        TwoToFive,
+        MoreThanFive
+    }
+
+    internal enum DownloadSearchSortBy
+    {
+        Artist,
+        Newest,
+        Length,
+        MaxCombo,
+        Bpm,
+        PlayCount
+    }
+
     /// <summary>
     ///     Local-only state for the first V2 Download search-header slice.
     /// </summary>
@@ -25,13 +61,11 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public Bindable<DownloadSearchTab> ActiveTab { get; } =
             new Bindable<DownloadSearchTab>(DownloadSearchTab.Mapsets);
 
-        public Bindable<bool> MapsetsExpanded { get; } = new Bindable<bool>(false);
-
         public Bindable<string> MapsetQuery { get; } = new Bindable<string>(string.Empty);
 
         public Bindable<string> PlaylistQuery { get; } = new Bindable<string>(string.Empty);
 
-        public Bindable<bool> ShowOwnedMapsets { get; } = new Bindable<bool>(true);
+        public Bindable<bool> ShowOwnedMapsets { get; } = new Bindable<bool>(false);
 
         public Bindable<bool> ShowOwnedPlaylists { get; } = new Bindable<bool>(false);
 
@@ -42,6 +76,18 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         public Bindable<DownloadSearchRankedStatus> RankedStatus { get; } =
             new Bindable<DownloadSearchRankedStatus>(DownloadSearchRankedStatus.Ranked);
+
+        public Bindable<DownloadSearchLengthFilter> Length { get; } =
+            new Bindable<DownloadSearchLengthFilter>(DownloadSearchLengthFilter.Any);
+
+        public Bindable<DownloadSearchComboFilter> Combo { get; } =
+            new Bindable<DownloadSearchComboFilter>(DownloadSearchComboFilter.Any);
+
+        public Bindable<DownloadSearchMapCountFilter> MapCount { get; } =
+            new Bindable<DownloadSearchMapCountFilter>(DownloadSearchMapCountFilter.Any);
+
+        public Bindable<DownloadSearchSortBy> SortBy { get; } =
+            new Bindable<DownloadSearchSortBy>(DownloadSearchSortBy.Artist);
 
         public BindableFloat MinimumDifficulty { get; } = new BindableFloat(0, 0, 99.99f);
 
@@ -62,13 +108,16 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public void Dispose()
         {
             ActiveTab.Dispose();
-            MapsetsExpanded.Dispose();
             MapsetQuery.Dispose();
             PlaylistQuery.Dispose();
             ShowOwnedMapsets.Dispose();
             ShowOwnedPlaylists.Dispose();
             Keymode.Dispose();
             RankedStatus.Dispose();
+            Length.Dispose();
+            Combo.Dispose();
+            MapCount.Dispose();
+            SortBy.Dispose();
             MinimumDifficulty.Dispose();
             MaximumDifficulty.Dispose();
             MinimumLongNotePercentage.Dispose();

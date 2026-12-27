@@ -25,6 +25,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private SkinV2SelectionLeaderboardConfig Config { get; }
         internal LeaderboardTheaterSelection TheaterSelection { get; }
         private Action<Score> ShowScoreMenu { get; }
+        private Action<Score> ViewScoreAction { get; }
         private bool UsesScrollbar { get; }
         private bool SupportsEmptyMessage { get; }
         private bool DisplayEmptyMessage { get; set; }
@@ -43,12 +44,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal bool IsSelectionActive => IsActive && TheaterSelection.Enabled;
         internal bool CanOpenContextMenu => IsActive && IsHovered();
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true)
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true, Action<Score>? viewScore = null)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
             TheaterSelection = theaterSelection;
             ShowScoreMenu = showScoreMenu;
+            ViewScoreAction = viewScore ?? ViewScore;
             UsesScrollbar = usesScrollbar;
             ShowRank = showRank;
             SupportsEmptyMessage = supportsEmptyMessage;
@@ -110,7 +112,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                     if (IsSelectionActive)
                         TheaterSelection.Toggle(score);
                     else
-                        ViewScore(score);
+                        ViewScoreAction(score);
                 }
 
                 LeftPressedScore = null;

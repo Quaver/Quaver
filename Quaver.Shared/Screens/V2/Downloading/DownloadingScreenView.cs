@@ -8,6 +8,7 @@ using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
+using Wobble.Graphics.UI.Dialogs;
 using Wobble.Graphics.UI.Navigation;
 using Wobble.Managers;
 using Wobble.Screens;
@@ -31,7 +32,17 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         private DownloadingSearchPanel SearchPanel { get; set; }
 
+        private DownloadingMapsetList MapsetList { get; set; }
+
+        private DownloadingLeaderboardPanel LeaderboardPanel { get; set; } = null!;
+
+        private int LastMapsetRevision { get; set; } = -1;
+
+        private DownloadSearchTab? LastSearchTab { get; set; }
+
         private Container ContentRoot { get; set; }
+
+        private Container DropdownOverlay { get; set; }
 
         private float LastWindowWidth { get; set; } = -1;
 
@@ -84,7 +95,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public override void Update(GameTime gameTime)
         {
             UpdateResponsiveLayout();
+            SyncMapsetResults();
             Container.Update(gameTime);
+            UpdateMapsetListLayout();
         }
 
         public override void Draw(GameTime gameTime)
@@ -142,14 +155,48 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 Parent = ContentRoot,
                 Background = SkinV2Background.Create(Skin, Config.Background)
             };
+            DropdownOverlay = new Container
+            {
+                Parent = ContentRoot,
+                Size = ContentRoot.Size,
+                DrawOrder = 1000
+            };
             SearchPanel = new DownloadingSearchPanel(
                 Math.Max(1, WindowManager.Width - Config.Layout.HorizontalPadding * 2),
-                ((DownloadingScreen) Screen).SearchState, Config)
+                ((DownloadingScreen) Screen).SearchState, Config,
+                RootConfig.Shared.Dropdown, DropdownOverlay)
             {
                 Parent = ContentRoot,
                 Position = new ScalableVector2(Config.Layout.HorizontalPadding,
                     NavigationBarHeight + Config.Layout.TopPadding)
             };
+            LeaderboardPanel = new DownloadingLeaderboardPanel(
+                RootConfig.Screens.Selection.LeftPanel,
+                RootConfig.Screens.Selection.Leaderboard,
+                RootConfig.Screens.Selection.List,
+                RootConfig.Screens.Selection.Difficulty,
+                RootConfig.Screens.Selection.SingleDifficulty,
+                DropdownOverlay)
+            {
+                Parent = ContentRoot
+            };
+            var screen = (DownloadingScreen) Screen;
+            MapsetList = new DownloadingMapsetList(Config.MapsetList, Config.MapsetRow,
+                screen.MapsetSearch.RequestNextPage,
+                screen.MapsetSearch.Start,
+                screen.MapsetSearch.MarkDownloaded,
+                mapset =>
+                {
+                    screen.PreviewMapset(mapset);
+                    LeaderboardPanel.SetMapset(mapset);
+                },
+                () => !EditorLayoutActive && DialogManager.Dialogs.Count == 0)
+            {
+                Parent = ContentRoot
+            };
+            LastMapsetRevision = -1;
+            LastSearchTab = null;
+            SyncMapsetResults();
 
             editorTargets = new List<SkinEditorTarget>
             {
@@ -158,7 +205,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
                     "Screens.Downloading.Background", Background),
                 new SkinEditorTarget("downloading-search",
                     LocalizationManager.Get("SkinEditor_Component_SearchArea"),
-                    "Screens.Downloading.SearchArea", SearchPanel)
+                    "Screens.Downloading.SearchArea", SearchPanel),
+                new SkinEditorTarget("downloading-mapset-list",
+                    LocalizationManager.Get("Screen_Download_Mapsets"),
+                    "Screens.Downloading.MapsetList", MapsetList)
             };
 
             LastWindowWidth = -1;
@@ -169,7 +219,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         private static void ConfigureNavigation(ScreenNavigation navigation)
         {
             navigation.ShowApplicationTopBar(QuaverScreenType.Download);
-            navigation.ShowDefaultFooter();
+            navigation.HideFooterForDownload();
         }
 
         private void AddNavigationTargets(ScreenNavigation navigation) =>
@@ -189,10 +239,67 @@ namespace Quaver.Shared.Screens.V2.Downloading
             PreviewRoot.Size = new ScalableVector2(width, height);
             ContentRoot.Size = new ScalableVector2(width, height);
             Background.Size = new ScalableVector2(width, height);
+            DropdownOverlay.Size = new ScalableVector2(width, height);
             SearchPanel.Position = new ScalableVector2(Config.Layout.HorizontalPadding,
                 NavigationBarHeight + Config.Layout.TopPadding);
             SearchPanel.Width = Math.Max(1, width - Config.Layout.HorizontalPadding * 2);
+            UpdateMapsetListLayout();
             UpdateEditorLayout();
+        }
+
+        private void SyncMapsetResults()
+        {
+            if (MapsetList == null)
+                return;
+
+            var screen = (DownloadingScreen) Screen;
+            var search = screen.MapsetSearch;
+            var tab = screen.SearchState.ActiveTab.Value;
+            var resultsChanged = search.Revision != LastMapsetRevision;
+            if (resultsChanged)
+            {
+                LastMapsetRevision = search.Revision;
+                MapsetList.SetMapsets(search.Mapsets, search.PreserveScroll);
+                LeaderboardPanel.SetMapset(MapsetList.SelectedMapset);
+            }
+
+            if (resultsChanged || LastSearchTab != tab)
+            {
+                LastSearchTab = tab;
+                SearchPanel.SetResultCount(tab == DownloadSearchTab.Mapsets ? search.Mapsets.Count : 0);
+            }
+
+            MapsetList.SetStatus(search.Status);
+            MapsetList.SetActive(tab == DownloadSearchTab.Mapsets);
+        }
+
+        private void UpdateMapsetListLayout()
+        {
+            if (MapsetList == null)
+                return;
+
+            const float minimumListWidth = 500;
+            var panelWidth = Config.Layout.LeaderboardPanelWidth;
+            var panelGap = Config.Layout.LeaderboardPanelGap;
+            var availableWidth = Math.Max(1, WindowManager.Width - Config.Layout.HorizontalPadding * 2);
+            var showPanel = availableWidth >= Math.Max(Config.Layout.ReflowBreakpoint, panelWidth + panelGap + minimumListWidth);
+            var width = showPanel ? availableWidth - panelWidth - panelGap : availableWidth;
+            var y = SearchPanel.Y + SearchPanel.Height + Config.Layout.MapsetListTopGap;
+            var height = Math.Max(1, WindowManager.Height - Config.Layout.MapsetListBottomPadding - y);
+            
+            if (Math.Abs(MapsetList.X - Config.Layout.HorizontalPadding) >= 0.5f || Math.Abs(MapsetList.Y - y) >= 0.5f)
+                MapsetList.Position = new ScalableVector2(Config.Layout.HorizontalPadding, y);
+            
+            MapsetList.Resize(new ScalableVector2(width, height));
+            
+            var panelX = Config.Layout.HorizontalPadding + width + panelGap;
+            if (Math.Abs(LeaderboardPanel.X - panelX) >= 0.5f || Math.Abs(LeaderboardPanel.Y - y) >= 0.5f)
+                LeaderboardPanel.Position = new ScalableVector2(panelX, y);
+            
+            if (Math.Abs(LeaderboardPanel.Width - panelWidth) >= 0.5f || Math.Abs(LeaderboardPanel.Height - height) >= 0.5f)
+                LeaderboardPanel.Size = new ScalableVector2(panelWidth, height);
+            
+            LeaderboardPanel.SetActive(showPanel && ((DownloadingScreen) Screen).SearchState.ActiveTab.Value == DownloadSearchTab.Mapsets);
         }
 
         private void UpdateEditorLayout()
@@ -208,12 +315,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
             }
 
             const float margin = 16;
-            var availableWidth = Math.Max(1,
-                WindowManager.Width - EditorLeftWidth - EditorRightWidth - margin * 2);
-            var availableHeight = Math.Max(1,
-                WindowManager.Height - EditorBottomHeight - margin * 2);
-            var scale = Math.Min(availableWidth / WindowManager.Width,
-                availableHeight / WindowManager.Height);
+            var availableWidth = Math.Max(1, WindowManager.Width - EditorLeftWidth - EditorRightWidth - margin * 2);
+            var availableHeight = Math.Max(1, WindowManager.Height - EditorBottomHeight - margin * 2);
+            var scale = Math.Min(availableWidth / WindowManager.Width, availableHeight / WindowManager.Height);
             PreviewRoot.Scale = new Vector2(scale);
             PreviewRoot.Position = new ScalableVector2(
                 EditorLeftWidth + margin + (availableWidth - WindowManager.Width * scale) / 2f,

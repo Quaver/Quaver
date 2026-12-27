@@ -4,8 +4,10 @@ using System.Linq;
 using Microsoft.Xna.Framework;
 using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
+using Quaver.Shared.Graphics.Form.Dropdowns;
+using Quaver.Shared.Screens.V2.UI;
+using Quaver.Shared.Screens.V2.UI.Filters;
 using Quaver.Shared.Skinning.V2;
-using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -29,19 +31,27 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private WobbleFontStore ButtonFont { get; }
 
+        private V2FilterFieldStyle SearchStyle { get; }
+
+        private V2FilterRangeStyle RangeStyle { get; }
+
+        private SkinV2DropdownConfig DropdownStyle { get; }
+
+        private Container OverlayHost { get; }
+
+        private V2FilterSearchTextbox SearchBox { get; set; }
+
+        private List<V2DropdownBase> ExtraDropdowns { get; } = new List<V2DropdownBase>();
+
         private Container LayoutRoot { get; set; }
 
         private FlexContainer TopRow { get; set; }
 
         private FlexContainer ExtraRow { get; set; }
 
-        private RoundedButton ExpandButton { get; set; }
-
         private bool LayoutDirty { get; set; }
 
         private bool IsNarrow { get; set; }
-
-        private float ExpansionProgress { get; set; }
 
         private float LastLayoutWidth { get; set; } = -1;
 
@@ -55,19 +65,20 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private int ExtraRowLineCount { get; set; } = 1;
 
-        public DownloadingSearchPanel(float width, DownloadingSearchState state,
-            SkinV2DownloadingConfig config)
+        public DownloadingSearchPanel(float width, DownloadingSearchState state, SkinV2DownloadingConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost)
         {
             State = state;
             Config = config;
+            OverlayHost = overlayHost;
             FieldFont = FontManager.GetWobbleFont(config.Field.Font);
             ButtonFont = FontManager.GetWobbleFont(config.Button.Font);
+            SearchStyle = CreateFieldStyle(config);
+            RangeStyle = CreateRangeStyle(config);
+            DropdownStyle = CreateDropdownStyle(config, sharedDropdownConfig);
             Size = new ScalableVector2(width, config.SearchArea.CompactHeight);
-            Tint = SkinV2Color.Parse(config.SearchArea.BackgroundColor);
-            ExpansionProgress = state.MapsetsExpanded.Value ? 1 : 0;
+            Tint = SkinV2Color.Parse(config.FilterStyle.BackgroundColor);
 
             State.ActiveTab.ValueChanged += OnTabChanged;
-            State.MapsetsExpanded.ValueChanged += OnExpansionChanged;
             State.ShowOwnedMapsets.ValueChanged += OnOwnedChanged;
             State.ShowOwnedPlaylists.ValueChanged += OnOwnedChanged;
 
@@ -80,19 +91,23 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 RebuildLayout();
 
             UpdateResponsiveLayout();
-            UpdateExpansion(gameTime);
             base.Update(gameTime);
+        }
 
-            if (ExtraRow != null)
-                ApplyAlpha(ExtraRow, ExpansionProgress);
+        public void SetResultCount(int count)
+        {
+            var labelKey = State.ActiveTab.Value == DownloadSearchTab.Playlists
+                ? "Screen_Selection_Playlists"
+                : "Screen_Main_Menu_Maps";
+            SearchBox?.SetResultsText($"{Math.Max(0, count):N0} {LocalizationManager.Get(labelKey)}");
         }
 
         public override void Destroy()
         {
             State.ActiveTab.ValueChanged -= OnTabChanged;
-            State.MapsetsExpanded.ValueChanged -= OnExpansionChanged;
             State.ShowOwnedMapsets.ValueChanged -= OnOwnedChanged;
             State.ShowOwnedPlaylists.ValueChanged -= OnOwnedChanged;
+            CloseExtraDropdowns();
             base.Destroy();
         }
 
@@ -111,7 +126,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private void RebuildLayout()
         {
             LayoutDirty = false;
+            CloseExtraDropdowns();
             LayoutRoot?.Destroy();
+            ExtraDropdowns.Clear();
             TopRowItemBases.Clear();
             ExtraRowItemBases.Clear();
             SearchItemOptions = null;
@@ -138,7 +155,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             TopRow.DrawOrder = 10;
             LastLayoutWidth = -1;
             UpdateResponsiveLayout(true);
-            UpdateExpandIcon();
         }
 
         private FlexContainer CreateFlexRow(Drawable parent) => new FlexContainer
@@ -157,36 +173,23 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             AddSearchBox(TopRow, State.MapsetQuery, "Screen_Download_SearchMaps");
             AddFixed(TopRow, CreateDifficultyRange(), GetDifficultyRangeWidth());
-            AddFixed(TopRow, CreateToggle(
-                "Screen_Download_OwnedMaps", Config.Button.OwnedMapsetsWidth,
-                State.ShowOwnedMapsets.Value,
-                () => State.ShowOwnedMapsets.Value = !State.ShowOwnedMapsets.Value));
+            AddFixed(TopRow, CreateToggle( "Screen_Download_OwnedMaps", Config.Button.OwnedMapsetsWidth,
+                State.ShowOwnedMapsets.Value, () => State.ShowOwnedMapsets.Value = !State.ShowOwnedMapsets.Value));
             AddFixed(TopRow, CreateTabs());
             AddFixed(TopRow, CreateKeymodeDropdown(), Config.Button.KeymodeWidth);
-            AddFixed(TopRow, CreateRankedDropdown(), Config.Button.RankedWidth);
-
-            ExpandButton = CreateButton(string.Empty, Config.Button.ExpandWidth, false,
-                () => State.MapsetsExpanded.Value = !State.MapsetsExpanded.Value,
-                GlobalIcons.Get(State.MapsetsExpanded.Value
-                    ? GlobalIcon.LessOptions
-                    : GlobalIcon.MoreOptions));
-            AddFixed(TopRow, ExpandButton, Config.Button.ExpandWidth);
+            
+            var rankedWidth = Config.Button.RankedWidth + Config.Button.ExpandWidth + Config.SearchArea.ColumnGap;
+            AddFixed(TopRow, CreateRankedDropdown(rankedWidth), rankedWidth);
         }
 
         private void BuildMapsetExtraRow()
         {
             AddFixed(ExtraRow, CreateNumericPair("Screen_Download_LN",
-                    State.MinimumLongNotePercentage, State.MaximumLongNotePercentage,
-                    "Screen_Download_MinPercent", "Screen_Download_MaxPercent"),
-                184);
+                State.MinimumLongNotePercentage, State.MaximumLongNotePercentage, "Screen_Download_MinPercent", "Screen_Download_MaxPercent"));
             AddFixed(ExtraRow, CreateNumericPair("Screen_Download_NPS",
-                    State.MinimumNotesPerSecond, State.MaximumNotesPerSecond,
-                    "Screen_Download_Min", "Screen_Download_Max"),
-                184);
+                State.MinimumNotesPerSecond, State.MaximumNotesPerSecond, "Screen_Download_Min", "Screen_Download_Max"));
             AddFixed(ExtraRow, CreateNumericPair("Screen_Download_BPM",
-                    State.MinimumBpm, State.MaximumBpm,
-                    "Screen_Download_Min", "Screen_Download_Max"),
-                184);
+                State.MinimumBpm, State.MaximumBpm, "Screen_Download_Min", "Screen_Download_Max"));
 
             var spacer = new Container
             {
@@ -196,44 +199,36 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             ExtraRow.SetItemOptions(spacer, new FlexItemOptions { Basis = 1, Grow = 1, Shrink = 1 });
             ExtraRowItemBases.Add(1);
 
-            AddFixed(ExtraRow, CreateStaticSelector("Screen_Download_AnyLength",
-                Config.Button.StaticSelectorWidth));
-            AddFixed(ExtraRow, CreateStaticSelector("Screen_Download_AnyCombo",
-                Config.Button.StaticSelectorWidth));
-            AddFixed(ExtraRow, CreateStaticSelector("Screen_Download_Artist",
-                Config.Button.SortWidth, GlobalIcons.Get(GlobalIcon.ReverseSortDescending)));
+            AddFixed(ExtraRow, CreateDropdown(Config.Button.StaticSelectorWidth, State.Length, GetLengthOptions(), true));
+            AddFixed(ExtraRow, CreateDropdown(Config.Button.StaticSelectorWidth, State.Combo, GetComboOptions(), true));
+            AddFixed(ExtraRow, CreateDropdown(Config.Button.SortWidth, State.SortBy, GetSortOptions(), true, GlobalIcons.Get(GlobalIcon.ReverseSortDescending)));
         }
 
         private void BuildPlaylistTopRow()
         {
             AddSearchBox(TopRow, State.PlaylistQuery, "Screen_Download_SearchPlaylists");
             AddFixed(TopRow, CreateKeymodeDropdown(), Config.Button.KeymodeWidth);
-            AddFixed(TopRow, CreateRankedDropdown(), Config.Button.RankedWidth);
-            AddFixed(TopRow, CreateToggle(
-                "Screen_Download_OwnedPlaylists", Config.Button.OwnedPlaylistsWidth,
-                State.ShowOwnedPlaylists.Value,
-                () => State.ShowOwnedPlaylists.Value = !State.ShowOwnedPlaylists.Value));
+            AddFixed(TopRow, CreateRankedDropdown(Config.Button.RankedWidth), Config.Button.RankedWidth);
+            AddFixed(TopRow, CreateToggle("Screen_Download_OwnedPlaylists", Config.Button.OwnedPlaylistsWidth, State.ShowOwnedPlaylists.Value, () => State.ShowOwnedPlaylists.Value = !State.ShowOwnedPlaylists.Value));
             AddFixed(TopRow, CreateTabs());
-            AddFixed(TopRow, CreateStaticSelector("Screen_Download_AnyMapCount",
-                Config.Button.StaticSelectorWidth));
-            AddFixed(TopRow, CreateStaticSelector("Screen_Download_Artist",
-                Config.Button.SortWidth, GlobalIcons.Get(GlobalIcon.ReverseSortDescending)));
+            AddFixed(TopRow, CreateDropdown(Config.Button.StaticSelectorWidth, State.MapCount, GetMapCountOptions()));
+            AddFixed(TopRow, CreateDropdown(Config.Button.SortWidth, State.SortBy, GetSortOptions(), false, GlobalIcons.Get(GlobalIcon.ReverseSortDescending)));
         }
 
         private void AddSearchBox(FlexContainer parent, Bindable<string> query, string placeholderKey)
         {
-            var textbox = new DownloadingSearchQueryTextbox(query,
-                LocalizationManager.Get(placeholderKey), FieldFont, Config.Field)
+            SearchBox = new V2FilterSearchTextbox(query, LocalizationManager.Get(placeholderKey), FieldFont, Config.Field.FontSize, SearchStyle, Config.Field.SearchWidth)
             {
                 Parent = parent
             };
+            SetResultCount(0);
             SearchItemOptions = new FlexItemOptions
             {
                 Basis = Config.Field.SearchWidth,
                 Grow = 1,
                 Shrink = 1
             };
-            parent.SetItemOptions(textbox, SearchItemOptions);
+            parent.SetItemOptions(SearchBox, SearchItemOptions);
             TopRowItemBases.Add(Config.Field.SearchWidth);
         }
 
@@ -246,28 +241,26 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 AlignItems = FlexAlignItems.Center,
                 ColumnGap = Config.SearchArea.ColumnGap
             };
-            var minimum = new DownloadingNumericTextbox(State.MinimumDifficulty,
-                string.Empty, FieldFont, Config.Field, Config.Field.NumericWidth,
-                "00.00", true, value => Math.Min(value, State.MaximumDifficulty.Value))
+            var minimum = new V2FilterNumericTextbox(State.MinimumDifficulty, string.Empty, FieldFont, Config.Field.FontSize, SearchStyle,
+                Config.Field.NumericWidth, "00.00", true, value => Math.Min(value, State.MaximumDifficulty.Value))
             {
                 Parent = group
             };
             AddFixed(group, minimum, Config.Field.NumericWidth);
 
-            var slider = new DownloadingRangeSlider(State.MinimumDifficulty,
-                State.MaximumDifficulty, Config.Range)
+            var slider = new V2FilterRangeSlider(State.MinimumDifficulty, State.MaximumDifficulty, RangeStyle)
             {
                 Parent = group
             };
             AddFixed(group, slider, Config.Range.Width);
 
-            var maximum = new DownloadingNumericTextbox(State.MaximumDifficulty,
-                string.Empty, FieldFont, Config.Field, Config.Field.NumericWidth,
-                "00.00", true, value => Math.Max(value, State.MinimumDifficulty.Value))
+            var maximum = new V2FilterNumericTextbox(State.MaximumDifficulty, string.Empty, FieldFont, Config.Field.FontSize, SearchStyle,
+                Config.Field.NumericWidth, "00.00", true, value => Math.Max(value, State.MinimumDifficulty.Value))
             {
                 Parent = group
             };
             AddFixed(group, maximum, Config.Field.NumericWidth);
+            group.RefreshLayout();
             return group;
         }
 
@@ -276,7 +269,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             var group = new FlexContainer
             {
-                Size = new ScalableVector2(184, Config.Field.Height),
+                Size = new ScalableVector2(1, Config.Field.Height),
                 Direction = FlexDirection.Row,
                 AlignItems = FlexAlignItems.Center,
                 ColumnGap = Config.SearchArea.ColumnGap
@@ -285,25 +278,25 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Config.Button.FontSize)
             {
                 Parent = group,
-                Tint = SkinV2Color.Parse(Config.Button.TextColor)
+                Tint = SkinV2Color.Parse(Config.FilterStyle.TextColor)
             };
             group.SetItemOptions(label, new FlexItemOptions { Shrink = 0 });
 
-            var minimumTextbox = new DownloadingNumericTextbox(minimum,
-                LocalizationManager.Get(minimumPlaceholderKey), FieldFont, Config.Field,
-                Config.Field.NumericCompactWidth, normalize: value => Math.Min(value, maximum.Value))
+            var minimumTextbox = new V2FilterNumericTextbox(minimum, LocalizationManager.Get(minimumPlaceholderKey), FieldFont,
+                Config.Field.FontSize, SearchStyle, Config.Field.NumericCompactWidth, normalize: value => Math.Min(value, maximum.Value))
             {
                 Parent = group
             };
             AddFixed(group, minimumTextbox, Config.Field.NumericCompactWidth);
 
-            var maximumTextbox = new DownloadingNumericTextbox(maximum,
-                LocalizationManager.Get(maximumPlaceholderKey), FieldFont, Config.Field,
-                Config.Field.NumericCompactWidth, normalize: value => Math.Max(value, minimum.Value))
+            var maximumTextbox = new V2FilterNumericTextbox(maximum, LocalizationManager.Get(maximumPlaceholderKey), FieldFont,
+                Config.Field.FontSize, SearchStyle, Config.Field.NumericCompactWidth, normalize: value => Math.Max(value, minimum.Value))
             {
                 Parent = group
             };
             AddFixed(group, maximumTextbox, Config.Field.NumericCompactWidth);
+            group.Width = label.Width + Config.Field.NumericCompactWidth * 2 + Config.SearchArea.ColumnGap * 2;
+            group.RefreshLayout();
             return group;
         }
 
@@ -320,6 +313,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 State.ActiveTab.Value == DownloadSearchTab.Mapsets,
                 () => State.ActiveTab.Value = DownloadSearchTab.Mapsets);
             mapsets.Parent = tabs;
+            mapsets.CornerRadii = new RoundedRectCornerRadii(Config.Button.CornerRadius, 0, 0, Config.Button.CornerRadius);
             AddFixed(tabs, mapsets);
 
             var playlists = CreateButton("Screen_Selection_Playlists",
@@ -327,26 +321,35 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 State.ActiveTab.Value == DownloadSearchTab.Playlists,
                 () => State.ActiveTab.Value = DownloadSearchTab.Playlists);
             playlists.Parent = tabs;
+            playlists.CornerRadii = new RoundedRectCornerRadii(0, Config.Button.CornerRadius, Config.Button.CornerRadius, 0);
             AddFixed(tabs, playlists);
             tabs.Width = mapsets.Width + playlists.Width;
+            tabs.RefreshLayout();
             return tabs;
         }
 
-        private DownloadingSearchDropdown<int> CreateKeymodeDropdown() =>
-            new DownloadingSearchDropdown<int>(Config.Button.KeymodeWidth, State.Keymode,
-                GetKeymodeOptions(), ButtonFont, Config.Button, Config.Dropdown);
+        private V2Dropdown<int> CreateKeymodeDropdown() =>
+            CreateDropdown(Config.Button.KeymodeWidth, State.Keymode, GetKeymodeOptions());
 
-        private DownloadingSearchDropdown<DownloadSearchRankedStatus> CreateRankedDropdown() =>
-            new DownloadingSearchDropdown<DownloadSearchRankedStatus>(
-                Config.Button.RankedWidth, State.RankedStatus, GetRankedOptions(),
-                ButtonFont, Config.Button, Config.Dropdown);
+        private V2Dropdown<DownloadSearchRankedStatus> CreateRankedDropdown(float width) =>
+            CreateDropdown(width, State.RankedStatus, GetRankedOptions());
 
         private RoundedButton CreateToggle(string localizationKey, float width, bool active,
-            Action clicked) => CreateButton(localizationKey, width, active, clicked);
+            Action clicked) => CreateButton(localizationKey, width, active, clicked, GlobalIcons.Get(GlobalIcon.MoreOptions));
 
-        private RoundedButton CreateStaticSelector(string localizationKey, float width,
-            TextureRegion? icon = null) =>
-            CreateButton(localizationKey, width, false, null, icon);
+        private V2Dropdown<T> CreateDropdown<T>(float width, Bindable<T> value,
+            IReadOnlyList<KeyValuePair<T, string>> options, bool inExtraRow = false,
+            TextureRegion? icon = null)
+        {
+            var entries = options.Select(option => (DropdownEntry<T>)
+                new DropdownOption<T>(option.Key, option.Value)).ToList();
+            
+            var dropdown = new V2Dropdown<T>(width, value, entries, ButtonFont, DropdownStyle, OverlayHost, icon);
+            if (inExtraRow)
+                ExtraDropdowns.Add(dropdown);
+            
+            return dropdown;
+        }
 
         private RoundedButton CreateButton(string localizationKey, float width, bool active,
             Action clicked, TextureRegion? icon = null)
@@ -358,8 +361,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = new ScalableVector2(width, Config.Button.Height),
                 CornerRadius = Config.Button.CornerRadius,
                 Tint = SkinV2Color.Parse(active
-                    ? Config.Button.ActiveColor
-                    : Config.Button.BackgroundColor),
+                    ? Config.FilterStyle.SelectedControlColor
+                    : Config.FilterStyle.ControlColor),
                 PerformHoverFade = true
             };
 
@@ -367,9 +370,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 button.SetIcon(icon.Value, new Vector2(Config.Button.IconSize, Config.Button.IconSize));
             if (!string.IsNullOrEmpty(localizationKey))
                 button.SetLabel(ButtonFont, LocalizationManager.Get(localizationKey),
-                    Config.Button.FontSize, SkinV2Color.Parse(active
-                        ? Config.Button.ActiveTextColor
-                        : Config.Button.TextColor));
+                    Config.Button.FontSize, SkinV2Color.Parse(Config.FilterStyle.TextColor));
 
             if (button.Label != null)
             {
@@ -422,39 +423,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             UpdatePanelHeight();
         }
 
-        private void UpdateExpansion(GameTime gameTime)
-        {
-            if (State.ActiveTab.Value != DownloadSearchTab.Mapsets)
-            {
-                ExpansionProgress = 0;
-                UpdatePanelHeight();
-                return;
-            }
-
-            var target = State.MapsetsExpanded.Value ? 1f : 0f;
-            if (Math.Abs(target - ExpansionProgress) > 0.001f)
-            {
-                var change = (float) (gameTime.ElapsedGameTime.TotalMilliseconds /
-                                      Math.Max(1, Config.SearchArea.ExpansionDurationMilliseconds));
-                ExpansionProgress = target > ExpansionProgress
-                    ? Math.Min(target, ExpansionProgress + change)
-                    : Math.Max(target, ExpansionProgress - change);
-            }
-            else
-                ExpansionProgress = target;
-
-            if (ExtraRow != null)
-                ExtraRow.Visible = ExpansionProgress > 0.001f;
-            UpdatePanelHeight();
-        }
-
         private void UpdatePanelHeight()
         {
-            var compact = GetCompactHeight();
-            var targetHeight = State.ActiveTab.Value == DownloadSearchTab.Playlists
-                ? compact
-                : Microsoft.Xna.Framework.MathHelper.Lerp(compact, GetExpandedHeight(),
-                    ExpansionProgress);
+            var targetHeight = GetExpandedHeight();
             if (Math.Abs(Height - targetHeight) > 0.001f)
             {
                 Height = targetHeight;
@@ -509,22 +480,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private float GetTabsWidth() =>
             Config.Button.MapsetsTabWidth + Config.Button.PlaylistsTabWidth;
 
-        private void UpdateExpandIcon()
-        {
-            if (ExpandButton == null)
-                return;
-
-            ExpandButton.SetIcon(GlobalIcons.Get(State.MapsetsExpanded.Value
-                    ? GlobalIcon.LessOptions
-                    : GlobalIcon.MoreOptions),
-                new Vector2(Config.Button.IconSize, Config.Button.IconSize));
-        }
-
         private void OnTabChanged(object sender, BindableValueChangedEventArgs<DownloadSearchTab> args) =>
             LayoutDirty = true;
-
-        private void OnExpansionChanged(object sender, BindableValueChangedEventArgs<bool> args) =>
-            UpdateExpandIcon();
 
         private void OnOwnedChanged(object sender, BindableValueChangedEventArgs<bool> args) =>
             LayoutDirty = true;
@@ -580,23 +537,128 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 LocalizationManager.Get("Screen_Download_ClanRanked"))
         };
 
-        private static void ApplyAlpha(Drawable drawable, float alpha)
+        private static IReadOnlyList<KeyValuePair<DownloadSearchLengthFilter, string>>
+            GetLengthOptions() => new[]
         {
-            if (drawable is DownloadingSearchTextbox textbox)
-            {
-                textbox.Alpha = alpha;
-                textbox.InputText.Alpha = alpha;
-                return;
-            }
+            new KeyValuePair<DownloadSearchLengthFilter, string>(DownloadSearchLengthFilter.Any,
+                LocalizationManager.Get("Screen_Download_AnyLength")),
+            new KeyValuePair<DownloadSearchLengthFilter, string>(DownloadSearchLengthFilter.UnderThirtySeconds,
+                LocalizationManager.Get("Screen_Download_LengthUnder30Seconds")),
+            new KeyValuePair<DownloadSearchLengthFilter, string>(DownloadSearchLengthFilter.ThirtyToNinetySeconds,
+                LocalizationManager.Get("Screen_Download_Length30To90Seconds")),
+            new KeyValuePair<DownloadSearchLengthFilter, string>(DownloadSearchLengthFilter.NinetyToThreeHundredSeconds,
+                LocalizationManager.Get("Screen_Download_Length90To300Seconds")),
+            new KeyValuePair<DownloadSearchLengthFilter, string>(DownloadSearchLengthFilter.OverThreeHundredSeconds,
+                LocalizationManager.Get("Screen_Download_LengthOver300Seconds"))
+        };
 
-            if (drawable is Sprite sprite)
-            {
-                sprite.Alpha = alpha;
-                return;
-            }
+        private static IReadOnlyList<KeyValuePair<DownloadSearchComboFilter, string>>
+            GetComboOptions() => new[]
+        {
+            new KeyValuePair<DownloadSearchComboFilter, string>(DownloadSearchComboFilter.Any,
+                LocalizationManager.Get("Screen_Download_AnyCombo")),
+            new KeyValuePair<DownloadSearchComboFilter, string>(DownloadSearchComboFilter.UnderFiveHundred,
+                LocalizationManager.Get("Screen_Download_ComboUnder500")),
+            new KeyValuePair<DownloadSearchComboFilter, string>(DownloadSearchComboFilter.FiveHundredToOneThousand,
+                LocalizationManager.Get("Screen_Download_Combo500To1000")),
+            new KeyValuePair<DownloadSearchComboFilter, string>(DownloadSearchComboFilter.OneThousandToTwoThousand,
+                LocalizationManager.Get("Screen_Download_Combo1000To2000")),
+            new KeyValuePair<DownloadSearchComboFilter, string>(DownloadSearchComboFilter.OverTwoThousand,
+                LocalizationManager.Get("Screen_Download_ComboOver2000"))
+        };
 
-            foreach (var child in drawable.Children)
-                ApplyAlpha(child, alpha);
+        private static IReadOnlyList<KeyValuePair<DownloadSearchMapCountFilter, string>>
+            GetMapCountOptions() => new[]
+        {
+            new KeyValuePair<DownloadSearchMapCountFilter, string>(DownloadSearchMapCountFilter.Any,
+                LocalizationManager.Get("Screen_Download_AnyMapCount")),
+            new KeyValuePair<DownloadSearchMapCountFilter, string>(DownloadSearchMapCountFilter.One,
+                LocalizationManager.Get("Screen_Download_OneMap")),
+            new KeyValuePair<DownloadSearchMapCountFilter, string>(DownloadSearchMapCountFilter.TwoToFive,
+                LocalizationManager.Get("Screen_Download_TwoToFiveMaps")),
+            new KeyValuePair<DownloadSearchMapCountFilter, string>(DownloadSearchMapCountFilter.MoreThanFive,
+                LocalizationManager.Get("Screen_Download_MoreThanFiveMaps"))
+        };
+
+        private static IReadOnlyList<KeyValuePair<DownloadSearchSortBy, string>>
+            GetSortOptions() => new[]
+        {
+            new KeyValuePair<DownloadSearchSortBy, string>(DownloadSearchSortBy.Artist,
+                LocalizationManager.Get("Screen_Download_Artist")),
+            new KeyValuePair<DownloadSearchSortBy, string>(DownloadSearchSortBy.Newest,
+                LocalizationManager.Get("Screen_Download_Newest")),
+            new KeyValuePair<DownloadSearchSortBy, string>(DownloadSearchSortBy.Length,
+                LocalizationManager.Get("Screen_Download_Length")),
+            new KeyValuePair<DownloadSearchSortBy, string>(DownloadSearchSortBy.MaxCombo,
+                LocalizationManager.Get("Screen_Download_MaxCombo")),
+            new KeyValuePair<DownloadSearchSortBy, string>(DownloadSearchSortBy.Bpm,
+                LocalizationManager.Get("Screen_Download_BPM")),
+            new KeyValuePair<DownloadSearchSortBy, string>(DownloadSearchSortBy.PlayCount,
+                LocalizationManager.Get("Screen_Download_PlayCount"))
+        };
+
+        private static V2FilterFieldStyle CreateFieldStyle(SkinV2DownloadingConfig config) =>
+            new V2FilterFieldStyle
+        {
+            Height = config.Field.Height,
+            SearchIconSize = config.Field.SearchIconSize,
+            SearchIconInset = config.Field.SearchIconInset,
+            CornerRadius = config.Field.CornerRadius,
+            BackgroundColor = SkinV2Color.Parse(config.FilterStyle.ControlColor),
+            TextColor = SkinV2Color.Parse(config.FilterStyle.TextColor),
+            PlaceholderColor = SkinV2Color.Parse(config.FilterStyle.PlaceholderColor),
+            CursorColor = SkinV2Color.Parse(config.FilterStyle.TextColor)
+        };
+
+        private static V2FilterRangeStyle CreateRangeStyle(SkinV2DownloadingConfig config) =>
+            new V2FilterRangeStyle
+            {
+                Width = config.Range.Width,
+                TrackHeight = config.Range.TrackHeight,
+                ThumbWidth = config.Range.ThumbWidth,
+                ThumbHeight = config.Range.ThumbHeight,
+                TrackCornerRadius = config.Range.TrackCornerRadius,
+                ThumbCornerRadius = config.Range.ThumbCornerRadius,
+                TrackColor = SkinV2Color.Parse(config.FilterStyle.RangeTrackColor),
+                SelectedTrackColor = SkinV2Color.Parse(config.FilterStyle.RangeSelectedColor),
+                ThumbColor = SkinV2Color.Parse(config.FilterStyle.RangeThumbColor)
+            };
+
+        private static SkinV2DropdownConfig CreateDropdownStyle(SkinV2DownloadingConfig config,
+            SkinV2DropdownConfig sharedConfig) => new SkinV2DropdownConfig
+        {
+            Height = config.Button.Height,
+            ItemHeight = config.Dropdown.ItemHeight,
+            HorizontalPadding = config.Button.HorizontalPadding,
+            MenuGap = sharedConfig.MenuGap,
+            ItemSpacing = sharedConfig.ItemSpacing,
+            CornerRadius = config.Dropdown.CornerRadius,
+            IconSize = config.Button.IconSize,
+            ChevronWidth = sharedConfig.ChevronWidth,
+            ChevronHeight = sharedConfig.ChevronHeight,
+            DividerInset = sharedConfig.DividerInset,
+            DividerThickness = sharedConfig.DividerThickness,
+            DefaultMaxVisibleItems = sharedConfig.DefaultMaxVisibleItems,
+            ScrollbarWidth = sharedConfig.ScrollbarWidth,
+            AnimationDurationMilliseconds = sharedConfig.AnimationDurationMilliseconds,
+            Font = config.Button.Font,
+            FontSize = config.Button.FontSize,
+            TriggerColor = config.FilterStyle.ControlColor,
+            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+            HoverColor = sharedConfig.HoverColor,
+            SelectedItemColor = sharedConfig.SelectedItemColor,
+            TextColor = sharedConfig.TextColor,
+            SelectedTextColor = sharedConfig.SelectedTextColor,
+            IconColor = sharedConfig.IconColor,
+            DividerColor = sharedConfig.DividerColor,
+            ScrollbarColor = sharedConfig.ScrollbarColor,
+            ScrollbarTrackColor = sharedConfig.ScrollbarTrackColor
+        };
+
+        private void CloseExtraDropdowns()
+        {
+            foreach (var dropdown in ExtraDropdowns)
+                dropdown.CloseImmediatelyFromRegistry();
         }
     }
 }

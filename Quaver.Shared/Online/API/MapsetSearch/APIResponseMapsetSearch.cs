@@ -7,5 +7,8 @@ namespace Quaver.Shared.Online.API.MapsetSearch
     {
         [JsonProperty("mapsets")]
         public List<DownloadableMapset> Mapsets { get; set; }
+
+        [JsonIgnore]
+        public bool RequestFailed { get; set; }
     }
 }

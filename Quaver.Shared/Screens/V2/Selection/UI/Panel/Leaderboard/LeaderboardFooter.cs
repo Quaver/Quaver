@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private SpriteTextPlus NoPersonalBest { get; }
 
         internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
-            LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
+            LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, Action<Score>? viewScore = null)
         {
             Config = config;
             PersonalBestConfig = personalBestConfig;
@@ -78,7 +78,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             AheadStatsLayout = CreateHeaderLayout(AheadStatsSurface);
             AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, PersonalBestConfig.TextColor);
 
-            PersonalBestRow = new LeaderboardList(PersonalBestConfig.ToLeaderboardRowConfig(Config), theaterSelection, showScoreMenu, usesScrollbar: false, showRank: false, supportsEmptyMessage: false)
+            PersonalBestRow = new LeaderboardList(PersonalBestConfig.ToLeaderboardRowConfig(Config), theaterSelection, showScoreMenu, usesScrollbar: false, showRank: false, supportsEmptyMessage: false, viewScore: viewScore)
             {
                 Parent = this
             };

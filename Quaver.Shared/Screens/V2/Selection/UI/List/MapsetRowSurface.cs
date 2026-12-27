@@ -24,13 +24,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Color LeftBorderColor { get; }
         private Color SelectedLeftBorderColor { get; }
 
-        internal MapsetRowSurfaceCache(SkinV2SelectionMapsetRowConfig config, int height, int leftBorderWidth)
+        internal MapsetRowSurfaceCache(SkinV2SelectionMapsetRowConfig config, int height, int leftBorderWidth, int? width = null)
         {
-            Cache = new RoundedTextureCache(config.Width, height, config.CornerRadius, true, leftBorderWidth);
+            var surfaceWidth = Math.Max(1, width ?? config.Width);
+            Cache = new RoundedTextureCache(surfaceWidth, height, config.CornerRadius, true, leftBorderWidth);
             Background = CreateSolidTexture(SkinV2Color.Parse(config.BackgroundColor));
-            NormalGradient = CreateGradient(config.Width, config.NormalGradient);
-            HoveredGradient = CreateGradient(config.Width, config.HoveredGradient);
-            SelectedGradient = CreateGradient(config.Width, config.SelectedGradient);
+            NormalGradient = CreateGradient(surfaceWidth, config.NormalGradient);
+            HoveredGradient = CreateGradient(surfaceWidth, config.HoveredGradient);
+            SelectedGradient = CreateGradient(surfaceWidth, config.SelectedGradient);
             LeftBorderColor = SkinV2Color.Parse(config.LeftBorderColor);
             SelectedLeftBorderColor = SkinV2Color.Parse(config.SelectedLeftBorderColor);
         }

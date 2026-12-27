@@ -268,6 +268,12 @@ namespace Quaver.Shared.Screens.V2.UI
             ShowBuiltInFooter(FooterLayout.Default, FooterLayout.Default, false, AddDefaultFooterButtons);
         }
 
+        public void HideFooterForDownload()
+        {
+            SetFooter(null);
+            BottomBar.Visible = false;
+        }
+
         public void ShowMainFooter()
         {
             ShowBuiltInFooter(FooterLayout.Main, FooterLayout.Default, true, AddDefaultFooterButtons);
@@ -325,6 +331,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void ShowBuiltInFooter(FooterLayout layoutType, FooterLayout cacheKey, bool expanded, Action<ScreenNavigationLayout> configure)
         {
+            BottomBar.Visible = true;
             if (CurrentFooterLayout == layoutType)
                 return;
 
@@ -366,6 +373,7 @@ namespace Quaver.Shared.Screens.V2.UI
         /// </summary>
         public void SetFooter(Action<ScreenNavigationLayout> configure)
         {
+            BottomBar.Visible = true;
             ClearFooter();
             configure?.Invoke(new ScreenNavigationLayout(this, BottomBar, FooterButtons,
                 TooltipAnchor.TopCenter));

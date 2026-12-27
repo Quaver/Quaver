@@ -245,7 +245,8 @@ namespace Quaver.Shared.Online.API.MapsetSearch
 
                 return new APIResponseMapsetSearch
                 {
-                    Mapsets = new List<DownloadableMapset>()
+                    Mapsets = new List<DownloadableMapset>(),
+                    RequestFailed = true
                 };
             }
         }
