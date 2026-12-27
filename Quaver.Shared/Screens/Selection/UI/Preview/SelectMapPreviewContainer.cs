@@ -69,6 +69,16 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         private bool ShownTestPlayPrompt { get; set; }
 
         /// <summary>
+        ///     Prevents duplicate scheduled preview refreshes when the track is seeked rapidly
+        /// </summary>
+        private int RefreshPending;
+
+        /// <summary>
+        ///     True once the active screen has begun transitioning to another screen
+        /// </summary>
+        private static bool IsCurrentScreenExiting => (GameBase.Game as QuaverGame)?.CurrentScreen?.Exiting ?? false;
+
+        /// <summary>
         ///     The audio track in the previous frame, so the replay can be seeked back if it changes
         /// </summary>
         private IAudioTrack TrackInPreviousFrame { get; set; }
@@ -361,6 +371,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         private void UpdateGameplayScreen(GameTime gameTime)
         {
+            if (IsCurrentScreenExiting)
+            {
+                SetTrack(null);
+                return;
+            }
+
             if (LoadedGameplayScreen != null && LoadedGameplayScreen.IsDisposed)
                 return;
 
@@ -576,6 +592,9 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         protected void RefreshScreen()
         {
+            if (IsDisposed || IsCurrentScreenExiting)
+                return;
+
             var screen = LoadedGameplayScreen;
 
             if (screen == null || screen.IsDisposed)
@@ -626,6 +645,22 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e) => RefreshScreen();
+        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e)
+        {
+            if (IsDisposed || IsCurrentScreenExiting || !ReferenceEquals(sender, Track))
+                return;
+
+            if (Interlocked.Exchange(ref RefreshPending, 1) != 0)
+                return;
+
+            // Track.Seek may be called from a background screen-loading thread; keep preview mutations on the update thread.
+            AddScheduledUpdate(() =>
+            {
+                Interlocked.Exchange(ref RefreshPending, 0);
+
+                if (!IsDisposed && !IsCurrentScreenExiting && ReferenceEquals(sender, Track))
+                    RefreshScreen();
+            });
+        }
     }
 }
