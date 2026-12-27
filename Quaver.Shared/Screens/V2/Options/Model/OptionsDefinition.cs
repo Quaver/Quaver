@@ -30,6 +30,8 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         public int? LabelKeyCount { get; }
 
+        public string TooltipName { get; private set; }
+
         public Func<Container, Drawable> ControlFactory { get; }
 
         public Func<string> ReadPresetValue { get; private set; }
@@ -62,5 +64,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         public void SetPresetKeybindAction(GlobalKeybindActions action) => PresetKeybindAction = action;
 
         public void SetPresetKeyLayout(Func<List<Bindable<GenericKey>>> keys) => PresetKeyLayout = keys ?? throw new ArgumentNullException(nameof(keys));
+
+        public void SetTooltip(string tooltipName) => TooltipName = tooltipName;
     }
 }

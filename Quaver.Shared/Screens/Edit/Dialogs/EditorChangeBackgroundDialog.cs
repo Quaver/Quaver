@@ -72,10 +72,11 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
             {
                 var name = Path.GetFileName(file);
                 var backgroundFile = screen.WorkingMap.BackgroundFile;
-                CopyFileToFolder(screen, file);
+                var songFolder = GetSongFolder(screen);
+                var copied = CopyFileToFolder(screen, file, out var destination);
 
                 // Removes existing map background file if it exists.
-                if (!string.IsNullOrEmpty(backgroundFile))
+                if (!string.IsNullOrEmpty(backgroundFile) && !SamePath(Path.Combine(songFolder, backgroundFile), destination))
                 {
                     foreach (var map in screen.Map.Mapset.Maps)
                     {
@@ -88,7 +89,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
                         if (qua.GetBackgroundPath() != null && qua.BackgroundFile == backgroundFile)
                             break;
 
-                        File.Delete($"{ConfigManager.SongDirectory}/{screen.Map.Directory}/{backgroundFile}");
+                        File.Delete(Path.Combine(songFolder, backgroundFile));
                     }
                 }
 
@@ -98,7 +99,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
 
                 NotificationManager.Show(NotificationLevel.Success,
                     LocalizationManager.Get("Screen_Editor_BackgroundChangedSuccessfully"));
-                BackgroundHelper.Load(screen.Map);
+                BackgroundHelper.Load(screen.Map, copied);
             }
             catch (Exception e)
             {
@@ -123,7 +124,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
                 try
                 {
                     var name = Path.GetFileName(file);
-                    CopyFileToFolder(screen, file);
+                    CopyFileToFolder(screen, file, out _);
 
                     // Go through each map in the set and update the banner.
                     // There's only one displayed banner, so there's no reason to have multiple files for this.
@@ -171,18 +172,44 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
         }
 
         /// <summary>
-        ///     Copies the incoming file to the mapset directory.
+        ///     Gets the absolute song folder path for the current map.
+        /// </summary>
+        /// <param name="screen"></param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        private static string GetSongFolder(EditScreen screen)
+        {
+            if (ConfigManager.SongDirectory == null || string.IsNullOrEmpty(ConfigManager.SongDirectory.Value))
+                throw new InvalidOperationException("Song directory is not configured.");
+
+            return Path.Combine(ConfigManager.SongDirectory.Value, screen.Map.Directory);
+        }
+
+        /// <summary>
+        ///     Copies the incoming file to the mapset directory unless it already refers to the destination file.
         /// </summary>
         /// <param name="screen"></param>
         /// <param name="file"></param>
-        private void CopyFileToFolder(EditScreen screen, string file)
+        /// <param name="destination"></param>
+        /// <returns>True if the file was copied; false if source and destination are the same file.</returns>
+        private static bool CopyFileToFolder(EditScreen screen, string file, out string destination)
         {
             var name = Path.GetFileName(file);
+            destination = Path.Combine(GetSongFolder(screen), name);
 
-            if (ConfigManager.SongDirectory == null)
-                Logger.Error($"Song directory does not exist. Visual testing?", LogType.Runtime);
+            if (SamePath(file, destination))
+                return false;
 
-            File.Copy(file, $"{ConfigManager.SongDirectory?.Value}/{screen.Map.Directory}/{name}", true);
+            File.Copy(file, destination, true);
+            return true;
+        }
+
+        private static bool SamePath(string first, string second)
+        {
+            var comparison = OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal;
+            return string.Equals(Path.GetFullPath(first), Path.GetFullPath(second), comparison);
         }
     }
 }

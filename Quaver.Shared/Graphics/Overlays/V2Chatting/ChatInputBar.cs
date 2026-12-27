@@ -37,6 +37,8 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         public bool IsEmoteButtonHovered => EmoteButton.IsHovered;
 
+        public bool CanType => ActiveChannel.Value != null && !IsMuted() && !IsWriteRestricted(ActiveChannel.Value);
+
         public event EventHandler EmotePickerRequested;
 
         public ChatInputBar(Bindable<ChatChannel> activeChannel, ScalableVector2 size, SkinV2ChatInputConfig config, ChatEmoteAtlas atlas, SkinV2ChatEmotesConfig emoteConfig)

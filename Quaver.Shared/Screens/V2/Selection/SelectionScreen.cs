@@ -153,6 +153,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapsetDeleted += OnLibraryChanged;
             MapManager.MapDeleted += OnLibraryChanged;
             MapManager.MapUpdated += OnLibraryChanged;
+            MapManager.SongRequestPlayed += OnSongRequestPlayed;
             PlaylistManager.PlaylistCreated += OnPlaylistCreated;
             PlaylistManager.PlaylistDeleted += OnPlaylistDeleted;
             PlaylistManager.PlaylistMapsManaged += OnPlaylistMapsManaged;
@@ -709,6 +710,56 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void OnLibraryChanged(object sender, EventArgs args) => ScheduleLibraryRefresh();
 
+        private void OnSongRequestPlayed(object sender, SongRequestPlayedEventArgs args)
+        {
+            if (Destroyed || Exiting || args.Map == null)
+                return;
+
+            View.Container.AddScheduledUpdate(() =>
+            {
+                if (Destroyed || Exiting)
+                    return;
+
+                var target = FindAvailableMap(args.Map);
+                if (target == null && !string.IsNullOrEmpty(SearchQuery.Value))
+                {
+                    SuppressSearchQueryRefresh = true;
+                    try
+                    {
+                        SearchQuery.Value = string.Empty;
+                    }
+                    finally
+                    {
+                        SuppressSearchQueryRefresh = false;
+                    }
+
+                    MapManager.Selected.Value = args.Map;
+                    RefreshLibrary();
+                    LibraryChanged?.Invoke(false);
+                    target = FindAvailableMap(args.Map);
+                }
+
+                if (target != null)
+                {
+                    ((SelectionScreenView)View).SetNextSelectionExpanded(true, null);
+                    if (ReferenceEquals(MapManager.Selected.Value, target))
+                        ((SelectionScreenView)View).OpenMapset(target);
+                    else
+                        MapManager.Selected.Value = target;
+
+                    return;
+                }
+
+                MapManager.Selected.Value = args.Map;
+            });
+        }
+
+        private Map FindAvailableMap(Map map) =>
+            map == null
+                ? null
+                : AvailableMapsets.SelectMany(set => set.Maps)
+                    .FirstOrDefault(candidate => candidate.Md5Checksum == map.Md5Checksum);
+
         private void OnPlaylistCreated(object sender, PlaylistCreatedEventArgs args) => ScheduleLibraryRefresh();
 
         private void OnPlaylistDeleted(object sender, PlaylistDeletedEventArgs args)
@@ -1101,6 +1152,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             MapManager.MapsetDeleted -= OnLibraryChanged;
             MapManager.MapDeleted -= OnLibraryChanged;
             MapManager.MapUpdated -= OnLibraryChanged;
+            MapManager.SongRequestPlayed -= OnSongRequestPlayed;
             PlaylistManager.PlaylistCreated -= OnPlaylistCreated;
             PlaylistManager.PlaylistDeleted -= OnPlaylistDeleted;
             PlaylistManager.PlaylistMapsManaged -= OnPlaylistMapsManaged;

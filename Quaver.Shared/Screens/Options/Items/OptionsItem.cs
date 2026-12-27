@@ -9,6 +9,7 @@ using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Buttons;
+using Wobble.Graphics.UI.Tooltips;
 using Wobble.Managers;
 using ColorHelper = Quaver.Shared.Helpers.ColorHelper;
 
@@ -33,6 +34,24 @@ namespace Quaver.Shared.Screens.Options.Items
         ///     Used to determine if the options search bar should be focused.
         /// </summary>
         public bool Focused { get; protected set; }
+
+        /// <summary>
+        ///     Optional tooltip text displayed on a question mark icon next to the option name.
+        /// </summary>
+        public string Tooltip
+        {
+            get => _tooltip;
+            set
+            {
+                _tooltip = value;
+                UpdateTooltip();
+            }
+        }
+        private string _tooltip;
+
+        private Sprite TooltipIcon { get; set; }
+
+        private IDisposable TooltipRegistration { get; set; }
 
         /// <summary>
         /// </summary>
@@ -121,6 +140,48 @@ namespace Quaver.Shared.Screens.Options.Items
                 X = 16,
                 UsePreviousSpriteBatchOptions = true,
             };
+        }
+
+        private void UpdateTooltip()
+        {
+            TooltipRegistration?.Dispose();
+            TooltipRegistration = null;
+
+            if (string.IsNullOrWhiteSpace(_tooltip))
+            {
+                TooltipIcon?.Destroy();
+                TooltipIcon = null;
+                return;
+            }
+
+            if (TooltipIcon == null)
+            {
+                const float iconSize = 32;
+                TooltipIcon = new Sprite
+                {
+                    Parent = this,
+                    Alignment = Alignment.MidLeft,
+                    X = Name.X + Name.Width + 2,
+                    Size = new ScalableVector2(iconSize, iconSize),
+                    Region = GlobalIcons.Get(GlobalIcon.QuestionMark),
+                    Tint = Color.White,
+                    Alpha = 0.85f,
+                    UsePreviousSpriteBatchOptions = true
+                };
+            }
+
+            TooltipRegistration = TooltipIcon.AddTooltip(new TooltipOptions(_tooltip)
+            {
+                Anchor = TooltipAnchor.TopCenter,
+                MaximumWidth = 360
+            });
+        }
+
+        public override void Destroy()
+        {
+            TooltipRegistration?.Dispose();
+            TooltipRegistration = null;
+            base.Destroy();
         }
     }
 }
