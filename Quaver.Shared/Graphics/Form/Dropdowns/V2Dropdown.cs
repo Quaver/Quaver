@@ -116,6 +116,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             if (ActiveDropdown == dropdown)
                 ActiveDropdown = null;
         }
+
+        internal static void CloseActive() => ActiveDropdown?.CloseImmediatelyFromRegistry();
     }
 
     /// <summary>

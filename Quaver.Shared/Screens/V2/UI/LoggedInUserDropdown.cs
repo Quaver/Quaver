@@ -5,6 +5,7 @@ using Quaver.Server.Client;
 using Quaver.Server.Client.Enums;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics;
+using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Menu.Border.Components.Users;
 using Quaver.Shared.Online;
 using Quaver.Shared.Skinning;
@@ -28,6 +29,10 @@ namespace Quaver.Shared.Screens.V2.UI
     /// </summary>
     internal sealed class LoggedInUserDropdown : LoggedInUserDropdownBase
     {
+        // ButtonManager resolves overlapping buttons from the lowest depth first. Keep the popup,
+        // its controls, and its backdrop ahead of controls underneath it (such as V2Dropdown).
+        private const int OverlayButtonDepth = int.MinValue;
+
         public static ScalableVector2 ContainerSize
         {
             get
@@ -43,7 +48,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public override ImageButton Button { get; }
 
-        private Sprite ScreenDarkness { get; }
+        private ImageButton ScreenDarkness { get; }
 
         private Container LoginPanel { get; }
 
@@ -81,23 +86,28 @@ namespace Quaver.Shared.Screens.V2.UI
             Scrollbar.Visible = false;
 
             var game = GameBase.Game as QuaverGame;
-            ScreenDarkness = new Sprite
+            ScreenDarkness = new ImageButton(UserInterface.BlankBox, (sender, args) => Close())
             {
                 Parent = overlayHost ?? game?.CurrentScreen?.View.Container,
                 Size = new ScalableVector2(WindowManager.Width, WindowManager.Height),
                 Tint = Color.Black,
-                Alpha = 0
-            };
-
-            Button = new ImageButton(UserInterface.BlankBox)
-            {
-                Parent = this,
                 Alpha = 0,
+                Depth = OverlayButtonDepth,
                 IsInteractionEnabled = false,
-                UsePreviousSpriteBatchOptions = true
+                IsClickable = false
             };
 
             LoginPanel = CreateLoginPanel();
+            Button = new ImageButton(UserInterface.BlankBox)
+            {
+                Parent = LoginPanel,
+                Size = new ScalableVector2(Config.Width, Config.OfflineHeight),
+                Alpha = 0,
+                Depth = OverlayButtonDepth,
+                IsInteractionEnabled = false,
+                IsClickable = false,
+                UsePreviousSpriteBatchOptions = true
+            };
             LoginLayout = CreateFlex(LoginPanel, new ScalableVector2(Config.Width, Config.OfflineHeight), FlexDirection.Row, FlexJustifyContent.FlexStart, FlexAlignItems.Center);
             CreateSpacer(LoginLayout, Config.ContentPadding, Config.OfflineHeight);
             CreateAvatar(LoginLayout, Config.OfflineAvatarSize, UserInterface.OfflineAvatar);
@@ -127,6 +137,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 Size = new ScalableVector2(Config.LoginButtonSize, Config.LoginButtonSize),
                 CornerRadius = Config.CornerRadius,
                 Tint = SkinV2Color.Parse(Config.ActionButtonColor),
+                Depth = OverlayButtonDepth,
                 UsePreviousSpriteBatchOptions = true
             };
             LoginButton.SetIcon(GlobalIcons.Get(GlobalIcon.LogIn), new Vector2(Config.LoginIconSize, Config.LoginIconSize));
@@ -188,6 +199,7 @@ namespace Quaver.Shared.Screens.V2.UI
             IsOpen = true;
             CloseAnimationRemaining = 0;
             Visible = true;
+            V2DropdownRegistry.CloseActive();
             RefreshState();
             ClearAnimations();
             ChangeHeightTo((int) Config.OfflineHeight, Easing.OutQuint, 450);
@@ -202,6 +214,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 return;
 
             IsOpen = false;
+            UpdateInteractionState();
             Closed?.Invoke();
             CloseAnimationRemaining = 550;
             ClearAnimations();
@@ -282,13 +295,24 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var canLogin = OnlineManager.Status.Value == ConnectionStatus.Disconnected;
             LoginButton.Visible = canLogin;
-            LoginButton.IsClickable = canLogin;
             LoginWheel.Visible = !canLogin;
             LoginButtonOptions.Basis = canLogin ? Config.LoginButtonSize : 0;
             LoginWheelOptions.Basis = canLogin ? 0 : Config.LoginIconSize;
+            UpdateInteractionState();
 
             RefreshLayouts();
             LoginStatus.TruncateWithEllipsis((int) LoginInfoLayout.Width);
+        }
+
+        private void UpdateInteractionState()
+        {
+            var canLogin = IsOpen && OnlineManager.Status.Value == ConnectionStatus.Disconnected;
+            ScreenDarkness.IsInteractionEnabled = IsOpen;
+            ScreenDarkness.IsClickable = IsOpen;
+            Button.IsInteractionEnabled = IsOpen;
+            Button.IsClickable = IsOpen;
+            LoginButton.IsInteractionEnabled = canLogin;
+            LoginButton.IsClickable = canLogin;
         }
 
         private void Login()
