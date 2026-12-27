@@ -172,6 +172,9 @@ namespace Quaver.Shared.Database.Maps
         /// </summary>
         public static void ImportFile(string path, bool silent = false)
         {
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+
             var game = GameBase.Game as QuaverGame;
             var screen = game.CurrentScreen;
 
@@ -328,7 +331,7 @@ namespace Quaver.Shared.Database.Maps
                 
             }
             // Folder with maps
-            else if (File.GetAttributes(path).HasFlag(FileAttributes.Directory))
+            else if (Directory.Exists(path))
             {
                 var files = Directory.GetFiles(path);
                 var dirs = Directory.GetDirectories(path);

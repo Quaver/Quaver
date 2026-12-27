@@ -40,6 +40,7 @@ using Quaver.Shared.Graphics.Overlays.Volume;
 using Quaver.Shared.Graphics.Transitions;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Input.Global;
+using Quaver.Shared.IPC;
 using Quaver.Shared.Localization;
 using Quaver.Shared.Online;
 using Quaver.Shared.Online.API.Imgur;
@@ -344,6 +345,9 @@ namespace Quaver.Shared
                 Graphics.HardwareModeSwitch = ConfigManager.HardwareModeSwitch.Value;
             }
 
+            // Intercept macOS quaver:// URL events before MonoGame's CallFileDrop strips scheme/host.
+            SdlUrlSchemeHandler.Install(Window);
+
             // Apply all graphics changes
             Graphics.ApplyChanges();
 
@@ -392,6 +396,7 @@ namespace Quaver.Shared
         /// </summary>
         protected override void UnloadContent()
         {
+            SdlUrlSchemeHandler.Uninstall();
             AudioManager.OutputDeviceChanged -= OnAudioOutputDeviceChanged;
             AudioManager.ShouldSkipLostOutputDeviceCheck = null;
             ConfigManager.WriteConfigFileAsync().Wait();
@@ -446,6 +451,9 @@ namespace Quaver.Shared
 
             // Run scheduled background tasks
             CommonTaskScheduler.Run();
+
+            if (CurrentScreen != null && CurrentScreen.Type != QuaverScreenType.Initialization && !CurrentScreen.Exiting)
+                SdlUrlSchemeHandler.ProcessPending(QuaverIpcHandler.HandleMessage);
 
             BackgroundHelper.Update(gameTime);
             HandleGlobalInput(gameTime);

@@ -5,6 +5,7 @@ using System.Net;
 using Quaver.Server.Client.Helpers;
 using Quaver.Server.Client.Objects.Twitch;
 using Quaver.Shared.Audio;
+using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Graphics.Notifications;
@@ -49,7 +50,7 @@ namespace Quaver.Shared.IPC
         {
             Logger.Important($"Received IPC Message: {message}", LogType.Runtime);
 
-            if (message.StartsWith(protocolUriStarter))
+            if (message.StartsWith(protocolUriStarter, StringComparison.OrdinalIgnoreCase))
                 HandleProtocolMessage(message.Substring(protocolUriStarter.Length));
             else if (IsImportableFileMessage(message))
             {
@@ -303,6 +304,19 @@ namespace Quaver.Shared.IPC
 
             if (game.CurrentScreen.Type == QuaverScreenType.Select)
                 MapManager.PlaySongRequest(new SongRequest(), map);
+            else if (game.CurrentScreen.Type == QuaverScreenType.Menu && ConfigManager.UseNewScreens.Value)
+            {
+                MapManager.Selected.Value = map;
+                game.CurrentScreen.Exit(() =>
+                {
+                    var screen = QuaverScreenFactory.CreateSelection();
+
+                    if (screen.Type == QuaverScreenType.Select)
+                        MapManager.PlaySongRequest(new SongRequest(), map);
+
+                    return screen;
+                });
+            }
             else
             {
                 MapManager.Selected.Value = map;
