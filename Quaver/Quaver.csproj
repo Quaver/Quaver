@@ -24,9 +24,16 @@
     <None Remove="Icon.ico" />
   </ItemGroup>
     <ItemGroup>
-    <EmbeddedResource Include="Icon.bmp" />
+    <EmbeddedResource Include="Icon.bmp" Condition="!$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx'))" />
     <EmbeddedResource Include="Icon.ico" />
   </ItemGroup>
+  <Target Name="EmbedEmptyIconForMacOS" BeforeTargets="AssignTargetPaths" Condition="$([System.String]::Copy('$(RuntimeIdentifier)').StartsWith('osx'))">
+    <!-- Embed a non-BMP placeholder as Quaver.Icon.bmp so MonoGame neither overrides the macOS Dock icon nor falls back to MonoGame.bmp. -->
+    <WriteLinesToFile File="$(IntermediateOutputPath)Icon.osx.bmp" Lines="none" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(IntermediateOutputPath)Icon.osx.bmp" LogicalName="Quaver.Icon.bmp" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <ProjectReference Include="../Quaver.Shared/Quaver.Shared.csproj" />
     <ProjectReference Include="../Wobble/Wobble/Wobble.csproj" />
