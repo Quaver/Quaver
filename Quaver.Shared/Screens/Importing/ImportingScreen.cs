@@ -11,6 +11,7 @@ using Quaver.Server.Client.Objects;
 using Quaver.Server.Client.Objects.Listening;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Database.Maps;
+using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Database.Settings;
 using Quaver.Shared.Online;
 using Quaver.Shared.Scheduling;
@@ -130,6 +131,9 @@ namespace Quaver.Shared.Screens.Importing
             {
                 MapManager.Selected.Value = PreviouslySelectedMap;
 
+                if (!ComingFromSelect)
+                    PlaylistManager.ConsumePendingPlaylistToOpen();
+
                 Exit(() =>
                 {
                     if (ComingFromSelect)
@@ -140,6 +144,8 @@ namespace Quaver.Shared.Screens.Importing
             }
             else if (OnlineManager.ListeningParty != null)
             {
+                PlaylistManager.ConsumePendingPlaylistToOpen();
+
                 Exit(() =>
                 {
                     AudioEngine.LoadCurrentTrack();
@@ -162,7 +168,10 @@ namespace Quaver.Shared.Screens.Importing
             else
             {
                 if (MapManager.Mapsets.Count == 0)
+                {
+                    PlaylistManager.ConsumePendingPlaylistToOpen();
                     Exit(() => QuaverScreenFactory.CreateMainMenu());
+                }
                 else
                     Exit(() => QuaverScreenFactory.CreateSelection());
             }

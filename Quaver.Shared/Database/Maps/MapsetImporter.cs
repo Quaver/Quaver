@@ -111,17 +111,20 @@ namespace Quaver.Shared.Database.Maps
             {
                 if (OnlineManager.CurrentGame != null)
                 {
-                    screen.Exit(() => QuaverScreenFactory.CreateImporting(null, true));
+                    screen.Exit(() => QuaverScreenFactory.CreateImporting(null, true),
+                        transitionMode: ScreenTransitionMode.CapturedBackdrop);
                     return;
                 }
 
-                screen.Exit(() => QuaverScreenFactory.CreateImporting());
+                screen.Exit(() => QuaverScreenFactory.CreateImporting(),
+                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
                 return;
             }
 
             if (screen.Type == QuaverScreenType.Music)
             {
-                screen.Exit(() => QuaverScreenFactory.CreateImporting());
+                screen.Exit(() => QuaverScreenFactory.CreateImporting(),
+                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
                 return;
             }
 
@@ -130,7 +133,8 @@ namespace Quaver.Shared.Database.Maps
                 if (screen is IMultiplayerGameScreenState multi)
                     multi.DontLeaveGameUponScreenSwitch = true;
 
-                screen.Exit(() => QuaverScreenFactory.CreateImporting());
+                screen.Exit(() => QuaverScreenFactory.CreateImporting(),
+                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
             }
         }
 
@@ -144,26 +148,72 @@ namespace Quaver.Shared.Database.Maps
         }
 
         /// <summary>
+        ///     Adds a path to <see cref="Queue"/> in a thread-safe manner.
+        /// </summary>
+        /// <param name="path"></param>
+        internal static void Enqueue(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return;
+
+            lock (Queue)
+                Queue.Add(path);
+        }
+
+        /// <summary>
+        ///     Returns whether <see cref="Queue"/> currently has pending items.
+        /// </summary>
+        internal static bool HasQueuedItems
+        {
+            get
+            {
+                lock (Queue)
+                    return Queue.Count > 0;
+            }
+        }
+
+        /// <summary>
+        ///     Atomically drains and returns all currently queued paths.
+        /// </summary>
+        private static List<string> DrainQueue()
+        {
+            lock (Queue)
+            {
+                var snapshot = Queue.ToList();
+                Queue.Clear();
+                return snapshot;
+            }
+        }
+
+        /// <summary>
         ///     Adds the map dragged into the window to be scheduled to import
         /// </summary>
         /// <param name="path"></param>
-        private static void AddMapImportToQueue(string path, bool silent = false)
+        /// <param name="silent"></param>
+        /// <param name="triggerImport"></param>
+        private static void AddMapImportToQueue(string path, bool silent = false, bool triggerImport = true)
         {
-            // Only one .mc file under the same directory should be imported
-            // since .mc import
-            if (Path.GetExtension(path) == ".mc")
+            lock (Queue)
             {
-                foreach (var scheduledPath in Queue)
+                // Only one .mc file under the same directory should be imported
+                // since .mc import
+                if (Path.GetExtension(path) == ".mc")
                 {
-                    if (Path.GetDirectoryName(scheduledPath) == Path.GetDirectoryName(path)) return;
+                    foreach (var scheduledPath in Queue)
+                    {
+                        if (Path.GetDirectoryName(scheduledPath) == Path.GetDirectoryName(path))
+                            return;
+                    }
                 }
+
+                Queue.Add(path);
             }
 
-            if(!silent)
+            if (!silent)
                 NotificationManager.Show(NotificationLevel.Info, $"Scheduled {Path.GetFileName(path)} to be imported!");
 
-            Queue.Add(path);
-            PostMapQueue();
+            if (triggerImport)
+                PostMapQueue();
         }
 
         /// <summary>
@@ -175,10 +225,18 @@ namespace Quaver.Shared.Database.Maps
             if (string.IsNullOrWhiteSpace(path))
                 return;
 
+            // A dropped folder can have a file extension, including .zip or .qp.
+            if (Directory.Exists(path))
+            {
+                QueueDirectoryMaps(path, silent);
+                PostMapQueue();
+                return;
+            }
+
             var game = GameBase.Game as QuaverGame;
             var screen = game.CurrentScreen;
 
-            // Mapset files (or directory of Mapset files)
+            // Mapset files
             if (AcceptedMapType(path))
             {
                 AddMapImportToQueue(path, silent);
@@ -294,62 +352,46 @@ namespace Quaver.Shared.Database.Maps
             // Archive with maps (batch import)
             else if (path.EndsWith(".zip") || path.EndsWith(".qpl"))
             {
-                var time = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                var tempFolder = $@"{ConfigManager.TempDirectory}/{Path.GetFileNameWithoutExtension(path)} - {time}";
-                try
-                {
-                    using (ZipArchive archive = ZipFile.OpenRead(path))
-                    {
-                        archive.ExtractToDirectory(tempFolder);
-                    }
+                Enqueue(path);
 
-                    ImportFile(tempFolder, true);
-
-                    if (path.EndsWith(".qpl"))
-                    {
-                        var metadata = Directory.GetFiles(tempFolder, "metadata.json").FirstOrDefault();
-                        if (metadata != null)
-                            Queue.Add(metadata);
-                        else 
-                            Logger.Log($"metadata not found for playlist {Path.GetFileName(path)}", LogLevel.Important, LogType.Runtime);
-                    }
-
-                    // Add parent folder for deletion after import
-                    Queue.Add(tempFolder);
-
+                if (!silent)
                     NotificationManager.Show(NotificationLevel.Info, $"Scheduled {Path.GetFileName(path)} to be imported!");
-
-                    // delete file after all maps have been extracted
-                    if (ConfigManager.DeleteOriginalFileAfterImport.Value)
-                        File.Delete(path);
-                }
-                catch (Exception e)
-                {
-                    Logger.Error(e, LogType.Runtime);
-                    NotificationManager.Show(NotificationLevel.Error, $"Failed to import playlist");
-                }
-                
-            }
-            // Folder with maps
-            else if (Directory.Exists(path))
-            {
-                var files = Directory.GetFiles(path);
-                var dirs = Directory.GetDirectories(path);
-
-                foreach (var subPath in files)
-                {
-                    if (AcceptedMapType(subPath))
-                    {
-                        AddMapImportToQueue(subPath, silent);
-                    }
-                }
-                foreach (var subDir in dirs)
-                {
-                    ImportFile(subDir, silent);
-                }
 
                 PostMapQueue();
             }
+        }
+
+        private static void QueueDirectoryMaps(string directoryPath, bool silent)
+        {
+            var files = Directory.GetFiles(directoryPath);
+            var dirs = Directory.GetDirectories(directoryPath);
+
+            foreach (var subPath in files)
+            {
+                if (AcceptedMapType(subPath))
+                    AddMapImportToQueue(subPath, silent, false);
+            }
+
+            foreach (var subDir in dirs)
+                QueueDirectoryMaps(subDir, silent);
+        }
+
+        private static void CollectExtractedMaps(string directoryPath, List<string> mapFiles)
+        {
+            foreach (var subPath in Directory.GetFiles(directoryPath))
+            {
+                if (!AcceptedMapType(subPath))
+                    continue;
+
+                if (Path.GetExtension(subPath) == ".mc" &&
+                    mapFiles.Any(existing => Path.GetDirectoryName(existing) == Path.GetDirectoryName(subPath)))
+                    continue;
+
+                mapFiles.Add(subPath);
+            }
+
+            foreach (var subDir in Directory.GetDirectories(directoryPath))
+                CollectExtractedMaps(subDir, mapFiles);
         }
 
         /// <summary>
@@ -362,192 +404,322 @@ namespace Quaver.Shared.Database.Maps
             if (MapManager.Selected.Value != null)
                 selectedMap = MapManager.Selected.Value;
 
-            var completedMapsets = 0;
-
-            // Remove batch import temp folder from queue
-            var tempFolders = Queue.FindAll(f => File.GetAttributes(f).HasFlag(FileAttributes.Directory));
-            tempFolders.ForEach(tf => Queue.Remove(tf));
-
-            // Handle playlist import
-            var playlistsMetadata = Queue.FindAll(f => f.EndsWith("metadata.json"));
-            playlistsMetadata.ForEach(pl => Queue.Remove(pl));
             var importedMaps = new ConcurrentBag<Map>();
+            var tempFolders = new List<string>();
+            var playlistsMetadata = new List<string>();
+            int? lastImportedPlaylistId = null;
+            var extractCounter = 0;
 
             MapsetInfoRetriever.InfoUpdateEnabled = false;
 
-            // Import map
-            ImportProgressEventArgs.Report(progress, "Importing Queued Mapsets", $"Importing {Queue.Count} queued mapsets", 0, Queue.Count, false);
-
-            Parallel.For(0, Queue.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+            try
             {
-                var file = Queue[i];
-                var extension = Path.GetExtension(file);
-                var success = false;
-                // Use directory of .sm files, because during scheduled bulk import, there can be multiple files named file.sm, for example
-                var isPartOfMapset = extension == ".sm";
-                var time = (long)DateTime.UtcNow.Subtract(new DateTime(1970, 1, 1)).Milliseconds;
-
-                var folderName = isPartOfMapset
-                    ? Path.GetFileName(Path.GetDirectoryName(file))
-                    : Path.GetFileNameWithoutExtension(file);
-                folderName = folderName.Substring(0, Math.Min(folderName.Length, 100));
-
-                var extractDirectory = $@"{ConfigManager.SongDirectory}/{folderName} - {time}/";
-
-                try
+                while (true)
                 {
-                    // If we are importing map files, not zipped mapsets, we should never delete them
-                    var deleteOriginalFile = false;
-                    if (file.EndsWith(".qp"))
+                    var batch = DrainQueue();
+                    if (batch.Count == 0)
+                        break;
+
+                    var batchMapFiles = new List<string>();
+                    var batchArchives = new List<string>();
+
+                    foreach (var item in batch)
                     {
-                        ExtractQuaverMapset(file, extractDirectory);
-                        deleteOriginalFile = true;
-                    }
-                    else if (file.EndsWith(".osz"))
-                    {
-                        Osu.ConvertOsz(file, extractDirectory);
-                        deleteOriginalFile = true;
-                    }
-                    else if (file.EndsWith(".sm"))
-                        Stepmania.ConvertFile(file, extractDirectory);
-                    else if (file.EndsWith(".mc"))
-                        Malody.ExtractFile(file, extractDirectory);
-                    else if (file.EndsWith(".mcz"))
-                    {
-                        Malody.ExtractZip(file, extractDirectory);
-                        deleteOriginalFile = true;
-                    }
-
-                    // Delete if the player has the option Delete Original File After Import on
-                    // and the file to delete is a mapset, not a map file
-                    // If we are importing a mapset downloaded from in-game downloader,
-                    // We should delete it no matter what
-                    if ((deleteOriginalFile && ConfigManager.DeleteOriginalFileAfterImport.Value)
-                        || file.IsSubDirectoryOf(ConfigManager.DataDirectory.Value))
-                        File.Delete(file);
-
-                    selectedMap = InsertAndUpdateSelectedMap(extractDirectory, importedMaps);
-
-                    Logger.Important($"Successfully imported {file}", LogType.Runtime);
-
-                    success = true;
-                }
-                catch (Exception e)
-                {
-                    Logger.Error(e, LogType.Runtime);
-                    NotificationManager.Show(NotificationLevel.Error, $"Failed to import file: {Path.GetFileName(file)}");
-                }
-                finally
-                {
-                    var completed = Interlocked.Increment(ref completedMapsets);
-                    if (success)
-                        ImportingMapset?.Invoke(typeof(MapsetImporter), new ImportingMapsetEventArgs(Queue, Path.GetFileName(file), completed - 1));
-
-                    var result = success ? "Imported" : "Failed to import";
-                    ImportProgressEventArgs.Report(progress, "Importing Queued Mapsets", $"{result}: {Path.GetFileName(file)}", completed, Queue.Count, false);
-                }
-            });
-
-            // Import playlist
-            var importedPlaylist = new List<Playlist>();
-            var completedPlaylists = 0;
-
-            ImportProgressEventArgs.Report(progress, "Importing Playlists", $"Importing {playlistsMetadata.Count} playlists", 0, playlistsMetadata.Count, false);
-
-            Parallel.For(0, playlistsMetadata.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
-            {
-                var metadata = playlistsMetadata[i];
-
-                try
-                {
-                    var json = JsonConvert.DeserializeObject<Playlist.PlaylistExportMetadata>(File.ReadAllText(metadata));
-
-                    var onlineMapPoolId = json.OnlineMapPoolId;
-                    if (onlineMapPoolId > -1)
-                    {
-                        PlaylistManager.ImportPlaylist(onlineMapPoolId);
-                        return;
-                    }
-
-                    var isNewPlaylist = false;
-                    var playlist = PlaylistManager.Playlists.Find(p => p.Name == json.Name && p.Description == json.Description && p.Creator == json.Creator);
-                    if (playlist == null)
-                    {
-                        isNewPlaylist = true;
-                        playlist = new Playlist()
-                        {
-                            Name = json.Name,
-                            Description = json.Description,
-                            Creator = json.Creator,
-                            OnlineMapPoolId = onlineMapPoolId,
-                            OnlineMapPoolCreatorId = json.OnlineMapPoolCreatorId
-                        };
-                    }
-                    else
-                    {
-                        // Update playlist content to match metadata's content
-                        playlist.Maps.Where(m => !json.Maps.Contains(m.Md5Checksum)).ToList().ForEach(m =>
-                        {
-                            PlaylistManager.RemoveMapFromPlaylist(playlist, m);
-                        });
-                    }
-
-                    foreach (var map in json.Maps)
-                    {
-                        if (playlist.Maps.Find(m => m.Md5Checksum == map) != null)
+                        // Only directories created during extraction belong in tempFolders.
+                        if (Directory.Exists(item))
                             continue;
 
-                        playlist.Maps.Add(new Map { Md5Checksum = map });
+                        if (item.EndsWith("metadata.json", StringComparison.OrdinalIgnoreCase))
+                        {
+                            playlistsMetadata.Add(item);
+                            continue;
+                        }
+
+                        if (item.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ||
+                            item.EndsWith(".qpl", StringComparison.OrdinalIgnoreCase))
+                        {
+                            batchArchives.Add(item);
+                            continue;
+                        }
+
+                        batchMapFiles.Add(item);
                     }
 
-                    // Check if current playlist hasn't already been imported during this import
-                    if (importedPlaylist.Contains(playlist))
+                    if (batchArchives.Count > 0)
                     {
-                        Logger.Important($"Playlist {playlist.Name} has already been imported, skipping...", LogType.Runtime);
-                        return;
+                        ImportProgressEventArgs.Report(progress, "Extracting Archives",
+                            $"Extracting {batchArchives.Count} archive{(batchArchives.Count == 1 ? "" : "s")}",
+                            0, batchArchives.Count, false);
+
+                        for (var i = 0; i < batchArchives.Count; i++)
+                        {
+                            var archivePath = batchArchives[i];
+                            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                            var uniqueId = Interlocked.Increment(ref extractCounter);
+                            var tempFolder = $@"{ConfigManager.TempDirectory}/{Path.GetFileNameWithoutExtension(archivePath)} - {timestamp}-{uniqueId}";
+
+                            try
+                            {
+                                using (var archive = ZipFile.OpenRead(archivePath))
+                                    archive.ExtractToDirectory(tempFolder);
+
+                                CollectExtractedMaps(tempFolder, batchMapFiles);
+
+                                var metadataFiles = Directory.GetFiles(tempFolder, "metadata.json", SearchOption.AllDirectories);
+                                if (metadataFiles.Length > 0)
+                                    playlistsMetadata.AddRange(metadataFiles);
+                                else if (archivePath.EndsWith(".qpl", StringComparison.OrdinalIgnoreCase))
+                                    Logger.Log($"metadata not found for playlist {Path.GetFileName(archivePath)}", LogLevel.Important, LogType.Runtime);
+
+                                tempFolders.Add(tempFolder);
+
+                                if (ConfigManager.DeleteOriginalFileAfterImport.Value)
+                                    File.Delete(archivePath);
+                            }
+                            catch (Exception e)
+                            {
+                                Logger.Error(e, LogType.Runtime);
+                                NotificationManager.Show(NotificationLevel.Error, $"Failed to import archive: {Path.GetFileName(archivePath)}");
+
+                                try
+                                {
+                                    if (Directory.Exists(tempFolder))
+                                        Directory.Delete(tempFolder, true);
+                                }
+                                catch (Exception cleanupEx)
+                                {
+                                    Logger.Error(cleanupEx, LogType.Runtime);
+                                }
+                            }
+                            finally
+                            {
+                                ImportProgressEventArgs.Report(progress, "Extracting Archives",
+                                    $"Extracted: {Path.GetFileName(archivePath)}", i + 1, batchArchives.Count, false);
+                            }
+                        }
                     }
 
-                    if (isNewPlaylist)
-                        PlaylistManager.AddPlaylist(playlist);
+                    if (batchMapFiles.Count > 0)
+                    {
+                        var completedMapsets = 0;
+                        ImportProgressEventArgs.Report(progress, "Importing Queued Mapsets",
+                            $"Importing {batchMapFiles.Count} queued mapset{(batchMapFiles.Count == 1 ? "" : "s")}",
+                            0, batchMapFiles.Count, false);
 
-                    playlist.Maps.ForEach(x => PlaylistManager.AddMapToPlaylist(playlist, x));
-                    importedPlaylist.Add(playlist);
+                        Parallel.For(0, batchMapFiles.Count, new ParallelOptions { MaxDegreeOfParallelism = 4 }, i =>
+                        {
+                            var file = batchMapFiles[i];
+                            var extension = Path.GetExtension(file);
+                            var success = false;
+                            string? importedBackgroundPath = null;
+                            // Use directory of .sm files, because during scheduled bulk import, there can be multiple files named file.sm, for example
+                            var isPartOfMapset = extension == ".sm";
+                            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                            var uniqueId = Interlocked.Increment(ref extractCounter);
+
+                            var folderName = isPartOfMapset
+                                ? Path.GetFileName(Path.GetDirectoryName(file))
+                                : Path.GetFileNameWithoutExtension(file);
+                            folderName = folderName.Substring(0, Math.Min(folderName.Length, 100));
+
+                            var extractDirectory = $@"{ConfigManager.SongDirectory}/{folderName} - {timestamp}-{uniqueId}/";
+
+                            try
+                            {
+                                // If we are importing map files, not zipped mapsets, we should never delete them
+                                var deleteOriginalFile = false;
+                                if (file.EndsWith(".qp"))
+                                {
+                                    ExtractQuaverMapset(file, extractDirectory);
+                                    deleteOriginalFile = true;
+                                }
+                                else if (file.EndsWith(".osz"))
+                                {
+                                    Osu.ConvertOsz(file, extractDirectory);
+                                    deleteOriginalFile = true;
+                                }
+                                else if (file.EndsWith(".sm"))
+                                    Stepmania.ConvertFile(file, extractDirectory);
+                                else if (file.EndsWith(".mc"))
+                                    Malody.ExtractFile(file, extractDirectory);
+                                else if (file.EndsWith(".mcz"))
+                                {
+                                    Malody.ExtractZip(file, extractDirectory);
+                                    deleteOriginalFile = true;
+                                }
+
+                                // Delete if the player has the option Delete Original File After Import on
+                                // and the file to delete is a mapset, not a map file
+                                // If we are importing a mapset downloaded from in-game downloader,
+                                // We should delete it no matter what
+                                if ((deleteOriginalFile && ConfigManager.DeleteOriginalFileAfterImport.Value)
+                                    || file.IsSubDirectoryOf(ConfigManager.DataDirectory.Value))
+                                    File.Delete(file);
+
+                                var imported = InsertAndUpdateSelectedMap(extractDirectory, importedMaps);
+                                if (imported != null)
+                                {
+                                    selectedMap = imported;
+                                    importedBackgroundPath = GetPreviewBackgroundPath(imported);
+                                }
+
+                                Logger.Important($"Successfully imported {file}", LogType.Runtime);
+
+                                success = true;
+                            }
+                            catch (Exception e)
+                            {
+                                Logger.Error(e, LogType.Runtime);
+                                NotificationManager.Show(NotificationLevel.Error, $"Failed to import file: {Path.GetFileName(file)}");
+                            }
+                            finally
+                            {
+                                var completed = Interlocked.Increment(ref completedMapsets);
+                                if (success)
+                                    ImportingMapset?.Invoke(typeof(MapsetImporter), new ImportingMapsetEventArgs(batchMapFiles, Path.GetFileName(file), completed - 1));
+
+                                var result = success ? "Imported" : "Failed to import";
+                                ImportProgressEventArgs.Report(progress, "Importing Queued Mapsets", $"{result}: {Path.GetFileName(file)}", completed, batchMapFiles.Count, false, importedBackgroundPath);
+                            }
+                        });
+                    }
                 }
-                catch (Exception e)
+
+                // Import playlists sequentially to avoid concurrent mutation of PlaylistManager.Playlists
+                if (playlistsMetadata.Count > 0)
                 {
-                    Logger.Error(e, LogType.Runtime);
-                    NotificationManager.Show(NotificationLevel.Error, $"Failed to import playlist");
+                    var importedPlaylist = new List<Playlist>();
+                    ImportProgressEventArgs.Report(progress, "Importing Playlists",
+                        $"Importing {playlistsMetadata.Count} playlist{(playlistsMetadata.Count == 1 ? "" : "s")}",
+                        0, playlistsMetadata.Count, false);
+
+                    for (var i = 0; i < playlistsMetadata.Count; i++)
+                    {
+                        var metadata = playlistsMetadata[i];
+
+                        try
+                        {
+                            var json = JsonConvert.DeserializeObject<Playlist.PlaylistExportMetadata>(File.ReadAllText(metadata));
+                            if (json == null || (json.OnlineMapPoolId <= -1 && (string.IsNullOrWhiteSpace(json.Name) || json.Maps == null)))
+                                continue;
+
+                            json.Description ??= string.Empty;
+                            json.Creator ??= string.Empty;
+                            json.Maps ??= new List<string>();
+
+                            var onlineMapPoolId = json.OnlineMapPoolId;
+                            if (onlineMapPoolId > -1)
+                            {
+                                var onlinePlaylist = PlaylistManager.ImportPlaylist(onlineMapPoolId);
+                                if (onlinePlaylist != null)
+                                    lastImportedPlaylistId = onlinePlaylist.Id;
+                                continue;
+                            }
+
+                            var isNewPlaylist = false;
+                            var playlist = PlaylistManager.Playlists.Find(p =>
+                                p.Name == json.Name &&
+                                (p.Description ?? string.Empty) == json.Description &&
+                                (p.Creator ?? string.Empty) == json.Creator);
+                            if (playlist == null)
+                            {
+                                isNewPlaylist = true;
+                                playlist = new Playlist()
+                                {
+                                    Name = json.Name,
+                                    Description = json.Description,
+                                    Creator = json.Creator,
+                                    OnlineMapPoolId = onlineMapPoolId,
+                                    OnlineMapPoolCreatorId = json.OnlineMapPoolCreatorId
+                                };
+                            }
+                            else
+                            {
+                                // Update playlist content to match metadata's content
+                                playlist.Maps.Where(m => !json.Maps.Contains(m.Md5Checksum)).ToList().ForEach(m =>
+                                {
+                                    PlaylistManager.RemoveMapFromPlaylist(playlist, m);
+                                });
+                            }
+
+                            foreach (var map in json.Maps)
+                            {
+                                if (playlist.Maps.Find(m => m.Md5Checksum == map) != null)
+                                    continue;
+
+                                playlist.Maps.Add(new Map { Md5Checksum = map });
+                            }
+
+                            // Check if current playlist hasn't already been imported during this import
+                            if (importedPlaylist.Contains(playlist))
+                            {
+                                Logger.Important($"Playlist {playlist.Name} has already been imported, skipping...", LogType.Runtime);
+                                continue;
+                            }
+
+                            if (isNewPlaylist)
+                                PlaylistManager.AddPlaylist(playlist);
+
+                            playlist.Maps.ForEach(x => PlaylistManager.AddMapToPlaylist(playlist, x));
+                            importedPlaylist.Add(playlist);
+                            lastImportedPlaylistId = playlist.Id;
+                        }
+                        catch (Exception e)
+                        {
+                            Logger.Error(e, LogType.Runtime);
+                            NotificationManager.Show(NotificationLevel.Error, $"Failed to import playlist");
+                        }
+                        finally
+                        {
+                            ImportProgressEventArgs.Report(progress, "Importing Playlists", $"Importing playlist metadata", i + 1, playlistsMetadata.Count, false);
+                        }
+                    }
                 }
-                finally
+
+                var importedMapsList = importedMaps.ToList();
+                var importOnlineInfo = OnlineManager.Connected && importedMapsList.Any(x => x.MapId != -1)
+                    ? FetchImportOnlineInfo(progress)
+                    : new ImportOnlineInfo();
+
+                ApplyImportOnlineInfo(importedMapsList, importOnlineInfo, progress);
+
+                // Delete temp folders
+                if (tempFolders.Count > 0)
                 {
-                    var completed = Interlocked.Increment(ref completedPlaylists);
-                    ImportProgressEventArgs.Report(progress, "Importing Playlists", $"Importing playlist metadata", completed, playlistsMetadata.Count, false);
+                    ImportProgressEventArgs.Report(progress, "Cleaning Up Imported Files",
+                        $"Removing {tempFolders.Count} temporary import folder{(tempFolders.Count == 1 ? "" : "s")}",
+                        0, tempFolders.Count, false);
+
+                    for (var i = 0; i < tempFolders.Count; i++)
+                    {
+                        try
+                        {
+                            if (Directory.Exists(tempFolders[i]))
+                                Directory.Delete(tempFolders[i], true);
+                        }
+                        catch (Exception e)
+                        {
+                            Logger.Error(e, LogType.Runtime);
+                        }
+
+                        ImportProgressEventArgs.Report(progress, "Cleaning Up Imported Files", $"Removed {Path.GetFileName(tempFolders[i])}", i + 1, tempFolders.Count, false);
+                    }
                 }
-            });
 
-            var importedMapsList = importedMaps.ToList();
-            var importOnlineInfo = OnlineManager.Connected && importedMapsList.Any(x => x.MapId != -1)
-                ? FetchImportOnlineInfo(progress)
-                : new ImportOnlineInfo();
-
-            ApplyImportOnlineInfo(importedMapsList, importOnlineInfo, progress);
-
-            // delete temp folders
-            ImportProgressEventArgs.Report(progress, "Cleaning Up Imported Files", $"Removing {tempFolders.Count} temporary import folders", 0, tempFolders.Count, false);
-
-            for (var i = 0; i < tempFolders.Count; i++)
-            {
-                Directory.Delete(tempFolders[i], true);
-                ImportProgressEventArgs.Report(progress, "Cleaning Up Imported Files", $"Removed {Path.GetFileName(tempFolders[i])}", i + 1, tempFolders.Count, false);
+                ImportProgressEventArgs.Report(progress, "Finalizing Imported Maps", "Ordering mapsets and loading playlists", 0, 0, false);
+                MapDatabaseCache.OrderAndSetMapsets(playlistsMetadata.Count == 0);
             }
-
-            ImportProgressEventArgs.Report(progress, "Finalizing Imported Maps", "Ordering mapsets and loading playlists", 0, 0, false);
-            MapDatabaseCache.OrderAndSetMapsets(playlistsMetadata.Count == 0);
-            Queue.Clear();
-            MapsetInfoRetriever.InfoUpdateEnabled = true;
+            finally
+            {
+                MapsetInfoRetriever.InfoUpdateEnabled = true;
+            }
 
             if (MapManager.Mapsets.Count == 0)
                 return;
+
+            var importedTargetPlaylist = lastImportedPlaylistId.HasValue
+                ? PlaylistManager.Playlists.Find(p => p.Id == lastImportedPlaylistId.Value)
+                : null;
 
             // If specific map id was given, select that one.
             if (selectMapIdAfterImport != null)
@@ -557,6 +729,20 @@ namespace Quaver.Shared.Database.Maps
                 if (map != null)
                 {
                     MapManager.Selected.Value = map;
+                    return;
+                }
+            }
+
+            if (importedTargetPlaylist != null)
+            {
+                PlaylistManager.Selected.Value = importedTargetPlaylist;
+                PlaylistManager.SetPendingPlaylistToOpen(importedTargetPlaylist);
+
+                if (importedTargetPlaylist.Maps.Count > 0)
+                {
+                    MapManager.Selected.Value =
+                        importedTargetPlaylist.Maps.Find(y => y.Md5Checksum == selectedMap?.Md5Checksum)
+                        ?? importedTargetPlaylist.Maps[0];
                     return;
                 }
             }
@@ -662,8 +848,23 @@ namespace Quaver.Shared.Database.Maps
                 if (updated)
                     MapDatabaseCache.UpdateMap(map);
 
-                ImportProgressEventArgs.Report(progress, "Updating Imported Map Info", $"Updated {map.Artist} - {map.Title} [{map.DifficultyName}]", i + 1, importedMaps.Count);
+                ImportProgressEventArgs.Report(progress, "Updating Imported Map Info", $"Updated {map.Artist} - {map.Title} [{map.DifficultyName}]", i + 1, importedMaps.Count, true, GetPreviewBackgroundPath(map));
             }
+        }
+
+        /// <summary>
+        ///     Returns the map's background file path if it exists on disk without triggering expensive external parsing.
+        /// </summary>
+        internal static string? GetPreviewBackgroundPath(Map? map)
+        {
+            if (map == null || string.IsNullOrWhiteSpace(map.BackgroundPath))
+                return null;
+
+            if (map.Game == MapGame.Osu)
+                return null;
+
+            var path = MapManager.GetBackgroundPath(map);
+            return !string.IsNullOrWhiteSpace(path) && File.Exists(path) ? path : null;
         }
 
         /// <summary>

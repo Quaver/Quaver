@@ -412,6 +412,8 @@ namespace Quaver.Shared
 
             if (SteamManager.IsInitialized)
                 SteamAPI.Shutdown();
+
+            DatabaseManager.Close();
         }
 
         /// <inheritdoc />
@@ -523,6 +525,10 @@ namespace Quaver.Shared
             JudgementWindowsDatabaseCache.Load();
             UserProfileDatabaseCache.Load();
             BlockedUsers.Load();
+
+            // Always start in the mapsets view on game launch since selected/opened playlist state is not persisted.
+            if (ConfigManager.SelectGroupMapsetsBy != null)
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
 
             // Force garabge collection.
             GC.Collect();

@@ -139,7 +139,21 @@ namespace Quaver.Shared.Screens.Selection
             else
                 SetRichPresence();
 
+            var pendingPlaylist = PlaylistManager.ConsumePendingPlaylistToOpen();
+            var hasPendingPlaylist = pendingPlaylist != null && PlaylistManager.Playlists.Contains(pendingPlaylist);
+            if (hasPendingPlaylist)
+            {
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
+                PlaylistManager.Selected.Value = pendingPlaylist;
+            }
+
             InitializeSearchQueryBindable();
+            if (hasPendingPlaylist)
+            {
+                CurrentSearchQuery.Value = string.Empty;
+                FilterPanelSearchBox.PreviousSearchTerm = string.Empty;
+            }
+
             InitializeAvailableMapsetsBindable();
             InitializeActiveLeftPanelBindable();
             InitializeActiveScrollContainerBindable();
@@ -267,6 +281,30 @@ namespace Quaver.Shared.Screens.Selection
         /// <exception cref="NotImplementedException"></exception>
         private void InitializeTestPlayingBindable()
             => IsPlayTestingInPreview = new Bindable<bool>(false) { Value = false };
+
+        /// <summary>
+        ///     Switches to the playlists tab and opens a newly imported playlist.
+        /// </summary>
+        internal void FocusImportedPlaylist(Playlist playlist)
+        {
+            if (Exiting || playlist == null)
+                return;
+
+            View?.Container?.AddScheduledUpdate(() =>
+            {
+                if (Exiting || !PlaylistManager.Playlists.Contains(playlist))
+                    return;
+
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
+                PlaylistManager.Selected.Value = playlist;
+                CurrentSearchQuery.Value = string.Empty;
+                FilterPanelSearchBox.PreviousSearchTerm = string.Empty;
+                ActiveScrollContainer.Value = playlist.Maps.Count > 0
+                    ? SelectScrollContainerType.Mapsets
+                    : SelectScrollContainerType.Playlists;
+                AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+            });
+        }
 
         /// <summary>
         ///     If the initial playlist is null this will set it apporpriately
@@ -993,7 +1031,8 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
         private void OnAutoLoadOsuBeatmapsChanged(object sender, BindableValueChangedEventArgs<bool> e)
-            => Exit(() => QuaverScreenFactory.CreateImporting(null, true));
+            => Exit(() => QuaverScreenFactory.CreateImporting(null, true),
+                transitionMode: ScreenTransitionMode.CapturedBackdrop);
 
         /// <inheritdoc />
         /// <summary>

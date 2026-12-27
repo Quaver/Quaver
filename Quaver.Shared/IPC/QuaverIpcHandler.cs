@@ -245,7 +245,17 @@ namespace Quaver.Shared.IPC
                 return;
             }
 
-            PlaylistManager.ImportPlaylist(id);
+            var playlist = PlaylistManager.ImportPlaylist(id);
+            if (playlist == null)
+                return;
+
+            var game = GameBase.Game as QuaverGame;
+            if (game?.CurrentScreen is Screens.V2.Selection.SelectionScreen v2Selection)
+                v2Selection.FocusImportedPlaylist(playlist);
+            else if (game?.CurrentScreen is Screens.Selection.SelectionScreen legacySelection)
+                legacySelection.FocusImportedPlaylist(playlist);
+            else
+                PlaylistManager.SetPendingPlaylistToOpen(playlist);
         }
 
         /// <summary>
@@ -352,7 +362,8 @@ namespace Quaver.Shared.IPC
                 var dialog = DialogManager.Dialogs.Find(x => x is OnlineHubDialog) as OnlineHubDialog;
                 dialog?.Close();
 
-                game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true, false, selectMapId));
+                game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true, false, selectMapId),
+                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
             };
         }
     }
