@@ -156,11 +156,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             private MarqueeSpriteText DifficultyName { get; }
             private RoundedButton RatingPill { get; }
             private Sprite LongNoteIcon { get; }
-            private Sprite TimeIcon { get; }
-            private Sprite BpmIcon { get; }
             private SpriteTextPlus LongNoteValue { get; }
-            private SpriteTextPlus TimeValue { get; }
-            private SpriteTextPlus BpmValue { get; }
             private WobbleFontStore Font { get; }
 
             public override int HEIGHT => List.RowHeight + List.RowGap;
@@ -206,14 +202,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     CapsuleIcons.GetDisplaySize(CapsuleIcon.AreaChart, Config.DifficultyStatIconSize));
 
                 LongNoteIcon = CreateStatIcon(UserInterface.SelectionLongNotePercentage);
-                TimeIcon = CreateStatIcon(CapsuleIcons.Get(CapsuleIcon.Time));
-                BpmIcon = CreateStatIcon(UserInterface.SelectionBpm);
                 LongNoteValue = CreateStatText();
-                TimeValue = CreateStatText();
-                BpmValue = CreateStatText();
                 LongNoteIcon.Visible = LongNoteValue.Visible = list.SingleConfig.ShowLongNoteStat;
-                TimeIcon.Visible = TimeValue.Visible = list.SingleConfig.ShowLengthStat;
-                BpmIcon.Visible = BpmValue.Visible = list.SingleConfig.ShowBpmStat;
             }
 
             public override void UpdateContent(DownloadableMap item, int index)
@@ -230,8 +220,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 RatingPill.Width = Math.Max(Config.DifficultyPillMinimumWidth, RatingPill.Icon.Width + 8 + RatingPill.Label.Width + Config.DifficultyPillHorizontalPadding);
                 
                 LongNoteValue.Text = $"{item.LongNotePercentage:0.#}%";
-                TimeValue.Text = TimeSpan.FromMilliseconds(Math.Max(0, item.Length)).ToString(@"m\:ss");
-                BpmValue.Text = $"{item.Bpm:0.#} BPM";
                 
                 Resize();
             }
@@ -251,14 +239,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 if (LongNoteIcon.Visible)
                     PlaceStat(LongNoteIcon, LongNoteValue, ref statRight);
                 
-                if (BpmIcon.Visible)
-                    PlaceStat(BpmIcon, BpmValue, ref statRight);
-                
-                if (TimeIcon.Visible)
-                    PlaceStat(TimeIcon, TimeValue, ref statRight);
-                
                 var nameLeft = RatingPill.X + RatingPill.Width + Config.DifficultyContentGap;
-                var nameWidth = (int) Math.Max(1, statRight - Config.DifficultyStatsGap - nameLeft);
+                var nameRight = LongNoteIcon.Visible ? statRight - Config.DifficultyStatsGap : right;
+                var nameWidth = (int) Math.Max(1, nameRight - nameLeft);
                 SetText(DifficultyName, DifficultyName.TextSprite.Text, nameWidth);
                 DifficultyName.Position = new ScalableVector2(nameLeft,
                     (Height - DifficultyName.TextSprite.CapHeight) / 2f - DifficultyName.TextSprite.CapTopOffset);

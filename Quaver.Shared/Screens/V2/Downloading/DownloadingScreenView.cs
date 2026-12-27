@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
+using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Screens.V2.Downloading.UI;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
@@ -10,6 +12,7 @@ using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.UI.Dialogs;
 using Wobble.Graphics.UI.Navigation;
+using Wobble.Input;
 using Wobble.Managers;
 using Wobble.Screens;
 using Wobble.Window;
@@ -96,8 +99,22 @@ namespace Quaver.Shared.Screens.V2.Downloading
         {
             UpdateResponsiveLayout();
             SyncMapsetResults();
+            HandleRowNavigation();
             Container.Update(gameTime);
             UpdateMapsetListLayout();
+        }
+
+        private void HandleRowNavigation()
+        {
+            if (EditorLayoutActive || !GameBase.Game.IsActive || DialogManager.Dialogs.Count > 0 ||
+                V2DropdownRegistry.HasActiveDropdown || SearchPanel.HasFocusedFilter ||
+                ((DownloadingScreen) Screen).SearchState.ActiveTab.Value != DownloadSearchTab.Mapsets)
+                return;
+
+            if (KeyboardManager.IsUniqueKeyPress(Keys.Down) || KeyboardManager.IsUniqueKeyPress(Keys.Right))
+                MapsetList.MoveSelection(1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Up) || KeyboardManager.IsUniqueKeyPress(Keys.Left))
+                MapsetList.MoveSelection(-1);
         }
 
         public override void Draw(GameTime gameTime)

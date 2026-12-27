@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public float MapsetListBottomPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
 
         [Range(1, 8192)]
-        public float LeaderboardPanelWidth { get; set; } = 725;
+        public float LeaderboardPanelWidth { get; set; } = 600;
 
         [Range(0, 2048)]
         public float LeaderboardPanelGap { get; set; } = 25;

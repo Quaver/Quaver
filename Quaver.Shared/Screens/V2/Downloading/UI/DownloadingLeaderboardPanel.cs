@@ -4,32 +4,24 @@ using System.Linq;
 using System.Threading;
 using Microsoft.Xna.Framework;
 using Quaver.Server.Client;
-using Quaver.Server.Client.Events.Scores;
 using Quaver.Server.Client.Structures;
-using Quaver.Shared.Assets;
-using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
-using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Graphics.Form.Dropdowns;
-using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Online;
 using Quaver.Shared.Online.API.MapsetSearch;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
-using Quaver.Shared.Screens.Tournament;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
-using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
-using Wobble.Graphics.UI.Dialogs;
 using Wobble.Scheduling;
 using Wobble.Logging;
 using Wobble.Managers;
@@ -50,11 +42,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private Container Content { get; }
         private RoundedButton InfoTab { get; }
         private RoundedButton LeaderboardTab { get; }
-        private RoundedButton TheaterButton { get; }
-        private RoundedButton WatchButton { get; }
         private V2Dropdown<LeaderboardType> TypeDropdown { get; }
         private Bindable<LeaderboardType> SelectedType { get; } = new(LeaderboardType.Global);
-        private LeaderboardTheaterSelection TheaterSelection { get; } = new();
         private LeaderboardList Scores { get; }
         private LoadingWheel LoadingWheel { get; }
         private DownloadingDifficultyList InfoList { get; }
@@ -64,7 +53,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private ScoreQuery? CurrentQuery { get; set; }
         private bool ShowingLeaderboard { get; set; } = true;
         private bool IsActive { get; set; }
-        private bool IsLoadingReplays { get; set; }
 
         internal DownloadingLeaderboardPanel(SkinV2SelectionLeftPanelConfig panelConfig, SkinV2SelectionLeaderboardConfig leaderboardConfig,
             SkinV2SelectionListConfig listConfig,
@@ -72,31 +60,16 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             PanelConfig = panelConfig;
             LeaderboardConfig = leaderboardConfig;
-            Size = new ScalableVector2(725, 1);
+            Size = new ScalableVector2(600, 1);
             Visible = false;
 
             Header = CreateSurface(panelConfig.HeaderColor);
             Content = CreateSurface(panelConfig.ContentColor);
 
             InfoTab = CreateTab("Difficulty List", () => ShowTab(false));
+            InfoTab.Visible = false;
+            InfoTab.UpdateWhenInvisible = false;
             LeaderboardTab = CreateTab("Leaderboard", () => ShowTab(true));
-            TheaterButton = new RoundedButton((sender, args) => TheaterSelection.SetEnabled(!TheaterSelection.Enabled))
-            {
-                Parent = Header,
-                Size = new ScalableVector2(leaderboardConfig.HeaderHeight, leaderboardConfig.HeaderHeight),
-                CornerRadius = panelConfig.CornerRadius,
-                PerformHoverFade = true
-            };
-            TheaterButton.SetIcon(GlobalIcons.Get(GlobalIcon.Theatre), new Vector2(leaderboardConfig.HeaderHeight));
-            WatchButton = new RoundedButton((sender, args) => WatchSelectedReplays())
-            {
-                Parent = Header,
-                Size = new ScalableVector2(1, leaderboardConfig.HeaderHeight),
-                CornerRadii = new RoundedRectCornerRadii(0, panelConfig.CornerRadius, panelConfig.CornerRadius, 0),
-                Tint = SkinV2Color.Parse(leaderboardConfig.WatchButtonBackgroundColor),
-                Visible = false,
-                PerformHoverFade = true
-            };
 
             var dropdownStyle = new SkinV2DropdownConfig
             {
@@ -129,7 +102,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = new ScalableVector2(leaderboardConfig.TypeDropdownWidth, leaderboardConfig.HeaderHeight)
             };
 
-            Scores = new LeaderboardList(leaderboardConfig, TheaterSelection, ShowScoreProfile, viewScore: ShowScoreProfile)
+            Scores = new LeaderboardList(leaderboardConfig, ShowScoreProfile,
+                viewScore: ShowScoreProfile, showBeatability: false)
             {
                 Parent = Content
             };
@@ -147,10 +121,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             FetchTask = new TaskHandler<ScoreQuery, List<Score>>(FetchScores);
             FetchTask.OnCompleted += OnFetchedScores;
             SelectedType.ValueChanged += OnTypeChanged;
-            TheaterSelection.Changed += OnTheaterSelectionChanged;
             OnlineManager.Status.ValueChanged += OnConnectionStatusChanged;
             SizeChanged += OnSizeChanged;
-            OnTheaterSelectionChanged();
             ShowTab(true);
         }
 
@@ -161,7 +133,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             Mapset = mapset;
             SelectedMap = mapset?.Maps?.OrderBy(map => map.DifficultyRating).FirstOrDefault();
-            TheaterSelection.Clear();
             InfoList.SetMaps(mapset?.Maps, SelectedMap);
             InfoTab.Visible = mapset?.Maps?.Count > 1;
             InfoTab.UpdateWhenInvisible = InfoTab.Visible;
@@ -186,7 +157,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 FetchTask.Cancel();
                 TypeDropdown.CloseImmediately();
             }
-            OnTheaterSelectionChanged();
         }
 
         private Container CreateSurface(string color)
@@ -228,7 +198,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 return;
 
             SelectedMap = map;
-            TheaterSelection.Clear();
             RequestScores();
         }
 
@@ -252,16 +221,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             
             InfoList.SetActive(IsActive && !leaderboard);
             LoadingWheel.Visible = leaderboard;
-            TheaterButton.Visible = leaderboard;
-            WatchButton.Visible = leaderboard && TheaterSelection.Enabled;
-            
             TypeDropdown.Visible = leaderboard;
             TypeDropdown.UpdateWhenInvisible = leaderboard;
             
             if (!leaderboard)
                 TypeDropdown.CloseImmediately();
             
-            OnTheaterSelectionChanged();
         }
 
         private void RequestScores()
@@ -337,11 +302,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private void OnTypeChanged(object? sender, BindableValueChangedEventArgs<LeaderboardType> args)
         {
-            if (args.Value == LeaderboardType.Clan)
-                TheaterSelection.SetEnabled(false);
-            else
-                TheaterSelection.Clear();
-            OnTheaterSelectionChanged();
             RequestScores();
         }
 
@@ -349,64 +309,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             if (args.Value == ConnectionStatus.Connected)
                 RequestScores();
-        }
-
-        private void OnTheaterSelectionChanged()
-        {
-            TheaterButton.Tint = SkinV2Color.Parse(TheaterSelection.Enabled ? PanelConfig.SelectedButtonColor : PanelConfig.UnselectedButtonColor);
-            TheaterButton.CornerRadii = TheaterSelection.Enabled ? 
-                new RoundedRectCornerRadii(PanelConfig.CornerRadius, 0, 0, PanelConfig.CornerRadius) : RoundedRectCornerRadii.All(PanelConfig.CornerRadius);
-            TheaterButton.IsClickable = IsActive && ShowingLeaderboard && SelectedType.Value != LeaderboardType.Clan;
-            TheaterButton.IsInteractionEnabled = TheaterButton.IsClickable;
-            WatchButton.Visible = ShowingLeaderboard && TheaterSelection.Enabled;
-            WatchButton.SetLabel(FontManager.GetWobbleFont(PanelConfig.Font), $"Watch ({TheaterSelection.SelectedScores.Count})", PanelConfig.FontSize, SkinV2Color.Parse(PanelConfig.TextColor));
-            WatchButton.Width = WatchButton.Label.Width + PanelConfig.ButtonHorizontalPadding * 2;
-            WatchButton.IsClickable = IsActive && ShowingLeaderboard && TheaterSelection.SelectedScores.Count >= 2;
-            WatchButton.IsInteractionEnabled = WatchButton.IsClickable;
-            
-            LayoutPanel();
-        }
-
-        private void WatchSelectedReplays()
-        {
-            if (IsLoadingReplays || TheaterSelection.SelectedScores.Count < 2)
-            {
-                NotificationManager.Show(NotificationLevel.Warning, "Select at least 2 scores to watch.");
-                return;
-            }
-
-            var localMap = SelectedMap == null ? null : MapManager.FindMapFromMd5(SelectedMap.Md5);
-            if (localMap == null)
-            {
-                NotificationManager.Show(NotificationLevel.Warning, "Download this mapset before watching replays.");
-                return;
-            }
-
-            var selected = TheaterSelection.SelectedScores.ToList();
-            var mapId = SelectedMap?.Id;
-            var game = (QuaverGame) GameBase.Game;
-            var screen = game.CurrentScreen;
-            IsLoadingReplays = true;
-            DialogManager.Show(new LoadingDialog("Loading Replays", "Loading selected replays. Please wait...", () =>
-                {
-                    if (!Quaver.Shared.Screens.V2.Selection.UI.Panel.Panel.TryLoadReplays(
-                            selected, out var replays, out var error))
-                    {
-                        NotificationManager.Show(NotificationLevel.Error, error);
-                        AddScheduledUpdate(() => IsLoadingReplays = false);
-                        return;
-                    }
-
-                    AddScheduledUpdate(() =>
-                    {
-                        IsLoadingReplays = false;
-                        if (IsDisposed || !ReferenceEquals(game.CurrentScreen, screen) ||
-                            SelectedMap?.Id != mapId)
-                            return;
-                        MapManager.Selected.Value = localMap;
-                        screen.Exit(() => new TournamentScreen(replays));
-                    });
-                }));
         }
 
         private static void ShowScoreProfile(Score score)
@@ -431,14 +333,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             InfoTab.Position = new ScalableVector2(PanelConfig.Padding, (Header.Height - InfoTab.Height) / 2f);
             var leaderboardX = InfoTab.Visible ? InfoTab.X + InfoTab.Width + PanelConfig.ButtonGap : PanelConfig.Padding;
             LeaderboardTab.Position = new ScalableVector2(leaderboardX, InfoTab.Y);
-            TypeDropdown.Position = new ScalableVector2(leaderboardX, (Header.Height - TypeDropdown.Height) / 2f);
-            
-            var theaterWidth = TheaterButton.Width + (TheaterSelection.Enabled ? WatchButton.Width : 0);
-            TheaterButton.Position = new ScalableVector2(Math.Max(leaderboardX + TypeDropdown.Width + PanelConfig.ButtonGap, Width - PanelConfig.Padding - theaterWidth),
-                (Header.Height - TheaterButton.Height) / 2f);
-            
-            WatchButton.Position = new ScalableVector2(TheaterButton.X + TheaterButton.Width,
-                TheaterButton.Y);
+            TypeDropdown.Position = new ScalableVector2(leaderboardX,
+                (Header.Height - TypeDropdown.Height) / 2f);
             
             var listY = LeaderboardConfig.Padding;
             Scores.Position = new ScalableVector2(LeaderboardConfig.Padding, listY);
@@ -465,7 +361,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             FetchTask.Dispose();
             
             SelectedType.ValueChanged -= OnTypeChanged;
-            TheaterSelection.Changed -= OnTheaterSelectionChanged;
             OnlineManager.Status.ValueChanged -= OnConnectionStatusChanged;
             
             base.Destroy();

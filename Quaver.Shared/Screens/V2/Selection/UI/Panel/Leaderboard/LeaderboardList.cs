@@ -40,11 +40,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal RoundedTextureCache AvatarCache { get; }
         internal LeaderboardRowsView RowsView { get; }
         internal bool ShowRank { get; }
+        internal bool ShowBeatability { get; }
         internal bool IsScrollAreaHovered => UsesScrollbar && IsActive && IsHovered();
         internal bool IsSelectionActive => IsActive && TheaterSelection.Enabled;
         internal bool CanOpenContextMenu => IsActive && IsHovered();
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true, Action<Score>? viewScore = null)
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, Action<Score> showScoreMenu,
+            Action<Score>? viewScore = null, bool showBeatability = true)
+            : this(config, new LeaderboardTheaterSelection(), showScoreMenu,
+                viewScore: viewScore, showBeatability: showBeatability)
+        {
+        }
+
+        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true, Action<Score>? viewScore = null, bool showBeatability = true)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
@@ -53,6 +61,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             ViewScoreAction = viewScore ?? ViewScore;
             UsesScrollbar = usesScrollbar;
             ShowRank = showRank;
+            ShowBeatability = showBeatability;
             SupportsEmptyMessage = supportsEmptyMessage;
             DisplayEmptyMessage = supportsEmptyMessage;
             AvatarCache = new RoundedTextureCache((int) Config.AvatarSize, (int) Config.AvatarSize, Config.CornerRadius);

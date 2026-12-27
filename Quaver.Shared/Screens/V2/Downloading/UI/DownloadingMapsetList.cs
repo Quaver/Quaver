@@ -115,6 +115,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     AddContainedDrawable(AddObject(PoolStartingIndex + Pool.Count));
 
                 RecalculateContainerHeight();
+                SelectFirstIfNeeded();
                 UpdateStatusText();
                 return;
             }
@@ -132,8 +133,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = 0;
             CreatePool();
 
-            if (AvailableItems.All(mapset => mapset.Id != SelectedId))
-                Select(AvailableItems.FirstOrDefault());
+            SelectFirstIfNeeded();
 
             var restoredY = MathHelper.Clamp(previousY,
                 Math.Min(0, Height - ContentContainer.Height), 0);
@@ -215,6 +215,25 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             SelectedId = id;
             PreviewMapset(mapset);
+        }
+
+        internal void MoveSelection(int direction)
+        {
+            if (AvailableItems.Count == 0)
+                return;
+
+            var selectedIndex = AvailableItems.FindIndex(mapset => mapset.Id == SelectedId);
+            var nextIndex = Math.Clamp(selectedIndex + direction, 0, AvailableItems.Count - 1);
+            Select(AvailableItems[nextIndex]);
+
+            var stride = RowConfig.Height + Config.Gap;
+            var rowTop = nextIndex * stride;
+            var rowBottom = rowTop + RowConfig.Height;
+            var viewportTop = -TargetY;
+            if (rowTop < viewportTop)
+                ScrollTo(-rowTop, 200);
+            else if (rowBottom > viewportTop + Height)
+                ScrollTo(Height - rowBottom, 200);
         }
 
         internal void HandleRowClick(DownloadableMapset mapset)
@@ -340,6 +359,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             }
 
             return true;
+        }
+
+        private void SelectFirstIfNeeded()
+        {
+            if (AvailableItems.Count > 0 && AvailableItems.All(mapset => mapset.Id != SelectedId))
+                Select(AvailableItems[0]);
+            else if (AvailableItems.Count == 0)
+                Select(null);
         }
 
         private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);

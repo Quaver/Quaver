@@ -41,6 +41,10 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private V2FilterSearchTextbox SearchBox { get; set; }
 
+        private List<V2FilterTextbox> Textboxes { get; } = new List<V2FilterTextbox>();
+
+        internal bool HasFocusedFilter => Textboxes.Any(textbox => textbox.Focused);
+
         private List<V2DropdownBase> ExtraDropdowns { get; } = new List<V2DropdownBase>();
 
         private Container LayoutRoot { get; set; }
@@ -129,6 +133,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             CloseExtraDropdowns();
             LayoutRoot?.Destroy();
             ExtraDropdowns.Clear();
+            Textboxes.Clear();
             TopRowItemBases.Clear();
             ExtraRowItemBases.Clear();
             SearchItemOptions = null;
@@ -221,6 +226,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Parent = parent
             };
+            Textboxes.Add(SearchBox);
             SetResultCount(0);
             SearchItemOptions = new FlexItemOptions
             {
@@ -246,6 +252,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Parent = group
             };
+            Textboxes.Add(minimum);
             AddFixed(group, minimum, Config.Field.NumericWidth);
 
             var slider = new V2FilterRangeSlider(State.MinimumDifficulty, State.MaximumDifficulty, RangeStyle)
@@ -259,6 +266,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Parent = group
             };
+            Textboxes.Add(maximum);
             AddFixed(group, maximum, Config.Field.NumericWidth);
             group.RefreshLayout();
             return group;
@@ -287,6 +295,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Parent = group
             };
+            Textboxes.Add(minimumTextbox);
             AddFixed(group, minimumTextbox, Config.Field.NumericCompactWidth);
 
             var maximumTextbox = new V2FilterNumericTextbox(maximum, LocalizationManager.Get(maximumPlaceholderKey), FieldFont,
@@ -294,6 +303,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Parent = group
             };
+            Textboxes.Add(maximumTextbox);
             AddFixed(group, maximumTextbox, Config.Field.NumericCompactWidth);
             group.Width = label.Width + Config.Field.NumericCompactWidth * 2 + Config.SearchArea.ColumnGap * 2;
             group.RefreshLayout();
