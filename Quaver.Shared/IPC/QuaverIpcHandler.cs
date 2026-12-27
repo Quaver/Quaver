@@ -5,6 +5,7 @@ using System.Net;
 using Quaver.Server.Client.Helpers;
 using Quaver.Server.Client.Objects.Twitch;
 using Quaver.Shared.Audio;
+using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Playlists;
 using Quaver.Shared.Graphics.Notifications;
@@ -49,7 +50,7 @@ namespace Quaver.Shared.IPC
         {
             Logger.Important($"Received IPC Message: {message}", LogType.Runtime);
 
-            if (message.StartsWith(protocolUriStarter))
+            if (message.StartsWith(protocolUriStarter, StringComparison.OrdinalIgnoreCase))
                 HandleProtocolMessage(message.Substring(protocolUriStarter.Length));
             else if (IsImportableFileMessage(message))
             {
@@ -176,7 +177,7 @@ namespace Quaver.Shared.IPC
                 if (response.Status != (int)HttpStatusCode.OK)
                     throw new Exception($"Failed map information `{id}` fetch with response: {response.Status}");
 
-                DownloadMapAndImport(response.Map.MapsetId, response.Map.Artist, response.Map.Title, true);
+                DownloadMapAndImport(response.Map.MapsetId, response.Map.Artist, response.Map.Title, id);
             }
             catch (Exception e)
             {
@@ -221,7 +222,7 @@ namespace Quaver.Shared.IPC
                 if (response.Status != (int)HttpStatusCode.OK)
                     throw new Exception($"Failed mapset information `{id}` fetch with response: {response.Status}");
 
-                DownloadMapAndImport(id, response.Mapset.Artist, response.Mapset.Title, false);
+                DownloadMapAndImport(id, response.Mapset.Artist, response.Mapset.Title);
             }
             catch (Exception e)
             {
@@ -303,6 +304,19 @@ namespace Quaver.Shared.IPC
 
             if (game.CurrentScreen.Type == QuaverScreenType.Select)
                 MapManager.PlaySongRequest(new SongRequest(), map);
+            else if (game.CurrentScreen.Type == QuaverScreenType.Menu && ConfigManager.UseNewScreens.Value)
+            {
+                MapManager.Selected.Value = map;
+                game.CurrentScreen.Exit(() =>
+                {
+                    var screen = QuaverScreenFactory.CreateSelection();
+
+                    if (screen.Type == QuaverScreenType.Select)
+                        MapManager.PlaySongRequest(new SongRequest(), map);
+
+                    return screen;
+                });
+            }
             else
             {
                 MapManager.Selected.Value = map;
@@ -315,16 +329,19 @@ namespace Quaver.Shared.IPC
         /// <summary>
         ///     Downloads a map from the server.
         /// </summary>
-        /// <param name="id"></param>
+        /// <param name="mapsetId"></param>
         /// <param name="artist"></param>
         /// <param name="title"></param>
-        /// <param name="isMap"></param>
-        private static void DownloadMapAndImport(int id, string artist, string title, bool isMap)
+        /// <param name="selectMapId"></param>
+        private static void DownloadMapAndImport(int mapsetId, string artist, string title, int? selectMapId = null)
         {
             var game = (QuaverGame)GameBase.Game;
 
-            var dl = MapsetDownloadManager.Download(id, artist, title);
+            var dl = MapsetDownloadManager.Download(mapsetId, artist, title);
             MapsetDownloadManager.OpenOnlineHub();
+
+            if (dl == null)
+                return;
 
             // Automatically import if the user is still in song select after completion.
             dl.Status.ValueChanged += (o, e) =>
@@ -335,10 +352,7 @@ namespace Quaver.Shared.IPC
                 var dialog = DialogManager.Dialogs.Find(x => x is OnlineHubDialog) as OnlineHubDialog;
                 dialog?.Close();
 
-                if (isMap)
-                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true, false, id));
-                else
-                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true, false));
+                game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true, false, selectMapId));
             };
         }
     }

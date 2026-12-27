@@ -29,8 +29,17 @@ namespace Quaver.Shared.Screens.V2.Options.Model
     {
         public static Drawable FrameLimiter(Container host)
         {
-            var values = Enum.GetValues(typeof(FpsLimitType)).Cast<FpsLimitType>().Where(value => value != FpsLimitType.WaylandVsync || RuntimeInformation.IsOSPlatform(OSPlatform.Linux));
-            return Create(host, ConfigManager.FpsLimiterType, values.Select(value => new DropdownOption<FpsLimitType>(value, value.ToString())).ToArray());
+            var values = QuaverGame.GetAvailableFpsLimitTypes();
+            return Create(host, ConfigManager.FpsLimiterType,
+                values.Select(value => new DropdownOption<FpsLimitType>(
+                    value,
+                    value == FpsLimitType.Vrr
+                        ? QuaverGame.GetVrrLabel(GameBase.Game?.FrameSync)
+                        : value.ToString(),
+                    tooltip: value == FpsLimitType.Vrr
+                        ? LocalizationManager.Get("Screen_Options_VrrTooltip")
+                        : null
+                )).ToArray(), 300);
         }
 
         public static Drawable ScrollDirection(Container host, GameMode mode) => 

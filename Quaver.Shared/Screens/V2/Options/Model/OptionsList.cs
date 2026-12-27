@@ -31,6 +31,25 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         private static IReadOnlyDictionary<string, OptionsDefinition> ById { get; } = All.ToDictionary(option => option.Id, StringComparer.Ordinal);
         public static IReadOnlyList<OptionsDefinition> Recent =>  GroupBySection(GetRecentIds().Select(id => ById[id]));
 
+        private static readonly IReadOnlyDictionary<string, string[]> SearchAliases = new Dictionary<string, string[]>
+        {
+            ["video.frame-time.limiter"] = new[] { "fps", "limited", "unlimited", "vsync", "wayland" },
+            ["audio.volume.music"] = new[] { "gameplay", "in-game", "song" },
+            ["audio.volume.menu-music"] = new[] { "menu", "jukebox" },
+            ["audio.volume.effects"] = new[] { "fx", "sfx" },
+            ["audio.volume.mute-unfocused"] = new[] { "focus", "background" },
+            ["audio.effects.pitch-with-rate"] = new[] { "speed" },
+            ["gameplay.visuals.long-note-shrink"] = new[] { "percy", "ln" },
+            ["skin.configuration.note-scale"] = new[] { "mini" },
+            ["skin.configuration.playfield-scale"] = new[] { "mini" },
+            ["misc.installed-games.auto-load"] = new[] { "osu!", "other games", "db", "etterna", "sm", "stepmania" },
+            ["misc.installed-games.detect"] = new[] { "osu!", "other games", "db", "etterna", "sm", "stepmania" },
+            ["advanced.video.prefer-wayland"] = new[] { "linux" },
+            ["advanced.video.prefer-macos-input"] = new[] { "macos", "cocoa", "sdl", "input" }
+        };
+
+        private static readonly string[] KeybindSearchAliases = { "keybind", "keyboard", "keys" };
+
         private const int RecentOptionsLimit = 15;
         private static IReadOnlyList<string> GetRecentIds() => (ConfigManager.RecentlyChangedOptions?.Value ?? string.Empty)
             .Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -53,10 +72,19 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             return GroupBySection(All.Where(option =>
                 MatchesSearch(GetOptionLabel(option), term) ||
                 MatchesSearch(LocalizationManager.Get(option.SectionName), term) ||
-                MatchesSearch(LocalizationManager.Get($"Screen_Options_{option.Category}"), term)));
+                MatchesSearch(LocalizationManager.Get($"Screen_Options_{option.Category}"), term) ||
+                MatchesSearchAlias(option, term)));
         }
         private static bool MatchesSearch(string text, string term) =>
             text.IndexOf(term, StringComparison.CurrentCultureIgnoreCase) >= 0;
+
+        private static bool MatchesSearchAlias(OptionsDefinition option, string term) =>
+            SearchAliases.TryGetValue(option.Id, out var aliases) && aliases.Any(alias => MatchesSearch(alias, term)) ||
+            option.Id.StartsWith("input.", StringComparison.Ordinal) &&
+            (option.Id.EndsWith(".gameplay-layout", StringComparison.Ordinal) ||
+             option.Id.EndsWith(".scratch-layout", StringComparison.Ordinal) ||
+             option.Id.EndsWith(".coop-layout", StringComparison.Ordinal)) &&
+            KeybindSearchAliases.Any(alias => MatchesSearch(alias, term));
 
         private static string GetOptionLabel(OptionsDefinition option) => option.LabelKeyCount.HasValue
             ? LocalizationManager.Get(option.LabelName, option.LabelKeyCount.Value)
@@ -314,12 +342,17 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             AddSection(options, OptionCategory.Video, "Window",
                 ("video.window.screen-resolution", "ScreenResolution", (OptionsV2Dropdowns.ScreenResolution, null)),
                 ("video.window.fullscreen", "EnableFullscreen", Toggle(() => ConfigManager.WindowFullScreen)),
-                ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)));
+                ("video.window.borderless", "EnableBorderlessWindow", Toggle(() => ConfigManager.WindowBorderless)),
+                ("video.window.hardware-mode-switch", "HardwareModeSwitch", Toggle(() => ConfigManager.HardwareModeSwitch)));
+            SetTooltip(options, "video.window.hardware-mode-switch", "Screen_Options_HardwareModeSwitchTooltip");
 
             AddSection(options, OptionCategory.Video, "FrameTime",
-                ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType, limit => limit != FpsLimitType.WaylandVsync || RuntimeInformation.IsOSPlatform(OSPlatform.Linux))),
+                ("video.frame-time.limiter", "FrameLimiter", EnumDropdown(OptionsV2Dropdowns.FrameLimiter, () => ConfigManager.FpsLimiterType)),
                 ("video.frame-time.custom-fps", "SetCustomFPS", ActionButton("SET FPS", () => OptionsActions.SetCustomFps(onChanged: () => RecordChanged("video.frame-time.custom-fps"), useV2Dialog: true))),
+                ("video.frame-time.uncapped-updates", "UncappedUpdates", Toggle(() => ConfigManager.UncappedUpdates)),
                 ("video.frame-time.fps-counter", "DisplayFPSCounter", Toggle(() => ConfigManager.FpsCounter)));
+            SetTooltip(options, "video.frame-time.limiter", "Screen_Options_VrrTooltip");
+            SetTooltip(options, "video.frame-time.uncapped-updates", "Screen_Options_UncappedUpdatesTooltip");
 
             // Audio
             AddSection(options, OptionCategory.Audio, "Output",
@@ -511,9 +544,6 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
                 options.Add(CreateOption("advanced.video.prefer-wayland", OptionCategory.Advanced, "Screen_Options_Video", "Screen_Options_PreferWayland", null,
                     Toggle(() => ConfigManager.PreferWayland)));
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-                options.Add(CreateOption("advanced.video.prefer-macos-input", OptionCategory.Advanced, "Screen_Options_Video", "Screen_Options_PrefermacOSInputHandling", null,
-                    Toggle(() => ConfigManager.PreferCocoaEventLoop)));
 
             AddSection(options, OptionCategory.Advanced, "Video",
                 ("advanced.video.editor-imgui-scale", "EditorImGuiScale", Slider(() => ConfigManager.EditorImGuiScalePercentage)),
@@ -569,6 +599,11 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             var sectionKey = "Screen_Options_" + sectionName;
             foreach (var entry in entries)
                 options.Add(CreateOption(entry.Id, category, sectionKey, "Screen_Options_" + entry.LabelName, null, entry.Control));
+        }
+
+        private static void SetTooltip(List<OptionsDefinition> options, string id, string tooltipName)
+        {
+            options.FirstOrDefault(option => option.Id == id)?.SetTooltip(tooltipName);
         }
 
         private static OptionsDefinition CreateOption(string id, OptionCategory category, string sectionName,

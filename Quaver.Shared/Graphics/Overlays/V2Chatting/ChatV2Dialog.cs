@@ -771,6 +771,12 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             if (!ShouldSelectDefaultChannel)
                 return;
 
+            if (ChatSession.ActiveChannel.Value?.IsPrivate == true)
+            {
+                ShouldSelectDefaultChannel = false;
+                return;
+            }
+
             var channel = ChatSession.JoinedChannels.Value.FirstOrDefault(x =>
                 string.Equals(x.Name, DefaultChannelName, StringComparison.OrdinalIgnoreCase));
             if (channel == null)
@@ -799,6 +805,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             UpdateChannelButtonTints();
             RefreshTabOverflow();
             UserSearchList.RefreshResult(e.Value);
+            RequestInputFocus();
         });
 
         private void FocusInputIfRequested()
@@ -806,7 +813,18 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             if (!FocusInputWhenChannelAvailable || ChatSession.ActiveChannel.Value == null)
                 return;
 
-            InputBar.Focused = true;
+            if (EmotePicker != null || IsClosing)
+            {
+                FocusInputWhenChannelAvailable = false;
+                return;
+            }
+
+            if (InputBar.CanType)
+            {
+                UserSearchBox.Focused = false;
+                InputBar.Focused = true;
+            }
+
             FocusInputWhenChannelAvailable = false;
         }
 

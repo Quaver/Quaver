@@ -94,7 +94,7 @@ public class HubPanel : Container
     private void CreateSectionsHeader()
     {
         var tabs = Config.Tabs;
-        SectionsHeader = CreateRoundedBackground(new RoundedRectCornerRadii(tabs.CornerRadius, 0, tabs.CornerRadius, tabs.CornerRadius), SkinV2Color.Parse(Config.Panel.HeaderColor));
+        SectionsHeader = CreateRoundedBackground(new RoundedRectCornerRadii(tabs.CornerRadius, 0, 0, 0), SkinV2Color.Parse(Config.Panel.HeaderColor));
         SectionsHeader.Parent = BackgroundLayout;
         SectionsHeader.Size = new ScalableVector2(Width, tabs.HeaderHeight);
         BackgroundLayout.SetItemOptions(SectionsHeader, new FlexItemOptions { Basis = tabs.HeaderHeight, Shrink = 0 });

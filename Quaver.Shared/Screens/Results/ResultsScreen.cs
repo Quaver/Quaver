@@ -74,6 +74,8 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         public Score Score { get; }
 
+        private Grade SubmittedOnlineGrade { get; set; } = Grade.None;
+
         /// <summary>
         ///     The replay of the score if <see cref="ScreenType"/> is Replay.
         /// </summary>
@@ -868,6 +870,8 @@ namespace Quaver.Shared.Screens.Results
             // Start score submission process
             Logger.Important($"Beginning to submit score on map: {screen.MapHash} to the server...", LogType.Network);
 
+            SubmittedOnlineGrade = processor.Failed ? Grade.F : GradeHelper.GetGradeFromAccuracy(processor.Accuracy);
+
             var submissionMd5 = screen.MapHash;
 
             // For un-submitted maps, ask the server if it knows about the MD5. If it doesn't and the map is non-Quaver,
@@ -924,6 +928,9 @@ namespace Quaver.Shared.Screens.Results
             // Hasn't submitted successfully yet.
             if (e.Response == null)
                 return;
+
+            if (e.Response.Status == 200 && OnlineManager.TryUpdateOnlineGrade(Map, SubmittedOnlineGrade))
+                MapDatabaseCache.UpdateMap(Map);
 
             IsSubmittingScore.Value = false;
             ScoreSubmissionStats.Value = e.Response;

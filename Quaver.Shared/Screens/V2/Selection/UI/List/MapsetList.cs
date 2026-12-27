@@ -9,6 +9,7 @@ using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Containers;
 using Quaver.Shared.Modifiers;
+using Quaver.Shared.Online;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
@@ -131,6 +132,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(config.ScrollbarColor), SkinV2Color.Parse(config.ScrollbarTrackColor), config.ScrollbarWidth / 2f);
             SizeChanged += OnSizeChanged;
             ModManager.ModsChanged += OnModsChanged;
+            OnlineManager.OnlineGradeChanged += OnOnlineGradeChanged;
         }
 
         public override void Update(GameTime gameTime)
@@ -475,6 +477,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             foreach (var row in DifficultyRows)
                 row.RefreshDynamicContent();
+        });
+
+        private void OnOnlineGradeChanged(Map map) => AddScheduledUpdate(() =>
+        {
+            if (IsDisposed)
+                return;
+
+            foreach (var row in DifficultyRows)
+            {
+                if (row.Item.Difficulty == map)
+                    row.RefreshDynamicContent();
+            }
+
+            if (!UsesSingleDifficultyRows)
+                return;
+
+            foreach (var row in MapsetRows)
+            {
+                if (row.Item.Mapset?.Maps.Contains(map) == true)
+                    row.RefreshDynamicContent();
+            }
         });
 
         private void UpdateDifficultyStatWidths(IEnumerable<Map> source, bool forceTimingStats)
@@ -1067,6 +1090,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         public override void Destroy()
         {
             ModManager.ModsChanged -= OnModsChanged;
+            OnlineManager.OnlineGradeChanged -= OnOnlineGradeChanged;
 
             PendingBanners.Clear();
             SizeChanged -= OnSizeChanged;

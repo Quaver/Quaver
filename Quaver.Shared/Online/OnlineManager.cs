@@ -574,8 +574,7 @@ namespace Quaver.Shared.Online
                 {
                     var onlineGrade = GradeHelper.GetGradeFromAccuracy((float)e.Response.PersonalBest.Accuracy);
 
-                    if (GradeHelper.GetGradeImportanceIndex(onlineGrade) > GradeHelper.GetGradeImportanceIndex(map.OnlineGrade))
-                        map.OnlineGrade = onlineGrade;
+                    TryUpdateOnlineGrade(map, onlineGrade);
                 }
 
                 map.DateLastUpdated = e.Response.DateLastUpdated;
@@ -599,6 +598,18 @@ namespace Quaver.Shared.Online
             }
         }
 
+        internal static event Action<Map> OnlineGradeChanged;
+
+        internal static bool TryUpdateOnlineGrade(Map map, Grade grade)
+        {
+            if (map == null || GradeHelper.GetGradeImportanceIndex(grade) <= GradeHelper.GetGradeImportanceIndex(map.OnlineGrade))
+                return false;
+
+            map.OnlineGrade = grade;
+            OnlineGradeChanged?.Invoke(map);
+            return true;
+        }
+        
         /// <summary>
         ///     Called when we've successfully submitted a score to the server.
         /// </summary>

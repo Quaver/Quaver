@@ -22,6 +22,7 @@ using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.UI.Buttons;
 using Wobble.Input;
+using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.Options
 {
@@ -139,15 +140,26 @@ namespace Quaver.Shared.Screens.Options
                     {
                         new OptionsItemScreenResolution(containerRect, "Screen Resolution"),
                         new OptionsItemCheckbox(containerRect, "Enable Fullscreen", ConfigManager.WindowFullScreen),
-                        new OptionsItemCheckbox(containerRect, "Enable Borderless Window", ConfigManager.WindowBorderless)
+                        new OptionsItemCheckbox(containerRect, "Enable Borderless Window", ConfigManager.WindowBorderless),
+                        new OptionsItemCheckbox(containerRect, "Hardware Mode Switch", ConfigManager.HardwareModeSwitch)
+                        {
+                            Tags = new List<string> {"fullscreen", "exclusive", "display", "mode", "switch"},
+                            Tooltip = LocalizationManager.Get("Screen_Options_HardwareModeSwitchTooltip")
+                        }
                     }),
                     new OptionsSubcategory("Frame Time", new List<OptionsItem>()
                     {
                         new OptionsItemFrameLimiter(containerRect, "Frame Limiter")
                         {
-                            Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland"}
+                            Tags = new List<string> {"fps", "limited", "unlimited", "vsync", "wayland", "vrr", "freesync", "gsync"},
+                            Tooltip = LocalizationManager.Get("Screen_Options_VrrTooltip")
                         },
                         new OptionsItemCustomFps(containerRect, "Set Custom FPS"),
+                        new OptionsItemCheckbox(containerRect, "Uncapped Updates", ConfigManager.UncappedUpdates)
+                        {
+                            Tags = new List<string> {"ups", "fps", "input", "latency", "update", "frame", "pacing", "vrr"},
+                            Tooltip = LocalizationManager.Get("Screen_Options_UncappedUpdatesTooltip")
+                        },
                         new OptionsItemCheckbox(containerRect, "Display FPS Counter", ConfigManager.FpsCounter),
                     })
                 }),
@@ -468,14 +480,6 @@ namespace Quaver.Shared.Screens.Options
                 options.Add(new OptionsItemCheckbox(containerRect, "Prefer Wayland", ConfigManager.PreferWayland)
                 {
                     Tags = new List<string> {"linux"}
-                });
-            }
-
-            if (RuntimeInformation.IsOSPlatform(OSPlatform.OSX))
-            {
-                options.Add(new OptionsItemCheckbox(containerRect, "Prefer macOS Input Handling", ConfigManager.PreferCocoaEventLoop)
-                {
-                    Tags = new List<string> {"macos", "cocoa", "sdl", "input"}
                 });
             }
 
