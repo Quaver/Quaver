@@ -547,7 +547,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             }));
         }
 
-        private static bool TryLoadReplays(IReadOnlyList<Score> scores, out List<Replay> replays, out string error)
+        internal static bool TryLoadReplays(IReadOnlyList<Score> scores, out List<Replay> replays, out string error)
         {
             replays = new List<Replay>(scores.Count);
             error = string.Empty;

@@ -19,6 +19,8 @@ namespace Quaver.Shared.Online.API.MapsetSearch
         /// </summary>
         private string Query { get; }
 
+        private bool UseAdvancedSearch { get; }
+
         /// <summary>
         /// </summary>
         private GameMode Mode { get; }
@@ -26,6 +28,10 @@ namespace Quaver.Shared.Online.API.MapsetSearch
         /// <summary>
         /// </summary>
         private DownloadFilterRankedStatus Status { get; }
+
+        private IReadOnlyList<RankedStatus> SelectedStatuses { get; }
+
+        private bool ClanRankedOnly { get; }
 
         /// <summary>
         /// </summary>
@@ -132,17 +138,25 @@ namespace Quaver.Shared.Online.API.MapsetSearch
         /// <param name="sortBy"></param>
         /// <param name="page"></param>
         /// <param name="showExplicit"></param>
+        /// <param name="useAdvancedSearch"></param>
+        /// <param name="selectedStatuses"></param>
+        /// <param name="clanRankedOnly"></param>
         public APIRequestMapsetSearch(string query, GameMode mode, DownloadFilterRankedStatus status,
             float minDiff,
             float maxDiff, float minBpm, float maxBpm, int minLength, int maxLength, int minln, int maxln,
             int minPlayCount,
             int maxPlayCount, string startUploadDate, string endUploadDate, string startUpdateDate,
             string endUpdateDate,
-            int minCombo, int maxCombo, bool reverseSort, DownloadSortBy sortBy, int page, bool showExplicit)
+            int minCombo, int maxCombo, bool reverseSort, DownloadSortBy sortBy, int page, bool showExplicit,
+            bool useAdvancedSearch = false, IReadOnlyList<RankedStatus> selectedStatuses = null,
+            bool clanRankedOnly = false)
         {
             Query = query;
+            UseAdvancedSearch = useAdvancedSearch;
             Mode = mode;
             Status = status;
+            SelectedStatuses = selectedStatuses;
+            ClanRankedOnly = clanRankedOnly;
             MinDiffifculty = minDiff;
             MaxDifficulty = maxDiff;
             MinBpm = minBpm;
@@ -200,7 +214,7 @@ namespace Quaver.Shared.Online.API.MapsetSearch
                 var request = new RestRequest($"{endpoint}mapset/search", Method.GET);
                 var client = new RestClient(endpoint) { UserAgent = "Quaver" };
 
-                request.AddQueryParameter("search", Query);
+                request.AddQueryParameter(UseAdvancedSearch ? "advanced_search" : "search", Query);
                 SetModeQueryParams(request);
                 SetStatusQueryParams(request);
                 request.AddQueryParameter("min_difficulty_rating", MinDiffifculty.ToString(CultureInfo.InvariantCulture));
@@ -222,7 +236,8 @@ namespace Quaver.Shared.Online.API.MapsetSearch
                 request.AddQueryParameter("sort_order", ReverseSort ^ invertSort ? "desc" : "asc");
                 request.AddQueryParameter("sort_by", SortBy switch
                 {
-                    DownloadSortBy.DateLastUpdated => Status == DownloadFilterRankedStatus.ClanRanked ? "date_clan_ranked" : "date_last_updated",
+                    DownloadSortBy.DateLastUpdated => Status == DownloadFilterRankedStatus.ClanRanked || ClanRankedOnly
+                        ? "date_clan_ranked" : "date_last_updated",
                     DownloadSortBy.DateSubmitted => "date_submitted",
                     DownloadSortBy.Length => "length",
                     DownloadSortBy.DifficultyRating => "difficulty_rating",
@@ -245,7 +260,8 @@ namespace Quaver.Shared.Online.API.MapsetSearch
 
                 return new APIResponseMapsetSearch
                 {
-                    Mapsets = new List<DownloadableMapset>()
+                    Mapsets = new List<DownloadableMapset>(),
+                    RequestFailed = true
                 };
             }
         }
@@ -271,6 +287,17 @@ namespace Quaver.Shared.Online.API.MapsetSearch
         /// </summary>
         private void SetStatusQueryParams(RestRequest request)
         {
+            if (SelectedStatuses != null)
+            {
+                foreach (var status in SelectedStatuses)
+                    request.AddQueryParameter("ranked_status", ((int) status).ToString());
+
+                if (ClanRankedOnly)
+                    request.AddQueryParameter("is_clan_ranked", "true");
+
+                return;
+            }
+
             if (Status == DownloadFilterRankedStatus.ClanRanked)
             {
                 request.AddQueryParameter("is_clan_ranked", "true");

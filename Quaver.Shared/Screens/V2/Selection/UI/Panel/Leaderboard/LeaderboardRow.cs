@@ -55,9 +55,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private IDisposable TimeTooltipRegistration { get; }
         private SharedTextAtlasSprite PerformanceRating { get; }
         private SharedTextAtlasSprite ComboAccuracy { get; }
-        private Sprite BeatabilityBar { get; }
-        private TooltipOptions BeatabilityTooltip { get; }
-        private IDisposable BeatabilityTooltipRegistration { get; }
+        private Sprite? BeatabilityBar { get; }
+        private TooltipOptions? BeatabilityTooltip { get; }
+        private IDisposable? BeatabilityTooltipRegistration { get; }
         private List<Sprite> ModifierIcons { get; } = new();
 
         public override int HEIGHT => (int) Math.Round(Config.RowHeight + Config.Gap);
@@ -136,29 +136,32 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             PerformanceRating = CreateText(LeaderboardTextField.Rating, SkinV2Color.Parse(Config.RatingColor));
             ComboAccuracy = CreateText(LeaderboardTextField.ComboAccuracy, SkinV2Color.Parse(Config.TextColor));
 
-            BeatabilityBar = new Sprite
+            if (List.ShowBeatability)
             {
-                Parent = View.BeatabilityLayer,
-                Size = new ScalableVector2(Config.BeatabilityBarWidth, Config.BeatabilityBarHeight),
-                Image = RoundedRectTextureCache.Get(Config.BeatabilityBarWidth, Config.BeatabilityBarHeight, Config.BeatabilityBarRadius),
-                UsePreviousSpriteBatchOptions = true
-            };
-
-            BeatabilityTooltip = new TooltipOptions
-            {
-                HoverDelayMilliseconds = 350,
-                Style = new TooltipStyle
+                BeatabilityBar = new Sprite
                 {
-                    BackgroundColor = ColorHelper.HexToColor("#161616"),
-                    BorderThickness = 2,
-                    TextSize = 20,
-                    TextWeight = FontWeight.SemiBold
-                }
-            };
-            BeatabilityTooltipRegistration = BeatabilityBar.AddTooltip(BeatabilityTooltip);
+                    Parent = View.BeatabilityLayer,
+                    Size = new ScalableVector2(Config.BeatabilityBarWidth, Config.BeatabilityBarHeight),
+                    Image = RoundedRectTextureCache.Get(Config.BeatabilityBarWidth, Config.BeatabilityBarHeight, Config.BeatabilityBarRadius),
+                    UsePreviousSpriteBatchOptions = true
+                };
+
+                BeatabilityTooltip = new TooltipOptions
+                {
+                    HoverDelayMilliseconds = 350,
+                    Style = new TooltipStyle
+                    {
+                        BackgroundColor = ColorHelper.HexToColor("#161616"),
+                        BorderThickness = 2,
+                        TextSize = 20,
+                        TextWeight = FontWeight.SemiBold
+                    }
+                };
+                BeatabilityTooltipRegistration = BeatabilityBar.AddTooltip(BeatabilityTooltip);
+                ModManager.ModsChanged += OnModsChanged;
+            }
 
             SteamManager.SteamUserAvatarLoaded += OnSteamUserAvatarLoaded;
-            ModManager.ModsChanged += OnModsChanged;
         }
 
         /// <summary>
@@ -179,7 +182,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             UpdateAvatar();
             UpdateIdentity();
             UpdateModifiers();
-            UpdateScoreSummary();
+            if (List.ShowBeatability)
+                UpdateScoreSummary();
             LayoutVisuals();
         }
 
@@ -332,10 +336,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Clock.Position = new ScalableVector2(metadataX, metadataY);
             PositionText(Time, Clock.X + Clock.Width + 5, metadataY, Config.ModifierIconHeight);
 
-            var barX = rowX + Width - Config.Gap - BeatabilityBar.Width;
-            BeatabilityBar.Position = new ScalableVector2(barX, rowY + (Height - BeatabilityBar.Height) / 2f);
-
-            var scoreRight = barX - Config.Gap;
+            var scoreRight = rowX + Width - Config.Gap;
+            if (BeatabilityBar != null)
+            {
+                var barX = scoreRight - BeatabilityBar.Width;
+                BeatabilityBar.Position = new ScalableVector2(barX, rowY + (Height - BeatabilityBar.Height) / 2f);
+                scoreRight = barX - Config.Gap;
+            }
             var scoreHeight = PerformanceRating.LayoutHeight + ComboAccuracy.LayoutHeight;
             var scoreY = rowY + (Height - scoreHeight) / 2f;
 
@@ -357,6 +364,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         /// </summary>
         private void UpdateScoreSummary()
         {
+            if (BeatabilityBar == null || BeatabilityTooltip == null)
+                return;
+
             var map = MapManager.Selected.Value;
             if (map == null)
             {
@@ -481,7 +491,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         public override void Destroy()
         {
             SteamManager.SteamUserAvatarLoaded -= OnSteamUserAvatarLoaded;
-            ModManager.ModsChanged -= OnModsChanged;
+            if (List.ShowBeatability)
+                ModManager.ModsChanged -= OnModsChanged;
 
             BeatabilityTooltipRegistration?.Dispose();
             TimeTooltipRegistration?.Dispose();
@@ -504,7 +515,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Time.Destroy();
             PerformanceRating.Destroy();
             ComboAccuracy.Destroy();
-            BeatabilityBar.Destroy();
+            BeatabilityBar?.Destroy();
 
             base.Destroy();
         }

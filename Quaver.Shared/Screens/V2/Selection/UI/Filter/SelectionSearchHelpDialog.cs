@@ -34,6 +34,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private static readonly Color SecondaryTextColor = SkinV2Color.Parse("#A3B2CDFF");
 
         private Sprite Panel { get; set; }
+        private bool IsDownloadSearch { get; }
         private bool Closing { get; set; }
 
         private static IReadOnlyList<SearchHelpRow> Rows { get; } = new List<SearchHelpRow>
@@ -49,13 +50,28 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             new("Times\nPlayed:", "timesplayed | t", "number", "timesplayed>9999 |\nt>9999", 48)
         };
 
-        internal SelectionSearchHelpDialog() : base(0)
+        private static IReadOnlyList<SearchHelpRow> DownloadRows { get; } = new List<SearchHelpRow>
         {
+            new("BPM:", "b", "number", "b>170", 32),
+            new("Difficulty:", "d", "number", "d<=10", 32),
+            new("Game mode:", "k", "1–10, equals only", "k=4", 32),
+            new("Map length:", "l", "number", "l>=90", 32),
+            new("Long-note %:", "ln", "number", "ln<30", 32),
+            new("Ranked status:", "s", "r, u, or c", "s=r | s=u | s=c", 32),
+            new("Play count:", "pc", "whole number", "pc>=100", 32),
+            new("Tag:", "t", "supported tag;\nmultiple allowed", "t=sv", 48)
+        };
+
+        internal SelectionSearchHelpDialog(bool isDownloadSearch = false) : base(0)
+        {
+            IsDownloadSearch = isDownloadSearch;
             FadeTo(0.85f, Easing.Linear, 150);
             CreateContent();
         }
 
         internal static void Show() => DialogManager.Show(new SelectionSearchHelpDialog());
+
+        internal static void ShowDownloading() => DialogManager.Show(new SelectionSearchHelpDialog(true));
 
         public override void CreateContent()
         {
@@ -63,12 +79,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 return;
 
             Container.Size = Size;
+            var panelHeight = IsDownloadSearch ? PanelHeight - 32 - TableGap : PanelHeight;
             Panel = new Sprite
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter,
-                Size = new ScalableVector2(PanelWidth, PanelHeight),
-                Image = RoundedRectTextureCache.Get(PanelWidth, PanelHeight, CornerRadius),
+                Size = new ScalableVector2(PanelWidth, panelHeight),
+                Image = RoundedRectTextureCache.Get(PanelWidth, panelHeight, CornerRadius),
                 Tint = PanelColor
             };
 
@@ -76,11 +93,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             var operatorsHeader = AddText(Panel, "Operators:", Padding, 51, SkinV2FontSizesConfig.TextLg, PrimaryTextColor);
             var operatorTop = operatorsHeader.Y + operatorsHeader.Height + SectionGap;
 
-            CreateOperatorCard(Padding, operatorTop, 125, ("=", "equal"), ("!=", "not equal"));
-            CreateOperatorCard(Padding + 130, operatorTop, 220, (">", "greater"), (">=", "greater than or equal"));
-            CreateOperatorCard(Padding + 355, operatorTop, 194, ("<", "less"), ("<=", "less than or equal"));
-            CreateOperatorCard(Padding + 554, operatorTop, 74, ("/", "or"), (",", "and"));
-            CreateOperatorCard(Padding + 633, operatorTop, 117, (":", "contains"));
+            if (IsDownloadSearch)
+            {
+                CreateOperatorCard(Padding, operatorTop, 240, ("=", "equal"));
+                CreateOperatorCard(Padding + 245, operatorTop, 240, (">", "greater"), (">=", "greater than or equal"));
+                CreateOperatorCard(Padding + 490, operatorTop, 260, ("<", "less"), ("<=", "less than or equal"));
+            }
+            else
+            {
+                CreateOperatorCard(Padding, operatorTop, 125, ("=", "equal"), ("!=", "not equal"));
+                CreateOperatorCard(Padding + 130, operatorTop, 220, (">", "greater"), (">=", "greater than or equal"));
+                CreateOperatorCard(Padding + 355, operatorTop, 194, ("<", "less"), ("<=", "less than or equal"));
+                CreateOperatorCard(Padding + 554, operatorTop, 74, ("/", "or"), (",", "and"));
+                CreateOperatorCard(Padding + 633, operatorTop, 117, (":", "contains"));
+            }
 
             var filtersHeader = AddText(Panel, "Filters", 15, 163, SkinV2FontSizesConfig.TextLg, PrimaryTextColor);
             var flagsHeader = AddText(Panel, "Flags", 155, 163, SkinV2FontSizesConfig.TextLg, PrimaryTextColor);
@@ -89,7 +115,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
             var tableHeaderHeight = Math.Max(Math.Max(filtersHeader.Height, flagsHeader.Height), Math.Max(argumentsHeader.Height, exampleHeader.Height));
             var y = filtersHeader.Y + tableHeaderHeight + SectionGap;
-            foreach (var row in Rows)
+            foreach (var row in IsDownloadSearch ? DownloadRows : Rows)
             {
                 CreateFilterRow(row, y);
                 y += row.Height + TableGap;
@@ -183,5 +209,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         }
 
         private sealed record SearchHelpRow(string Filter, string Flags, string Arguments, string Example, float Height);
+
     }
 }
