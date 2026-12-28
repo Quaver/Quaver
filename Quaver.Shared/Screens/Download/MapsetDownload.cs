@@ -19,6 +19,7 @@ using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Online;
 using Wobble.Bindables;
 using Wobble.Logging;
+using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.Download
 {
@@ -178,6 +179,12 @@ namespace Quaver.Shared.Screens.Download
             }
 
             Status.Value = e;
+
+            if (e.Cancelled && (e.Error as WebException)?.Response is HttpWebResponse response && response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                NotificationManager.Show(NotificationLevel.Warning,
+                    LocalizationManager.Get("Screen_Download_DailyDownloadLimitReached"));
+            }
 
             if (e.Status == FileDownloaderStatus.Complete)
                 RemoveDownload();

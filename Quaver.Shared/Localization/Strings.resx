@@ -1743,6 +1743,9 @@ Use the filters to narrow your search.</value>
   <data name="Screen_Download_MapsetSearchFailed" xml:space="preserve">
     <value>Could not load mapsets. Retry</value>
   </data>
+  <data name="Screen_Download_DailyDownloadLimitReached" xml:space="preserve">
+    <value>Daily mapset download limit reached.</value>
+  </data>
   <data name="Screen_Download_OnlineListing" xml:space="preserve">
     <value>Online Listing</value>
   </data>
