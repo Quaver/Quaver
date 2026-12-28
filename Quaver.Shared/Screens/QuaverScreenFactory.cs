@@ -62,12 +62,21 @@ namespace Quaver.Shared.Screens
             Resolve(nameof(ScreenFactorySet.Initialization), Legacy.Initialization!,
                 NewScreens.Initialization)();
 
+        internal static bool HasPendingImportWork =>
+            MapsetImporter.HasQueuedItems ||
+            QuaverSettingsDatabaseCache.OutdatedMaps.Count != 0 ||
+            MapDatabaseCache.MapsToUpdate.Count != 0;
+
+        internal static bool ShouldDeferFadeInForPendingImport() =>
+            ConfigManager.UseNewScreens.Value &&
+            NewScreens.Importing != null &&
+            HasPendingImportWork;
+
         internal static QuaverScreen CreateSelection(
             SelectScrollContainerType? activeScrollContainer = null,
             SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
         {
-            if (MapsetImporter.Queue.Count > 0 || QuaverSettingsDatabaseCache.OutdatedMaps.Count != 0 ||
-                MapDatabaseCache.MapsToUpdate.Count != 0)
+            if (HasPendingImportWork)
                 return CreateImporting(null, true);
 
             return Resolve(nameof(ScreenFactorySet.Selection), Legacy.Selection!, NewScreens.Selection)(

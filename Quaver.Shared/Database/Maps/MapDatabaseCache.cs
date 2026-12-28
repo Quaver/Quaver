@@ -142,6 +142,7 @@ namespace Quaver.Shared.Database.Maps
                             continue;
                         }
 
+                        PreserveCachedOnlineMetadata(map, newMap);
                         newMap.CalculateDifficulties();
 
                         newMap.Id = map.Id;
@@ -150,7 +151,7 @@ namespace Quaver.Shared.Database.Maps
                         Logger.Important($"Updated cached map: {newMap.Id}, as the file was updated.", LogType.Runtime);
                     }
 
-                    ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Checked {Path.GetFileName(map.Path)}", i + 1, maps.Count);
+                    ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Checked {Path.GetFileName(map.Path)}", i + 1, maps.Count, true, MapsetImporter.GetPreviewBackgroundPath(map));
                     continue;
                 }
 
@@ -186,11 +187,13 @@ namespace Quaver.Shared.Database.Maps
                     continue;
                 }
 
+                string? bgPath = null;
                 // Found map that isn't cached in the database yet.
                 try
                 {
                     var map = Map.FromQua(Qua.Parse(file, false), file);
                     InsertMap(map);
+                    bgPath = MapsetImporter.GetPreviewBackgroundPath(map);
 
                     if (!QuaverSettingsDatabaseCache.OutdatedMaps.Contains(map))
                         QuaverSettingsDatabaseCache.OutdatedMaps.Add(map);
@@ -200,7 +203,7 @@ namespace Quaver.Shared.Database.Maps
                     Logger.Error(e, LogType.Runtime);
                 }
 
-                ImportProgressEventArgs.Report(progress, "Importing New Maps", $"Importing {Path.GetFileName(file)}", i + 1, files.Count);
+                ImportProgressEventArgs.Report(progress, "Importing New Maps", $"Importing {Path.GetFileName(file)}", i + 1, files.Count, true, bgPath);
             }
         }
 
@@ -374,7 +377,10 @@ namespace Quaver.Shared.Database.Maps
                     Map map;
 
                     if (createNewMaps)
+                    {
                         map = Map.FromQua(Qua.Parse(path, false), path);
+                        PreserveCachedOnlineMetadata(oldMap, map);
+                    }
                     else
                         map = MapsToUpdate[i];
 
@@ -422,7 +428,7 @@ namespace Quaver.Shared.Database.Maps
                     Logger.Error(e, LogType.Runtime);
                 }
 
-                ImportProgressEventArgs.Report(progress, "Updating Modified Maps", $"Updated {MapsToUpdate[i].Artist} - {MapsToUpdate[i].Title}", i + 1, total);
+                ImportProgressEventArgs.Report(progress, "Updating Modified Maps", $"Updated {MapsToUpdate[i].Artist} - {MapsToUpdate[i].Title}", i + 1, total, true, MapsetImporter.GetPreviewBackgroundPath(MapsToUpdate[i]));
             }
 
             MapsToUpdate.Clear();
@@ -453,6 +459,20 @@ namespace Quaver.Shared.Database.Maps
                         ? new List<Map>()
                         : new List<Map> { MapManager.Selected.Value };
                 }
+            }
+        }
+
+        /// <summary>
+        ///     Preserves cached online metadata when rebuilding a map from its .qua file
+        ///     without changing its online identifiers.
+        /// </summary>
+        private static void PreserveCachedOnlineMetadata(Map oldMap, Map newMap)
+        {
+            if (newMap.MapId > 0 && newMap.MapSetId > 0 &&
+                newMap.MapId == oldMap.MapId && newMap.MapSetId == oldMap.MapSetId)
+            {
+                newMap.RankedStatus = oldMap.RankedStatus;
+                newMap.OnlineOffset = oldMap.OnlineOffset;
             }
         }
 

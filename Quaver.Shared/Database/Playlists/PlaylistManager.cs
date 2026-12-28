@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using osu_database_reader.BinaryFiles;
 using Quaver.Shared.Assets;
@@ -32,6 +33,23 @@ namespace Quaver.Shared.Database.Playlists
         ///     The currently selected playlist
         /// </summary>
         public static Bindable<Playlist> Selected { get; } = new Bindable<Playlist>(null);
+
+        /// <summary>
+        ///     Newly imported playlist queued to be focused and opened on Song Select.
+        /// </summary>
+        private static Playlist PendingPlaylistToOpen;
+
+        /// <summary>
+        ///     Records an imported playlist to switch to and open the next time Song Select loads.
+        /// </summary>
+        internal static void SetPendingPlaylistToOpen(Playlist playlist) =>
+            Interlocked.Exchange(ref PendingPlaylistToOpen, playlist);
+
+        /// <summary>
+        ///     Returns and clears any pending imported playlist queued to open in Song Select.
+        /// </summary>
+        internal static Playlist ConsumePendingPlaylistToOpen() =>
+            Interlocked.Exchange(ref PendingPlaylistToOpen, null);
 
         /// <summary>
         ///     Event invoked when a new playlist has been created
@@ -566,7 +584,7 @@ namespace Quaver.Shared.Database.Playlists
         ///     Imports an online playlist
         /// </summary>
         /// <param name="onlineId"></param>
-        public static void ImportPlaylist(int onlineId)
+        public static Playlist ImportPlaylist(int onlineId)
         {
             Logger.Important($"Importing playlist: ID {onlineId}", LogType.Runtime);
             PlaylistInformationResponse playlistResponse;
@@ -579,14 +597,14 @@ namespace Quaver.Shared.Database.Playlists
             {
                 Logger.Important($"Failed to retrieve playlist information: {e.StackTrace}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error, "Failed to retrieve playlist information");
-                return;
+                return null;
             }
 
             if (playlistResponse == null || playlistResponse.Status != 200)
             {
                 Logger.Important($"Failed to retrieve playlist information with error code: {playlistResponse?.Status ?? -1}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error, "Failed to retrieve playlist information");
-                return;
+                return null;
             }
 
             var playlistAlreadyExistsLocally = false;
@@ -622,6 +640,7 @@ namespace Quaver.Shared.Database.Playlists
 
             var action = playlistAlreadyExistsLocally ? "updated" : "imported";
             NotificationManager.Show(NotificationLevel.Success, $"Successfully {action} playlist {playlist.Name}");
+            return playlist;
         }
 
         /// <summary>

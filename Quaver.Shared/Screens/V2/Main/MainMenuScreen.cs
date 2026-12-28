@@ -106,7 +106,8 @@ namespace Quaver.Shared.Screens.V2.Main
         {
             if (MapsetImporter.Queue.Count != 0 || FlaggedForOsuImport)
             {
-                Exit(() => QuaverScreenFactory.CreateImporting());
+                Exit(() => QuaverScreenFactory.CreateImporting(),
+                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
                 return;
             }
 

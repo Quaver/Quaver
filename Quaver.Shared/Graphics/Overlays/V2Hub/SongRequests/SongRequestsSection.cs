@@ -338,7 +338,8 @@ public class SongRequestsSection : Container
                     if (args.Value.Status != FileDownloaderStatus.Complete || game.CurrentScreen?.Type != QuaverScreenType.Select)
                         return;
 
-                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true));
+                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true),
+                        transitionMode: ScreenTransitionMode.CapturedBackdrop);
                     DialogManager.Dialogs.OfType<OverlayDialog>().FirstOrDefault()?.Close();
                 };
                 break;

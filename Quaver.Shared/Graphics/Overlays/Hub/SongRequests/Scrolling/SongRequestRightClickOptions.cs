@@ -146,7 +146,8 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
                                 return;
                             if (game.CurrentScreen.Type == QuaverScreenType.Select)
                             {
-                                game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true));
+                                game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(null, true),
+                                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
 
                                 var dialog = DialogManager.Dialogs.Find(x => x is OnlineHubDialog) as OnlineHubDialog;
                                 dialog?.Close();

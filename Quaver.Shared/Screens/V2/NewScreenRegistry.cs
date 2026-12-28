@@ -10,8 +10,8 @@ namespace Quaver.Shared.Screens.V2
 #if DEBUG
             MainMenu = () => new Main.MainMenuScreen(),
             Initialization = () => new Initialization.InitializationScreen(),
-            // Importing = (multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport) =>
-            //     new Importing.ImportingScreen(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport),
+            Importing = (multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport) =>
+                new Importing.ImportingScreen(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport),
             // MapLoading = (scores, replay, spectatorClient) =>
             //     new Loading.MapLoadingScreen(scores, replay, spectatorClient),
             Selection = (activeScrollContainer, activeLeftPanel) =>
@@ -26,6 +26,8 @@ namespace Quaver.Shared.Screens.V2
             // Results = context => new Results.ResultsScreen(context)
 #else
             MainMenu = () => new Main.MainMenuScreen(),
+            Importing = (multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport) =>
+                new Importing.ImportingScreen(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport),
             Selection = (activeScrollContainer, activeLeftPanel) =>
                 new Selection.SelectionScreen(activeScrollContainer, activeLeftPanel),
 #endif

@@ -32,6 +32,11 @@ namespace Quaver.Shared.Database.Maps
         public int Total { get; }
 
         /// <summary>
+        ///     Optional path to the background image of the map currently being processed.
+        /// </summary>
+        public string? BackgroundPath { get; }
+
+        /// <summary>
         ///     If true, the current phase has a determinate progress value.
         /// </summary>
         public bool HasProgress => Total > 0;
@@ -47,12 +52,14 @@ namespace Quaver.Shared.Database.Maps
         /// <param name="details"></param>
         /// <param name="completed"></param>
         /// <param name="total"></param>
-        public ImportProgressEventArgs(string status, string details = "", int completed = 0, int total = 0)
+        /// <param name="backgroundPath"></param>
+        public ImportProgressEventArgs(string status, string details = "", int completed = 0, int total = 0, string? backgroundPath = null)
         {
             Status = status;
             Details = details;
             Completed = completed;
             Total = total;
+            BackgroundPath = backgroundPath;
         }
 
         /// <summary>
@@ -64,12 +71,13 @@ namespace Quaver.Shared.Database.Maps
         /// <param name="completed"></param>
         /// <param name="total"></param>
         /// <param name="checkIfShouldReport"></param>
-        public static void Report(Action<ImportProgressEventArgs>? progress, string status, string details = "", int completed = 0, int total = 0, bool checkIfShouldReport = true)
+        /// <param name="backgroundPath"></param>
+        public static void Report(Action<ImportProgressEventArgs>? progress, string status, string details = "", int completed = 0, int total = 0, bool checkIfShouldReport = true, string? backgroundPath = null)
         {
             if (checkIfShouldReport && !ShouldReport(completed, total))
                 return;
 
-            progress?.Invoke(new ImportProgressEventArgs(status, details, completed, total));
+            progress?.Invoke(new ImportProgressEventArgs(status, details, completed, total, backgroundPath));
         }
 
         /// <summary>

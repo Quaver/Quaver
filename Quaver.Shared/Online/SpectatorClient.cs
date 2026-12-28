@@ -234,7 +234,8 @@ namespace Quaver.Shared.Online
                                 case QuaverScreenType.Importing:
                                     break;
                                 default:
-                                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting());
+                                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(),
+                                        transitionMode: ScreenTransitionMode.CapturedBackdrop);
                                     break;
                             }
                         }

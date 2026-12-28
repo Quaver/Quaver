@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Search
         /// <summary>
         ///     Keeps the search term while navigating between screens
         /// </summary>
-        public static string PreviousSearchTerm { get; private set; } = "";
+        public static string PreviousSearchTerm { get; internal set; } = "";
 
         /// <inheritdoc />
         /// <summary>

@@ -99,7 +99,7 @@ namespace Quaver.Shared.Database.Settings
                     DatabaseManager.Connection.Delete(map);
                 }
 
-                ImportProgressEventArgs.Report(progress, "Calculating Difficulties", $"Calculated {map.Artist} - {map.Title}", i + 1, total);
+                ImportProgressEventArgs.Report(progress, "Calculating Difficulties", $"Calculated {map.Artist} - {map.Title}", i + 1, total, true, MapsetImporter.GetPreviewBackgroundPath(map));
             }
 
             OutdatedMaps.Clear();

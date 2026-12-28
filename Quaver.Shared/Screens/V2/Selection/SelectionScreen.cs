@@ -114,7 +114,26 @@ namespace Quaver.Shared.Screens.V2.Selection
         // Keep the factory signature compatible while the remaining panels are rebuilt.
         internal SelectionScreen(SelectScrollContainerType? activeScrollContainer = null, SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
         {
-            if (activeScrollContainer == SelectScrollContainerType.Playlists)
+            var pendingPlaylist = PlaylistManager.ConsumePendingPlaylistToOpen();
+            if (pendingPlaylist != null && PlaylistManager.Playlists.Contains(pendingPlaylist))
+            {
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
+                PlaylistManager.Selected.Value = pendingPlaylist;
+                PlaylistSearchQuery.Value = string.Empty;
+                PreviousPlaylistSearchQuery = string.Empty;
+
+                if (pendingPlaylist.Maps.Count > 0)
+                {
+                    SetOpenedPlaylist(pendingPlaylist);
+                    SearchQuery.Value = string.Empty;
+                    PreviousSearchQuery = string.Empty;
+                }
+                else
+                {
+                    SetOpenedPlaylist(null);
+                }
+            }
+            else if (activeScrollContainer == SelectScrollContainerType.Playlists)
             {
                 ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
                 SetOpenedPlaylist(null);
@@ -484,6 +503,52 @@ namespace Quaver.Shared.Screens.V2.Selection
             LibraryChanged?.Invoke(false);
         }
 
+        internal void FocusImportedPlaylist(Playlist playlist)
+        {
+            if (Destroyed || Exiting || playlist == null)
+                return;
+
+            View?.Container?.AddScheduledUpdate(() =>
+            {
+                if (Destroyed || Exiting || !PlaylistManager.Playlists.Contains(playlist))
+                    return;
+
+                PlaylistSearchQuery.Value = string.Empty;
+                PreviousPlaylistSearchQuery = string.Empty;
+                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
+                PlaylistManager.Selected.Value = playlist;
+
+                if (playlist.Maps.Count == 0)
+                {
+                    SetOpenedPlaylist(null);
+                    RefreshLibrary();
+                    LibraryRefreshScheduled = false;
+                    LibraryChanged?.Invoke(false);
+                    ((SelectionScreenView)View).ShowPlaylist(null);
+                    return;
+                }
+
+                SetOpenedPlaylist(playlist);
+                if (!string.IsNullOrEmpty(SearchQuery.Value))
+                {
+                    SuppressSearchQueryRefresh = true;
+                    try
+                    {
+                        SearchQuery.Value = string.Empty;
+                    }
+                    finally
+                    {
+                        SuppressSearchQueryRefresh = false;
+                    }
+                }
+
+                RefreshLibrary();
+                LibraryRefreshScheduled = false;
+                LibraryChanged?.Invoke(false);
+                ((SelectionScreenView)View).ShowPlaylist(playlist);
+            });
+        }
+
         private void MoveSelection(int direction, bool expand = true)
         {
             var selected = MapManager.Selected.Value;
@@ -589,6 +654,20 @@ namespace Quaver.Shared.Screens.V2.Selection
             ActiveLeftPanel.Value = ActiveLeftPanel.Value == SelectContainerPanel.MapPreview
                 ? PreviousLeftPanelTab
                 : SelectContainerPanel.MapPreview;
+
+        /// <summary>
+        ///     Closes the live map preview before capturing a static backdrop snapshot (e.g. for V2 importing)
+        ///     so scrolling preview notes don't appear frozen behind the overlay.
+        /// </summary>
+        internal void PrepareForBackdropCapture()
+        {
+            if (Destroyed || ActiveLeftPanel.Value != SelectContainerPanel.MapPreview)
+                return;
+
+            IsPlayTestingInPreview.Value = false;
+            ToggleMapPreview();
+            View?.Container?.Update(new GameTime());
+        }
 
         private void OnActiveLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args)
         {

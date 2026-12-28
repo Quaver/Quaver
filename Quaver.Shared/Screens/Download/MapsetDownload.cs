@@ -165,7 +165,7 @@ namespace Quaver.Shared.Screens.Download
 
                 MapsetDownloadManager.CurrentActiveDownloads.Remove(this);
                 if (e.Status == FileDownloaderStatus.Complete)
-                    MapsetImporter.Queue.Add(_path);
+                    MapsetImporter.Enqueue(_path);
             }
             else if (e.Status == FileDownloaderStatus.Connecting)
             {
