@@ -167,6 +167,23 @@ namespace Quaver.Shared.Graphics.Transitions
         }
 
         /// <summary>
+        ///     Immediately clears any active transition fade without animating.
+        /// </summary>
+        internal static void Clear()
+        {
+            SetForegroundElements(Array.Empty<string>());
+
+            lock (TransitionLock)
+            {
+                if (Blackness == null)
+                    return;
+
+                Blackness.ClearAnimations();
+                Blackness.Alpha = 0;
+            }
+        }
+
+        /// <summary>
         ///     Temporarily hides transition foreground elements from the normal screen draw.
         ///     They are restored when the returned scope is disposed.
         /// </summary>

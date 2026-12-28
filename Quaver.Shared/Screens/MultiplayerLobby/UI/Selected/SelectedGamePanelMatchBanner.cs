@@ -548,7 +548,8 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
                     if (args2.Value.Status != FileDownloaderStatus.Complete)
                         return;
 
-                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting());
+                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(),
+                        transitionMode: ScreenTransitionMode.CapturedBackdrop);
                 };
 
                 MapsetDownloadManager.OpenOnlineHub();
@@ -588,7 +589,8 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
                     if (args2.Value.Status != FileDownloaderStatus.Complete)
                         return;
 
-                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting());
+                    game.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(),
+                        transitionMode: ScreenTransitionMode.CapturedBackdrop);
                 };
 
                 MapsetDownloadManager.OpenOnlineHub();
