@@ -108,18 +108,24 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             IsActive = active;
             InputEnabled = active;
+            foreach (var row in Pool.OfType<DifficultyRow>())
+                row.SetInputEnabled(active);
         }
 
         internal bool IsSelected(DownloadableMap map) => map?.Id == SelectedMapId;
 
         internal void Select(DownloadableMap map)
         {
-            if (map == null || SelectedMapId == map.Id)
+            if (map == null)
                 return;
 
-            SelectedMapId = map.Id;
-            foreach (var row in Pool.OfType<DifficultyRow>())
-                row.RefreshSelection();
+            if (SelectedMapId != map.Id)
+            {
+                SelectedMapId = map.Id;
+                foreach (var row in Pool.OfType<DifficultyRow>())
+                    row.RefreshSelection();
+            }
+
             OnSelected(map);
         }
 
@@ -271,6 +277,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Button.IsInteractionEnabled = List.CanInteractWithPointer;
                 RefreshSelection();
                 base.Update(gameTime);
+            }
+
+            internal void SetInputEnabled(bool enabled)
+            {
+                if (!enabled)
+                    Button.ResetInteractionState();
+                Button.IsInteractionEnabled = enabled;
             }
 
             private MarqueeSpriteText CreateText(string font, int size, Color tint)

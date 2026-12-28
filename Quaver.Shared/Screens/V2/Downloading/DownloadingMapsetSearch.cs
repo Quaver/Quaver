@@ -213,6 +213,12 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 if ((!Filters.ShowOwnedMapsets.Value && mapset.IsOwned) || !MatchesLocalFilters(mapset))
                     continue;
 
+                mapset.Maps = mapset.Maps.Where(map =>
+                    map.DifficultyRating >= Filters.MinimumDifficulty.Value &&
+                    map.DifficultyRating <= Filters.MaximumDifficulty.Value).ToList();
+                if (mapset.Maps.Count == 0)
+                    continue;
+
                 addedMapsets.Add(mapset);
             }
 

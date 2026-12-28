@@ -5,6 +5,8 @@ using Microsoft.Xna.Framework;
 using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Form.Dropdowns;
+using Quaver.Shared.Helpers;
+using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Screens.V2.UI.Filters;
 using Quaver.Shared.Skinning.V2;
@@ -248,21 +250,24 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 ColumnGap = Config.SearchArea.ColumnGap
             };
             var minimum = new V2FilterNumericTextbox(State.MinimumDifficulty, string.Empty, FieldFont, Config.Field.FontSize, SearchStyle,
-                Config.Field.NumericWidth, "00.00", true, value => Math.Min(value, State.MaximumDifficulty.Value))
+                Config.Field.NumericWidth, "00.00", true,
+                value => Math.Min(value, State.MaximumDifficulty.Value - SelectionScreen.MinimumDifficultyGap), valueColor: ColorHelper.DifficultyToColor)
             {
                 Parent = group
             };
             Textboxes.Add(minimum);
             AddFixed(group, minimum, Config.Field.NumericWidth);
 
-            var slider = new V2FilterRangeSlider(State.MinimumDifficulty, State.MaximumDifficulty, RangeStyle)
+            var slider = new V2FilterRangeSlider(State.MinimumDifficulty, State.MaximumDifficulty,
+                RangeStyle, SelectionScreen.MinimumDifficultyGap)
             {
                 Parent = group
             };
             AddFixed(group, slider, Config.Range.Width);
 
             var maximum = new V2FilterNumericTextbox(State.MaximumDifficulty, string.Empty, FieldFont, Config.Field.FontSize, SearchStyle,
-                Config.Field.NumericWidth, "00.00", true, value => Math.Max(value, State.MinimumDifficulty.Value))
+                Config.Field.NumericWidth, "00.00", true,
+                value => Math.Max(value, State.MinimumDifficulty.Value + SelectionScreen.MinimumDifficultyGap), valueColor: ColorHelper.DifficultyToColor)
             {
                 Parent = group
             };

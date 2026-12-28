@@ -287,7 +287,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             while (AddedDownloads.TryDequeue(out var added))
                 TrackDownload(added);
             while (CompletedDownloads.TryDequeue(out var completedId))
+            {
+                if (SelectedId == completedId && AvailableItems.Count > 1)
+                {
+                    var index = AvailableItems.FindIndex(mapset => mapset.Id == completedId);
+                    if (index >= 0)
+                        MoveSelection(index + 1 < AvailableItems.Count ? 1 : -1);
+                }
                 MarkDownloaded(completedId);
+            }
             while (RemovedDownloads.TryDequeue(out var removedId))
             {
                 if (!Downloads.Remove(removedId, out var removed))

@@ -69,6 +69,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             InfoTab = CreateTab("Difficulty List", () => ShowTab(false));
             InfoTab.Visible = false;
             InfoTab.UpdateWhenInvisible = false;
+            InfoTab.IsClickable = false;
+            InfoTab.IsInteractionEnabled = false;
             LeaderboardTab = CreateTab("Leaderboard", () => ShowTab(true));
 
             var dropdownStyle = new SkinV2DropdownConfig
@@ -128,16 +130,30 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         internal void SetMapset(DownloadableMapset? mapset)
         {
-            if (Mapset?.Id == mapset?.Id)
+            if (ReferenceEquals(Mapset, mapset))
                 return;
 
+            var sameMapset = Mapset?.Id == mapset?.Id;
+            var previousMapId = SelectedMap?.Id;
+            var previousMapMd5 = SelectedMap?.Md5;
             Mapset = mapset;
-            SelectedMap = mapset?.Maps?.OrderBy(map => map.DifficultyRating).FirstOrDefault();
+            SelectedMap = (sameMapset ? mapset?.Maps?.FirstOrDefault(map => map.Id == previousMapId) : null) 
+                          ?? mapset?.Maps?.OrderBy(map => map.DifficultyRating).FirstOrDefault();
+            
             InfoList.SetMaps(mapset?.Maps, SelectedMap);
             InfoTab.Visible = mapset?.Maps?.Count > 1;
             InfoTab.UpdateWhenInvisible = InfoTab.Visible;
-            ShowTab(!InfoTab.Visible);
-            RequestScores();
+            InfoTab.IsClickable = InfoTab.Visible;
+            InfoTab.IsInteractionEnabled = InfoTab.Visible;
+            if (!InfoTab.Visible)
+                InfoTab.ResetInteractionState();
+            
+            ShowTab(sameMapset ? ShowingLeaderboard : !InfoTab.Visible);
+            
+            if (!sameMapset || previousMapId != SelectedMap?.Id || previousMapMd5 != SelectedMap?.Md5)
+                RequestScores();
+            else
+                LayoutPanel();
         }
 
         internal void SetActive(bool active)
@@ -194,11 +210,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private void SelectDifficulty(DownloadableMap map)
         {
-            if (SelectedMap?.Id == map.Id)
-                return;
+            if (SelectedMap?.Id != map.Id)
+            {
+                SelectedMap = map;
+                RequestScores();
+            }
 
-            SelectedMap = map;
-            RequestScores();
+            ShowTab(true);
         }
 
         private void ShowTab(bool leaderboard)
@@ -211,6 +229,10 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             LeaderboardTab.Tint = SkinV2Color.Parse(leaderboard ? PanelConfig.SelectedButtonColor : PanelConfig.UnselectedButtonColor);
             LeaderboardTab.Visible = !leaderboard;
             LeaderboardTab.UpdateWhenInvisible = !leaderboard;
+            LeaderboardTab.IsClickable = !leaderboard;
+            LeaderboardTab.IsInteractionEnabled = !leaderboard;
+            if (leaderboard)
+                LeaderboardTab.ResetInteractionState();
             
             InfoList.Visible = !leaderboard;
             InfoList.UpdateWhenInvisible = !leaderboard;

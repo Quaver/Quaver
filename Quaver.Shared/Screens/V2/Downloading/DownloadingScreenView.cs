@@ -115,6 +115,8 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 MapsetList.MoveSelection(1);
             else if (KeyboardManager.IsUniqueKeyPress(Keys.Up) || KeyboardManager.IsUniqueKeyPress(Keys.Left))
                 MapsetList.MoveSelection(-1);
+            else if (KeyboardManager.IsUniqueKeyPress(Keys.Enter))
+                MapsetList.Download(MapsetList.SelectedMapset);
         }
 
         public override void Draw(GameTime gameTime)
