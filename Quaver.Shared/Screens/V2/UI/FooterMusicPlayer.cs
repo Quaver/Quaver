@@ -1,4 +1,5 @@
 using System;
+using System.Threading;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
@@ -140,6 +141,7 @@ namespace Quaver.Shared.Screens.V2.UI
         private int LoadedBannerWidth { get; set; }
         private int LoadedBannerHeight { get; set; }
         private long BannerRequestVersion { get; set; }
+        private int PendingMapMetadataUpdate;
 
         public FooterMusicPlayer(SkinStoreV2Lease skin, SkinV2FooterMusicPlayerConfig config,
             MusicPlaybackController playback, bool expanded, Action<Drawable> showQueue,
@@ -293,6 +295,7 @@ namespace Quaver.Shared.Screens.V2.UI
                         JustifyContent = FlexJustifyContent.Center,
                         ColumnGap = 8
                     };
+                    SelectionStatsLayout.SetItemOptions(SelectionStatsTopRow, new FlexItemOptions { Basis = 20, Shrink = 0 });
                 }
                 if (Config.SelectionStats.ShowLongNotePercentage || Config.SelectionStats.ShowNotesPerSecond)
                 {
@@ -305,6 +308,7 @@ namespace Quaver.Shared.Screens.V2.UI
                         JustifyContent = FlexJustifyContent.Center,
                         ColumnGap = 8
                     };
+                    SelectionStatsLayout.SetItemOptions(SelectionStatsBottomRow, new FlexItemOptions { Basis = 20, Shrink = 0 });
                 }
             }
             if (Config.SelectionStats.ShowKeymode)
@@ -713,17 +717,41 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
-        {
-            UpdateBanner(args.Value);
-            if (SelectionMode)
-                UpdateSelectionMetadata(args.Value);
-        }
+        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) =>
+            RunOnMainThreadOrSchedule(updateBanner: true);
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args)
+        private void OnModsChanged(object sender, ModsChangedEventArgs args) =>
+            RunOnMainThreadOrSchedule(updateBanner: false);
+
+        private void RunOnMainThreadOrSchedule(bool updateBanner)
         {
-            if (SelectionMode)
-                UpdateSelectionMetadata(MapManager.Selected?.Value);
+            if (IsDisposed)
+                return;
+
+            if (GameBase.Game != null && Thread.CurrentThread.ManagedThreadId == GameBase.Game.MainThreadId)
+            {
+                var map = MapManager.Selected?.Value;
+                if (updateBanner)
+                    UpdateBanner(map);
+                if (SelectionMode)
+                    UpdateSelectionMetadata(map);
+                return;
+            }
+
+            if (Interlocked.Exchange(ref PendingMapMetadataUpdate, 1) != 0)
+                return;
+
+            AddScheduledUpdate(() =>
+            {
+                Interlocked.Exchange(ref PendingMapMetadataUpdate, 0);
+                if (IsDisposed)
+                    return;
+
+                var map = MapManager.Selected?.Value;
+                UpdateBanner(map);
+                if (SelectionMode)
+                    UpdateSelectionMetadata(map);
+            });
         }
 
         private void UpdateSelectionMetadata(Map map)
@@ -738,25 +766,25 @@ namespace Quaver.Shared.Screens.V2.UI
             if (ModeValue != null)
             {
                 ModeValue.Text = ModeHelper.ToShortHand(map.Mode, map.HasScratchKey);
-                ModeValue.Parent.Width = ModeValue.X + ModeValue.Width;
+                UpdateSelectionStatWidth(ModeValue);
             }
 
             if (BpmValue != null)
             {
                 BpmValue.Text = $"{map.Bpm * ModHelper.GetRateFromMods(ModManager.Mods):0}";
-                BpmValue.Parent.Width = BpmValue.X + BpmValue.Width;
+                UpdateSelectionStatWidth(BpmValue);
             }
 
             if (LongNoteValue != null)
             {
                 LongNoteValue.Text = $"{(int) map.LNPercentage}%";
-                LongNoteValue.Parent.Width = LongNoteValue.X + LongNoteValue.Width;
+                UpdateSelectionStatWidth(LongNoteValue);
             }
 
             if (NotesPerSecondValue != null)
             {
                 NotesPerSecondValue.Text = $"{Math.Floor(map.NotesPerSecond * 100) / 100:0.##}";
-                NotesPerSecondValue.Parent.Width = NotesPerSecondValue.X + NotesPerSecondValue.Width;
+                UpdateSelectionStatWidth(NotesPerSecondValue);
             }
 
             var contentWidth = Config.SelectionStatsDisplay == SkinV2SelectionStatsDisplay.Grid
@@ -771,6 +799,14 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionStatsTopRow?.RefreshLayout();
             SelectionStatsBottomRow?.RefreshLayout();
             SelectionStatsLayout.RefreshLayout();
+        }
+
+        private static void UpdateSelectionStatWidth(SpriteTextPlus value)
+        {
+            var width = value.X + value.Width;
+            value.Parent.Width = width;
+            if (value.Parent.Parent is FlexContainer parent)
+                parent.SetItemOptions(value.Parent, new FlexItemOptions { Basis = width, Shrink = 0 });
         }
 
         private static float GetStatsRowWidth(FlexContainer row, float gap)
