@@ -444,7 +444,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private float ExternalAlpha { get; set; } = 1;
         private bool InteractionEnabled { get; set; } = true;
 
-        public V2FilterRangeSlider(BindableFloat minimum, BindableFloat maximum, V2FilterRangeStyle style, float minimumSeparation = 0)
+        public V2FilterRangeSlider(BindableFloat minimum, BindableFloat maximum, V2FilterRangeStyle style, float minimumSeparation = 0, bool fadeThumbOnHover = true)
         {
             Minimum = minimum;
             Maximum = maximum;
@@ -471,8 +471,8 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 Tint = style.SelectedTrackColor
             };
 
-            MinimumThumb = CreateThumb(value => SetMinimum(value), true);
-            MaximumThumb = CreateThumb(value => SetMaximum(value), false);
+            MinimumThumb = CreateThumb(value => SetMinimum(value), true, fadeThumbOnHover);
+            MaximumThumb = CreateThumb(value => SetMaximum(value), false, fadeThumbOnHover);
             MinimumThumb.OtherThumb = MaximumThumb;
             MaximumThumb.OtherThumb = MinimumThumb;
             Minimum.ValueChanged += OnValueChanged;
@@ -521,14 +521,14 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 RefreshPositions();
         }
 
-        private RangeThumb CreateThumb(Action<float> dragged, bool isMinimum) => new RangeThumb(dragged, isMinimum)
+        private RangeThumb CreateThumb(Action<float> dragged, bool isMinimum, bool fadeOnHover) => new RangeThumb(dragged, isMinimum)
         {
             Parent = this,
             Alignment = Alignment.MidLeft,
             Size = new ScalableVector2(Style.ThumbWidth, Style.ThumbHeight),
             CornerRadius = Style.ThumbCornerRadius,
             Tint = Style.ThumbColor,
-            PerformHoverFade = true,
+            PerformHoverFade = fadeOnHover,
             Depth = 50
         };
 

@@ -2,7 +2,9 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Quaver.Server.Client.Enums;
 using Quaver.Server.Client.Objects;
+using Quaver.Shared.Audio;
 using Quaver.Shared.Online;
+using Quaver.Shared.Online.API.MapsetSearch;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
 using Wobble;
@@ -17,6 +19,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         internal DownloadingSearchState SearchState { get; } = new DownloadingSearchState();
 
+        internal DownloadingMapsetSearch MapsetSearch { get; }
+
+        private DownloadingMapsetPreview Preview { get; } = new();
+
         private QuaverScreenType PreviousScreen { get; }
 
         protected override ISkinV2EditorHost SkinEditorHost => (DownloadingScreenView) View;
@@ -24,15 +30,18 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public DownloadingScreen(QuaverScreenType previousScreen = QuaverScreenType.Menu)
         {
             PreviousScreen = previousScreen;
+            MapsetSearch = new DownloadingMapsetSearch(SearchState);
             View = new DownloadingScreenView(this);
         }
 
         public override void OnFirstUpdate()
         {
+            AudioEngine.Track?.Stop();
             GameBase.Game.GlobalUserInterface.Cursor.Show(1);
             GameBase.Game.GlobalUserInterface.Cursor.Alpha = 1;
             SkinManager.StartWatching();
             ScreenExiting += OnScreenExiting;
+            MapsetSearch.Start();
             base.OnFirstUpdate();
         }
 
@@ -42,18 +51,23 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 KeyboardManager.IsUniqueKeyPress(Keys.Escape))
                 ExitToPreviousScreen();
 
+            MapsetSearch.Update(gameTime);
             base.Update(gameTime);
         }
 
         public override void Destroy()
         {
             ScreenExiting -= OnScreenExiting;
+            Preview.Dispose();
+            MapsetSearch.Dispose();
             base.Destroy();
             SearchState.Dispose();
         }
 
         public override UserClientStatus GetClientStatus() =>
             new UserClientStatus(ClientStatus.InMenus, -1, "", 1, "", 0);
+
+        internal void PreviewMapset(DownloadableMapset mapset) => Preview.Select(mapset?.Id ?? 0);
 
         private void ExitToPreviousScreen()
         {
@@ -84,7 +98,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
             }
         }
 
-        private static void OnScreenExiting(object sender, ScreenExitingEventArgs args) =>
+        private void OnScreenExiting(object sender, ScreenExitingEventArgs args)
+        {
+            Preview.Stop();
             SkinManager.StopWatching();
+        }
     }
 }
