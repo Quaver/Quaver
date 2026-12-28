@@ -361,7 +361,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             var listY = LeaderboardConfig.Padding;
             Scores.Position = new ScalableVector2(LeaderboardConfig.Padding, listY);
             Scores.ApplySize(new ScalableVector2(
-                Math.Max(1, Width - LeaderboardConfig.Padding * 2),
+                Math.Max(1, Width - LeaderboardConfig.Padding),
                 Math.Max(1, Content.Height - listY - LeaderboardConfig.Padding)));
             
             LoadingWheel.Position = new ScalableVector2(

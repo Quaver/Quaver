@@ -292,7 +292,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public float SortWidth { get; set; } = 220;
 
         [Range(1, 8192)]
-        public float SortOrderWidth { get; set; } = 150;
+        public float SortOrderWidth { get; set; } = 155;
 
         [Range(1, 8192)]
         public float ExpandWidth { get; set; } = 40;

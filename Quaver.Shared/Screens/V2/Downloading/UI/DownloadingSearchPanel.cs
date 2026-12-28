@@ -304,7 +304,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 AlignItems = FlexAlignItems.Center,
                 ColumnGap = Config.SearchArea.ColumnGap
             };
-            AddFixed(group, CreateDropdown(Config.Button.SortWidth, State.SortBy, GetSortOptions(), inExtraRow), Config.Button.SortWidth);
+            AddFixed(group, CreateDropdown(Config.Button.SortWidth, State.SortBy, GetSortOptions(), inExtraRow, showAllOptions: true), Config.Button.SortWidth);
             AddFixed(group, CreateDropdown(Config.Button.SortOrderWidth, State.SortDescending, GetSortOrderOptions(), inExtraRow), Config.Button.SortOrderWidth);
             
             group.RefreshLayout();
@@ -400,7 +400,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         }
 
         private V2Dropdown<int> CreateKeymodeDropdown() =>
-            CreateDropdown(Config.Button.KeymodeWidth, State.Keymode, GetKeymodeOptions());
+            CreateDropdown(Config.Button.KeymodeWidth, State.Keymode, GetKeymodeOptions(),
+                showAllOptions: true);
 
         private V2Dropdown<DownloadSearchRankedStatus> CreateRankedDropdown(float width) =>
             CreateDropdown(width, State.RankedStatus, GetRankedOptions());
@@ -414,12 +415,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private V2Dropdown<T> CreateDropdown<T>(float width, Bindable<T> value,
             IReadOnlyList<KeyValuePair<T, string>> options, bool inExtraRow = false,
-            TextureRegion? icon = null)
+            TextureRegion? icon = null, bool showAllOptions = false)
         {
             var entries = options.Select(option => (DropdownEntry<T>)
                 new DropdownOption<T>(option.Key, option.Value)).ToList();
             
             var dropdown = new V2Dropdown<T>(width, value, entries, ButtonFont, DropdownStyle, OverlayHost, icon);
+            if (showAllOptions)
+                dropdown.MaxVisibleItems = entries.Count;
             if (inExtraRow)
                 ExtraDropdowns.Add(dropdown);
             

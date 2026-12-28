@@ -273,19 +273,21 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 _ => (0, int.MaxValue)
             };
             var selectedStatuses = Filters.MapsetRankedStatuses.Value;
+            var clanRankedOnly = (selectedStatuses & DownloadSearchRankedStatuses.ClanRanked) != 0;
             var requestStatuses = new List<RankedStatus>();
-            if ((selectedStatuses & DownloadSearchRankedStatuses.Ranked) != 0)
-                requestStatuses.Add(RankedStatus.Ranked);
-            if ((selectedStatuses & DownloadSearchRankedStatuses.Unranked) != 0)
-                requestStatuses.Add(RankedStatus.Unranked);
-
-            var clanRankedOnly = selectedStatuses == DownloadSearchRankedStatuses.ClanRanked;
-
-            // No selected buttons means no status restriction.
-            if (selectedStatuses == DownloadSearchRankedStatuses.None)
+            if (!clanRankedOnly)
             {
-                requestStatuses.Add(RankedStatus.Ranked);
-                requestStatuses.Add(RankedStatus.Unranked);
+                if ((selectedStatuses & DownloadSearchRankedStatuses.Ranked) != 0)
+                    requestStatuses.Add(RankedStatus.Ranked);
+                if ((selectedStatuses & DownloadSearchRankedStatuses.Unranked) != 0)
+                    requestStatuses.Add(RankedStatus.Unranked);
+
+                // No selected buttons means no status restriction.
+                if (selectedStatuses == DownloadSearchRankedStatuses.None)
+                {
+                    requestStatuses.Add(RankedStatus.Ranked);
+                    requestStatuses.Add(RankedStatus.Unranked);
+                }
             }
 
             var sort = Filters.SortBy.Value switch
