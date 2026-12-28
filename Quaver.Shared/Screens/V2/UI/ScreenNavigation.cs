@@ -904,12 +904,12 @@ namespace Quaver.Shared.Screens.V2.UI
                 };
             }
             MusicPlayer.SetExpanded(expanded);
-            MusicPlayback.EnsureDefaultTrack();
             MusicPlayer.SetSelectionMode(selection);
             width = GetMusicPlayerWidth(selection);
             MusicPlayer.ApplyWidth(width);
             MusicPlayerHost.Width = width + GetSelectionStatsWidth(selection);
             layout.Add(MusicPlayerHost, NavigationBarRegion.Center);
+            MusicPlayback.EnsureDefaultTrack();
         }
 
         private float GetSelectionStatsWidth(bool selection) => selection

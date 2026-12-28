@@ -454,15 +454,21 @@ namespace Quaver.Shared.Graphics.Backgrounds
             }
         }
 
-        private static byte[] CreateBannerPixels(string path, int width, int height)
+        /// <summary>
+        ///     Decodes and center-crops an image file into RGBA8888 (straight-alpha) banner pixels.
+        /// </summary>
+        internal static byte[] CreateBannerPixels(string path, int width, int height)
         {
+            if (string.IsNullOrWhiteSpace(path) || width <= 0 || height <= 0)
+                return null;
+
             try
             {
                 using (var source = SKImage.FromEncodedData(path))
                 using (var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul)))
                 using (var paint = new SKPaint { IsAntialias = true })
                 {
-                    if (source == null || surface == null)
+                    if (source == null || surface == null || source.Width <= 0 || source.Height <= 0)
                         return null;
 
                     // Resize source banner to requested ratio if found

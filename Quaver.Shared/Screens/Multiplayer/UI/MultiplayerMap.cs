@@ -479,7 +479,8 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
                 var game = GameBase.Game as QuaverGame;
 
                 if (game?.CurrentScreen.Type == QuaverScreenType.Multiplayer || game?.CurrentScreen.Type == QuaverScreenType.Select)
-                    game?.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(Screen), 0, QuaverScreenChangeType.AddToStack);
+                    game?.CurrentScreen.Exit(() => QuaverScreenFactory.CreateImporting(Screen), 0, QuaverScreenChangeType.AddToStack,
+                        ScreenTransitionMode.CapturedBackdrop);
             }
 
             CurrentDownload = null;

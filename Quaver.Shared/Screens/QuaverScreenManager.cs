@@ -10,6 +10,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Transitions;
 using Quaver.Shared.Online;
@@ -79,8 +80,10 @@ namespace Quaver.Shared.Screens
 
             var currentKeys = game.CurrentScreen is IPersistentScreen persistent ? persistent.PersistentElementKeys : Array.Empty<string>();
             var initialForegroundKeys = GetTransitionForegroundElements(transitionMode, currentKeys);
+            var deferFadeIn = transitionMode == ScreenTransitionMode.CapturedBackdrop ||
+                              QuaverScreenFactory.ShouldDeferFadeInForPendingImport();
 
-            ScreenLoadTask.Run(new ScreenChangeRequest(newScreen, transitionMode, version, initialForegroundKeys), delay);
+            ScreenLoadTask.Run(new ScreenChangeRequest(newScreen, transitionMode, version, initialForegroundKeys, deferFadeIn), delay);
         }
 
         /// <summary>
@@ -91,21 +94,19 @@ namespace Quaver.Shared.Screens
         /// <returns></returns>
         private static QuaverScreen LoadScreen(ScreenChangeRequest request, CancellationToken token)
         {
-            Transitioner.FadeIn(request.ForegroundKeys);
-            var waitStarted = Environment.TickCount64;
+            var fadeStarted = false;
+            var waitStarted = 0L;
+
+            if (!request.DeferFadeIn)
+            {
+                Transitioner.FadeIn(request.ForegroundKeys);
+                waitStarted = Environment.TickCount64;
+                fadeStarted = true;
+            }
 
             // Build the next screen while the current one fades out instead of waiting at a fully
             // black screen before starting the potentially expensive screen construction.
             var screen = request.NewScreen();
-
-            // The screen can only be swapped once the transitioner fully covers the current screen.
-            while (Transitioner.IsAnimating &&
-                   Environment.TickCount64 - waitStarted < TransitionWaitTimeout)
-                Thread.Sleep(16);
-
-            if (Transitioner.IsAnimating)
-                Logger.Warning("Screen transition fade-in timed out; forcing the screen switch and recovery fade.",
-                    LogType.Runtime);
 
             if (token.IsCancellationRequested)
             {
@@ -117,6 +118,44 @@ namespace Quaver.Shared.Screens
                 var game = (QuaverGame)GameBase.Game;
                 game.ScheduleRenderTargetDraw(() => screen.Destroy());
                 token.ThrowIfCancellationRequested();
+            }
+
+            var skipFadeIn = screen is ICapturedBackdropScreen { SkipFadeInTransition: true };
+
+            // The screen can only be swapped once the transitioner fully covers the current screen,
+            // unless the incoming screen renders directly over a captured backdrop of the outgoing screen.
+            if (!skipFadeIn)
+            {
+                if (!fadeStarted)
+                {
+                    var game = (QuaverGame)GameBase.Game;
+                    var retainedElements = GetRetainedElements(game.CurrentScreen, screen);
+                    var foregroundElements = GetTransitionForegroundElements(request.TransitionMode, retainedElements);
+                    Transitioner.FadeIn(foregroundElements);
+                    waitStarted = Environment.TickCount64;
+                }
+
+                while (Transitioner.IsAnimating &&
+                       Environment.TickCount64 - waitStarted < TransitionWaitTimeout)
+                    Thread.Sleep(16);
+
+                if (Transitioner.IsAnimating)
+                    Logger.Warning("Screen transition fade-in timed out; forcing the screen switch and recovery fade.",
+                        LogType.Runtime);
+
+                if (token.IsCancellationRequested)
+                {
+                    Logger.Important(
+                        $"Screen `{screen.Type}` (version: {request.Version}) was cancelled during fade-in, destroying it.",
+                        LogType.Runtime);
+                    var game = (QuaverGame)GameBase.Game;
+                    game.ScheduleRenderTargetDraw(() => screen.Destroy());
+                    token.ThrowIfCancellationRequested();
+                }
+            }
+            else if (fadeStarted)
+            {
+                Transitioner.Clear();
             }
 
             Logger.Important($"Screen `{screen.Type}` (version: {request.Version}) has been loaded proceeding to switch.", LogType.Runtime);
@@ -143,10 +182,14 @@ namespace Quaver.Shared.Screens
             }
 
             var retainedElements = GetRetainedElements(game.CurrentScreen, e.Result);
-            var foregroundElements = GetTransitionForegroundElements(e.Input.TransitionMode, retainedElements);
-            
-            // Replace elements 
-            Transitioner.SetForegroundElements(foregroundElements);
+            var skipFadeIn = e.Result is ICapturedBackdropScreen { SkipFadeInTransition: true };
+            if (!skipFadeIn)
+            {
+                var foregroundElements = GetTransitionForegroundElements(e.Input.TransitionMode, retainedElements);
+
+                // Replace elements
+                Transitioner.SetForegroundElements(foregroundElements);
+            }
 
             // Run this on the next game loop on the main thread.
             game.ScheduleRenderTargetDraw(() =>
@@ -186,8 +229,16 @@ namespace Quaver.Shared.Screens
             bool switchImmediately)
         {
             var game = (QuaverGame)GameBase.Game;
+            var skipFadeIn = screen is ICapturedBackdropScreen { SkipFadeInTransition: true };
             try
             {
+                if (screen is ICapturedBackdropScreen backdropScreen)
+                {
+                    var backdrop = CaptureScreenBackdrop(game, game.CurrentScreen);
+                    if (backdrop != null)
+                        backdropScreen.SetCapturedBackdrop(backdrop);
+                }
+
                 ScreenManager.ChangeScreen(screen, retainedElements, switchImmediately);
                 game.CurrentScreen = screen;
                 game.RefreshFpsCounterVisibility();
@@ -207,8 +258,63 @@ namespace Quaver.Shared.Screens
                 // The screen is fully covered at this point, so starting the fade immediately
                 // still preserves the black transition frame. Keeping this in the finally block
                 // prevents an exception or a lost follow-up draw callback from orphaning blackness.
-                Transitioner.FadeOut();
+                if (skipFadeIn)
+                    Transitioner.Clear();
+                else
+                    Transitioner.FadeOut();
+
                 Button.IsGloballyClickable = true;
+            }
+        }
+
+        private static RenderTarget2D CaptureScreenBackdrop(QuaverGame game, QuaverScreen outgoingScreen)
+        {
+            if (outgoingScreen?.View == null ||
+                outgoingScreen.Type == QuaverScreenType.None ||
+                outgoingScreen.Type == QuaverScreenType.Initialization ||
+                outgoingScreen.Type == QuaverScreenType.Importing)
+                return null;
+
+            var device = game.GraphicsDevice;
+            if (device == null || device.IsDisposed)
+                return null;
+
+            var width = Math.Max(1, device.PresentationParameters.BackBufferWidth);
+            var height = Math.Max(1, device.PresentationParameters.BackBufferHeight);
+
+            var previousTargets = device.GetRenderTargets();
+            var previousViewport = device.Viewport;
+            var previousScissor = device.ScissorRectangle;
+            RenderTarget2D target = null;
+
+            try
+            {
+                if (outgoingScreen is V2.Selection.SelectionScreen selectionScreen)
+                    selectionScreen.PrepareForBackdropCapture();
+
+                target = new RenderTarget2D(device, width, height, false, SurfaceFormat.Color,
+                    DepthFormat.Depth24Stencil8);
+
+                game.TryEndBatch();
+                device.SetRenderTarget(target);
+                device.Viewport = new Viewport(0, 0, width, height);
+                device.ScissorRectangle = new Rectangle(0, 0, width, height);
+
+                outgoingScreen.Draw(new GameTime());
+                game.TryEndBatch();
+                return target;
+            }
+            catch (Exception e)
+            {
+                Logger.Warning($"Failed to capture previous screen backdrop: {e.Message}", LogType.Runtime);
+                target?.Dispose();
+                return null;
+            }
+            finally
+            {
+                device.SetRenderTargets(previousTargets);
+                device.Viewport = previousViewport;
+                device.ScissorRectangle = previousScissor;
             }
         }
 
@@ -220,14 +326,18 @@ namespace Quaver.Shared.Screens
 
             public long Version { get; }
 
-            public IReadOnlyCollection<string> ForegroundKeys {  get; }
+            public IReadOnlyCollection<string> ForegroundKeys { get; }
 
-            public ScreenChangeRequest(Func<QuaverScreen> newScreen, ScreenTransitionMode transitionMode, long version, IReadOnlyCollection<string> foregroundKeys)
+            public bool DeferFadeIn { get; }
+
+            public ScreenChangeRequest(Func<QuaverScreen> newScreen, ScreenTransitionMode transitionMode, long version,
+                IReadOnlyCollection<string> foregroundKeys, bool deferFadeIn)
             {
                 NewScreen = newScreen;
                 TransitionMode = transitionMode;
                 Version = version;
                 ForegroundKeys = foregroundKeys;
+                DeferFadeIn = deferFadeIn;
             }
         }
     }

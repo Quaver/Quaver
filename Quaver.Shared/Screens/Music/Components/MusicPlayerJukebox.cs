@@ -154,10 +154,15 @@ namespace Quaver.Shared.Screens.Music.Components
                         // We ran out of songs to play in the queue, so we need to pick a new one
                         if (TrackListQueuePosition == TrackListQueue.Count - 1)
                         {
-                            var index = AvailableSongs.Value.FindIndex(x => x.Maps.Contains(MapManager.Selected.Value));
+                            var index = MapManager.Selected.Value == null
+                                ? -1
+                                : AvailableSongs.Value.FindIndex(x => x.Maps.Contains(MapManager.Selected.Value));
 
-                            if (index != -1 && index + 1 < AvailableSongs.Value.Count)
-                                MapManager.Selected.Value = AvailableSongs.Value[index + 1].Maps.First();
+                            var nextIndex = index + 1;
+                            if (nextIndex >= AvailableSongs.Value.Count)
+                                nextIndex = 0;
+
+                            MapManager.Selected.Value = AvailableSongs.Value[nextIndex].Maps.First();
                         }
                         else if (TrackListQueuePosition + 1 < TrackListQueue.Count)
                         {

@@ -18,6 +18,12 @@ namespace Quaver.Shared
         /// <summary>
         ///     Keeps elements retained by both screens visible above the transition.
         /// </summary>
-        KeepPersistentElementsVisible
+        KeepPersistentElementsVisible,
+
+        /// <summary>
+        ///     Defers starting the fade-in transition until the incoming screen is constructed,
+        ///     avoiding any darkening flash when entering a screen that renders over a captured backdrop.
+        /// </summary>
+        CapturedBackdrop
     }
 }
