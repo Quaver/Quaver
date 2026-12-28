@@ -285,7 +285,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             if (resultsChanged || LastSearchTab != tab)
             {
                 LastSearchTab = tab;
-                SearchPanel.SetResultCount(tab == DownloadSearchTab.Mapsets ? search.Mapsets.Count : 0);
+                SearchPanel.SetResultCount(tab == DownloadSearchTab.Mapsets ? search.TotalResults : 0);
             }
 
             MapsetList.SetStatus(search.Status);
@@ -306,12 +306,13 @@ namespace Quaver.Shared.Screens.V2.Downloading
             var y = SearchPanel.Y + SearchPanel.Height + Config.Layout.MapsetListTopGap;
             var height = Math.Max(1, WindowManager.Height - Config.Layout.MapsetListBottomPadding - y);
             
-            if (Math.Abs(MapsetList.X - Config.Layout.HorizontalPadding) >= 0.5f || Math.Abs(MapsetList.Y - y) >= 0.5f)
-                MapsetList.Position = new ScalableVector2(Config.Layout.HorizontalPadding, y);
+            var listX = Config.Layout.HorizontalPadding + (showPanel ? panelWidth + panelGap : 0);
+            if (Math.Abs(MapsetList.X - listX) >= 0.5f || Math.Abs(MapsetList.Y - y) >= 0.5f)
+                MapsetList.Position = new ScalableVector2(listX, y);
             
             MapsetList.Resize(new ScalableVector2(width, height));
             
-            var panelX = Config.Layout.HorizontalPadding + width + panelGap;
+            var panelX = Config.Layout.HorizontalPadding;
             if (Math.Abs(LeaderboardPanel.X - panelX) >= 0.5f || Math.Abs(LeaderboardPanel.Y - y) >= 0.5f)
                 LeaderboardPanel.Position = new ScalableVector2(panelX, y);
             

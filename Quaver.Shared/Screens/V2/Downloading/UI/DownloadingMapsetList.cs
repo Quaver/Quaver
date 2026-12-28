@@ -54,6 +54,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal float ContentWidth => V2Scrollbar.GetContentWidth(this);
         internal int RowGap => Config.Gap;
         internal Color DisabledButtonColor => SkinV2Color.Parse(Config.DisabledButtonColor);
+        internal Color OwnedOverlayColor => SkinV2Color.Parse(Config.OwnedOverlayColor);
         internal Color ProgressColor => SkinV2Color.Parse(Config.ProgressColor);
         internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId);
 

@@ -44,6 +44,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         private double SearchDelay { get; set; }
 
         internal List<DownloadableMapset> Mapsets { get; } = new();
+        internal long TotalResults { get; private set; }
         internal DownloadingMapsetSearchStatus Status { get; private set; } = DownloadingMapsetSearchStatus.Loading;
         internal int Revision { get; private set; }
         internal bool PreserveScroll { get; private set; }
@@ -53,20 +54,16 @@ namespace Quaver.Shared.Screens.V2.Downloading
             Filters = filters;
             filters.MapsetQuery.ValueChanged += OnFilterChanged;
             filters.ShowOwnedMapsets.ValueChanged += OnFilterChanged;
+            filters.ShowExplicitMapsets.ValueChanged += OnFilterChanged;
             filters.Keymode.ValueChanged += OnFilterChanged;
-            filters.RankedStatus.ValueChanged += OnFilterChanged;
+            filters.MapsetRankedStatuses.ValueChanged += OnFilterChanged;
             filters.Length.ValueChanged += OnFilterChanged;
             filters.Combo.ValueChanged += OnFilterChanged;
             filters.MapCount.ValueChanged += OnFilterChanged;
             filters.SortBy.ValueChanged += OnFilterChanged;
+            filters.SortDescending.ValueChanged += OnFilterChanged;
             filters.MinimumDifficulty.ValueChanged += OnFilterChanged;
             filters.MaximumDifficulty.ValueChanged += OnFilterChanged;
-            filters.MinimumLongNotePercentage.ValueChanged += OnFilterChanged;
-            filters.MaximumLongNotePercentage.ValueChanged += OnFilterChanged;
-            filters.MinimumNotesPerSecond.ValueChanged += OnFilterChanged;
-            filters.MaximumNotesPerSecond.ValueChanged += OnFilterChanged;
-            filters.MinimumBpm.ValueChanged += OnFilterChanged;
-            filters.MaximumBpm.ValueChanged += OnFilterChanged;
         }
 
         internal void Start() => Refresh(0);
@@ -142,6 +139,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             IsFetching = false;
             SearchDelay = delay;
             Mapsets.Clear();
+            TotalResults = 0;
             SeenMapsetIds.Clear();
             PreserveScroll = false;
             Status = DownloadingMapsetSearchStatus.Loading;
@@ -198,6 +196,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             }
 
             var received = page.Response.Mapsets;
+            TotalResults = Math.Max(0, page.Response.Total);
             HasMore = received.Count >= PageSize;
             NextPage = page.Number + 1;
             var newMapsets = 0;
@@ -221,9 +220,6 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
                 addedMapsets.Add(mapset);
             }
-
-            if (Filters.SortBy.Value == DownloadSearchSortBy.Artist)
-                addedMapsets.Sort((left, right) => string.Compare(left.Artist, right.Artist, StringComparison.CurrentCultureIgnoreCase));
 
             Mapsets.AddRange(addedMapsets);
             CurrentBatchVisibleCount += addedMapsets.Count;
@@ -255,16 +251,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 })
                 return false;
 
-            return mapset.Maps.Any(map =>
-            {
-                if (map.Length <= 0)
-                    return false;
-
-                var notesPerSecond = (map.CountHitObjectNormal + map.CountHitObjectLong) /
-                                     (map.Length / 1000d);
-                return notesPerSecond >= Filters.MinimumNotesPerSecond.Value &&
-                       notesPerSecond <= Filters.MaximumNotesPerSecond.Value;
-            });
+            return true;
         }
 
         private APIRequestMapsetSearch CreateRequest(int page)
@@ -285,26 +272,46 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 DownloadSearchComboFilter.OverTwoThousand => (2001, int.MaxValue),
                 _ => (0, int.MaxValue)
             };
-            var status = (DownloadFilterRankedStatus) Filters.RankedStatus.Value;
+            var selectedStatuses = Filters.MapsetRankedStatuses.Value;
+            var requestStatuses = new List<RankedStatus>();
+            if ((selectedStatuses & DownloadSearchRankedStatuses.Ranked) != 0)
+                requestStatuses.Add(RankedStatus.Ranked);
+            if ((selectedStatuses & DownloadSearchRankedStatuses.Unranked) != 0)
+                requestStatuses.Add(RankedStatus.Unranked);
+
+            var clanRankedOnly = selectedStatuses == DownloadSearchRankedStatuses.ClanRanked;
+
+            // No selected buttons means no status restriction.
+            if (selectedStatuses == DownloadSearchRankedStatuses.None)
+            {
+                requestStatuses.Add(RankedStatus.Ranked);
+                requestStatuses.Add(RankedStatus.Unranked);
+            }
+
             var sort = Filters.SortBy.Value switch
             {
+                DownloadSearchSortBy.DateSubmitted => DownloadSortBy.DateSubmitted,
                 DownloadSearchSortBy.Length => DownloadSortBy.Length,
+                DownloadSearchSortBy.Difficulty => DownloadSortBy.DifficultyRating,
                 DownloadSearchSortBy.MaxCombo => DownloadSortBy.MaxCombo,
                 DownloadSearchSortBy.Bpm => DownloadSortBy.Bpm,
+                DownloadSearchSortBy.LongNotePercentage => DownloadSortBy.LongNotePercentage,
                 DownloadSearchSortBy.PlayCount => DownloadSortBy.PlayCount,
                 _ => DownloadSortBy.DateLastUpdated
             };
+            var reverseSort = Filters.SortDescending.Value ^
+                (sort is DownloadSortBy.DateSubmitted or DownloadSortBy.DateLastUpdated);
 
             return new APIRequestMapsetSearch(Filters.MapsetQuery.Value ?? string.Empty,
-                (GameMode) Filters.Keymode.Value, status,
+                (GameMode) Filters.Keymode.Value, DownloadFilterRankedStatus.All,
                 Filters.MinimumDifficulty.Value, Filters.MaximumDifficulty.Value,
-                Filters.MinimumBpm.Value, Filters.MaximumBpm.Value,
+                0, int.MaxValue,
                 minimumLength, maximumLength,
-                (int) Filters.MinimumLongNotePercentage.Value,
-                (int) Filters.MaximumLongNotePercentage.Value,
+                0, int.MaxValue,
                 0, int.MaxValue, "01-01-1970", "12-31-9999",
                 "01-01-1970", "12-31-9999", minimumCombo, maximumCombo,
-                false, sort, page, true);
+                reverseSort, sort, page, Filters.ShowExplicitMapsets.Value, useAdvancedSearch: true,
+                selectedStatuses: requestStatuses, clanRankedOnly: clanRankedOnly);
         }
 
         private void OnFilterChanged<T>(object sender, BindableValueChangedEventArgs<T> args) =>
@@ -318,20 +325,16 @@ namespace Quaver.Shared.Screens.V2.Downloading
             IsDisposed = true;
             Filters.MapsetQuery.ValueChanged -= OnFilterChanged;
             Filters.ShowOwnedMapsets.ValueChanged -= OnFilterChanged;
+            Filters.ShowExplicitMapsets.ValueChanged -= OnFilterChanged;
             Filters.Keymode.ValueChanged -= OnFilterChanged;
-            Filters.RankedStatus.ValueChanged -= OnFilterChanged;
+            Filters.MapsetRankedStatuses.ValueChanged -= OnFilterChanged;
             Filters.Length.ValueChanged -= OnFilterChanged;
             Filters.Combo.ValueChanged -= OnFilterChanged;
             Filters.MapCount.ValueChanged -= OnFilterChanged;
             Filters.SortBy.ValueChanged -= OnFilterChanged;
+            Filters.SortDescending.ValueChanged -= OnFilterChanged;
             Filters.MinimumDifficulty.ValueChanged -= OnFilterChanged;
             Filters.MaximumDifficulty.ValueChanged -= OnFilterChanged;
-            Filters.MinimumLongNotePercentage.ValueChanged -= OnFilterChanged;
-            Filters.MaximumLongNotePercentage.ValueChanged -= OnFilterChanged;
-            Filters.MinimumNotesPerSecond.ValueChanged -= OnFilterChanged;
-            Filters.MaximumNotesPerSecond.ValueChanged -= OnFilterChanged;
-            Filters.MinimumBpm.ValueChanged -= OnFilterChanged;
-            Filters.MaximumBpm.ValueChanged -= OnFilterChanged;
             Cancellation?.Cancel();
             Cancellation?.Dispose();
             while (CompletedPages.TryDequeue(out _)) { }

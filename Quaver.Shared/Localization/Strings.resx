@@ -1612,6 +1612,9 @@ for the selected game mode?</value>
   <data name="Screen_Download_LN" xml:space="preserve">
     <value>LN %</value>
   </data>
+  <data name="Screen_Download_LongNotePercentage" xml:space="preserve">
+    <value>Long Note Percentage</value>
+  </data>
   <data name="Screen_Download_PlayCount" xml:space="preserve">
     <value>Play Count</value>
   </data>
@@ -1788,11 +1791,17 @@ Use the filters to narrow your search.</value>
   <data name="Screen_Download_OwnedMaps" xml:space="preserve">
     <value>Owned Maps</value>
   </data>
+  <data name="Screen_Download_Explicit" xml:space="preserve">
+    <value>Explicit</value>
+  </data>
   <data name="Screen_Download_OwnedPlaylists" xml:space="preserve">
     <value>Owned Playlists</value>
   </data>
   <data name="Screen_Download_Mapsets" xml:space="preserve">
     <value>Mapsets</value>
+  </data>
+  <data name="Screen_Download_PlaylistsWorkInProgress" xml:space="preserve">
+    <value>Playlist downloads are still a work in progress.</value>
   </data>
   <data name="Screen_Download_AllKeymodes" xml:space="preserve">
     <value>All Keymodes</value>

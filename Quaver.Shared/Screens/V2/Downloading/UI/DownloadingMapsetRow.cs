@@ -38,6 +38,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private MapsetRowSurface Surface { get; }
         private Sprite PartialBanner { get; }
         private NineSliceSprite ProgressFill { get; }
+        private NineSliceSprite OwnedOverlay { get; }
         private RowHitButton RowButton { get; }
         private MarqueeSpriteText Title { get; }
         private MarqueeSpriteText Artist { get; }
@@ -171,10 +172,22 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             DifficultySeparator = CreateDifficultyText();
             DifficultySeparator.Text = "–";
             MaximumDifficulty = CreateDifficultyText();
-            SetPillIcon(LongNotePill, CapsuleIcon.Columns);
+            LongNotePill.SetIcon(UserInterface.SelectionLongNotePercentage, new Vector2(Config.BannerStatIconSize));
+            LongNotePill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
             SetPillIcon(DurationPill, CapsuleIcon.Time);
             BpmPill.SetIcon(UserInterface.SelectionBpm, new Vector2(Config.BannerStatIconSize));
             BpmPill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
+
+            OwnedOverlay = new NineSliceSprite
+            {
+                Parent = this,
+                Image = RoundedRectTextureCache.Get(progressTextureSize, progressTextureSize, Config.CornerRadius),
+                Margins = new SliceMargins(progressCorner),
+                Size = Size,
+                Tint = list.OwnedOverlayColor,
+                Visible = item?.IsOwned == true,
+                UsePreviousSpriteBatchOptions = true
+            };
 
             SizeChanged += OnSizeChanged;
         }
@@ -214,6 +227,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             var canInteract = List.CanInteractWithPointer;
             RowButton.IsInteractionEnabled = canInteract;
+            OwnedOverlay.Visible = Item.IsOwned;
             UpdateProgress();
 
             if (RequestedBannerId != Item.Id &&
@@ -366,6 +380,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             Surface.Size = size;
             RowButton.Size = size;
+            OwnedOverlay.Size = size;
             ProgressFill.Height = Math.Max(1, Height - 4);
             LayoutMetadata();
         }

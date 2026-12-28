@@ -123,6 +123,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public string DisabledButtonColor { get; set; } = "#273038FF";
 
         [ConfigEditable, SkinColor]
+        public string OwnedOverlayColor { get; set; } = "#80808066";
+
+        [ConfigEditable, SkinColor]
         public string ProgressColor { get; set; } = "#6B83B2B0";
     }
 
@@ -171,6 +174,15 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public string SelectedControlColor { get; set; } = "#6B83B2FF";
 
         [ConfigEditable, SkinColor]
+        public string UnrankedControlColor { get; set; } = "#F9645DFF";
+
+        [ConfigEditable, SkinColor]
+        public string RankedControlColor { get; set; } = "#27B06EFF";
+
+        [ConfigEditable, SkinColor]
+        public string ClanRankedControlColor { get; set; } = "#44D6F5FF";
+
+        [ConfigEditable, SkinColor]
         public string TextColor { get; set; } = "#FFFFFFFF";
 
         [ConfigEditable, SkinColor]
@@ -207,7 +219,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public float NumericWidth { get; set; } = 74;
 
         [Range(1, 8192)]
-        public float NumericCompactWidth { get; set; } = 100;
+        public float NumericCompactWidth { get; set; } = 74;
 
         [Range(0, 2048)]
         public float TextInset { get; set; } = SkinV2MarginsConfig.Md;
@@ -259,6 +271,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public float OwnedPlaylistsWidth { get; set; } = 190;
 
         [Range(1, 8192)]
+        public float ExplicitWidth { get; set; } = 130;
+
+        [Range(1, 8192)]
         public float MapsetsTabWidth { get; set; } = 102;
 
         [Range(1, 8192)]
@@ -274,7 +289,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public float StaticSelectorWidth { get; set; } = 204;
 
         [Range(1, 8192)]
-        public float SortWidth { get; set; } = 250;
+        public float SortWidth { get; set; } = 220;
+
+        [Range(1, 8192)]
+        public float SortOrderWidth { get; set; } = 150;
 
         [Range(1, 8192)]
         public float ExpandWidth { get; set; } = 40;

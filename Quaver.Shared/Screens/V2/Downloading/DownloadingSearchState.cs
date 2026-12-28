@@ -1,4 +1,5 @@
 using System;
+using Quaver.Shared.Config;
 using Wobble.Bindables;
 
 namespace Quaver.Shared.Screens.V2.Downloading
@@ -15,6 +16,15 @@ namespace Quaver.Shared.Screens.V2.Downloading
         Unranked,
         Ranked,
         ClanRanked
+    }
+
+    [Flags]
+    internal enum DownloadSearchRankedStatuses
+    {
+        None = 0,
+        Unranked = 1,
+        Ranked = 2,
+        ClanRanked = 4
     }
 
     internal enum DownloadSearchLengthFilter
@@ -45,11 +55,13 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
     internal enum DownloadSearchSortBy
     {
-        Artist,
         Newest,
+        DateSubmitted,
         Length,
+        Difficulty,
         MaxCombo,
         Bpm,
+        LongNotePercentage,
         PlayCount
     }
 
@@ -69,6 +81,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         public Bindable<bool> ShowOwnedPlaylists { get; } = new Bindable<bool>(false);
 
+        private Bindable<bool> FallbackShowExplicitMapsets { get; } = new Bindable<bool>(true);
+
+        public Bindable<bool> ShowExplicitMapsets => ConfigManager.DownloadDisplayExplicitMapsets ?? FallbackShowExplicitMapsets;
+
         /// <summary>
         ///     Zero represents all keymodes; positive values use the underlying GameMode value.
         /// </summary>
@@ -76,6 +92,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         public Bindable<DownloadSearchRankedStatus> RankedStatus { get; } =
             new Bindable<DownloadSearchRankedStatus>(DownloadSearchRankedStatus.Ranked);
+
+        public Bindable<DownloadSearchRankedStatuses> MapsetRankedStatuses { get; } =
+            new Bindable<DownloadSearchRankedStatuses>(DownloadSearchRankedStatuses.Ranked);
 
         public Bindable<DownloadSearchLengthFilter> Length { get; } =
             new Bindable<DownloadSearchLengthFilter>(DownloadSearchLengthFilter.Any);
@@ -87,23 +106,13 @@ namespace Quaver.Shared.Screens.V2.Downloading
             new Bindable<DownloadSearchMapCountFilter>(DownloadSearchMapCountFilter.Any);
 
         public Bindable<DownloadSearchSortBy> SortBy { get; } =
-            new Bindable<DownloadSearchSortBy>(DownloadSearchSortBy.Artist);
+            new Bindable<DownloadSearchSortBy>(DownloadSearchSortBy.Newest);
+
+        public Bindable<bool> SortDescending { get; } = new Bindable<bool>(true);
 
         public BindableFloat MinimumDifficulty { get; } = new BindableFloat(0, 0, 99.99f);
 
         public BindableFloat MaximumDifficulty { get; } = new BindableFloat(99.99f, 0, 99.99f);
-
-        public BindableFloat MinimumLongNotePercentage { get; } = new BindableFloat(0, 0, 100);
-
-        public BindableFloat MaximumLongNotePercentage { get; } = new BindableFloat(100, 0, 100);
-
-        public BindableFloat MinimumNotesPerSecond { get; } = new BindableFloat(0, 0, 9999);
-
-        public BindableFloat MaximumNotesPerSecond { get; } = new BindableFloat(9999, 0, 9999);
-
-        public BindableFloat MinimumBpm { get; } = new BindableFloat(0, 0, 9999);
-
-        public BindableFloat MaximumBpm { get; } = new BindableFloat(9999, 0, 9999);
 
         public void Dispose()
         {
@@ -112,20 +121,17 @@ namespace Quaver.Shared.Screens.V2.Downloading
             PlaylistQuery.Dispose();
             ShowOwnedMapsets.Dispose();
             ShowOwnedPlaylists.Dispose();
+            FallbackShowExplicitMapsets.Dispose();
             Keymode.Dispose();
             RankedStatus.Dispose();
+            MapsetRankedStatuses.Dispose();
             Length.Dispose();
             Combo.Dispose();
             MapCount.Dispose();
             SortBy.Dispose();
+            SortDescending.Dispose();
             MinimumDifficulty.Dispose();
             MaximumDifficulty.Dispose();
-            MinimumLongNotePercentage.Dispose();
-            MaximumLongNotePercentage.Dispose();
-            MinimumNotesPerSecond.Dispose();
-            MaximumNotesPerSecond.Dispose();
-            MinimumBpm.Dispose();
-            MaximumBpm.Dispose();
         }
     }
 }
