@@ -1,17 +1,16 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Maps;
+using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
-using SkiaSharp;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
@@ -622,7 +621,7 @@ namespace Quaver.Shared.Screens.V2.Importing
                 try
                 {
                     if (File.Exists(pathToDecode))
-                        pixels = DecodeBannerPixels(pathToDecode, targetWidth, targetHeight);
+                        pixels = BackgroundHelper.CreateBannerPixels(pathToDecode, targetWidth, targetHeight);
                 }
                 catch (Exception e)
                 {
@@ -690,53 +689,6 @@ namespace Quaver.Shared.Screens.V2.Importing
                 lock (BannerLoadLock)
                     IsDecodingBanner = false;
             }
-        }
-
-        private static byte[] DecodeBannerPixels(string path, int width, int height)
-        {
-            using var source = SKImage.FromEncodedData(path);
-            using var surface = SKSurface.Create(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul));
-            using var paint = new SKPaint { IsAntialias = true };
-
-            if (source == null || surface == null || source.Width <= 0 || source.Height <= 0)
-                return null;
-
-            var targetRatio = width / (float) height;
-            var sourceRatio = source.Width / (float) source.Height;
-            SKRect sourceRect;
-
-            if (sourceRatio > targetRatio)
-            {
-                var cropWidth = source.Height * targetRatio;
-                var left = (source.Width - cropWidth) / 2f;
-                sourceRect = new SKRect(left, 0, left + cropWidth, source.Height);
-            }
-            else
-            {
-                var cropHeight = source.Width / targetRatio;
-                var top = (source.Height - cropHeight) / 2f;
-                sourceRect = new SKRect(0, top, source.Width, top + cropHeight);
-            }
-
-            surface.Canvas.Clear(SKColors.Transparent);
-            surface.Canvas.DrawImage(source, sourceRect, new SKRect(0, 0, width, height),
-                new SKSamplingOptions(SKFilterMode.Linear), paint);
-            surface.Canvas.Flush();
-
-            var pixels = new byte[width * height * 4];
-            var handle = GCHandle.Alloc(pixels, GCHandleType.Pinned);
-            try
-            {
-                var dstInfo = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Premul);
-                if (!surface.ReadPixels(dstInfo, handle.AddrOfPinnedObject(), width * 4, 0, 0))
-                    return null;
-            }
-            finally
-            {
-                handle.Free();
-            }
-
-            return pixels;
         }
 
         private void DisposeBannerCacheOnly()
