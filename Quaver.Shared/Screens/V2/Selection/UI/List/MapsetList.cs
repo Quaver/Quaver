@@ -473,10 +473,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 UpdateDifficultyStatWidths(ExpandedMapset?.Maps, false);
 
             foreach (var row in MapsetRows)
-                row.RefreshDynamicContent();
+            {
+                if (row.Visible)
+                    row.RefreshDynamicContent();
+            }
 
             foreach (var row in DifficultyRows)
-                row.RefreshDynamicContent();
+            {
+                if (row.Visible)
+                    row.RefreshDynamicContent();
+            }
         });
 
         private void OnOnlineGradeChanged(Map map) => AddScheduledUpdate(() =>
@@ -486,7 +492,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             foreach (var row in DifficultyRows)
             {
-                if (row.Item.Difficulty == map)
+                if (row.Visible && row.Item.Difficulty == map)
                     row.RefreshDynamicContent();
             }
 
@@ -495,7 +501,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             foreach (var row in MapsetRows)
             {
-                if (row.Item.Mapset?.Maps.Contains(map) == true)
+                if (row.Visible && row.Item.Mapset?.Maps.Contains(map) == true)
                     row.RefreshDynamicContent();
             }
         });
@@ -508,7 +514,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             var font = FontManager.GetWobbleFont(DifficultyConfig.Font);
             var previousFontSize = font.FontSize;
-            font.FontSize = DifficultyConfig.DifficultyStatFontSize;
+            var renderScale = Math.Max(1f, Math.Max(Wobble.Window.WindowManager.ScreenScale.X, Wobble.Window.WindowManager.ScreenScale.Y));
+            font.FontSize = DifficultyConfig.DifficultyStatFontSize * renderScale;
 
             try
             {
@@ -516,17 +523,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                                             MapsetRow.HasVariousSongLengths(maps) ||
                                             maps.Select(DifficultyRow.GetBpmStatText).Distinct().Count() > 1;
 
-                var longNoteValueWidth = font.Store.MeasureString(GetLongestStatText(maps, DifficultyRow.GetLongNoteStatText)).X;
-                
+                var longNoteValueWidth = (float) Math.Ceiling(font.Store.MeasureString(GetLongestStatText(maps, DifficultyRow.GetLongNoteStatText)).X) / renderScale;
+
                 DifficultyLongNoteStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(longNoteValueWidth);
-                
+
                 if (ShowDifficultyTimingStats)
                 {
-                    var durationValueWidth = font.Store.MeasureString(GetLongestStatText(maps, DifficultyRow.GetDurationStatText)).X;
+                    var durationValueWidth = (float) Math.Ceiling(font.Store.MeasureString(GetLongestStatText(maps, DifficultyRow.GetDurationStatText)).X) / renderScale;
                     DifficultyDurationStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(durationValueWidth);
-                    
-                    var bpmValueWidth = font.Store.MeasureString(
-                        GetLongestStatText(maps, DifficultyRow.GetBpmStatText)).X;
+
+                    var bpmValueWidth = (float) Math.Ceiling(font.Store.MeasureString(
+                        GetLongestStatText(maps, DifficultyRow.GetBpmStatText)).X) / renderScale;
                     DifficultyBpmStatWidth = DifficultyConfig.DifficultyStatIconSize + DifficultyConfig.DifficultyStatItemGap + (float) Math.Ceiling(bpmValueWidth);
                 }
             }
@@ -985,7 +992,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             for (var i = 0; i < rows.Count; i++)
             {
-                if (!rows[i].Item.HasSameItem(item))
+                if (!rows[i].Visible || !rows[i].Item.HasSameItem(item))
                     continue;
 
                 var row = rows[i];
