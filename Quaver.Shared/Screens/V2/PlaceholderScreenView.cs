@@ -54,14 +54,6 @@ namespace Quaver.Shared.Screens.V2
 
         private List<SkinEditorTarget> editorTargets = new List<SkinEditorTarget>();
 
-        private bool EditorLayoutActive { get; set; }
-
-        private float EditorLeftWidth { get; set; }
-
-        private float EditorRightWidth { get; set; }
-
-        private float EditorBottomHeight { get; set; }
-
         private float LastWindowWidth { get; set; } = -1;
 
         private float LastWindowHeight { get; set; } = -1;
@@ -77,7 +69,7 @@ namespace Quaver.Shared.Screens.V2
             RootConfig = Skin.Config;
 
             Container.Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
-            PreviewRoot = new Container
+            PreviewRoot = new SkinEditorPreviewRoot
             {
                 Parent = Container,
                 Size = new ScalableVector2(WindowManager.Width, WindowManager.Height),
@@ -183,13 +175,8 @@ namespace Quaver.Shared.Screens.V2
             UpdateEditorLayout();
         }
 
-        public void SetSkinEditorLayout(bool active, float leftPanelWidth = 0, float rightPanelWidth = 0,
-            float assetPanelHeight = 0)
+        public void SetSkinEditorLayout(bool active)
         {
-            EditorLayoutActive = active;
-            EditorLeftWidth = leftPanelWidth;
-            EditorRightWidth = rightPanelWidth;
-            EditorBottomHeight = assetPanelHeight;
             EditorRoot.Visible = active;
             UpdateEditorLayout();
         }
@@ -238,24 +225,8 @@ namespace Quaver.Shared.Screens.V2
             Container.Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
             EditorRoot.Size = Container.Size;
 
-            if (!EditorLayoutActive)
-            {
-                PreviewRoot.Position = new ScalableVector2(0, 0);
-                PreviewRoot.Scale = Vector2.One;
-                return;
-            }
-
-            const float margin = 16;
-            var availableWidth = Math.Max(1,
-                WindowManager.Width - EditorLeftWidth - EditorRightWidth - margin * 2);
-            var availableHeight = Math.Max(1,
-                WindowManager.Height - EditorBottomHeight - margin * 2);
-            var scale = Math.Min(availableWidth / WindowManager.Width,
-                availableHeight / WindowManager.Height);
-            PreviewRoot.Scale = new Vector2(scale);
-            PreviewRoot.Position = new ScalableVector2(
-                EditorLeftWidth + margin + (availableWidth - WindowManager.Width * scale) / 2f,
-                margin + (availableHeight - WindowManager.Height * scale) / 2f);
+            PreviewRoot.Position = new ScalableVector2(0, 0);
+            PreviewRoot.Scale = Vector2.One;
         }
     }
 }

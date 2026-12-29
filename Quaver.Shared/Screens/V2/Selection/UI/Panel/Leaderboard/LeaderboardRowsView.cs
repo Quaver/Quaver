@@ -1,13 +1,9 @@
 using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Helpers;
-using Quaver.Shared.Screens.Selection.UI.Leaderboard;
-using Quaver.Shared.Skinning.V2;
-using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Managers;
@@ -104,7 +100,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal static string GetTextKey(int index, LeaderboardTextField field) => $"{index}:{(int) field}";
 
         internal static float GetDisplayedAccuracy(Score score) => (float)
-            (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local && ConfigManager.LeaderboardRankedAccuracy.Value ? score.RankedAccuracy : score.Accuracy);
+            (!score.IsOnline && ConfigManager.LeaderboardRankedAccuracy.Value ? score.RankedAccuracy : score.Accuracy);
 
         /// <summary>
         ///     Formats score age

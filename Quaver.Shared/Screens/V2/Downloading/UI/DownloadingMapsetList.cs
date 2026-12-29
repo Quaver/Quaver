@@ -11,6 +11,7 @@ using Quaver.Shared.Screens.Download;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.Selection.UI.List;
 using Quaver.Shared.Screens.V2.UI;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
@@ -27,6 +28,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     /// </summary>
     internal sealed class DownloadingMapsetList : PoolableScrollContainer<DownloadableMapset>
     {
+        private SkinStoreV2Lease Skin { get; }
         private SkinV2DownloadingMapsetListConfig Config { get; }
         internal SkinV2SelectionMapsetRowConfig RowConfig { get; }
         internal MapsetRowSurfaceCache SurfaceCache { get; private set; }
@@ -41,7 +43,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private ConcurrentQueue<MapsetDownload> AddedDownloads { get; } = new();
         private ConcurrentQueue<int> CompletedDownloads { get; } = new();
         private ConcurrentQueue<int> RemovedDownloads { get; } = new();
-        private RoundedButton StatusButton { get; }
+        private bool ShowingPreviewStatus { get; set; }
+        internal RoundedButton StatusButton { get; }
         private bool IsActive { get; set; } = true;
         private int SelectedId { get; set; }
         private int LastClickedId { get; set; }
@@ -50,21 +53,30 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private float LastClickScrollY { get; set; }
         private DownloadingMapsetSearchStatus Status { get; set; } = DownloadingMapsetSearchStatus.Loading;
 
-        internal bool CanInteractWithPointer => IsActive && CanHandleInput() && IsHovered();
+        internal bool CanInteractWithPointer => IsActive && !ShowingPreviewStatus && CanHandleInput() && IsHovered();
         internal float ContentWidth => V2Scrollbar.GetContentWidth(this);
         internal int RowGap => Config.Gap;
+        internal MapsetPillFills Pills { get; }
+        internal SkinV2Fill CountPill { get; }
+        internal SkinV2Fill LongNotePill { get; }
+        internal SkinV2Fill DifficultyPill { get; }
         internal Color DisabledButtonColor => SkinV2Color.Parse(Config.DisabledButtonColor);
         internal Color OwnedOverlayColor => SkinV2Color.Parse(Config.OwnedOverlayColor);
         internal Color ProgressColor => SkinV2Color.Parse(Config.ProgressColor);
         internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId);
 
-        internal DownloadingMapsetList(SkinV2DownloadingMapsetListConfig config,
-            SkinV2SelectionMapsetRowConfig rowConfig, Action requestMore, Action retry,
+        internal DownloadingMapsetList(SkinStoreV2Lease skin, SkinV2DownloadingMapsetListConfig config,
+            SkinV2DownloadingMapsetRowConfig rowConfig, Action requestMore, Action retry,
             Action<int> markDownloaded, Action<DownloadableMapset> previewMapset, Func<bool> canHandleInput)
             : base(new List<DownloadableMapset>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
+            Skin = skin;
             Config = config;
             RowConfig = rowConfig;
+            Pills = new MapsetPillFills(skin, rowConfig);
+            CountPill = SkinV2FillRenderer.Resolve(skin, rowConfig.CountPill);
+            LongNotePill = SkinV2FillRenderer.Resolve(skin, rowConfig.LongNotePill);
+            DifficultyPill = SkinV2FillRenderer.Resolve(skin, rowConfig.DifficultyPill);
             RequestMore = requestMore;
             Retry = retry;
             MarkDownloaded = markDownloaded;
@@ -255,13 +267,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             LastClickPosition = position;
             LastClickScrollY = ContentContainer.Y;
             Select(mapset);
-            if (doubleClick)
+            if (doubleClick && !SkinEditorController.PreviewActive)
                 Download(mapset);
         }
 
         internal void Download(DownloadableMapset mapset)
         {
-            if (mapset == null || mapset.IsOwned ||
+            if (mapset == null || mapset.Id <= 0 || mapset.IsOwned ||
                 Downloads.ContainsKey(mapset.Id) || MapsetDownloadManager.IsMapsetInQueue(mapset.Id))
                 return;
 
@@ -307,27 +319,38 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!IsActive)
                 return;
 
-            InputEnabled = CanHandleInput();
-            StatusButton.IsInteractionEnabled = StatusButton.Visible && Status == DownloadingMapsetSearchStatus.Error && CanHandleInput();
+            InputEnabled = !ShowingPreviewStatus && CanHandleInput();
+            StatusButton.IsInteractionEnabled = StatusButton.Visible && StatusButton.IsClickable && CanHandleInput();
             
             base.Update(gameTime);
             
-            if (Status == DownloadingMapsetSearchStatus.Ready && ContentContainer.Height - Math.Abs(ContentContainer.Y) - Height < Config.LoadMoreThreshold)
+            if (!ShowingPreviewStatus && Status == DownloadingMapsetSearchStatus.Ready && ContentContainer.Height - Math.Abs(ContentContainer.Y) - Height < Config.LoadMoreThreshold)
                 RequestMore();
         }
 
         protected override PoolableSprite<DownloadableMapset> CreateObject(DownloadableMapset item, int index) =>
             new DownloadingMapsetRow(this, item, index);
 
+        internal void PreviewStatus(bool visible)
+        {
+            if (ShowingPreviewStatus == visible)
+                return;
+
+            ShowingPreviewStatus = visible;
+            ContentContainer.Visible = !visible;
+            UpdateStatusText();
+        }
+
         private void UpdateStatusText()
         {
-            StatusButton.Visible = AvailableItems.Count == 0 && Status != DownloadingMapsetSearchStatus.Ready;
+            var status = ShowingPreviewStatus ? DownloadingMapsetSearchStatus.Error : Status;
+            StatusButton.Visible = ShowingPreviewStatus || AvailableItems.Count == 0 && status != DownloadingMapsetSearchStatus.Ready;
             if (!StatusButton.Visible)
                 return;
 
-            StatusButton.IsClickable = Status == DownloadingMapsetSearchStatus.Error;
-            StatusButton.Tint = StatusButton.IsClickable ? DisabledButtonColor : Color.Transparent;
-            StatusButton.SetLabel(FontManager.GetWobbleFont(RowConfig.Font), LocalizationManager.Get(Status switch
+            StatusButton.IsClickable = !ShowingPreviewStatus && status == DownloadingMapsetSearchStatus.Error;
+            StatusButton.Tint = status == DownloadingMapsetSearchStatus.Error ? DisabledButtonColor : Color.Transparent;
+            StatusButton.SetLabel(FontManager.GetWobbleFont(RowConfig.Font), LocalizationManager.Get(status switch
             {
                 DownloadingMapsetSearchStatus.Error => "Screen_Download_MapsetSearchFailed",
                 DownloadingMapsetSearchStatus.Empty => "Screen_Download_NoMapsetsFound",
@@ -378,7 +401,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Select(null);
         }
 
-        private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
+        private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(Skin, RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
 
         private sealed class TrackedDownload : IDisposable
         {

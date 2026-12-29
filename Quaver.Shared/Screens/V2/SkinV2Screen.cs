@@ -22,6 +22,10 @@ namespace Quaver.Shared.Screens.V2
 
         protected bool IsSkinEditorActive => skinEditor?.IsOpen == true;
 
+        internal bool HasOpenSkinEditor => IsSkinEditorActive;
+
+        protected bool EditorCapturesInput => skinEditor?.CapturesInput == true;
+
         IReadOnlyCollection<string> IPersistentScreen.PersistentElementKeys =>
             UsesNavigation ? new[] { ScreenNavigation.ElementKey } : new string[0];
 

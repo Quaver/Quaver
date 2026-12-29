@@ -18,17 +18,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     {
         private RoundedTextureCache Cache { get; }
         private Texture2D Background { get; }
+        private SkinV2Fill Fill { get; }
+        internal bool HasCustomImage => Fill.Image != null;
         private Texture2D NormalGradient { get; }
         private Texture2D HoveredGradient { get; }
         private Texture2D SelectedGradient { get; }
         private Color LeftBorderColor { get; }
         private Color SelectedLeftBorderColor { get; }
 
-        internal MapsetRowSurfaceCache(SkinV2SelectionMapsetRowConfig config, int height, int leftBorderWidth, int? width = null)
+        internal MapsetRowSurfaceCache(SkinStoreV2Lease skin, SkinV2SelectionMapsetRowConfig config, int height, int leftBorderWidth, int? width = null)
         {
             var surfaceWidth = Math.Max(1, width ?? config.Width);
-            Cache = new RoundedTextureCache(surfaceWidth, height, config.CornerRadius, true, leftBorderWidth);
-            Background = CreateSolidTexture(SkinV2Color.Parse(config.BackgroundColor));
+            Fill = SkinV2FillRenderer.Resolve(skin, config.Background);
+            Cache = new RoundedTextureCache(surfaceWidth, height, config.CornerRadius, !Fill.IsGradient, leftBorderWidth);
+            Background = CreateSolidTexture(Fill.Color);
             NormalGradient = CreateGradient(surfaceWidth, config.NormalGradient);
             HoveredGradient = CreateGradient(surfaceWidth, config.HoveredGradient);
             SelectedGradient = CreateGradient(surfaceWidth, config.SelectedGradient);
@@ -36,13 +39,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SelectedLeftBorderColor = SkinV2Color.Parse(config.SelectedLeftBorderColor);
         }
 
-        internal SurfaceKey GetKey(Texture2D banner, bool hovered, bool selected) => new(
-            banner == null || banner.IsDisposed ? Background : banner,
+        internal SurfaceKey GetKey(Texture2D banner, bool hovered, bool selected) => 
+            new(Fill.Image ?? (banner == null || banner.IsDisposed ? Background : banner),
             selected ? SelectedGradient : hovered ? HoveredGradient : NormalGradient,
-            selected ? SelectedLeftBorderColor : LeftBorderColor);
+            selected ? SelectedLeftBorderColor : LeftBorderColor, Fill.ImageStyle);
 
         internal void Bind(Sprite sprite, SurfaceKey key) =>
-            Cache.Bind(sprite, key.Source, key.Overlay, key.LeftBorderColor);
+            Cache.Bind(sprite, key.Source, key.Overlay, key.LeftBorderColor, key.ImageStyle);
 
         internal void Unbind(Sprite sprite) => Cache.Unbind(sprite);
 
@@ -79,7 +82,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return texture;
         }
 
-        internal readonly record struct SurfaceKey(Texture2D Source, Texture2D Overlay, Color LeftBorderColor);
+        internal readonly record struct SurfaceKey(Texture2D Source, Texture2D Overlay, Color LeftBorderColor, SkinV2ImageStyle? ImageStyle);
     }
 
     /// <summary>

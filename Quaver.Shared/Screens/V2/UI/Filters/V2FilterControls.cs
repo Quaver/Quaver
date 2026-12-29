@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Assets;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -98,6 +99,14 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private void ApplyInteractionState()
         {
             var acceptsInput = InteractionEnabled && ExternalAlpha > 0.001f;
+            if (this is V2FilterSearchTextbox && SkinEditorController.PreviewActive)
+            {
+                AlwaysFocused = false;
+                Focused = false;
+                Selected = false;
+                acceptsInput = false;
+            }
+
             Button.IsInteractionEnabled = acceptsInput;
             Button.IsClickable = acceptsInput;
 

@@ -1017,10 +1017,15 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         internal IReadOnlyList<SkinEditorTarget> GetSkinEditorTargets() => new[]
         {
             new SkinEditorTarget("chat-layout", LocalizationManager.Get("SkinEditor_Component_ChatLayout"), "Screens.Chat.Layout", Panel),
-            new SkinEditorTarget("chat-panels", LocalizationManager.Get("SkinEditor_Component_ChatPanels"), "Screens.Chat.Panels", ChatSection, SearchSection),
-            new SkinEditorTarget("chat-tabs", LocalizationManager.Get("SkinEditor_Component_ChatTabs"), "Screens.Chat.Tabs", (Drawable) PreviewTab ?? HeaderTabsLayout, OverflowTabsButton, ToggleSearchSectionButton),
-            new SkinEditorTarget("chat-search", LocalizationManager.Get("SkinEditor_Component_ChatSearch"), "Screens.Chat.Search", UserSearchBox, (Drawable) PreviewUserList ?? UserSearchList),
+            new SkinEditorTarget("chat-panels", LocalizationManager.Get("SkinEditor_Component_ChatPanels"), "Screens.Chat.Panels", ChatSection, SearchSection)
+                { ParentId = "chat-layout" },
+            new SkinEditorTarget("chat-tabs", LocalizationManager.Get("SkinEditor_Component_ChatTabs"), "Screens.Chat.Tabs", (Drawable) PreviewTab ?? HeaderTabsLayout, OverflowTabsButton, ToggleSearchSectionButton)
+                { ParentId = "chat-layout" },
+            new SkinEditorTarget("chat-search", LocalizationManager.Get("SkinEditor_Component_ChatSearch"), "Screens.Chat.Search",
+                () => { if (!SearchSectionVisible) ToggleSearchSection(); }, UserSearchBox, (Drawable) PreviewUserList ?? UserSearchList)
+                { ParentId = "chat-panels" },
             new SkinEditorTarget("chat-input", LocalizationManager.Get("SkinEditor_Component_ChatInput"), "Screens.Chat.Input", (Drawable) PreviewInputBar ?? InputBar)
+                { ParentId = "chat-panels" }
         };
 
         internal void RefreshPreviewLayout()

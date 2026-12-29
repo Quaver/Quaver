@@ -8,15 +8,12 @@ using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
-using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
-using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings.Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
-using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
@@ -25,35 +22,49 @@ using Wobble.Scheduling;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 {
+    internal enum LeaderboardPreview
+    {
+        None,
+        Rows,
+        Empty,
+        PersonalBest,
+        EmptyPersonalBest
+    }
+
     /// <summary>
     ///     Leaderboard content section
     /// </summary>
     internal sealed class LeaderboardPanel : Container
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
-        private LeaderboardList Scores { get; }
-        private LeaderboardFooter Footer { get; }
+        internal LeaderboardList Scores { get; }
+        internal LeaderboardFooter Footer { get; }
         private LoadingWheel LoadingWheel { get; }
         private TaskHandler<Map, FetchedScoreStore> FetchScoreTask { get; }
         private FetchedScoreStore LastFetchedScores { get; set; }
-        private bool IsPersonalBestPreviewEnabled { get; set; }
+        private LeaderboardPreview Preview { get; set; }
 
         internal bool HasPersonalBest { get; private set; }
         internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
+        internal Drawable ScrollbarEditorSurface => Scores.Scrollbar.IsHovered() ? Scores.Scrollbar : Scores.ScrollbarBackground;
+        internal Drawable EmptyStateEditorSurface => Scores.EmptyStateEditorSurface;
+        internal Drawable PersonalBestLabelEditorSurface => Footer.LabelEditorSurface;
+        internal Drawable PersonalBestPositionEditorSurface => Footer.PositionEditorSurface;
+        internal Drawable PersonalBestEmptyEditorSurface => Footer.EmptyEditorSurface;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
+        internal LeaderboardPanel(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
         {
             Config = config;
-            Footer = new LeaderboardFooter(Config, personalBestConfig, theaterSelection, showScoreMenu)
+            Footer = new LeaderboardFooter(skin, Config, personalBestConfig, theaterSelection, showScoreMenu)
             {
                 Parent = footerHost,
                 Size = footerHost.Size
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
 
-            Scores = new LeaderboardList(Config, theaterSelection, showScoreMenu)
+            Scores = new LeaderboardList(skin, Config, theaterSelection, showScoreMenu)
             {
                 Parent = this
             };
@@ -89,13 +100,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Footer.SetActive(active);
         }
 
-        internal void SetPersonalBestPreview(bool enabled)
+        internal void SetPreview(LeaderboardPreview preview)
         {
-            if (IsPersonalBestPreviewEnabled == enabled)
+            if (Preview == preview)
                 return;
 
-            IsPersonalBestPreviewEnabled = enabled;
-            RefreshFooterScores();
+            Preview = preview;
+            RefreshScores();
         }
 
         /// <summary>
@@ -105,8 +116,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             LastFetchedScores = default;
             SetHasPersonalBest(false);
-            Scores.SetScores(new List<Score>(), false);
-            RefreshFooterScores();
+            RefreshScores(false);
 
             LoadingWheel.ClearAnimations();
             LoadingWheel.FadeTo(1, Easing.Linear, 250);
@@ -153,22 +163,34 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 LoadingWheel.ClearAnimations();
                 LoadingWheel.FadeTo(0, Easing.Linear, 250);
 
-                Scores.SetScores(args.Result.Scores ?? new List<Score>());
                 LastFetchedScores = args.Result;
                 SetHasPersonalBest(args.Result.PersonalBest != null);
-                RefreshFooterScores();
+                RefreshScores();
             });
 
-        private void RefreshFooterScores() =>
-            Footer.SetScores(LastFetchedScores.PersonalBest == null && IsPersonalBestPreviewEnabled
-                ? CreatePreviewPersonalBestStore()
-                : LastFetchedScores);
+        private void RefreshScores(bool loaded = true)
+        {
+            var scores = LastFetchedScores;
+            if (Preview == LeaderboardPreview.Empty)
+                scores = default;
+            else if (Preview == LeaderboardPreview.Rows && !(scores.Scores?.Count > 0))
+                scores = CreatePreviewPersonalBestStore();
 
-        private static FetchedScoreStore CreatePreviewPersonalBestStore()
+            Scores.SetScores(scores.Scores, loaded || Preview == LeaderboardPreview.Empty);
+            Footer.SetScores(Preview switch
+            {
+                LeaderboardPreview.EmptyPersonalBest => default,
+                LeaderboardPreview.PersonalBest => CreatePreviewPersonalBestStore(),
+                _ => LastFetchedScores
+            });
+        }
+
+        internal static FetchedScoreStore CreatePreviewPersonalBestStore()
         {
             var aheadScore = new Score
             {
                 Id = -1,
+                IsOnline = true,
                 Name = "Top Player",
                 Grade = Grade.SS,
                 Accuracy = 99.42,
@@ -182,6 +204,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             var personalBest = new Score
             {
                 Id = -2,
+                IsOnline = true,
                 Name = OnlineManager.Self?.OnlineUser?.Username ?? "Player",
                 Grade = Grade.S,
                 Accuracy = 98.15,

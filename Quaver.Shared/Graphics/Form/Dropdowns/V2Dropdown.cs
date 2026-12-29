@@ -82,6 +82,16 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
     {
         public event EventHandler ValueEdited;
 
+        internal DropdownGroup Group { get; init; } = V2DropdownRegistry.Shared;
+
+        public Func<bool> CanSelect { get; set; }
+
+        public bool Opened { get; protected set; }
+        public abstract void Open();
+
+        internal abstract Drawable EditorMenuSurface { get; }
+        internal abstract Drawable EditorScrollbarSurface { get; }
+
         protected V2DropdownBase()
         {
         }
@@ -99,11 +109,17 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
     internal static class V2DropdownRegistry
     {
-        private static V2DropdownBase ActiveDropdown { get; set; }
-
+        internal static DropdownGroup Shared { get; } = new();
+        internal static V2DropdownBase ActiveDropdown => Shared.ActiveDropdown;
         internal static bool HasActiveDropdown => ActiveDropdown != null;
+        internal static void CloseActive() => ActiveDropdown?.CloseImmediatelyFromRegistry();
+    }
 
-        public static void Activate(V2DropdownBase dropdown)
+    internal sealed class DropdownGroup
+    {
+        internal V2DropdownBase ActiveDropdown { get; private set; }
+
+        public void Activate(V2DropdownBase dropdown)
         {
             if (ActiveDropdown != null && ActiveDropdown != dropdown)
                 ActiveDropdown.CloseImmediatelyFromRegistry();
@@ -111,13 +127,11 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             ActiveDropdown = dropdown;
         }
 
-        public static void Deactivate(V2DropdownBase dropdown)
+        public void Deactivate(V2DropdownBase dropdown)
         {
             if (ActiveDropdown == dropdown)
                 ActiveDropdown = null;
         }
-
-        internal static void CloseActive() => ActiveDropdown?.CloseImmediatelyFromRegistry();
     }
 
     /// <summary>
@@ -156,6 +170,9 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private ScrollContainer MenuScroll { get; set; }
 
+        internal override Drawable EditorMenuSurface => MenuScroll;
+        internal override Drawable EditorScrollbarSurface => MenuScroll?.Scrollbar;
+
         private List<V2DropdownOptionButton> OptionButtons { get; } =
             new List<V2DropdownOptionButton>();
 
@@ -190,7 +207,6 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         public DropdownSelectionMode SelectionMode { get; }
 
-        public bool Opened { get; private set; }
 
         public int MaxVisibleItems { get; set; }
 
@@ -320,7 +336,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 Value.ValueChanged -= OnValueChanged;
 
             ClearTriggerTooltip();
-            V2DropdownRegistry.Deactivate(this);
+            Group.Deactivate(this);
             DestroyMenu();
             base.Destroy();
         }
@@ -337,13 +353,13 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 RefreshMenuLayout();
         }
 
-        public void Open()
+        public override void Open()
         {
             if (Opened || !InteractionEnabled || !DialogManager.IsInputAllowed(OverlayHost) ||
                 ExternalAlpha <= 0.001f)
                 return;
 
-            V2DropdownRegistry.Activate(this);
+            Group.Activate(this);
             BringOverlayHostToFront();
             DestroyMenu();
             ClearTriggerTooltip();
@@ -382,7 +398,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                     Trigger.SetOpened(false, time);
                 }
 
-                V2DropdownRegistry.Deactivate(this);
+                Group.Deactivate(this);
                 RefreshTrigger();
                 return;
             }
@@ -396,7 +412,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 Trigger.SetOpened(false, time);
             }
 
-            V2DropdownRegistry.Deactivate(this);
+            Group.Deactivate(this);
             if (Trigger != null)
             {
                 Trigger.IsClickable = false;
@@ -636,7 +652,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private void OnOptionClicked(DropdownOption<T> option)
         {
-            if (!Opened || IsClosing)
+            if (!Opened || IsClosing || CanSelect?.Invoke() == false)
                 return;
 
             if (SelectionMode == DropdownSelectionMode.Multiple)
@@ -955,7 +971,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             Opened = false;
             IsClosing = false;
             CloseImmediatelyRequested = true;
-            V2DropdownRegistry.Deactivate(this);
+            Group.Deactivate(this);
             DestroyMenu();
             RefreshTrigger();
         }

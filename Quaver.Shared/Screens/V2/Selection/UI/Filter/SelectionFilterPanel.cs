@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
     ///     Owns the Song Select filter controls and their displays.
     ///     Filter values are bound to ConfigManager so SelectionScreen can apply them through MapsetHelper
     /// </summary>
-    internal sealed class SelectionFilterPanel : Container
+    internal sealed partial class SelectionFilterPanel : Container
     {
         private const float ExpandedContentRevealStart = 0.2f;
 
@@ -35,7 +35,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private Bindable<string> PlaylistSearchQuery { get; }
         private Func<bool> CanAutoFocusSearch { get; }
         private Func<bool> IsPlaylistOpen { get; }
-        private NineSliceSprite Background { get; }
+        private SkinV2FillSprite Background { get; }
+        private RoundedButton RandomButton { get; }
         private V2FilterSearchTextbox SearchBox { get; }
         private RoundedButton MapsetsButton { get; }
         private RoundedButton PlaylistsButton { get; }
@@ -55,8 +56,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private bool FocusSearchWhenAvailable { get; set; } = true;
         private bool PlaylistsSelected => ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists;
         private bool IsSearchingPlaylists => PlaylistsSelected && !IsPlaylistOpen();
-
-        internal SelectionFilterPanel(SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, Bindable<string> playlistSearchQuery,
+        internal bool IsTextInputFocused => SearchBox.Focused || MinimumDifficultyInput.Focused || MaximumDifficultyInput.Focused;
+        
+        internal SelectionFilterPanel(SkinStoreV2Lease skin, SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, Bindable<string> playlistSearchQuery,
             BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch, Func<bool> isPlaylistOpen)
         {
             Config = config;
@@ -68,17 +70,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
-            Background = new NineSliceSprite
+            var defaultBackground = RoundedRectTextureCache.Get(textureSize, textureSize, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius));
+            Background = new SkinV2FillSprite
             {
                 Parent = this,
-                Size = Size,
-                Image = RoundedRectTextureCache.Get(textureSize, textureSize, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius)),
-                Margins = new SliceMargins(margin),
-                Tint = SkinV2Color.Parse(Config.BackgroundColor),
                 UsePreviousSpriteBatchOptions = true
             };
+            SkinV2FillRenderer.Bind(Background, this, SkinV2FillRenderer.Resolve(skin, Config.Background), defaultBackground, margin);
 
-            var randomButton = new RoundedButton((sender, args) => selectRandomMap())
+            RandomButton = new RoundedButton((sender, args) => selectRandomMap())
             {
                 Parent = this,
                 X = Config.ExpandButtonRightInset,
@@ -88,15 +88,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 Tint = SkinV2Color.Parse(Config.ExpandButtonColor),
                 UsePreviousSpriteBatchOptions = true
             };
-            randomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandButtonSize));
-            randomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
+            RandomButton.SetIcon(GlobalIcons.Get(GlobalIcon.Random), new Vector2(Config.ExpandButtonSize));
+            RandomButton.Icon.Tint = SkinV2Color.Parse(Config.ExpandIconColor);
 
             SearchBox = new V2FilterSearchTextbox(GetActiveSearchQuery(), GetSearchPlaceholder(), FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), Config.SearchFontSize,
                 CreateSearchStyle(), Config.SearchWidth, resultsAction: SelectionSearchHelpDialog.Show, resultsActionIconSize: Config.SearchHelpIconSize, resultsActionGap: Config.RowGap,
                 resultsActionTooltip: "View search filters")
             {
                 Parent = this,
-                X = randomButton.X + randomButton.Width + Config.RowGap,
+                X = RandomButton.X + RandomButton.Width + Config.RowGap,
                 Y = Config.ExpandButtonRightInset
             };
 
@@ -192,7 +192,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
 
             SearchQuery.ValueChanged += OnSearchQueryChanged;
             ConfigManager.SelectGroupMapsetsBy.ValueChanged += OnGroupChanged;
-            SizeChanged += OnSizeChanged;
         }
 
         public override void Update(GameTime gameTime)
@@ -525,7 +524,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             Font = SkinV2FontWeightsConfig.Bold,
             FontSize = SkinV2FontSizesConfig.TextLg,
             TriggerColor = Config.ExpandButtonColor,
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
+            ItemColor = sharedConfig.ItemColor,
             HoverColor = sharedConfig.HoverColor,
             SelectedItemColor = sharedConfig.SelectedItemColor,
             TextColor = sharedConfig.TextColor,
@@ -548,13 +547,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             CursorColor = SkinV2Color.Parse(Config.SearchTextColor)
         };
 
-        private void OnSizeChanged(object sender, ScalableVector2 size) => Background.Size = size;
-
         public override void Destroy()
         {
             SearchQuery.ValueChanged -= OnSearchQueryChanged;
             ConfigManager.SelectGroupMapsetsBy.ValueChanged -= OnGroupChanged;
-            SizeChanged -= OnSizeChanged;
 
             base.Destroy();
         }
