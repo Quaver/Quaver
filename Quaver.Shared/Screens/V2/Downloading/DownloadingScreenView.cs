@@ -19,7 +19,7 @@ using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.Downloading
 {
-    internal sealed class DownloadingScreenView : ScreenView, ISkinV2EditorHost
+    internal sealed partial class DownloadingScreenView : ScreenView, ISkinV2EditorHost, ISkinV2EditorTargetSelectionHost
     {
         private SkinStoreV2Lease Skin { get; }
 
@@ -132,8 +132,17 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         public void ApplySkinEditorPreview(SkinV2Config config)
         {
+            var dropdown = SearchPanel.OpenDropdownIndex;
+            var leaderboard = LeaderboardPanel.ShowingLeaderboard;
+            var leaderboardDropdown = LeaderboardPanel.TypeDropdown.Opened;
             RootConfig = config;
             BuildContent();
+            LeaderboardPanel.ShowTab(leaderboard);
+            if (leaderboardDropdown)
+                LeaderboardPanel.TypeDropdown.Open();
+            else if (dropdown >= 0)
+                SearchPanel.OpenDropdown(dropdown);
+
             var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
             ConfigureNavigation(navigation);
             AddNavigationTargets(navigation);
@@ -143,6 +152,16 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public void SetSkinEditorLayout(bool active)
         {
             EditorRoot.Visible = active;
+            if (!active)
+            {
+                V2DropdownRegistry.CloseActive();
+                OnSkinEditorTargetSelected(null);
+            }
+
+            if (((DownloadingScreen) Screen).MapsetSearch.Mapsets.Count == 0)
+                LastMapsetRevision = -1;
+            SyncMapsetResults();
+            LeaderboardPanel.SetEditorPreview(active);
             UpdateEditorLayout();
         }
 
@@ -169,20 +188,13 @@ namespace Quaver.Shared.Screens.V2.Downloading
             };
             SearchPanel = new DownloadingSearchPanel(
                 Math.Max(1, WindowManager.Width - Config.Layout.HorizontalPadding * 2),
-                ((DownloadingScreen) Screen).SearchState, Config,
-                RootConfig.Shared.Dropdown, DropdownOverlay)
+                ((DownloadingScreen) Screen).SearchState, Config, DropdownOverlay)
             {
                 Parent = ContentRoot,
                 Position = new ScalableVector2(Config.Layout.HorizontalPadding,
                     NavigationBarHeight + Config.Layout.TopPadding)
             };
-            LeaderboardPanel = new DownloadingLeaderboardPanel(
-                RootConfig.Screens.Selection.LeftPanel,
-                RootConfig.Screens.Selection.Leaderboard,
-                RootConfig.Screens.Selection.List,
-                RootConfig.Screens.Selection.Difficulty,
-                RootConfig.Screens.Selection.SingleDifficulty,
-                DropdownOverlay)
+            LeaderboardPanel = new DownloadingLeaderboardPanel(Skin, Config, DropdownOverlay)
             {
                 Parent = ContentRoot
             };
@@ -193,15 +205,17 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 screen.MapsetSearch.MarkDownloaded,
                 mapset =>
                 {
-                    screen.PreviewMapset(mapset);
+                    if (!EditorRoot.Visible)
+                        screen.PreviewMapset(mapset);
                     LeaderboardPanel.SetMapset(mapset);
                 },
-                () => !EditorRoot.Visible && DialogManager.Dialogs.Count == 0)
+                () => DialogManager.Dialogs.Count == 0 && !V2DropdownRegistry.HasActiveDropdown)
             {
                 Parent = ContentRoot
             };
             LastMapsetRevision = -1;
             LastSearchTab = null;
+            LeaderboardPanel.SetEditorPreview(EditorRoot.Visible);
             SyncMapsetResults();
 
             editorTargets = new List<SkinEditorTarget>
@@ -209,13 +223,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 new SkinEditorTarget("downloading-background",
                     LocalizationManager.Get("SkinEditor_Component_Background"),
                     "Screens.Downloading.Background", Background),
-                new SkinEditorTarget("downloading-search",
-                    LocalizationManager.Get("SkinEditor_Component_SearchArea"),
-                    "Screens.Downloading.SearchArea", SearchPanel),
-                new SkinEditorTarget("downloading-mapset-list",
-                    LocalizationManager.Get("Screen_Download_Mapsets"),
-                    "Screens.Downloading.MapsetList", MapsetList)
             };
+            editorTargets.AddRange(SearchPanel.GetSkinEditorTargets());
+            editorTargets.AddRange(GetListTargets());
+            editorTargets.AddRange(LeaderboardPanel.GetSkinEditorTargets());
 
             LastWindowWidth = -1;
             LastWindowHeight = -1;
@@ -265,7 +276,8 @@ namespace Quaver.Shared.Screens.V2.Downloading
             if (resultsChanged)
             {
                 LastMapsetRevision = search.Revision;
-                MapsetList.SetMapsets(search.Mapsets, search.PreserveScroll);
+                MapsetList.SetMapsets(EditorRoot.Visible && search.Mapsets.Count == 0
+                    ? PreviewMapsets : search.Mapsets, search.PreserveScroll);
                 LeaderboardPanel.SetMapset(MapsetList.SelectedMapset);
             }
 
@@ -289,6 +301,11 @@ namespace Quaver.Shared.Screens.V2.Downloading
             var panelGap = Config.Layout.LeaderboardPanelGap;
             var availableWidth = Math.Max(1, WindowManager.Width - Config.Layout.HorizontalPadding * 2);
             var showPanel = availableWidth >= Math.Max(Config.Layout.ReflowBreakpoint, panelWidth + panelGap + minimumListWidth);
+            if (EditorRoot.Visible && !showPanel)
+            {
+                panelWidth = Math.Min(panelWidth, availableWidth * 0.45f);
+                showPanel = true;
+            }
             var width = showPanel ? availableWidth - panelWidth - panelGap : availableWidth;
             var y = SearchPanel.Y + SearchPanel.Height + Config.Layout.MapsetListTopGap;
             var height = Math.Max(1, WindowManager.Height - Config.Layout.MapsetListBottomPadding - y);

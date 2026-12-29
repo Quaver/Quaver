@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     ///     Shows the Song Select leaderboard rows for a downloadable map.
     ///     Online mapsets have no local Map, so scores are fetched by the selected difficulty's MD5.
     /// </summary>
-    internal sealed class DownloadingLeaderboardPanel : Container
+    internal sealed partial class DownloadingLeaderboardPanel : Container
     {
         private sealed record ScoreQuery(DownloadableMap Map, LeaderboardType Type);
 
@@ -42,7 +42,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private Container Content { get; }
         private RoundedButton InfoTab { get; }
         private RoundedButton LeaderboardTab { get; }
-        private V2Dropdown<LeaderboardType> TypeDropdown { get; }
+        internal V2Dropdown<LeaderboardType> TypeDropdown { get; }
         private Bindable<LeaderboardType> SelectedType { get; } = new(LeaderboardType.Global);
         private LeaderboardList Scores { get; }
         private LoadingWheel LoadingWheel { get; }
@@ -51,20 +51,18 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private DownloadableMapset? Mapset { get; set; }
         private DownloadableMap? SelectedMap { get; set; }
         private ScoreQuery? CurrentQuery { get; set; }
-        private bool ShowingLeaderboard { get; set; } = true;
+        internal bool ShowingLeaderboard { get; set; } = true;
         private bool IsActive { get; set; }
 
-        internal DownloadingLeaderboardPanel(SkinV2SelectionLeftPanelConfig panelConfig, SkinV2SelectionLeaderboardConfig leaderboardConfig,
-            SkinV2SelectionListConfig listConfig,
-            SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleDifficultyConfig, Container overlayHost)
+        internal DownloadingLeaderboardPanel(SkinStoreV2Lease skin, SkinV2DownloadingConfig config, Container overlayHost)
         {
-            PanelConfig = panelConfig;
-            LeaderboardConfig = leaderboardConfig;
+            PanelConfig = config.LeftPanel;
+            LeaderboardConfig = config.Leaderboard;
             Size = new ScalableVector2(600, 1);
             Visible = false;
 
-            Header = CreateSurface(panelConfig.Header.Color);
-            Content = CreateSurface(panelConfig.Content.Color);
+            Header = CreateSurface(SkinV2FillRenderer.Resolve(skin, PanelConfig.Header));
+            Content = CreateSurface(SkinV2FillRenderer.Resolve(skin, PanelConfig.Content));
 
             InfoTab = CreateTab("Difficulty List", () => ShowTab(false));
             InfoTab.Visible = false;
@@ -73,38 +71,22 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             InfoTab.IsInteractionEnabled = false;
             LeaderboardTab = CreateTab("Leaderboard", () => ShowTab(true));
 
-            var dropdownStyle = new SkinV2DropdownConfig
-            {
-                Height = leaderboardConfig.HeaderHeight,
-                ItemHeight = leaderboardConfig.HeaderHeight,
-                HorizontalPadding = panelConfig.Padding,
-                CornerRadius = panelConfig.CornerRadius,
-                IconSize = 30,
-                Font = SkinV2FontWeightsConfig.Bold,
-                FontSize = panelConfig.FontSize,
-                TriggerColor = panelConfig.SelectedButtonColor,
-                ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-                HoverColor = leaderboardConfig.HoverColor,
-                SelectedItemColor = panelConfig.SelectedButtonColor,
-                TextColor = leaderboardConfig.TextColor,
-                SelectedTextColor = leaderboardConfig.TextColor,
-                IconColor = leaderboardConfig.TextColor
-            };
+            var dropdownStyle = config.LeaderboardDropdown;
             var leaderboardTypes = new[]
             {
                 LeaderboardType.Global, LeaderboardType.All, LeaderboardType.Friends,
                 LeaderboardType.Country, LeaderboardType.Clan
             };
-            TypeDropdown = new V2Dropdown<LeaderboardType>(leaderboardConfig.TypeDropdownWidth,
+            TypeDropdown = new V2Dropdown<LeaderboardType>(LeaderboardConfig.TypeDropdownWidth,
                 SelectedType, leaderboardTypes.Select(type =>
                     (DropdownEntry<LeaderboardType>) new DropdownOption<LeaderboardType>(type, SelectionLocalization.Get(type.ToString()))).ToList(),
                 FontManager.GetWobbleFont(dropdownStyle.Font), dropdownStyle, overlayHost)
             {
                 Parent = Header,
-                Size = new ScalableVector2(leaderboardConfig.TypeDropdownWidth, leaderboardConfig.HeaderHeight)
+                Size = new ScalableVector2(LeaderboardConfig.TypeDropdownWidth, dropdownStyle.Height)
             };
 
-            Scores = new LeaderboardList(leaderboardConfig, ShowScoreProfile,
+            Scores = new LeaderboardList(LeaderboardConfig, ShowScoreProfile,
                 viewScore: ShowScoreProfile, showBeatability: false)
             {
                 Parent = Content
@@ -115,7 +97,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = new ScalableVector2(50, 50),
                 Alpha = 0
             };
-            InfoList = new DownloadingDifficultyList(listConfig, difficultyConfig, singleDifficultyConfig, SelectDifficulty)
+            InfoList = new DownloadingDifficultyList(skin, config.Difficulty, SelectDifficulty)
             {
                 Parent = Content,
                 Visible = false
@@ -140,20 +122,28 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             SelectedMap = (sameMapset ? mapset?.Maps?.FirstOrDefault(map => map.Id == previousMapId) : null) 
                           ?? mapset?.Maps?.OrderBy(map => map.DifficultyRating).FirstOrDefault();
             
-            InfoList.SetMaps(mapset?.Maps, SelectedMap);
-            InfoTab.Visible = mapset?.Maps?.Count > 1;
+            UpdateDifficultyList();
+            ShowTab(EditorPreview || sameMapset ? ShowingLeaderboard : !InfoTab.Visible);
+
+            if (!sameMapset || previousMapId != SelectedMap?.Id || previousMapMd5 != SelectedMap?.Md5)
+                RequestScores();
+            else
+                LayoutPanel();
+        }
+
+        private void UpdateDifficultyList()
+        {
+            var maps = Mapset?.Maps;
+            if (EditorPreview && (maps == null || maps.Count < 2))
+                maps = DownloadingScreenView.PreviewMapsets[0].Maps;
+
+            InfoList.SetMaps(maps, SelectedMap);
+            InfoTab.Visible = maps?.Count > 1;
             InfoTab.UpdateWhenInvisible = InfoTab.Visible;
             InfoTab.IsClickable = InfoTab.Visible;
             InfoTab.IsInteractionEnabled = InfoTab.Visible;
             if (!InfoTab.Visible)
                 InfoTab.ResetInteractionState();
-            
-            ShowTab(sameMapset ? ShowingLeaderboard : !InfoTab.Visible);
-            
-            if (!sameMapset || previousMapId != SelectedMap?.Id || previousMapMd5 != SelectedMap?.Md5)
-                RequestScores();
-            else
-                LayoutPanel();
         }
 
         internal void SetActive(bool active)
@@ -175,7 +165,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             }
         }
 
-        private Container CreateSurface(string color)
+        private Container CreateSurface(SkinV2Fill fill)
         {
             var surface = new Container { Parent = this };
             var radius = PanelConfig.CornerRadius;
@@ -183,12 +173,10 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             var background = new NineSliceSprite
             {
                 Parent = surface,
-                Image = RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius),
-                Margins = new SliceMargins(corner),
-                Tint = SkinV2Color.Parse(color),
                 UsePreviousSpriteBatchOptions = true
             };
-            surface.SizeChanged += (sender, size) => background.Size = size;
+            SkinV2FillRenderer.Bind(background, surface, fill,
+                RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius), corner);
             return surface;
         }
 
@@ -219,9 +207,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             ShowTab(true);
         }
 
-        private void ShowTab(bool leaderboard)
+        internal void ShowTab(bool leaderboard)
         {
-            if (Mapset?.Maps?.Count <= 1)
+            if (!EditorPreview && Mapset?.Maps?.Count <= 1)
                 leaderboard = true;
 
             ShowingLeaderboard = leaderboard;
@@ -253,6 +241,18 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private void RequestScores()
         {
+            if (EditorPreview)
+            {
+                FetchTask.Cancel();
+                CurrentQuery = null;
+                LoadingWheel.Alpha = 0;
+                if (Scores.AvailableItems.Count == 0)
+                    Scores.SetScores(LeaderboardPanel.CreatePreviewPersonalBestStore().Scores);
+
+                LayoutPanel();
+                return;
+            }
+
             CurrentQuery = SelectedMap == null ? null : new ScoreQuery(SelectedMap, SelectedType.Value);
             Scores.SetScores(new List<Score>(), false);
             LayoutPanel();

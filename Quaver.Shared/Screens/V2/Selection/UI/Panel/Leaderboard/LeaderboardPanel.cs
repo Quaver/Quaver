@@ -184,11 +184,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             });
         }
 
-        private static FetchedScoreStore CreatePreviewPersonalBestStore()
+        internal static FetchedScoreStore CreatePreviewPersonalBestStore()
         {
             var aheadScore = new Score
             {
                 Id = -1,
+                IsOnline = true,
                 Name = "Top Player",
                 Grade = Grade.SS,
                 Accuracy = 99.42,
@@ -202,6 +203,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             var personalBest = new Score
             {
                 Id = -2,
+                IsOnline = true,
                 Name = OnlineManager.Self?.OnlineUser?.Username ?? "Player",
                 Grade = Grade.S,
                 Accuracy = 98.15,

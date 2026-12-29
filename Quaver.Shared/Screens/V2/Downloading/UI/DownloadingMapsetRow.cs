@@ -40,14 +40,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private NineSliceSprite ProgressFill { get; }
         private NineSliceSprite OwnedOverlay { get; }
         private RowHitButton RowButton { get; }
-        private MarqueeSpriteText Title { get; }
-        private MarqueeSpriteText Artist { get; }
-        private MarqueeSpriteText Creator { get; }
-        private FlexContainer MetadataLayout { get; }
+        internal MarqueeSpriteText Title { get; }
+        internal MarqueeSpriteText Artist { get; }
+        internal MarqueeSpriteText Creator { get; }
+        internal FlexContainer MetadataLayout { get; }
         private FlexContainer TopPills { get; }
         private FlexContainer BottomPills { get; }
         private Container BannerStatsHost { get; }
-        private FlexContainer BannerPills { get; }
+        internal FlexContainer BannerPills { get; }
         private Container HiddenPills { get; }
         private RoundedButton ModePill { get; }
         private RoundedButton StatusPill { get; }
@@ -158,6 +158,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             LongNotePill = CreatePill(BannerPills, Config.BannerStatPillHeight);
             DurationPill = CreatePill(BottomPills, Config.BannerStatPillHeight);
             BpmPill = CreatePill(BannerPills, Config.BannerStatPillHeight);
+            foreach (var pill in new[] { CountPill, DifficultyPill, LongNotePill, DurationPill, BpmPill })
+                SkinV2FillRenderer.Bind(pill, list.StatPill);
+
             SetPillIcon(CountPill, CapsuleIcon.Music);
             var difficultyIconSize = CapsuleIcons.GetDisplaySize(CapsuleIcon.BarChart, Config.BannerStatIconSize);
             DifficultyIcon = new Sprite
@@ -230,7 +233,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             OwnedOverlay.Visible = Item.IsOwned;
             UpdateProgress();
 
-            if (RequestedBannerId != Item.Id &&
+            if (Item.Id > 0 && RequestedBannerId != Item.Id &&
                 Y + Height >= -List.ContentContainer.Y &&
                 Y <= -List.ContentContainer.Y + List.Height)
                 RequestBanner(Item.Id);
@@ -281,8 +284,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             SetPill(CountPill, maps.Count.ToString("N0"),
-                Config.PillFontSize, SkinV2Color.Parse(Config.BannerStatPill.Color),
-                Config.PillMinimumWidth, Config.PillHorizontalPadding);
+                Config.PillFontSize, null, Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             var minimumDifficulty = maps.Min(map => map.DifficultyRating);
             var maximumDifficulty = maps.Max(map => map.DifficultyRating);
@@ -291,7 +293,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             MinimumDifficulty.Tint = ColorHelper.DifficultyToColor((float) minimumDifficulty);
             MaximumDifficulty.Tint = ColorHelper.DifficultyToColor((float) maximumDifficulty);
             DifficultySeparator.Visible = MaximumDifficulty.Visible = minimumDifficulty != maximumDifficulty;
-            DifficultyPill.Tint = SkinV2Color.Parse(Config.BannerStatPill.Color);
             LayoutDifficultyPill();
 
             var minimumLongNotes = maps.Min(map => map.LongNotePercentage);
@@ -300,15 +301,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 ? $"{minimumLongNotes:0.#}%"
                 : $"{minimumLongNotes:0.#}–{maximumLongNotes:0.#}%";
             SetPill(LongNotePill, longNotes, Config.BannerStatFontSize,
-                SkinV2Color.Parse(Config.BannerStatPill.Color),
+                null,
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
 
             var length = maps.Max(map => map.Length);
             SetPill(DurationPill, TimeSpan.FromMilliseconds(Math.Max(0, length)).ToString(@"m\:ss"),
-                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPill.Color),
+                Config.BannerStatFontSize, null,
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
             SetPill(BpmPill, $"{maps.Max(map => map.Bpm):0.#} {LocalizationManager.Get("Screen_Download_BPM")}",
-                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPill.Color),
+                Config.BannerStatFontSize, null,
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
             LayoutMetadata();
         }
@@ -558,9 +559,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             pill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
         }
 
-        private void SetPill(RoundedButton pill, string text, int fontSize, Color color, float minimumWidth, float horizontalPadding)
+        private void SetPill(RoundedButton pill, string text, int fontSize, Color? color, float minimumWidth, float horizontalPadding)
         {
-            pill.Tint = color;
+            if (color.HasValue)
+                pill.Tint = color.Value;
+
             pill.SetLabel(RowFont, text, fontSize, SkinV2Color.Parse(Config.PillTextColor));
             pill.Width = Math.Max(minimumWidth, pill.Label.Width + (pill.Icon?.Width ?? 0) + (pill.Icon == null ? 0 : 8) + horizontalPadding);
         }

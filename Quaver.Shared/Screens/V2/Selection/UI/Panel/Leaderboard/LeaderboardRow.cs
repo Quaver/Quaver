@@ -7,7 +7,6 @@ using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.API.Maps.Processors.Rating;
 using Quaver.Shared.Assets;
-using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics.Containers;
@@ -15,7 +14,6 @@ using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
-using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Skinning.V2;
 using Steamworks;
 using Wobble;
@@ -408,7 +406,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         private ulong GetSteamId()
         {
-            if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
+            if (!Item.IsOnline)
                 return SteamUser.GetSteamID().m_SteamID;
 
             return (ulong) Math.Max(0, Item.SteamId);

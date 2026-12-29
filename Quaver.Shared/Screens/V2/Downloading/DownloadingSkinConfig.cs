@@ -37,8 +37,41 @@ namespace Quaver.Shared.Screens.V2.Downloading
             new SkinV2DownloadingButtonConfig();
 
         [Required]
-        public SkinV2DownloadingDropdownConfig Dropdown { get; set; } =
-            new SkinV2DownloadingDropdownConfig();
+        public SkinV2DropdownConfig Dropdown { get; set; } = new()
+        {
+            Height = 40,
+            ItemHeight = 40,
+            HorizontalPadding = 10,
+            CornerRadius = SkinV2BorderRadiusConfig.Normal,
+            IconSize = 30,
+            Font = SkinV2FontWeightsConfig.Bold,
+            FontSize = 18,
+            TriggerColor = "#161D26FF"
+        };
+
+        [Required]
+        public SkinV2SelectionLeftPanelConfig LeftPanel { get; set; } = new();
+
+        [Required]
+        public SkinV2SelectionLeaderboardConfig Leaderboard { get; set; } = new();
+
+        [Required]
+        public SkinV2DropdownConfig LeaderboardDropdown { get; set; } = new()
+        {
+            Height = 40,
+            ItemHeight = 40,
+            HorizontalPadding = 10,
+            CornerRadius = SkinV2BorderRadiusConfig.Normal,
+            IconSize = 30,
+            Font = SkinV2FontWeightsConfig.Bold,
+            FontSize = 18,
+            TriggerColor = "#6B83B2FF",
+            HoverColor = "#354451FF",
+            SelectedItemColor = "#6B83B2FF"
+        };
+
+        [Required]
+        public SkinV2DownloadingDifficultyConfig Difficulty { get; set; } = new();
 
         [Required]
         public SkinV2DownloadingRangeConfig Range { get; set; } =
@@ -333,52 +366,25 @@ namespace Quaver.Shared.Screens.V2.Downloading
         public string ActiveTextColor { get; set; } = "#FFFFFFFF";
     }
 
-    public sealed class SkinV2DownloadingDropdownConfig
+    public sealed class SkinV2DownloadingDifficultyConfig : SkinV2SelectionRowConfig
     {
-        [Range(0, 2048)]
-        public float MenuGap { get; set; } = 0;
+        public SkinV2DownloadingDifficultyConfig()
+        {
+            Height = 60;
+            TitleFontSize = 20;
+            Background = new SkinV2FillConfig("#181D25FF");
+            HoveredBackgroundColor = "#364E67FF";
+            SelectedBackgroundColor = "#6B83B2FF";
+        }
 
-        [Range(0, 2048)]
-        public float MenuPadding { get; set; } = SkinV2MarginsConfig.Sm;
-
-        [Range(0, 2048)]
-        public float ItemSpacing { get; set; } = 0;
-
-        [Range(1, 8192)]
-        public float ItemHeight { get; set; } = 40;
-
-        [Range(0, 4096)]
-        public float CornerRadius { get; set; } = SkinV2BorderRadiusConfig.Normal;
-
-        [SkinEditorIgnore]
-        [ConfigEditable]
-        [SkinColor]
-        public string MenuColor { get; set; } = "#454545FF";
-
-        [SkinEditorIgnore]
-        [ConfigEditable]
-        [SkinColor]
-        public string ItemColor { get; set; } = SkinV2DropdownConfig.DefaultItemColor;
-
-        [SkinEditorIgnore]
-        [ConfigEditable]
-        [SkinColor]
-        public string SelectedItemColor { get; set; } = "#256EAAFF";
-
-        [SkinEditorIgnore]
-        [ConfigEditable]
-        [SkinColor]
-        public string TriggerColor { get; set; } = "#161D26FF";
-
-        [SkinEditorIgnore]
-        [ConfigEditable]
-        [SkinColor]
-        public string HoverColor { get; set; } = "#174E76FF";
-
-        [SkinEditorIgnore]
-        [ConfigEditable]
-        [SkinColor]
-        public string TextColor { get; set; } = "#FFFFFFFF";
+        [ConfigEditable] public bool ShowLongNoteStat { get; set; } = true;
+        [Range(0, 128)] public int Gap { get; set; } = 10;
+        [Range(0, 256)] public int ContentInset { get; set; } = 10;
+        [Range(1, 8192)] public int ScrollSpeed { get; set; } = 220;
+        [Range(1, 10000)] public int ScrollMilliseconds { get; set; } = 1200;
+        [Range(1, 64)] public float ScrollbarWidth { get; set; } = 10;
+        [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#C5D3E7FF";
+        [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
     }
 
     public sealed class SkinV2DownloadingRangeConfig
