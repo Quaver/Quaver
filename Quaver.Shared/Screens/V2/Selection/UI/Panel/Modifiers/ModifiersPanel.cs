@@ -13,7 +13,6 @@ using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Modifiers.Mods;
 using Quaver.Shared.Online;
-using Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Assets;
@@ -35,9 +34,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
     internal sealed class ModifiersPanel : Container
     {
         private SkinV2SelectionModifiersConfig Config { get; }
+        private Container OverlayHost { get; }
         private ModifierRowsView RowsView { get; }
         private FlexContainer RankedHeader { get; }
         private ModifierSplitRow JudgementRow { get; }
+        private JudgementWindowBadgeView JudgementBadge { get; set; }
+        private Container JudgementControl { get; set; }
+        private SkinV2DropdownConfig JudgementDropdownStyle { get; set; }
         private V2Dropdown<JudgementWindows> JudgementDropdown { get; set; }
         private ModifierSplitRow SpeedRow { get; }
         private List<ModifierToggleRow> RankedRows { get; }
@@ -53,6 +56,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         internal ModifiersPanel(SkinV2SelectionModifiersConfig config, Container overlayHost, Container footerHost)
         {
             Config = config;
+            OverlayHost = overlayHost;
             var rankedModifiers = new List<ModifierDefinition>
             {
                 new(new ModMirror()),
@@ -82,6 +86,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             UnrankedRows = unrankedModifiers.Select(RowsView.CreateRow).ToList();
 
             JudgementWindowsDatabaseCache.Selected.ValueChanged += OnJudgementWindowChanged;
+            JudgementWindowsDatabaseCache.PresetsChanged += OnJudgementPresetsChanged;
             ModManager.ModsChanged += OnPanelModsChanged;
 
             var resetButton = new RoundedButton((sender, args) => ModManager.RemoveAllMods())
@@ -105,42 +110,62 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
         private ModifierSplitRow CreateJudgementRow(Container overlayHost)
         {
-            var entries = JudgementWindowsDatabaseCache.Presets
-                .Select(window => (DropdownEntry<JudgementWindows>) new DropdownOption<JudgementWindows>(window, window.Name))
-                .ToList();
-
-            var style = CreateDropdownStyle();
-            var control = new Container { Size = new ScalableVector2(1, Config.RowHeight) };
-            JudgementDropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, overlayHost)
-            {
-                Parent = control,
-                Position = new ScalableVector2(Config.RowHeight, 0),
-                Size = new ScalableVector2(1, Config.RowHeight)
-            };
-            JudgementDropdown.SetSquareLeftTriggerCorners(true);
+            JudgementDropdownStyle = CreateDropdownStyle();
+            JudgementControl = new Container { Size = new ScalableVector2(1, Config.RowHeight) };
+            RebuildJudgementDropdown();
 
             var wrench = FontAwesome.Get(FontAwesomeIcon.fa_open_wrench_tool_silhouette);
             var wrenchButton = new RoundedButton((sender, args) =>
             {
-                JudgementDropdown.CloseImmediately();
-                DialogManager.Show(new JudgementWindowDialog());
+                JudgementDropdown?.CloseImmediately();
+                DialogManager.Show(new JudgementWindowV2Dialog());
             })
             {
-                Parent = control,
+                Parent = JudgementControl,
                 Size = new ScalableVector2(Config.RowHeight, Config.RowHeight),
                 CornerRadii = new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius),
-                Tint = SkinV2Color.Parse(style.IconColor),
+                Tint = SkinV2Color.Parse(JudgementDropdownStyle.IconColor),
                 PerformHoverFade = true
             };
-            wrenchButton.SetIcon(new TextureRegion(wrench, wrench.Bounds), new Vector2(style.IconSize));
-            wrenchButton.Icon.Tint = SkinV2Color.Parse(style.TriggerColor);
-            control.SizeChanged += (sender, size) => JudgementDropdown.Width = Math.Max(1, control.Width - Config.RowHeight);
+            wrenchButton.SetIcon(new TextureRegion(wrench, wrench.Bounds), new Vector2(JudgementDropdownStyle.IconSize));
+            wrenchButton.Icon.Tint = SkinV2Color.Parse(JudgementDropdownStyle.TriggerColor);
+            JudgementControl.SizeChanged += (sender, size) =>
+            {
+                if (JudgementDropdown != null)
+                    JudgementDropdown.Width = Math.Max(1, JudgementControl.Width - Config.RowHeight);
+            };
 
-            return new ModifierSplitRow(Config, GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value), GlobalGameplayAssets.JudgementDisplaySize, 
-                "Judgement Windows", SkinV2Color.Parse("#F2C94CFF"), Config.JudgementLabelWidth, control)
+            JudgementBadge = new JudgementWindowBadgeView(JudgementWindowsDatabaseCache.Selected.Value);
+            JudgementBadge.SetUsePreviousSpriteBatchOptions(true);
+
+            return new ModifierSplitRow(Config, JudgementBadge,
+                "Judgement Windows", SkinV2Color.Parse("#F2C94CFF"), Config.JudgementLabelWidth, JudgementControl)
             {
                 Parent = this
             };
+        }
+
+        private void RebuildJudgementDropdown()
+        {
+            if (JudgementDropdown != null)
+            {
+                JudgementDropdown.CloseImmediately();
+                JudgementDropdown.Destroy();
+            }
+
+            var entries = JudgementWindowsDatabaseCache.Presets
+                .Select(window => (DropdownEntry<JudgementWindows>) new DropdownOption<JudgementWindows>(window, window.Name))
+                .ToList();
+
+            var dropdownWidth = Math.Max(1, JudgementControl.Width - Config.RowHeight);
+            JudgementDropdown = new V2Dropdown<JudgementWindows>(dropdownWidth, JudgementWindowsDatabaseCache.Selected, entries,
+                FontManager.GetWobbleFont(Config.Font), JudgementDropdownStyle, OverlayHost)
+            {
+                Parent = JudgementControl,
+                Position = new ScalableVector2(Config.RowHeight, 0),
+                Size = new ScalableVector2(dropdownWidth, Config.RowHeight)
+            };
+            JudgementDropdown.SetSquareLeftTriggerCorners(true);
         }
 
         private ModifierSplitRow CreateSpeedRow()
@@ -216,7 +241,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             IconColor = "#F2C94CFF"
         };
 
-        private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) => JudgementRow.SetBadge(GetJudgementTexture(args.Value));
+        private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
+            JudgementBadge?.SetWindows(args.Value);
+
+        private void OnJudgementPresetsChanged(object sender, EventArgs args) => AddScheduledUpdate(() =>
+        {
+            if (IsDisposed)
+                return;
+
+            JudgementBadge?.SetWindows(JudgementWindowsDatabaseCache.Selected.Value);
+            RebuildJudgementDropdown();
+        });
 
         private void OnPanelModsChanged(object sender, ModsChangedEventArgs args) => SpeedRow.SetBadge(GlobalGameplayAssets.GetRate(ModHelper.GetRateFromMods(ModManager.Mods)));
 
@@ -290,6 +325,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         public override void Destroy()
         {
             JudgementWindowsDatabaseCache.Selected.ValueChanged -= OnJudgementWindowChanged;
+            JudgementWindowsDatabaseCache.PresetsChanged -= OnJudgementPresetsChanged;
             ModManager.ModsChanged -= OnPanelModsChanged;
 
             RowsView.Dispose();
@@ -312,6 +348,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 Control = control;
                 LabelPanel = CreateRoundedPanel(this, config, config.RowColor);
                 LabelContent = new ModifierSplitLabel(LabelPanel, config, badge, badgeSize, name, color);
+                ControlPanel = wrapControl ? CreateRoundedPanel(this, config, config.RowColor) : null;
+                Control.Parent = ControlPanel ?? this;
+
+                SizeChanged += OnSizeChanged;
+            }
+
+            public ModifierSplitRow(SkinV2SelectionModifiersConfig config, Drawable badgeDrawable, string name, Color color, float labelWidth, Drawable control, bool wrapControl = false)
+            {
+                Config = config;
+                LabelWidth = labelWidth;
+                Control = control;
+                LabelPanel = CreateRoundedPanel(this, config, config.RowColor);
+                LabelContent = new ModifierSplitLabel(LabelPanel, config, badgeDrawable, name, color);
                 ControlPanel = wrapControl ? CreateRoundedPanel(this, config, config.RowColor) : null;
                 Control.Parent = ControlPanel ?? this;
 
@@ -555,13 +604,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         private sealed class ModifierSplitLabel
         {
             private SkinV2SelectionModifiersConfig Config { get; }
-            private Sprite Badge { get; }
+            private Drawable Badge { get; }
+            private Sprite BadgeSprite { get; }
             private SpriteTextPlus TextName { get; }
 
             internal ModifierSplitLabel(Container parent, SkinV2SelectionModifiersConfig config, TextureRegion badge, Point badgeSize, string name, Color color)
             {
                 Config = config;
-                Badge = new Sprite
+                BadgeSprite = new Sprite
                 {
                     Parent = parent,
                     Alignment = Alignment.TopLeft,
@@ -570,6 +620,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                     Tint = Color.White,
                     UsePreviousSpriteBatchOptions = true
                 };
+                Badge = BadgeSprite;
 
                 TextName = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), name, Config.FontSize, true)
                 {
@@ -580,7 +631,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 };
             }
 
-            internal void SetBadge(TextureRegion badge) => Badge.Region = badge;
+            internal ModifierSplitLabel(Container parent, SkinV2SelectionModifiersConfig config, Drawable badgeDrawable, string name, Color color)
+            {
+                Config = config;
+                badgeDrawable.Parent = parent;
+                badgeDrawable.Alignment = Alignment.TopLeft;
+                Badge = badgeDrawable;
+
+                TextName = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), name, Config.FontSize, true)
+                {
+                    Parent = parent,
+                    Alignment = Alignment.TopLeft,
+                    Tint = color,
+                    UsePreviousSpriteBatchOptions = true
+                };
+            }
+
+            internal void SetBadge(TextureRegion badge)
+            {
+                if (BadgeSprite != null)
+                    BadgeSprite.Region = badge;
+            }
 
             internal void Layout(ScalableVector2 origin, ScalableVector2 size)
             {

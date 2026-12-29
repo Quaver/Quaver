@@ -64,14 +64,20 @@ namespace Quaver.Shared.Assets
         private const int GradeSpriteSize = 120;
         private const int GradeRowStride = 130;
         private const int LogicalGradesSheetHeight = 1160;
+        private const int LogicalGameplayJudgementsSheetWidth = 264;
+        private const int LogicalGameplayJudgementsSheetHeight = 1374;
 
         private static Texture2D? JudgementsSheet { get; set; }
+        private static Texture2D? GameplayJudgementsSheet { get; set; }
         private static Texture2D? ModsSheet { get; set; }
         private static Texture2D? RatesSheet { get; set; }
         private static Texture2D? GradesSheet { get; set; }
 
         private static Dictionary<GlobalJudgementWindow, TextureRegion> JudgementTextures { get; } =
             new Dictionary<GlobalJudgementWindow, TextureRegion>();
+
+        private static Dictionary<Judgement, TextureRegion> GameplayJudgementTextures { get; } =
+            new Dictionary<Judgement, TextureRegion>();
 
         private static Dictionary<(ModIdentifier Mod, bool Inactive), TextureRegion> ModTextures { get; } =
             new Dictionary<(ModIdentifier Mod, bool Inactive), TextureRegion>();
@@ -101,6 +107,17 @@ namespace Quaver.Shared.Assets
                 { GlobalJudgementWindow.Extreme, new Point(0, 6) },
                 { GlobalJudgementWindow.Impossible, new Point(0, 7) },
                 { GlobalJudgementWindow.Custom, new Point(0, 8) }
+            };
+
+        private static IReadOnlyDictionary<Judgement, Rectangle> GameplayJudgementRegions { get; } =
+            new Dictionary<Judgement, Rectangle>
+            {
+                { Judgement.Marv, new Rectangle(52, 40, 160, 160) },
+                { Judgement.Perf, new Rectangle(52, 262, 160, 160) },
+                { Judgement.Great, new Rectangle(52, 484, 160, 160) },
+                { Judgement.Good, new Rectangle(52, 706, 160, 184) },
+                { Judgement.Okay, new Rectangle(52, 952, 160, 160) },
+                { Judgement.Miss, new Rectangle(52, 1174, 160, 160) }
             };
 
         private static IReadOnlyDictionary<ModIdentifier, Point> ModCoordinates { get; } =
@@ -151,6 +168,23 @@ namespace Quaver.Shared.Assets
         public static TextureRegion GetJudgement(GlobalJudgementWindow judgement) =>
             GetTexture(JudgementTextures, JudgementsSheet, JudgementCoordinates, judgement,
                 "global judgement-window");
+
+        /// <summary>
+        ///     Gets a shared gameplay judgement sprite (Marv, Perf, Great, Good, Okay, Miss).
+        /// </summary>
+        /// <param name="judgement">The judgement to retrieve.</param>
+        /// <returns>The globally owned gameplay judgement atlas region.</returns>
+        public static TextureRegion GetGameplayJudgement(Judgement judgement)
+        {
+            if (!GameplayJudgementRegions.ContainsKey(judgement))
+                throw new ArgumentOutOfRangeException(nameof(judgement), judgement, "The global gameplay judgement is not mapped.");
+
+            if (GameplayJudgementTextures.TryGetValue(judgement, out var texture))
+                return texture;
+
+            RequireSheet(GameplayJudgementsSheet, "global gameplay judgement");
+            throw new InvalidOperationException($"The global gameplay judgement {judgement} was not loaded.");
+        }
 
         /// <summary>
         ///     Gets a shared modifier sprite.
@@ -244,10 +278,12 @@ namespace Quaver.Shared.Assets
         internal static void Load()
         {
             if (JudgementsSheet != null && !JudgementsSheet.IsDisposed &&
+                GameplayJudgementsSheet != null && !GameplayJudgementsSheet.IsDisposed &&
                 ModsSheet != null && !ModsSheet.IsDisposed &&
                 RatesSheet != null && !RatesSheet.IsDisposed &&
                 GradesSheet != null && !GradesSheet.IsDisposed &&
                 JudgementTextures.Count == JudgementCoordinates.Count &&
+                GameplayJudgementTextures.Count == GameplayJudgementRegions.Count &&
                 ModTextures.Count == ModCoordinates.Count * 2 &&
                 ModBadgeTextures.Count == ModBadgeCoordinates.Count * 2 &&
                 RateTextures.Count == 31 &&
@@ -257,11 +293,14 @@ namespace Quaver.Shared.Assets
             }
 
             var judgementsSheet = UserInterface.Judgements;
+            var gameplayJudgementsSheet = UserInterface.GameplayJudgements;
             var modsSheet = UserInterface.Mods;
             var ratesSheet = UserInterface.Rates;
             var gradesSheet = UserInterface.Grades;
             var judgementScale = GetSourceScale(judgementsSheet, LogicalJudgementsSheetWidth,
                 LogicalJudgementsSheetHeight, "global judgement-window");
+            var gameplayJudgementScale = GetSourceScale(gameplayJudgementsSheet, LogicalGameplayJudgementsSheetWidth,
+                LogicalGameplayJudgementsSheetHeight, "global gameplay judgement");
             var modScale = GetSourceScale(modsSheet, LogicalModsSheetWidth, LogicalModsSheetHeight,
                 "global modifier");
             var rateScale = GetSourceScale(ratesSheet, LogicalRatesSheetWidth, LogicalRatesSheetHeight,
@@ -276,6 +315,18 @@ namespace Quaver.Shared.Assets
                     var sourceRectangle = CreateSourceRectangle(mapping.Value, 0, JudgementSpriteWidth, judgementScale);
                     ValidateSourceRectangle(mapping.Key, judgementsSheet, sourceRectangle, "global judgement-window");
                     JudgementTextures.Add(mapping.Key, new TextureRegion(judgementsSheet, sourceRectangle));
+                }
+
+                foreach (var mapping in GameplayJudgementRegions)
+                {
+                    var region = mapping.Value;
+                    var sourceRectangle = new Rectangle(
+                        region.X * gameplayJudgementScale,
+                        region.Y * gameplayJudgementScale,
+                        region.Width * gameplayJudgementScale,
+                        region.Height * gameplayJudgementScale);
+                    ValidateSourceRectangle(mapping.Key, gameplayJudgementsSheet, sourceRectangle, "global gameplay judgement");
+                    GameplayJudgementTextures.Add(mapping.Key, new TextureRegion(gameplayJudgementsSheet, sourceRectangle));
                 }
 
                 foreach (var mapping in ModCoordinates)
@@ -315,11 +366,13 @@ namespace Quaver.Shared.Assets
                 }
 
                 JudgementsSheet = judgementsSheet;
+                GameplayJudgementsSheet = gameplayJudgementsSheet;
                 ModsSheet = modsSheet;
                 RatesSheet = ratesSheet;
                 GradesSheet = gradesSheet;
 
                 AtlasTextureHelper.BleedTransparentEdges(judgementsSheet);
+                AtlasTextureHelper.BleedTransparentEdges(gameplayJudgementsSheet);
                 AtlasTextureHelper.BleedTransparentEdges(modsSheet);
                 AtlasTextureHelper.BleedTransparentEdges(ratesSheet);
                 AtlasTextureHelper.BleedTransparentEdges(gradesSheet);
@@ -327,11 +380,13 @@ namespace Quaver.Shared.Assets
             catch
             {
                 JudgementTextures.Clear();
+                GameplayJudgementTextures.Clear();
                 ModTextures.Clear();
                 ModBadgeTextures.Clear();
                 RateTextures.Clear();
                 GradeTextures.Clear();
                 JudgementsSheet = null;
+                GameplayJudgementsSheet = null;
                 ModsSheet = null;
                 RatesSheet = null;
                 GradesSheet = null;
@@ -345,11 +400,13 @@ namespace Quaver.Shared.Assets
         internal static void Dispose()
         {
             JudgementTextures.Clear();
+            GameplayJudgementTextures.Clear();
             ModTextures.Clear();
             ModBadgeTextures.Clear();
             RateTextures.Clear();
             GradeTextures.Clear();
             JudgementsSheet = null;
+            GameplayJudgementsSheet = null;
             ModsSheet = null;
             RatesSheet = null;
             GradesSheet = null;

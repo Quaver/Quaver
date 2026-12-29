@@ -18,6 +18,7 @@ namespace Quaver.Shared.Assets
         public static Texture2D FlagsGrid => TextureManager.Load("Quaver.Resources/Textures/UI/Global/Flags.png");
         public static Texture2D UserGroups => TextureManager.Load("Quaver.Resources/Textures/UI/Global/UserGroups.png");
         public static Texture2D Judgements => TextureManager.Load("Quaver.Resources/Textures/UI/Global/Judgements.png");
+        public static Texture2D GameplayJudgements => TextureManager.Load("Quaver.Resources/Textures/UI/Global/GameplayJudgements.png");
         public static Texture2D Mods => TextureManager.Load("Quaver.Resources/Textures/UI/Global/Mods.png");
         public static Texture2D Rates => TextureManager.Load("Quaver.Resources/Textures/UI/Global/Rates.png");
         public static Texture2D PlayfieldMask => TextureManager.Load($"Quaver.Resources/Textures/UI/playfield-mask.png");

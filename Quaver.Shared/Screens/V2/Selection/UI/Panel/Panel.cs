@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private IDisposable TheaterWatchTooltipRegistration { get; }
         private RoundedButton MapViewButton { get; }
         private float ModifiersButtonBaseWidth { get; }
-        private List<Sprite> ModifierIcons { get; } = new();
+        private List<Drawable> ModifierIcons { get; } = new();
         private LeaderboardTheaterSelection TheaterSelection { get; } = new();
         private bool IsSkinEditorOpen { get; set; }
         private bool IsPersonalBestPreviewEnabled { get; set; }
@@ -285,6 +285,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             ActivePanel.ValueChanged += OnActivePanelChanged;
             ModManager.ModsChanged += OnModsChanged;
             JudgementWindowsDatabaseCache.Selected.ValueChanged += OnJudgementWindowChanged;
+            JudgementWindowsDatabaseCache.PresetsChanged += OnJudgementPresetsChanged;
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
             TheaterSelection.Changed += OnTheaterSelectionChanged;
 
@@ -326,15 +327,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             if (!ReferenceEquals(JudgementWindowsDatabaseCache.Selected.Value, JudgementWindowsDatabaseCache.Standard))
             {
-                ModifierIcons.Add(new Sprite
+                var judgementBadge = new JudgementWindowBadgeView(JudgementWindowsDatabaseCache.Selected.Value)
                 {
                     Parent = ModifiersButton,
-                    Alignment = Alignment.MidLeft,
-                    Size = new ScalableVector2(GlobalGameplayAssets.JudgementDisplaySize.X, GlobalGameplayAssets.JudgementDisplaySize.Y),
-                    Region = ModifiersPanel.GetJudgementTexture(JudgementWindowsDatabaseCache.Selected.Value),
-                    UsePreviousSpriteBatchOptions = true,
-                    Alpha = 1
-                });
+                    Alignment = Alignment.MidLeft
+                };
+                judgementBadge.SetUsePreviousSpriteBatchOptions(true);
+                ModifierIcons.Add(judgementBadge);
             }
 
             for (var i = 0; i < modifiers.Count; i++)
@@ -497,6 +496,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private void OnModsChanged(object sender, ModsChangedEventArgs args) => RefreshModifierIcons();
 
         private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) => RefreshModifierIcons();
+
+        private void OnJudgementPresetsChanged(object sender, EventArgs args) => AddScheduledUpdate(() =>
+        {
+            if (!IsDisposed)
+                RefreshModifierIcons();
+        });
 
         private void OnTheaterToggleClicked(object sender, EventArgs args)
         {
@@ -816,6 +821,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             ActivePanel.ValueChanged -= OnActivePanelChanged;
             ModManager.ModsChanged -= OnModsChanged;
             JudgementWindowsDatabaseCache.Selected.ValueChanged -= OnJudgementWindowChanged;
+            JudgementWindowsDatabaseCache.PresetsChanged -= OnJudgementPresetsChanged;
             MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
             TheaterSelection.Changed -= OnTheaterSelectionChanged;
 
