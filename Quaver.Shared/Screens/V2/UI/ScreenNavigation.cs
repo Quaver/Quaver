@@ -91,6 +91,10 @@ namespace Quaver.Shared.Screens.V2.UI
         internal MusicPlaybackController MusicPlaybackController => MusicPlayback;
 
         internal Drawable SelectionStatsEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null;
+        internal Drawable MusicPlayerBackgroundEditorSurface => HasMusicPlayer ? MusicPlayer.BackgroundEditorSurface : null;
+        internal Drawable MusicPlayerControlsEditorSurface => HasMusicPlayer ? MusicPlayer.ControlsEditorSurface : null;
+        internal Drawable MusicPlayerTitleEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionTitleEditorSurface : null;
+        internal Drawable MusicPlayerTimeEditorSurface => HasMusicPlayer ? MusicPlayer.TimeEditorSurface : null;
 
         private VolumeDialog VolumeDialog { get; set; }
 
@@ -411,6 +415,7 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             var targets = new List<SkinEditorTarget>
             {
+                SkinEditorTarget.Group("navigation", "Navigation"),
                 new SkinEditorTarget("navigation-top",
                 LocalizationManager.Get("SkinEditor_Component_TopNavigation"),
                 "Shared.Navigation.Bar", TopBar),
@@ -447,6 +452,12 @@ namespace Quaver.Shared.Screens.V2.UI
                         "Shared.MusicPlayer.SelectionStatsBackgroundColor",
                         "Shared.MusicPlayer.SelectionStatsColor"
                     }, MusicPlayer));
+
+            foreach (var target in targets.Where(target => !target.IsGroup))
+                target.ParentId = target.Id == "footer-music-player" ? "jukebox" : "navigation";
+
+            if (HasMusicPlayer)
+                targets.Add(SkinEditorTarget.Group("jukebox", "Jukebox"));
 
             return targets;
         }
@@ -979,6 +990,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private static void NavigateHome()
         {
+            if (IsSkinEditorOpen())
+                return;
+
             if (GameBase.Game is QuaverGame game &&
                 game.CurrentScreen?.Type != QuaverScreenType.Menu)
                 game.CurrentScreen?.Exit(() => QuaverScreenFactory.CreateMainMenu());
@@ -986,6 +1000,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private static void NavigateSinglePlayer()
         {
+            if (IsSkinEditorOpen())
+                return;
+
             if (GameBase.Game is QuaverGame game &&
                 game.CurrentScreen?.Type != QuaverScreenType.Select)
                 game.CurrentScreen?.Exit(() => QuaverScreenFactory.CreateSelection());
@@ -993,6 +1010,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private static void NavigateMultiplayer()
         {
+            if (IsSkinEditorOpen())
+                return;
+
             if (!(GameBase.Game is QuaverGame game) ||
                 game.CurrentScreen?.Type == QuaverScreenType.Lobby ||
                 game.CurrentScreen?.Type == QuaverScreenType.Multiplayer)
@@ -1023,6 +1043,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private static void NavigateDownload()
         {
+            if (IsSkinEditorOpen())
+                return;
+
             if (!(GameBase.Game is QuaverGame game) ||
                 game.CurrentScreen?.Type == QuaverScreenType.Download)
                 return;
@@ -1030,6 +1053,9 @@ namespace Quaver.Shared.Screens.V2.UI
             var previousScreen = game.CurrentScreen?.Type ?? QuaverScreenType.Menu;
             game.CurrentScreen?.Exit(() => QuaverScreenFactory.CreateDownloading(previousScreen));
         }
+
+        private static bool IsSkinEditorOpen() =>
+            GameBase.Game is QuaverGame game && game.CurrentScreen is SkinV2Screen screen && screen.HasOpenSkinEditor;
 
         private static void ToggleChat()
         {

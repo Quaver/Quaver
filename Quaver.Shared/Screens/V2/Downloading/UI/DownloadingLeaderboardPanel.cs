@@ -63,8 +63,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             Size = new ScalableVector2(600, 1);
             Visible = false;
 
-            Header = CreateSurface(panelConfig.HeaderColor);
-            Content = CreateSurface(panelConfig.ContentColor);
+            Header = CreateSurface(panelConfig.Header.Color);
+            Content = CreateSurface(panelConfig.Content.Color);
 
             InfoTab = CreateTab("Difficulty List", () => ShowTab(false));
             InfoTab.Visible = false;

@@ -43,7 +43,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Color SingleDifficultyCreatorTextColor { get; }
         private Color SingleDifficultyPillTextColor { get; }
         private Color DifficultyStatColor { get; }
-        private Color BannerStatPillColor { get; }
         protected override Color NormalBackgroundColor => List.UsesSingleDifficultyRows ? SingleDifficultyBackgroundColor : base.NormalBackgroundColor;
         private WobbleFontStore RowFont { get; }
         private bool BannerStatsDirty { get; set; } = true;
@@ -73,8 +72,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private bool BannerEnabled { get; set; }
         private bool BoundSingleDifficultyLayout { get; set; }
         private Texture2D BoundPartialBannerSource { get; set; }
-        private bool ShowsBanner => List.Config.ShowBanners;
+        private bool ShowsBanner => List.Config.ShowBanners && !List.HasCustomMapsetImage;
         private bool ShowsPartialBanner => ShowsBanner && List.UsesPartialBannerRows;
+
+        internal Drawable TitleEditorSurface => Title;
+        internal Drawable ArtistEditorSurface => Artist;
+        internal Drawable CreatorEditorSurface => Creator;
+        internal Drawable ModePillEditorSurface => ModePill;
+        internal Drawable StatusPillEditorSurface => StatusPill;
+        internal Drawable BannerDurationEditorSurface => BannerDurationPill;
+        internal Drawable BannerBpmEditorSurface => BannerBpmPill;
+        internal Drawable PartialBannerEditorSurface => PartialBanner;
+        internal Drawable SingleDifficultyContentEditorSurface => SingleDifficultyContent;
+        internal Drawable SingleDifficultyBackgroundEditorSurface => SingleDifficultyContent.BackgroundEditorSurface;
+        internal Drawable SingleDifficultyPillEditorSurface => SingleDifficultyContent.DifficultyPillEditorSurface;
+        internal Drawable SingleDifficultyStatsEditorSurface => SingleDifficultyContent.StatsEditorSurface;
         protected override bool DrawsCustomBackground => Surface.Visible;
         protected override bool UsesInteractionOverlay => true;
         protected override int RowHeight => List.MapsetRowHeight;
@@ -84,12 +96,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             TextColor = SkinV2Color.Parse(Config.TextColor);
             CreatorTextColor = SkinV2Color.Parse(Config.CreatorTextColor);
             PillTextColor = SkinV2Color.Parse(Config.PillTextColor);
-            SingleDifficultyBackgroundColor = SkinV2Color.Parse(list.SingleDifficultyConfig.BackgroundColor);
+            SingleDifficultyBackgroundColor = SkinV2Color.Parse(list.SingleDifficultyConfig.Background.Color);
             SingleDifficultyTextColor = SkinV2Color.Parse(list.SingleDifficultyConfig.TextColor);
             SingleDifficultyCreatorTextColor = SkinV2Color.Parse(list.SingleDifficultyConfig.CreatorTextColor);
             SingleDifficultyPillTextColor = SkinV2Color.Parse(list.SingleDifficultyConfig.PillTextColor);
             DifficultyStatColor = SkinV2Color.Parse(Config.DifficultyStatColor);
-            BannerStatPillColor = SkinV2Color.Parse(Config.BannerStatPillColor);
             RowFont = FontManager.GetWobbleFont(Config.Font);
 
             Surface = new MapsetRowSurface(list.MapsetSurfaceCache, this) { Size = Size };
@@ -738,13 +749,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 WidthMode = ButtonSizeMode.Fixed,
                 Height = Config.BannerStatPillHeight,
                 CornerRadius = Config.BannerStatPillHeight / 2f,
-                Tint = BannerStatPillColor,
                 CacheLabel = false,
                 IsClickable = false,
                 IsInteractionEnabled = false,
                 PerformHoverFade = false,
                 UsePreviousSpriteBatchOptions = true
             };
+            SkinV2FillRenderer.Bind(pill, List.BannerStatPill);
             pill.SetIcon(icon, new Vector2(Config.BannerStatIconSize));
             pill.Icon.Tint = DifficultyStatColor;
 

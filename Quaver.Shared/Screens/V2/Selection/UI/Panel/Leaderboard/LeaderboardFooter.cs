@@ -39,8 +39,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private FlexContainer AheadStatsLayout { get; }
         private SpriteTextPlus AheadSummary { get; }
         private List<Sprite> AheadModifierIcons { get; } = new();
-        private LeaderboardList PersonalBestRow { get; }
+        internal LeaderboardList PersonalBestRow { get; }
         private SpriteTextPlus NoPersonalBest { get; }
+
+        internal Drawable LabelEditorSurface => AheadLabel.IsHovered ? AheadLabel : PersonalBestLabel;
+        internal Drawable PositionEditorSurface => AheadStatsSurface.IsHovered ? AheadStatsSurface : PositionSurface;
+        internal Drawable EmptyEditorSurface => NoPersonalBest;
 
         internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, Action<Score>? viewScore = null)

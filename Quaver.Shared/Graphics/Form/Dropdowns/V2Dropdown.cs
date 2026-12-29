@@ -82,6 +82,14 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
     {
         public event EventHandler ValueEdited;
 
+        public Func<bool> CanSelect { get; set; }
+
+        public bool Opened { get; protected set; }
+        public abstract void Open();
+
+        internal abstract Drawable EditorMenuSurface { get; }
+        internal abstract Drawable EditorScrollbarSurface { get; }
+
         protected V2DropdownBase()
         {
         }
@@ -156,6 +164,9 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private ScrollContainer MenuScroll { get; set; }
 
+        internal override Drawable EditorMenuSurface => MenuScroll;
+        internal override Drawable EditorScrollbarSurface => MenuScroll?.Scrollbar;
+
         private List<V2DropdownOptionButton> OptionButtons { get; } =
             new List<V2DropdownOptionButton>();
 
@@ -190,7 +201,6 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         public DropdownSelectionMode SelectionMode { get; }
 
-        public bool Opened { get; private set; }
 
         public int MaxVisibleItems { get; set; }
 
@@ -337,7 +347,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 RefreshMenuLayout();
         }
 
-        public void Open()
+        public override void Open()
         {
             if (Opened || !InteractionEnabled || !DialogManager.IsInputAllowed(OverlayHost) ||
                 ExternalAlpha <= 0.001f)
@@ -636,7 +646,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private void OnOptionClicked(DropdownOption<T> option)
         {
-            if (!Opened || IsClosing)
+            if (!Opened || IsClosing || CanSelect?.Invoke() == false)
                 return;
 
             if (SelectionMode == DropdownSelectionMode.Multiple)

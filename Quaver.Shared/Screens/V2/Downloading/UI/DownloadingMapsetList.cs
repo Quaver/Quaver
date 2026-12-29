@@ -27,6 +27,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     /// </summary>
     internal sealed class DownloadingMapsetList : PoolableScrollContainer<DownloadableMapset>
     {
+        private SkinStoreV2Lease Skin { get; }
         private SkinV2DownloadingMapsetListConfig Config { get; }
         internal SkinV2SelectionMapsetRowConfig RowConfig { get; }
         internal MapsetRowSurfaceCache SurfaceCache { get; private set; }
@@ -58,11 +59,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal Color ProgressColor => SkinV2Color.Parse(Config.ProgressColor);
         internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId);
 
-        internal DownloadingMapsetList(SkinV2DownloadingMapsetListConfig config,
+        internal DownloadingMapsetList(SkinStoreV2Lease skin, SkinV2DownloadingMapsetListConfig config,
             SkinV2SelectionMapsetRowConfig rowConfig, Action requestMore, Action retry,
             Action<int> markDownloaded, Action<DownloadableMapset> previewMapset, Func<bool> canHandleInput)
             : base(new List<DownloadableMapset>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
+            Skin = skin;
             Config = config;
             RowConfig = rowConfig;
             RequestMore = requestMore;
@@ -378,7 +380,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Select(null);
         }
 
-        private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
+        private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(Skin, RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
 
         private sealed class TrackedDownload : IDisposable
         {

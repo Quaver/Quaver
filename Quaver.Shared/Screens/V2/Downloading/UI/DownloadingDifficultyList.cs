@@ -38,12 +38,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal int RowGap => ListConfig.Gap;
         internal float ContentWidth => V2Scrollbar.GetContentWidth(this);
         internal bool CanInteractWithPointer => IsActive && IsHovered() && DialogManager.IsInputAllowed(this) && !V2DropdownRegistry.HasActiveDropdown;
-        internal Color BackgroundColor => SkinV2Color.Parse(SingleConfig.BackgroundColor);
+        internal Color BackgroundColor => SkinV2Color.Parse(SingleConfig.Background.Color);
         internal Color HoverColor => SkinV2Color.Parse(RowConfig.HoveredBackgroundColor);
         internal Color SelectedColor => SkinV2Color.Parse(RowConfig.SelectedBackgroundColor);
         internal Color TextColor => SkinV2Color.Parse(SingleConfig.TextColor);
         internal Color StatColor => SkinV2Color.Parse(SingleConfig.DifficultyStatColor);
-        internal Color PillColor => SkinV2Color.Parse(SingleConfig.DifficultyPillColor);
+        internal Color PillColor => SkinV2Color.Parse(SingleConfig.DifficultyPill.Color);
 
         internal DownloadingDifficultyList(SkinV2SelectionListConfig listConfig, SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleConfig, Action<DownloadableMap> onSelected)
             : base(new List<DownloadableMap>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))

@@ -281,7 +281,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             SetPill(CountPill, maps.Count.ToString("N0"),
-                Config.PillFontSize, SkinV2Color.Parse(Config.BannerStatPillColor),
+                Config.PillFontSize, SkinV2Color.Parse(Config.BannerStatPill.Color),
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             var minimumDifficulty = maps.Min(map => map.DifficultyRating);
@@ -291,7 +291,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             MinimumDifficulty.Tint = ColorHelper.DifficultyToColor((float) minimumDifficulty);
             MaximumDifficulty.Tint = ColorHelper.DifficultyToColor((float) maximumDifficulty);
             DifficultySeparator.Visible = MaximumDifficulty.Visible = minimumDifficulty != maximumDifficulty;
-            DifficultyPill.Tint = SkinV2Color.Parse(Config.BannerStatPillColor);
+            DifficultyPill.Tint = SkinV2Color.Parse(Config.BannerStatPill.Color);
             LayoutDifficultyPill();
 
             var minimumLongNotes = maps.Min(map => map.LongNotePercentage);
@@ -300,15 +300,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 ? $"{minimumLongNotes:0.#}%"
                 : $"{minimumLongNotes:0.#}–{maximumLongNotes:0.#}%";
             SetPill(LongNotePill, longNotes, Config.BannerStatFontSize,
-                SkinV2Color.Parse(Config.BannerStatPillColor),
+                SkinV2Color.Parse(Config.BannerStatPill.Color),
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
 
             var length = maps.Max(map => map.Length);
             SetPill(DurationPill, TimeSpan.FromMilliseconds(Math.Max(0, length)).ToString(@"m\:ss"),
-                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPillColor),
+                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPill.Color),
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
             SetPill(BpmPill, $"{maps.Max(map => map.Bpm):0.#} {LocalizationManager.Get("Screen_Download_BPM")}",
-                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPillColor),
+                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPill.Color),
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
             LayoutMetadata();
         }

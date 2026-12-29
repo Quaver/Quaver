@@ -9,20 +9,37 @@ using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Assets;
+using Wobble.Graphics;
+using Wobble.Input;
+using Microsoft.Xna.Framework;
 using Wobble.Graphics.UI.Dialogs;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.SkinEditor
 {
+    internal sealed class SkinEditorPreviewRoot : Container
+    {
+        public override void Update(GameTime gameTime)
+        {
+            if (!SkinEditorController.BlockPreviewPointer)
+            {
+                base.Update(gameTime);
+                return;
+            }
+
+            using (MouseManager.SuppressPointer())
+                base.Update(gameTime);
+        }
+    }
+
     internal sealed class SkinEditorController
     {
-        internal const float LeftPanelWidth = 220;
-        internal const float RightPanelWidth = 360;
-        internal const float AssetPanelHeight = 230;
+        internal const float RightPanelWidth = 480;
 
         private readonly ISkinV2EditorHost host;
         private SkinEditorSession session;
         private SkinEditorOverlay overlay;
+        private static SkinEditorOverlay activeOverlay;
         private SkinEditorFileFingerprint fingerprint;
         private bool watcherWasActive;
         private readonly GlobalInputScopeToken globalInputToken;
@@ -43,6 +60,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public bool IsOpen => overlay != null;
+
+        internal static bool PreviewActive => activeOverlay != null;
+
+        internal static bool BlockPreviewPointer => activeOverlay != null &&
+            (activeOverlay.IsPointerOverControls || activeOverlay.IsModalPickerOpen || activeOverlay.PointerCaptured);
+
+        public bool CapturesInput => IsOpen && (BlockPreviewPointer || overlay.IsTextInputFocused);
 
         public static bool ReopenAfterSkinReload { get; set; }
 
@@ -65,16 +89,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             {
                 session = new SkinEditorSession(SkinManager.SkinV2);
                 fingerprint = SkinEditorFileFingerprint.Capture(SkinManager.SkinV2.ConfigPath);
-                host.SetSkinEditorLayout(true, LeftPanelWidth, RightPanelWidth, AssetPanelHeight);
+                host.SetSkinEditorLayout(true);
                 overlay = new SkinEditorOverlay(host, session, Save, RequestClose, EditMetadata,
                     CopyWorkshopSkin, ConfigManager.UseSteamWorkshopSkin.Value)
                 {
                     Parent = host.EditorRoot
                 };
+                activeOverlay = overlay;
                 SetSystemCursor(true);
             }
             catch (Exception e)
             {
+                if (ReferenceEquals(activeOverlay, overlay))
+                    activeOverlay = null;
                 overlay?.Destroy();
                 overlay = null;
                 session = null;
@@ -113,11 +140,14 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             if (IsOpen)
             {
+                if (ReferenceEquals(activeOverlay, overlay))
+                    activeOverlay = null;
                 overlay.Destroy();
                 overlay = null;
                 session = null;
-                watcherWasActive = false;
+                host.SetSkinEditorLayout(false);
                 SetSystemCursor(false);
+                ResumeWatcher();
             }
 
             globalInputToken.Dispose();
@@ -292,6 +322,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (restoreInitial)
                 host.ApplySkinEditorPreview(session.Initial);
 
+            if (ReferenceEquals(activeOverlay, overlay))
+                activeOverlay = null;
+            
             overlay.Destroy();
             overlay = null;
             host.SetSkinEditorLayout(false);

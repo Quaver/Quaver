@@ -34,6 +34,20 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public bool IsGradientStops => Attribute<SkinV2GradientStopsAttribute>() != null;
 
+        public bool IsFill => chain.Length > 1 && chain[^2].PropertyType == typeof(SkinV2FillConfig);
+
+        public bool AllowsImage(SkinV2Config defaults)
+        {
+            object current = defaults;
+            for (var i = 0; i < chain.Length - 1; i++)
+                current = chain[i].GetValue(current);
+            
+            return current is SkinV2FillConfig { AllowImage: true };
+        }
+
+        public string FillName => chain[chain.Length - 2].GetCustomAttribute<DisplayAttribute>()?.GetName() ??
+            WordBoundary.Replace(chain[chain.Length - 2].Name, " $1");
+
         public RangeAttribute Range => Attribute<RangeAttribute>();
 
         public IReadOnlyList<ValidationAttribute> Validators { get; }
@@ -48,6 +62,23 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public T Attribute<T>() where T : Attribute =>
             chain[chain.Length - 1].GetCustomAttribute<T>(true);
+
+        public bool IsVisible(SkinV2Config root)
+        {
+            if (IsFill)
+                return IsColor;
+
+            object current = root;
+            foreach (var property in chain)
+            {
+                var condition = property.GetCustomAttribute<SkinVisibleWhenAttribute>();
+                if (condition != null && !Equals(property.DeclaringType.GetProperty(condition.Property)?.GetValue(current), condition.Value))
+                    return false;
+                current = property.GetValue(current);
+            }
+
+            return true;
+        }
 
         public object GetValue(SkinV2Config root)
         {
@@ -184,6 +215,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             .EmitDefaults()
             .Build();
 
+        private readonly Dictionary<string, IReadOnlyList<SkinEditorProperty>> propertiesByPath = new();
         private string initialSerialized;
         private bool workingDirty;
 
@@ -213,10 +245,16 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             initialSerialized = Serializer.Serialize(Initial);
         }
 
-        public IReadOnlyList<SkinEditorProperty> GetProperties(string componentPath) =>
-            Properties.Where(x => x.Path == componentPath ||
-                                  x.Path.StartsWith(componentPath + ".", StringComparison.Ordinal))
-                .ToArray();
+        public IReadOnlyList<SkinEditorProperty> GetProperties(string componentPath)
+        {
+            if (!propertiesByPath.TryGetValue(componentPath, out var properties))
+            {
+                properties = Properties.Where(x => x.Path == componentPath || x.Path.StartsWith(componentPath + ".", StringComparison.Ordinal)).ToArray();
+                propertiesByPath.Add(componentPath, properties);
+            }
+
+            return properties;
+        }
 
         public void RefreshDirtyState() =>
             workingDirty = initialSerialized != Serializer.Serialize(Working);

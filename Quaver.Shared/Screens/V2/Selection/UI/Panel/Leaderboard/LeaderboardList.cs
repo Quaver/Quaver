@@ -9,6 +9,7 @@ using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.V2.UI;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
 using Wobble.Graphics;
@@ -45,6 +46,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal bool IsSelectionActive => IsActive && TheaterSelection.Enabled;
         internal bool CanOpenContextMenu => IsActive && IsHovered();
 
+        internal LeaderboardRow HoveredRow => Pool.OfType<LeaderboardRow>()
+            .FirstOrDefault(row => row.Visible && row.ContainsPointer());
+        internal LeaderboardRow VisibleRow => Pool.OfType<LeaderboardRow>().FirstOrDefault(row => row.Visible &&
+            row.ScreenRectangle.Bottom > ScreenRectangle.Top && row.ScreenRectangle.Top < ScreenRectangle.Bottom);
+        internal Drawable EmptyStateEditorSurface => EmptyMessage;
+
         internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, Action<Score> showScoreMenu,
             Action<Score>? viewScore = null, bool showBeatability = true)
             : this(config, new LeaderboardTheaterSelection(), showScoreMenu,
@@ -77,6 +84,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
             Tint = Color.Transparent;
             CapturesMouseWheelInput = UsesScrollbar;
+            AllowScrollbarDragging = UsesScrollbar;
             AllowMiddleMouseDragging = UsesScrollbar;
             EasingType = Easing.OutQuint;
             TimeToCompleteScroll = 1200;
@@ -94,7 +102,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         public override void Update(GameTime gameTime)
         {
-            InputEnabled = UsesScrollbar && IsActive && IsHovered();
+            InputEnabled = IsScrollAreaHovered;
 
             if (MouseManager.IsUniquePress(MouseButton.Left))
             {
@@ -141,7 +149,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         private Score GetScoreUnderPointer()
         {
-            if (!CanOpenContextMenu || !DialogManager.IsInputAllowed(this) ||
+            if (SkinEditorController.PreviewActive || !CanOpenContextMenu || !DialogManager.IsInputAllowed(this) ||
                 (!GameBase.Game.IsActive && !MouseManager.IsSyntheticInputEnabled))
                 return null;
 

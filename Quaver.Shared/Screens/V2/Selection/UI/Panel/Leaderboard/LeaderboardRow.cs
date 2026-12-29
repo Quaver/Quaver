@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.API.Enums;
@@ -59,6 +60,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private TooltipOptions? BeatabilityTooltip { get; }
         private IDisposable? BeatabilityTooltipRegistration { get; }
         private List<Sprite> ModifierIcons { get; } = new();
+
+        internal Drawable EditorSurface => Background;
+        internal Drawable TextEditorSurface => new Drawable[] { Rank, Clan, Username, ComboAccuracy }
+            .FirstOrDefault(text => text.Visible && text.IsHovered()) ?? Username;
+        internal Drawable TimeEditorSurface => Clock.IsHovered() ? Clock : Time;
+        internal Drawable RatingEditorSurface => PerformanceRating;
+        internal Drawable BeatabilityEditorSurface => BeatabilityBar;
 
         public override int HEIGHT => (int) Math.Round(Config.RowHeight + Config.Gap);
 

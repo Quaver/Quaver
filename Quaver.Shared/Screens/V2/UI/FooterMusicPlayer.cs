@@ -100,6 +100,10 @@ namespace Quaver.Shared.Screens.V2.UI
         private RoundedButton SelectionStats { get; }
 
         internal Drawable SelectionStatsEditorSurface => SelectionStats;
+        internal Drawable BackgroundEditorSurface => Background;
+        internal Drawable ControlsEditorSurface => Controls;
+        internal Drawable SelectionTitleEditorSurface => SelectionTitle;
+        internal Drawable TimeEditorSurface => TimeText;
 
         internal float SelectionStatsReservedWidth => SelectionMode && SelectionStats.Visible
             ? SelectionStats.Width + SelectionStatsGap : 0;
