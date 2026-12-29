@@ -81,8 +81,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                     "Screens.Selection.LeftPanel.UnselectedButtonColor"
                 }, MapViewButton) { ParentId = "Left Panel" },
                 scores.Part("selection-leaderboard", "Leaderboard Row", row => row.EditorSurface,
-                    "Screens.Selection.Leaderboard.ComponentColor",
-                    "Screens.Selection.Leaderboard.HoverColor"),
+                    "Screens.Selection.Leaderboard.RowBackground",
+                    "Screens.Selection.Leaderboard.RowHover"),
                 scores.Part("selection-leaderboard-text", "Leaderboard Text", row => row.TextEditorSurface,
                     "Screens.Selection.Leaderboard.TextColor"),
                 scores.Part("selection-leaderboard-time", "Leaderboard Time", row => row.TimeEditorSurface,
@@ -149,8 +149,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                     SelectedSurface = () => LeaderboardPanel?.PersonalBestPositionEditorSurface
                 },
                 personalBest.Part("selection-personal-best-row", "Personal Best Row", row => row.EditorSurface,
-                    "Screens.Selection.PersonalBest.ComponentColor",
-                    "Screens.Selection.PersonalBest.HoverColor"),
+                    "Screens.Selection.PersonalBest.RowBackground",
+                    "Screens.Selection.PersonalBest.RowHover"),
                 personalBest.Part("selection-personal-best-row-text", "Personal Best Text", row => row.TextEditorSurface,
                     "Screens.Selection.PersonalBest.TextColor"),
                 personalBest.Part("selection-personal-best-row-time", "Personal Best Time", row => row.TimeEditorSurface,

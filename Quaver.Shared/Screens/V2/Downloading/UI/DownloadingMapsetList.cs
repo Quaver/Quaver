@@ -56,21 +56,27 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal bool CanInteractWithPointer => IsActive && !ShowingPreviewStatus && CanHandleInput() && IsHovered();
         internal float ContentWidth => V2Scrollbar.GetContentWidth(this);
         internal int RowGap => Config.Gap;
-        internal SkinV2Fill StatPill { get; }
+        internal MapsetPillFills Pills { get; }
+        internal SkinV2Fill CountPill { get; }
+        internal SkinV2Fill LongNotePill { get; }
+        internal SkinV2Fill DifficultyPill { get; }
         internal Color DisabledButtonColor => SkinV2Color.Parse(Config.DisabledButtonColor);
         internal Color OwnedOverlayColor => SkinV2Color.Parse(Config.OwnedOverlayColor);
         internal Color ProgressColor => SkinV2Color.Parse(Config.ProgressColor);
         internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId);
 
         internal DownloadingMapsetList(SkinStoreV2Lease skin, SkinV2DownloadingMapsetListConfig config,
-            SkinV2SelectionMapsetRowConfig rowConfig, Action requestMore, Action retry,
+            SkinV2DownloadingMapsetRowConfig rowConfig, Action requestMore, Action retry,
             Action<int> markDownloaded, Action<DownloadableMapset> previewMapset, Func<bool> canHandleInput)
             : base(new List<DownloadableMapset>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Skin = skin;
             Config = config;
             RowConfig = rowConfig;
-            StatPill = SkinV2FillRenderer.Resolve(skin, rowConfig.BannerStatPill);
+            Pills = new MapsetPillFills(skin, rowConfig);
+            CountPill = SkinV2FillRenderer.Resolve(skin, rowConfig.CountPill);
+            LongNotePill = SkinV2FillRenderer.Resolve(skin, rowConfig.LongNotePill);
+            DifficultyPill = SkinV2FillRenderer.Resolve(skin, rowConfig.DifficultyPill);
             RequestMore = requestMore;
             Retry = retry;
             MarkDownloaded = markDownloaded;

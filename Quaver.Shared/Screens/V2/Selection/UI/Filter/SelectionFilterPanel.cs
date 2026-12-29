@@ -34,9 +34,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private Bindable<string> SearchQuery { get; }
         private Bindable<string> PlaylistSearchQuery { get; }
         private Func<bool> CanAutoFocusSearch { get; }
-        private Func<bool> IsSkinEditorOpen { get; }
         private Func<bool> IsPlaylistOpen { get; }
-        private NineSliceSprite Background { get; }
+        private SkinV2FillSprite Background { get; }
         private RoundedButton RandomButton { get; }
         private V2FilterSearchTextbox SearchBox { get; }
         private RoundedButton MapsetsButton { get; }
@@ -60,20 +59,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         internal bool IsTextInputFocused => SearchBox.Focused || MinimumDifficultyInput.Focused || MaximumDifficultyInput.Focused;
         
         internal SelectionFilterPanel(SkinStoreV2Lease skin, SkinV2SelectionFilterConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost, Bindable<string> searchQuery, Bindable<string> playlistSearchQuery,
-            BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch, Func<bool> isPlaylistOpen, Func<bool> isSkinEditorOpen)
+            BindableFloat minimumDifficulty, BindableFloat maximumDifficulty, Bindable<SelectionMapOriginFilter> mapOrigin, Action selectRandomMap, Func<bool> canAutoFocusSearch, Func<bool> isPlaylistOpen)
         {
             Config = config;
             SearchQuery = searchQuery;
             PlaylistSearchQuery = playlistSearchQuery;
             CanAutoFocusSearch = canAutoFocusSearch;
             IsPlaylistOpen = isPlaylistOpen;
-            IsSkinEditorOpen = isSkinEditorOpen;
             Size = new ScalableVector2(1, Config.Height);
 
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
             var defaultBackground = RoundedRectTextureCache.Get(textureSize, textureSize, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius));
-            Background = new NineSliceSprite
+            Background = new SkinV2FillSprite
             {
                 Parent = this,
                 UsePreviousSpriteBatchOptions = true
@@ -212,15 +210,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         /// </summary>
         private void UpdateSearchFocus()
         {
-            if (IsSkinEditorOpen())
-            {
-                if (SearchBox.AlwaysFocused)
-                    SearchBox.Focused = false;
-                SearchBox.AlwaysFocused = false;
-                FocusSearchWhenAvailable = true;
-                return;
-            }
-
             var focusSearch = CanAutoFocusSearch() && !MinimumDifficultyInput.Focused && !MaximumDifficultyInput.Focused;
 
             SearchBox.AlwaysFocused = focusSearch;

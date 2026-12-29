@@ -497,13 +497,17 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ClosePlaylist() => ShowPlaylist(null);
 
-        internal void ShowPlaylist(Playlist playlist)
+        internal void ShowPlaylist(Playlist playlist, bool animate = true)
         {
             if (OpenedPlaylist == playlist)
+            {
+                if (!animate)
+                    ((SelectionScreenView)View).ShowPlaylist(playlist, false);
                 return;
+            }
 
             SetOpenedPlaylist(playlist);
-            ((SelectionScreenView)View).ShowPlaylist(playlist);
+            ((SelectionScreenView)View).ShowPlaylist(playlist, animate);
             RefreshLibrary();
             LibraryChanged?.Invoke(false);
         }

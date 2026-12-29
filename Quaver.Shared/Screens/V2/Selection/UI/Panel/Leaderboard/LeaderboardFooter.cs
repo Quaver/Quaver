@@ -46,7 +46,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal Drawable PositionEditorSurface => AheadStatsSurface.IsHovered ? AheadStatsSurface : PositionSurface;
         internal Drawable EmptyEditorSurface => NoPersonalBest;
 
-        internal LeaderboardFooter(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
+        internal LeaderboardFooter(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, Action<Score>? viewScore = null)
         {
             Config = config;
@@ -82,7 +82,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             AheadStatsLayout = CreateHeaderLayout(AheadStatsSurface);
             AheadSummary = CreateHeaderText(AheadStatsLayout, string.Empty, PersonalBestConfig.TextColor);
 
-            PersonalBestRow = new LeaderboardList(PersonalBestConfig.ToLeaderboardRowConfig(Config), theaterSelection, showScoreMenu, usesScrollbar: false, showRank: false, supportsEmptyMessage: false, viewScore: viewScore)
+            PersonalBestRow = new LeaderboardList(skin, PersonalBestConfig.ToLeaderboardRowConfig(Config), theaterSelection, showScoreMenu, usesScrollbar: false, showRank: false, supportsEmptyMessage: false, viewScore: viewScore)
             {
                 Parent = this
             };

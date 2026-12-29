@@ -18,6 +18,9 @@ namespace Quaver.Shared.Skinning.V2
         [EnumDataType(typeof(NavigationBarBackgroundType))]
         public NavigationBarBackgroundType Mode { get; set; } = NavigationBarBackgroundType.SolidColor;
 
+        [Required, SkinVisibleWhen(nameof(Mode), NavigationBarBackgroundType.Image)]
+        public SkinV2ImageStyle ImageStyle { get; set; } = new();
+
         [Required, SkinVisibleWhen(nameof(Mode), NavigationBarBackgroundType.Gradient)]
         public SkinV2BackgroundGradientConfig Gradient { get; set; } = new();
 
@@ -35,23 +38,60 @@ namespace Quaver.Shared.Skinning.V2
     internal readonly struct SkinV2Fill
     {
         public Color Color { get; }
-        public Texture2D Image { get; }
+        public Texture2D? Image { get; }
 
         public bool IsGradient { get; }
 
-        public SkinV2Fill(Color color, Texture2D image, bool isGradient)
+        public SkinV2ImageStyle? ImageStyle { get; }
+
+        public SkinV2Fill(Color color, Texture2D? image, bool isGradient, SkinV2ImageStyle? imageStyle)
         {
             Color = color;
             Image = image;
             IsGradient = isGradient;
+            ImageStyle = imageStyle;
         }
 
-        public void Resize(Sprite sprite, ScalableVector2 size)
+        public void Resize(SkinV2FillSprite sprite, ScalableVector2 size)
         {
-            if (Image == null || IsGradient)
-                sprite.Size = size;
-            else
-                SkinV2ImageFit.Apply(sprite, Image, size);
+            sprite.ImageStyle = ImageStyle;
+            sprite.Size = size;
+        }
+    }
+
+    internal sealed class SkinV2StateFill
+    {
+        private readonly Sprite owner;
+        private SkinV2FillSprite? image;
+        private SkinV2Fill current;
+
+        public SkinV2StateFill(Sprite owner) => this.owner = owner;
+
+        public void Apply(SkinV2Fill fill)
+        {
+            owner.Tint = fill.Image == null ? fill.Color : Color.Transparent;
+            if (current.Image == fill.Image && current.ImageStyle == fill.ImageStyle)
+                return;
+
+            current = fill;
+            if (fill.Image == null)
+            {
+                if (image != null)
+                    image.Visible = false;
+                return;
+            }
+
+            if (image == null)
+            {
+                image = new SkinV2FillSprite { Parent = owner, UsePreviousSpriteBatchOptions = true };
+                owner.Children.Remove(image);
+                owner.Children.Insert(0, image);
+                owner.SizeChanged += (sender, size) => current.Resize(image, size);
+            }
+
+            image.Visible = true;
+            image.Image = fill.Image;
+            fill.Resize(image, owner.Size);
         }
     }
 
@@ -65,10 +105,11 @@ namespace Quaver.Shared.Skinning.V2
                 NavigationBarBackgroundType.Gradient when fill.AllowImage => skin.GetGradient(fill.Gradient),
                 _ => null
             };
-            return new SkinV2Fill(SkinV2Color.Parse(fill.Color), texture, fill.Mode == NavigationBarBackgroundType.Gradient);
+            return new SkinV2Fill(SkinV2Color.Parse(fill.Color), texture, fill.Mode == NavigationBarBackgroundType.Gradient,
+                texture != null && fill.Mode == NavigationBarBackgroundType.Image ? fill.ImageStyle : null);
         }
 
-        public static void Bind(NineSliceSprite sprite, Container owner, SkinV2Fill fill, Texture2D defaultTexture, int cornerMargin)
+        public static void Bind(SkinV2FillSprite sprite, Container owner, SkinV2Fill fill, Texture2D defaultTexture, int cornerMargin)
         {
             sprite.Image = fill.Image ?? defaultTexture;
             sprite.Margins = new SliceMargins(fill.Image == null ? cornerMargin : 0);
@@ -79,8 +120,10 @@ namespace Quaver.Shared.Skinning.V2
 
         public static void Bind(RoundedButton button, SkinV2Fill fill)
         {
-            button.Tint = fill.Image == null ? fill.Color : Color.Transparent;
-            SkinV2ImageFit.AddToButton(button, fill);
+            if (fill.Image == null)
+                button.Tint = fill.Color;
+            else
+                new SkinV2StateFill(button).Apply(fill);
         }
     }
 }

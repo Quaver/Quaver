@@ -28,10 +28,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     /// </summary>
     internal sealed class DownloadingMapsetRow : PoolableSprite<DownloadableMapset>
     {
-        private static readonly Color RankedColor = SkinV2Color.Parse("#27B06EFF");
-        private static readonly Color UnrankedColor = SkinV2Color.Parse("#F9645DFF");
-        private static readonly Color UnsubmittedColor = SkinV2Color.Parse("#808080FF");
-        private static readonly Color MixedModeColor = SkinV2Color.Parse("#808080FF");
+        private SkinV2StateFill ModeFill { get; }
+        private SkinV2StateFill StatusFill { get; }
 
         private DownloadingMapsetList List { get; }
         private SkinV2SelectionMapsetRowConfig Config => List.RowConfig;
@@ -49,17 +47,17 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private Container BannerStatsHost { get; }
         internal FlexContainer BannerPills { get; }
         private Container HiddenPills { get; }
-        private RoundedButton ModePill { get; }
-        private RoundedButton StatusPill { get; }
-        private RoundedButton CountPill { get; }
-        private RoundedButton DifficultyPill { get; }
+        internal RoundedButton ModePill { get; }
+        internal RoundedButton StatusPill { get; }
+        internal RoundedButton CountPill { get; }
+        internal RoundedButton DifficultyPill { get; }
         private Sprite DifficultyIcon { get; }
         private SpriteTextPlus MinimumDifficulty { get; }
         private SpriteTextPlus DifficultySeparator { get; }
         private SpriteTextPlus MaximumDifficulty { get; }
-        private RoundedButton LongNotePill { get; }
-        private RoundedButton DurationPill { get; }
-        private RoundedButton BpmPill { get; }
+        internal RoundedButton LongNotePill { get; }
+        internal RoundedButton DurationPill { get; }
+        internal RoundedButton BpmPill { get; }
         private WobbleFontStore RowFont { get; }
         private Texture2D Banner { get; set; }
         private Texture2D BoundPartialBanner { get; set; }
@@ -153,13 +151,18 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             };
             ModePill = CreatePill(TopPills, Config.PillHeight);
             StatusPill = CreatePill(TopPills, Config.PillHeight);
+            ModeFill = new SkinV2StateFill(ModePill);
+            StatusFill = new SkinV2StateFill(StatusPill);
             CountPill = CreatePill(TopPills, Config.PillHeight);
             DifficultyPill = CreatePill(BottomPills, Config.BannerStatPillHeight);
             LongNotePill = CreatePill(BannerPills, Config.BannerStatPillHeight);
             DurationPill = CreatePill(BottomPills, Config.BannerStatPillHeight);
             BpmPill = CreatePill(BannerPills, Config.BannerStatPillHeight);
-            foreach (var pill in new[] { CountPill, DifficultyPill, LongNotePill, DurationPill, BpmPill })
-                SkinV2FillRenderer.Bind(pill, list.StatPill);
+            SkinV2FillRenderer.Bind(CountPill, list.CountPill);
+            SkinV2FillRenderer.Bind(DifficultyPill, list.DifficultyPill);
+            SkinV2FillRenderer.Bind(LongNotePill, list.LongNotePill);
+            SkinV2FillRenderer.Bind(DurationPill, list.Pills.Length);
+            SkinV2FillRenderer.Bind(BpmPill, list.Pills.Bpm);
 
             SetPillIcon(CountPill, CapsuleIcon.Music);
             var difficultyIconSize = CapsuleIcons.GetDisplaySize(CapsuleIcon.BarChart, Config.BannerStatIconSize);
@@ -265,8 +268,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             var modes = maps.Select(map => map.GameMode).Distinct().ToList();
             var modeText = string.Join("/", modes.Select(mode => ModeHelper.ToShortHand(mode)));
+            ModeFill.Apply(modes.Count == 1 ? List.Pills.ForMode(modes[0]) : List.Pills.MixedKeys);
             SetPill(ModePill, modeText, Config.PillFontSize,
-                modes.Count == 1 ? GameModeHelper.GetColor(modes[0]) : MixedModeColor,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             var status = maps.Max(map => map.RankedStatus);
@@ -278,13 +281,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 RankedStatus.DanCourse => "Screen_Download_DanCourse",
                 _ => "Screen_Download_Unsubmitted"
             };
+            StatusFill.Apply(status == RankedStatus.Ranked || clanRanked ? List.Pills.Ranked :
+                status == RankedStatus.Unranked ? List.Pills.Unranked : List.Pills.Unsubmitted);
             SetPill(StatusPill, LocalizationManager.Get(statusKey).ToUpperInvariant(), Config.PillFontSize,
-                status == RankedStatus.Ranked || clanRanked ? RankedColor :
-                status == RankedStatus.Unranked ? UnrankedColor : UnsubmittedColor,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             SetPill(CountPill, maps.Count.ToString("N0"),
-                Config.PillFontSize, null, Config.PillMinimumWidth, Config.PillHorizontalPadding);
+                Config.PillFontSize, Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             var minimumDifficulty = maps.Min(map => map.DifficultyRating);
             var maximumDifficulty = maps.Max(map => map.DifficultyRating);
@@ -300,17 +303,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             var longNotes = minimumLongNotes == maximumLongNotes
                 ? $"{minimumLongNotes:0.#}%"
                 : $"{minimumLongNotes:0.#}–{maximumLongNotes:0.#}%";
-            SetPill(LongNotePill, longNotes, Config.BannerStatFontSize,
-                null,
-                Config.PillMinimumWidth, Config.BannerStatPillPadding);
+            SetPill(LongNotePill, longNotes, Config.BannerStatFontSize, Config.PillMinimumWidth, Config.BannerStatPillPadding);
 
             var length = maps.Max(map => map.Length);
             SetPill(DurationPill, TimeSpan.FromMilliseconds(Math.Max(0, length)).ToString(@"m\:ss"),
-                Config.BannerStatFontSize, null,
-                Config.PillMinimumWidth, Config.BannerStatPillPadding);
+                Config.BannerStatFontSize, Config.PillMinimumWidth, Config.BannerStatPillPadding);
             SetPill(BpmPill, $"{maps.Max(map => map.Bpm):0.#} {LocalizationManager.Get("Screen_Download_BPM")}",
-                Config.BannerStatFontSize, null,
-                Config.PillMinimumWidth, Config.BannerStatPillPadding);
+                Config.BannerStatFontSize, Config.PillMinimumWidth, Config.BannerStatPillPadding);
             LayoutMetadata();
         }
 
@@ -559,11 +558,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             pill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
         }
 
-        private void SetPill(RoundedButton pill, string text, int fontSize, Color? color, float minimumWidth, float horizontalPadding)
+        private void SetPill(RoundedButton pill, string text, int fontSize, float minimumWidth, float horizontalPadding)
         {
-            if (color.HasValue)
-                pill.Tint = color.Value;
-
             pill.SetLabel(RowFont, text, fontSize, SkinV2Color.Parse(Config.PillTextColor));
             pill.Width = Math.Max(minimumWidth, pill.Label.Width + (pill.Icon?.Width ?? 0) + (pill.Icon == null ? 0 : 8) + horizontalPadding);
         }

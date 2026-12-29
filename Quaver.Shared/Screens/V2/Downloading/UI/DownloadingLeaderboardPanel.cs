@@ -86,7 +86,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = new ScalableVector2(LeaderboardConfig.TypeDropdownWidth, dropdownStyle.Height)
             };
 
-            Scores = new LeaderboardList(LeaderboardConfig, ShowScoreProfile,
+            Scores = new LeaderboardList(skin, LeaderboardConfig, ShowScoreProfile,
                 viewScore: ShowScoreProfile, showBeatability: false)
             {
                 Parent = Content
@@ -170,7 +170,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             var surface = new Container { Parent = this };
             var radius = PanelConfig.CornerRadius;
             var corner = (int) Math.Ceiling(radius);
-            var background = new NineSliceSprite
+            var background = new SkinV2FillSprite
             {
                 Parent = surface,
                 UsePreviousSpriteBatchOptions = true

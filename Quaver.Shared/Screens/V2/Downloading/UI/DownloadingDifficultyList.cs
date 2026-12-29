@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             private DownloadingDifficultyList List { get; }
             private SkinV2DownloadingDifficultyConfig Config => List.RowConfig;
-            private NineSliceSprite Background { get; }
+            private SkinV2FillSprite Background { get; }
             private RowHitButton Button { get; }
             private MarqueeSpriteText DifficultyName { get; }
             internal RoundedButton RatingPill { get; }
@@ -173,7 +173,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = new ScalableVector2(Math.Max(1, list.ContentWidth), list.RowHeight);
                 var radius = Config.CornerRadius;
                 var corner = (int) Math.Ceiling(radius);
-                Background = new NineSliceSprite
+                Background = new SkinV2FillSprite
                 {
                     Parent = this,
                     Image = RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius),

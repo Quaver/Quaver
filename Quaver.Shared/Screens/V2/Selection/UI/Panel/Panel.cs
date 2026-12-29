@@ -422,7 +422,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
             var defaultBackground = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius);
-            var panelBackground = new NineSliceSprite
+            var panelBackground = new SkinV2FillSprite
             {
                 Parent = panel,
                 UsePreviousSpriteBatchOptions = true
@@ -755,7 +755,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             if (LeaderboardPanel != null)
                 return;
 
-            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, PersonalBestConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
+            LeaderboardPanel = new LeaderboardPanel(Skin, LeaderboardConfig, PersonalBestConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
             {
                 Parent = LeaderboardContent,
                 Size = LeaderboardContent.Size

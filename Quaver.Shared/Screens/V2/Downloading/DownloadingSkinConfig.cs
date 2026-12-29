@@ -82,8 +82,8 @@ namespace Quaver.Shared.Screens.V2.Downloading
             new SkinV2DownloadingMapsetListConfig();
 
         [Required]
-        public SkinV2SelectionMapsetRowConfig MapsetRow { get; set; } =
-            new SkinV2SelectionMapsetRowConfig
+        public SkinV2DownloadingMapsetRowConfig MapsetRow { get; set; } =
+            new SkinV2DownloadingMapsetRowConfig
             {
                 DisplayStyle = SkinV2SelectionMapsetDisplayStyle.PartialBanner,
                 LeftBorderWidth = 10
@@ -364,6 +364,14 @@ namespace Quaver.Shared.Screens.V2.Downloading
         [ConfigEditable]
         [SkinColor]
         public string ActiveTextColor { get; set; } = "#FFFFFFFF";
+    }
+
+    public sealed class SkinV2DownloadingMapsetRowConfig : SkinV2SelectionMapsetRowConfig
+    {
+        public SkinV2DownloadingMapsetRowConfig() => DifficultyPill = new SkinV2FillConfig("#111820E6");
+
+        [Required, ConfigEditable] public SkinV2FillConfig CountPill { get; set; } = new("#111820E6");
+        [Required, ConfigEditable] public SkinV2FillConfig LongNotePill { get; set; } = new("#111820E6");
     }
 
     public sealed class SkinV2DownloadingDifficultyConfig : SkinV2SelectionRowConfig

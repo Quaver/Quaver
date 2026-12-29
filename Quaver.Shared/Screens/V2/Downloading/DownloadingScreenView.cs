@@ -156,6 +156,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             {
                 V2DropdownRegistry.CloseActive();
                 OnSkinEditorTargetSelected(null);
+                SearchPanel.FocusSearch();
             }
 
             if (((DownloadingScreen) Screen).MapsetSearch.Mapsets.Count == 0)

@@ -42,10 +42,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SurfaceKey GetKey(Texture2D banner, bool hovered, bool selected) => 
             new(Fill.Image ?? (banner == null || banner.IsDisposed ? Background : banner),
             selected ? SelectedGradient : hovered ? HoveredGradient : NormalGradient,
-            selected ? SelectedLeftBorderColor : LeftBorderColor, HasCustomImage && !Fill.IsGradient);
+            selected ? SelectedLeftBorderColor : LeftBorderColor, Fill.ImageStyle);
 
         internal void Bind(Sprite sprite, SurfaceKey key) =>
-            Cache.Bind(sprite, key.Source, key.Overlay, key.LeftBorderColor, key.FitToBounds);
+            Cache.Bind(sprite, key.Source, key.Overlay, key.LeftBorderColor, key.ImageStyle);
 
         internal void Unbind(Sprite sprite) => Cache.Unbind(sprite);
 
@@ -82,7 +82,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return texture;
         }
 
-        internal readonly record struct SurfaceKey(Texture2D Source, Texture2D Overlay, Color LeftBorderColor, bool FitToBounds);
+        internal readonly record struct SurfaceKey(Texture2D Source, Texture2D Overlay, Color LeftBorderColor, SkinV2ImageStyle? ImageStyle);
     }
 
     /// <summary>

@@ -39,7 +39,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private RoundedTextureCache CoverCache { get; }
         private Playlist Playlist { get; set; }
         private RoundedButton Background { get; }
-        private Sprite CustomBackground { get; }
+        private SkinV2FillSprite CustomBackground { get; }
         private RoundedButton MapCountPill { get; }
         private RoundedButton DifficultyPill { get; }
         private Sprite DifficultyIcon { get; }
@@ -89,7 +89,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Background.RightClicked += (sender, args) => ShowMenu(Playlist);
 
             if (BackgroundFill.Image != null)
-                CustomBackground = new Sprite
+                CustomBackground = new SkinV2FillSprite
                 {
                     Parent = this,
                     Image = BackgroundFill.Image,

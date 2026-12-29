@@ -728,7 +728,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
                     ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
                     CollapsibleLabel = true,
-                    ExpandLabelOnHover = false,
+                    ExpandLabelOnHover = true,
                     AlwaysShowLabel = active,
                     ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
                     ClickAction = (sender, args) => action()

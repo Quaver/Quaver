@@ -38,8 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private LeaderboardList List { get; }
         private LeaderboardRowsView View => List.RowsView;
         private SkinV2SelectionLeaderboardConfig Config { get; }
-        private Color NormalColor { get; }
-        private Color HoverColor { get; }
+        private SkinV2StateFill BackgroundFill { get; }
         private Sprite Background { get; }
         private SharedTextAtlasSprite Rank { get; }
         private CheckboxV2 SelectionCheckbox { get; }
@@ -80,8 +79,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             List = list;
             Config = config;
-            NormalColor = SkinV2Color.Parse(Config.ComponentColor);
-            HoverColor = SkinV2Color.Parse(Config.HoverColor);
             Size = new ScalableVector2(Math.Max(1, list.ContentContainer.Width), Config.RowHeight);
             Tint = Color.Transparent;
 
@@ -90,10 +87,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 Parent = View.BackgroundLayer,
                 Size = Size,
                 Image = RoundedRectTextureCache.Get(Width, Height, Config.CornerRadius),
-                Tint = NormalColor,
                 UsePreviousSpriteBatchOptions = true
             };
 
+            BackgroundFill = new SkinV2StateFill(Background);
+            BackgroundFill.Apply(list.RowBackground);
             Rank = CreateText(LeaderboardTextField.Rank, SkinV2Color.Parse(Config.TextColor));
 
             SelectionCheckbox = new CheckboxV2
@@ -201,9 +199,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         internal void UpdateHover()
         {
-            Background.Tint = List.CanOpenContextMenu &&
+            BackgroundFill.Apply(List.CanOpenContextMenu &&
                 (GameBase.Game.IsActive || MouseManager.IsSyntheticInputEnabled) && DialogManager.IsInputAllowed(List) && 
-                ContainsPointer() ? HoverColor : NormalColor;
+                ContainsPointer() ? List.RowHover : List.RowBackground);
         }
 
         internal bool ContainsPointer() => GraphicsHelper.RectangleContains(Background.ScreenRectangle, MouseManager.CurrentState.Position);

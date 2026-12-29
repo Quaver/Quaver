@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         protected virtual int RowHeight => Config.Height;
         protected bool IsHovered => Button.IsHovered;
 
-        private NineSliceSprite Background { get; }
+        private SkinV2FillSprite Background { get; }
         private RowButton Button { get; }
         private Color NormalColor { get; }
         protected virtual Color NormalBackgroundColor => NormalColor;
@@ -46,7 +46,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             HoverColor = SkinV2Color.Parse(Config.HoveredBackgroundColor);
             SelectedColor = SkinV2Color.Parse(Config.SelectedBackgroundColor);
 
-            Background = new NineSliceSprite
+            Background = new SkinV2FillSprite
             {
                 Parent = this,
                 UsePreviousSpriteBatchOptions = true

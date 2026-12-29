@@ -606,15 +606,12 @@ namespace Quaver.Shared.Screens.V2.Main
             {
                 if (!EditorLayoutActive)
                     action();
-            }, Config.Actions)
+            }, Skin, Config.Actions)
             {
                 Parent = ActionRow,
                 Size = new ScalableVector2(Config.Actions.ButtonWidth, Config.Actions.ButtonHeight),
-                Tint = SkinV2Color.Parse(Config.Actions.Color),
                 CornerRadius = Config.Actions.CornerRadius,
                 PerformHoverFade = false,
-                NormalColor = SkinV2Color.Parse(Config.Actions.Color),
-                HoverColor = SkinV2Color.Parse(Config.Actions.HoverColor),
                 AccentColor = SkinV2Color.Parse(Config.Actions.AccentColor)
             };
             button.SetIcon(icon, new Vector2(Config.Actions.IconSize, Config.Actions.IconSize));
@@ -762,9 +759,9 @@ namespace Quaver.Shared.Screens.V2.Main
                 }
             }
 
-            public Color NormalColor { get; set; }
-
-            public Color HoverColor { get; set; }
+            private SkinV2StateFill Fill { get; }
+            private SkinV2Fill Normal { get; }
+            private SkinV2Fill Hover { get; }
 
             public Color AccentColor
             {
@@ -773,10 +770,14 @@ namespace Quaver.Shared.Screens.V2.Main
 
             private SkinV2MainActionsConfig Config { get; }
 
-            public MainActionButton(Action action, SkinV2MainActionsConfig config)
+            public MainActionButton(Action action, SkinStoreV2Lease skin, SkinV2MainActionsConfig config)
                 : base((sender, args) => action())
             {
                 Config = config;
+                Normal = SkinV2FillRenderer.Resolve(skin, config.Background);
+                Hover = SkinV2FillRenderer.Resolve(skin, config.HoverBackground);
+                Fill = new SkinV2StateFill(this);
+                Fill.Apply(Normal);
                 Indicator = new RoundedButton
                 {
                     Parent = this,
@@ -793,7 +794,7 @@ namespace Quaver.Shared.Screens.V2.Main
 
             private void UpdateVisualState()
             {
-                Tint = IsSelected ? HoverColor : NormalColor;
+                Fill.Apply(IsSelected ? Hover : Normal);
                 Indicator.Alpha = IsSelected ? 1 : Config.IndicatorIdleOpacity;
             }
         }

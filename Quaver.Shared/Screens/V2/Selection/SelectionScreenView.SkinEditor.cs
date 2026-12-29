@@ -52,9 +52,11 @@ namespace Quaver.Shared.Screens.V2.Selection
             else if (!active && EditorLayoutActive)
             {
                 SelectedEditorTargetId = null;
-                ConfigManager.SelectOrderMapsetsBy.Value = BeforeEditor.Sort;
-                ConfigManager.SelectGroupMapsetsBy.Value = BeforeEditor.Group;
-                SelectionScreen.ShowPlaylist(BeforeEditor.Playlist);
+                if (ConfigManager.SelectOrderMapsetsBy.Value != BeforeEditor.Sort)
+                    ConfigManager.SelectOrderMapsetsBy.Value = BeforeEditor.Sort;
+                if (ConfigManager.SelectGroupMapsetsBy.Value != BeforeEditor.Group)
+                    ConfigManager.SelectGroupMapsetsBy.Value = BeforeEditor.Group;
+                SelectionScreen.ShowPlaylist(BeforeEditor.Playlist, animate: false);
                 SelectionScreen.ActiveLeftPanel.Value = BeforeEditor.Panel;
                 PreviewEmptyStates();
                 LeftPanel.SetSkinEditorState(false, BeforeEditor.Theater);

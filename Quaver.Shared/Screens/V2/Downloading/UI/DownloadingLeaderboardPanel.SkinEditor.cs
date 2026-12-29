@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     PreviewHitTest = () => TypeDropdown.Opened ? TypeDropdown.EditorMenuSurface : null,
                     SelectedSurface = () => TypeDropdown.EditorMenuSurface
                 },
-                rows.Part("download-score", "Score row", item => item.EditorSurface, scores + "ComponentColor", scores + "HoverColor"),
+                rows.Part("download-score", "Score row", item => item.EditorSurface, scores + "RowBackground", scores + "RowHover"),
                 rows.Part("download-score-text", "Score text", item => item.TextEditorSurface, scores + "TextColor"),
                 rows.Part("download-score-date", "Score date", item => item.TimeEditorSurface, scores + "MetadataColor", scores + "RecentScoreColor"),
                 rows.Part("download-score-rating", "Rating", item => item.RatingEditorSurface, scores + "RatingColor"),

@@ -84,6 +84,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Dictionary<int, SkinEditorAssetButton> assetButtons =
             new Dictionary<int, SkinEditorAssetButton>();
         private readonly SkinEditorColorPicker colorPicker = new SkinEditorColorPicker();
+        private readonly Dictionary<string, object> copiedGradient = new();
         private readonly SkinEditorGradientPicker gradientPicker = new SkinEditorGradientPicker();
         private readonly List<Texture2D> inspectorTextures = new List<Texture2D>();
         private static readonly Regex PropertyWordBoundary =
@@ -100,12 +101,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private RoundedButton inspectorInteractionBlocker;
         private RoundedButton assetInteractionBlocker;
         private readonly Sprite[] selectionOutline = new Sprite[4];
+        private Sprite selectionBadge;
+        private SpriteTextPlus selectionSize;
+        private Point lastSelectionSize;
         private readonly Sprite[] screenBorder = new Sprite[4];
         private Drawable selectedPreviewDrawable;
         private Container inspectorRoot;
         private Container inspectorViewport;
         private Container inspectorContent;
+        private readonly DropdownGroup inspectorDropdowns = new();
+        private readonly Container inspectorMenus = new();
+        private bool IsOverInspectorMenu => inspectorDropdowns.ActiveDropdown?.EditorMenuSurface?.IsHovered() == true;
         private Sprite inspectorScrollbar;
+        private readonly List<(Sprite Background, float Top, float Bottom)> styleGroups = new();
         private readonly List<Drawable> inspectorDrawables = new List<Drawable>();
         private readonly List<SpriteTextPlus> inspectorErrorTexts = new List<SpriteTextPlus>();
         private IReadOnlyList<SkinEditorProperty> inspectorProperties = Array.Empty<SkinEditorProperty>();
@@ -152,7 +160,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         internal bool PointerCaptured { get; private set; }
 
         public bool IsPointerOverControls =>
-            (editorPanel.IsHovered() || hierarchyWindow?.IsPointerOverWindow == true ||
+            (editorPanel.IsHovered() || IsOverInspectorMenu || hierarchyWindow?.IsPointerOverWindow == true ||
              assetPanel.Y < assetPanel.Height && assetPanel.IsHovered() ||
              session.FocusedAssetProperty != null && folderDropdown?.Opened == true &&
              folderDropdown.ItemContainer.IsHovered());
@@ -360,6 +368,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     Visible = false
                 };
 
+            selectionBadge = CreatePanel(this);
+            selectionBadge.Visible = false;
+            selectionSize = CreateHeader(selectionBadge, "", 6, 3, AccentColor, 14);
+
             for (var i = 0; i < screenBorder.Length; i++)
                 screenBorder[i] = new Sprite
                 {
@@ -369,6 +381,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 };
 
             assetPanel = CreatePanel(this);
+            inspectorMenus.Parent = this;
             inspectorRoot = new Container { Parent = editorPanel };
             BuildEditorChrome();
             BuildAssetBrowser();
@@ -609,10 +622,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void SelectPreviewTarget()
         {
-            var pointer = MouseManager.CurrentState.Position;
             if (PointerCaptured || IsPointerOverControls)
                 return;
 
+            var dropdown = V2DropdownRegistry.ActiveDropdown;
+            var overMenu = IsPreviewDrawableVisible(dropdown?.EditorMenuSurface) && dropdown.EditorMenuSurface.IsHovered();
             SkinEditorTarget closestTarget = null;
             Drawable closestDrawable = null;
             var closestArea = float.MaxValue;
@@ -624,6 +638,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 foreach (var drawable in drawables)
                 {
+                    if (overMenu && drawable != dropdown.EditorMenuSurface && drawable != dropdown.EditorScrollbarSurface)
+                        continue;
+
                     if (!IsPreviewDrawableVisible(drawable) || !drawable.IsHovered())
                         continue;
 
@@ -707,11 +724,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             var drawable = GetSelectedPreviewDrawable();
 
-            var visible = drawable != null;
+            selectionBadge.Visible = drawable != null;
             foreach (var edge in selectionOutline)
-                edge.Visible = visible;
+                edge.Visible = selectionBadge.Visible;
 
-            if (!visible)
+            if (drawable == null)
                 return;
 
             var rectangle = drawable.ScreenRectangle;
@@ -719,13 +736,20 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var top = Math.Max(0, rectangle.Y);
             var right = Math.Min(WindowManager.Width, rectangle.Right);
             var bottom = Math.Min(WindowManager.Height, rectangle.Bottom);
-            if (right <= left || bottom <= top)
+            var size = new Point((int)Math.Round(rectangle.Width), (int)Math.Round(rectangle.Height));
+            if (size != lastSelectionSize)
             {
-                foreach (var edge in selectionOutline)
-                    edge.Visible = false;
-                
-                return;
+                lastSelectionSize = size;
+                selectionSize.Text = $"{size.X} × {size.Y}";
+                selectionBadge.Size = new ScalableVector2(selectionSize.Width + 12, selectionSize.Height + 6);
             }
+
+            var x = MathHelper.Clamp((left + right - selectionBadge.Width) / 2, 0, Math.Max(0, WindowManager.Width - selectionBadge.Width));
+            var y = top - selectionBadge.Height;
+            if (y < 0)
+                y = bottom + selectionBadge.Height <= WindowManager.Height ? bottom : top + 2;
+
+            selectionBadge.Position = new ScalableVector2(x, y);
 
             selectionOutline[0].Position = new ScalableVector2(left, top);
             selectionOutline[0].Size = new ScalableVector2(right - left, 2);
@@ -759,7 +783,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
             }
 
-            if (MouseManager.IsUniquePress(MouseButton.Left) && editorPanel.IsHovered() &&
+            if (MouseManager.IsUniquePress(MouseButton.Left) && editorPanel.IsHovered() && !IsOverInspectorMenu &&
                 !hierarchyWindow.IsPointerOverWindow && !assetPanel.IsHovered())
             {
                 var offset = mouse.Position - new Vector2(editorPanel.X, editorPanel.Y);
@@ -808,6 +832,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             var viewportHeight = Math.Max(1, editorPanel.Height - top - 12);
             inspectorDrawables.Clear();
+            styleGroups.Clear();
             inspectorViewport = new Container
             {
                 Parent = inspectorRoot,
@@ -860,11 +885,30 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
             }
 
-            foreach (var property in properties)
+            for (var i = 0; i < properties.Length;)
             {
-                y = property.IsGradientStops
-                    ? AddGradientStops(property, y)
-                    : AddProperty(property, y);
+                var group = properties[i].StyleGroup;
+                if (group == null)
+                {
+                    y = AddInspectorProperty(properties[i++], y);
+                    continue;
+                }
+
+                var background = new Sprite
+                {
+                    Parent = inspectorContent,
+                    Image = WobbleAssets.WhiteBox,
+                    Tint = new Color(32, 40, 48),
+                    X = -4,
+                    Width = InspectorRowWidth + 8
+                };
+                var start = y;
+                y += 6;
+                while (i < properties.Length && properties[i].StyleGroup == group)
+                    y = AddInspectorProperty(properties[i++], y);
+
+                styleGroups.Add((background, start, y));
+                y += 10;
             }
 
             FinalizeInspector(viewportHeight, y + 12);
@@ -938,7 +982,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (inspectorViewport == null || inspectorContent == null)
                 return;
 
-            if (inspectorViewport.IsHovered() && hierarchyWindow?.IsPointerOverWindow != true)
+            if (inspectorViewport.IsHovered() && !IsOverInspectorMenu && hierarchyWindow?.IsPointerOverWindow != true)
             {
                 if (MouseManager.IsScrollingUp(false))
                     inspectorOffset -= 48;
@@ -979,6 +1023,15 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             lastInspectorVisibilityViewportHeight = inspectorViewport.Height;
             lastInspectorVisibilityContentHeight = inspectorContent.Height;
 
+            foreach (var (background, start, end) in styleGroups)
+            {
+                var top = Math.Max(start, -inspectorContent.Y);
+                var bottom = Math.Min(end, inspectorViewport.Height - inspectorContent.Y);
+                background.Visible = bottom > top;
+                background.Y = top;
+                background.Height = Math.Max(0, bottom - top);
+            }
+
             foreach (var drawable in inspectorDrawables)
             {
                 var top = drawable.Y + inspectorContent.Y;
@@ -987,6 +1040,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 if (drawable is SkinEditorTextbox textbox)
                     textbox.Button.IsInteractionEnabled = visible && !readOnly;
+                else if (drawable is V2Dropdown<object> dropdown)
+                    dropdown.SetInteractionEnabled(visible && !readOnly);
                 else if (drawable is CheckboxV2 checkbox)
                     checkbox.SetInteractionEnabled(visible && !readOnly);
                 else if (drawable is ToggleV2 toggle)
@@ -1001,6 +1056,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             drawable.UpdateWhenInvisible = false;
             inspectorDrawables.Add(drawable);
         }
+
+        private float AddInspectorProperty(SkinEditorProperty property, float y) =>
+            property.IsGradientStops ? AddGradientStops(property, y) : AddProperty(property, y, !property.IsFill || !property.IsAssetPath);
 
         private float AddProperty(SkinEditorProperty property, float y, bool showLabel = true)
         {
@@ -1038,13 +1096,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 AddMode("Image", NavigationBarBackgroundType.Image);
                 AddMode("Gradient", NavigationBarBackgroundType.Gradient);
 
-                if (selected == NavigationBarBackgroundType.Gradient)
-                    return y + 30;
-
-                var field = selected == NavigationBarBackgroundType.Image
-                    ? session.Properties.First(x => x.Path == prefix + "Image") : property;
-                
-                return AddProperty(field, y + 30, false);
+                return selected == NavigationBarBackgroundType.SolidColor
+                    ? AddProperty(property, y + 30, false)
+                    : y + 30;
             }
 
             if (showLabel)
@@ -1090,34 +1144,40 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (property.ValueType.IsEnum || property.IsFont)
             {
                 var options = property.ValueType.IsEnum
-                    ? Enum.GetNames(property.ValueType).ToList()
-                    : new List<string>
+                    ? Enum.GetValues(property.ValueType).Cast<object>()
+                    : new[]
                     {
                         Fonts.InterRegular, Fonts.InterMedium, Fonts.InterSemiBold, Fonts.InterBold,
                         Fonts.InterLight, Fonts.InterHeavy, Fonts.InterBlack
                     };
-                var selected = Math.Max(0, options.FindIndex(x =>
-                    string.Equals(x, Convert.ToString(value, CultureInfo.InvariantCulture),
-                        StringComparison.OrdinalIgnoreCase)));
-                var selector = CreateInspectorButton(options[selected], controlY, () =>
+                var entries = options.Select(option => new DropdownOption<object>(option, option switch
                 {
-                    if (readOnly)
-                        return;
-
-                    var next = options[(selected + 1) % options.Count];
-                    var nextValue = property.ValueType.IsEnum
-                        ? Enum.Parse(property.ValueType, next)
-                        : (object) next;
-                    if (CommitValue(property, nextValue))
+                    SkinV2ImageRepetition.RepeatX => "Repeat-x",
+                    SkinV2ImageRepetition.NoRepeat => "No-repeat",
+                    _ => option.ToString()
+                })).ToList();
+                var selector = new V2Dropdown<object>(InspectorRowWidth - 44, new Bindable<object>(value), entries,
+                    FontManager.GetWobbleFont(Fonts.InterSemiBold), new SkinV2DropdownConfig
+                    {
+                        Height = 36,
+                        ItemHeight = 36,
+                        FontSize = 14,
+                        TriggerColor = "#181D25FF",
+                        HoverColor = "#354451FF",
+                        SelectedItemColor = "#6B83B2FF",
+                        CornerRadius = 5
+                    }, inspectorMenus)
+                {
+                    Parent = inspectorContent,
+                    Group = inspectorDropdowns,
+                    Y = controlY
+                };
+                selector.OptionSelected += (_, args) =>
+                {
+                    if (CommitValue(property, args.Option.Value))
                         BuildInspector();
-                }, InspectorRowWidth - 44);
-                selector.IsClickable = !readOnly;
-                selector.AddTooltip(new TooltipOptions(
-                    LocalizationManager.Get("SkinEditor_SelectorTooltip"))
-                {
-                    Anchor = TooltipAnchor.TopCenter,
-                    MaximumWidth = 240
-                });
+                };
+                AddInspectorDrawable(selector);
                 CreateInspectorResetButton(controlY, () => ResetProperty(property));
                 return controlY + 42;
             }
@@ -1236,7 +1296,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                     previewTexture = updated;
                     previewSprite.Image = updated;
-                });
+                }, () => CopyGradient(property), () => AddScheduledUpdate(() => PasteGradient(property)), copiedGradient.Count > 0);
             })
             {
                 Parent = inspectorContent,
@@ -1375,6 +1435,35 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var blue = value.B * alpha + OptionRowColor.B * (1 - alpha);
             var luminance = red * 0.2126f + green * 0.7152f + blue * 0.0722f;
             swatch.Icon.Tint = luminance >= 150 ? Color.Black : Color.White;
+        }
+
+        private void CopyGradient(SkinEditorProperty stops)
+        {
+            copiedGradient.Clear();
+            var path = stops.Path[..stops.Path.LastIndexOf('.')];
+            foreach (var property in session.GetProperties(path))
+                copiedGradient[property.Path[(path.Length + 1)..]] = property.IsGradientStops
+                    ? CurrentStops(property) : property.GetValue(session.Working);
+        }
+
+        private void PasteGradient(SkinEditorProperty stops)
+        {
+            if (readOnly || copiedGradient.Count == 0)
+                return;
+
+            var path = stops.Path[..stops.Path.LastIndexOf('.')];
+            foreach (var property in session.GetProperties(path))
+            {
+                if (!property.IsGradientStops && copiedGradient.TryGetValue(property.Path[(path.Length + 1)..], out var value))
+                    property.TrySetValue(session.Working, value, out _);
+            }
+
+            var colors = (List<SkinV2GradientStopConfig>)copiedGradient["Stops"];
+            if (CommitValue(stops, CloneStops(colors)))
+            {
+                ClearInvalidPrefix(path + ".");
+                BuildInspector();
+            }
         }
 
         private List<SkinV2GradientStopConfig> CurrentStops(SkinEditorProperty property) =>

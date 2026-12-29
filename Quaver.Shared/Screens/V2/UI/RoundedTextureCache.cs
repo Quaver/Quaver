@@ -165,14 +165,14 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        public void Bind(Sprite sprite, Texture2D source, Texture2D? overlay = null, Color? leftStripColor = null, bool fitToBounds = false)
+        public void Bind(Sprite sprite, Texture2D source, Texture2D? overlay = null, Color? leftStripColor = null, SkinV2ImageStyle? imageStyle = null)
         {
             lock (SyncRoot)
             {
                 if (IsDisposed || sprite.IsDisposed)
                     return;
 
-                var key = new TextureKey(source, overlay, leftStripColor ?? Color.Transparent, fitToBounds);
+                var key = new TextureKey(source, overlay, leftStripColor ?? Color.Transparent, imageStyle);
                 if (Bindings.TryGetValue(sprite, out var previous) && previous.Key == key)
                     return;
 
@@ -236,7 +236,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
                 try
                 {
-                    cached.Texture = RenderTexture(cached.Key.Source, cached.Key.Overlay, cached.Key.LeftStripColor, cached.Key.FitToBounds);
+                    cached.Texture = RenderTexture(cached.Key.Source, cached.Key.Overlay, cached.Key.LeftStripColor, cached.Key.ImageStyle);
                     foreach (var sprite in cached.Users)
                     {
                         if (!sprite.IsDisposed)
@@ -263,7 +263,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
         }
 
-        private RenderTarget2D RenderTexture(Texture2D source, Texture2D? overlay, Color leftStripColor, bool fitToBounds)
+        private RenderTarget2D RenderTexture(Texture2D source, Texture2D? overlay, Color leftStripColor, SkinV2ImageStyle? imageStyle)
         {
             var game = GameBase.Game;
             var device = game.GraphicsDevice;
@@ -301,12 +301,14 @@ namespace Quaver.Shared.Screens.V2.UI
                 Rectangle? roundedSourceRect = null;
 
                 // Cropped source coordinates are not 0..1, which makes the rounded shader mask the wrong corners
-                if (overlay != null || ContentLeftInset > 0 || fitToBounds || CropToFill && source.Width * Height != source.Height * Width)
+                if (overlay != null || ContentLeftInset > 0 || imageStyle != null || CropToFill && source.Width * Height != source.Height * Width)
                 {
                     var contentWidth = Width - ContentLeftInset;
                     var contentBounds = new Rectangle(ContentLeftInset, 0, contentWidth, Height);
-                    var initialSourceRect = CropToFill && !fitToBounds ? GetFillSourceRectangle(source, contentWidth, Height) : (Rectangle?) null;
-                    var (sampledSource, sampledRect) = DownsampleIfNeeded(game, device, source, initialSourceRect, contentWidth, Height, intermediateTargets);
+                    var initialSourceRect = CropToFill && imageStyle == null ? GetFillSourceRectangle(source, contentWidth, Height) : (Rectangle?) null;
+                    var (sampledSource, sampledRect) = imageStyle == null
+                        ? DownsampleIfNeeded(game, device, source, initialSourceRect, contentWidth, Height, intermediateTargets)
+                        : (source, null);
 
                     if (CombinedScratchTarget == null || CombinedScratchTarget.IsDisposed)
                         CombinedScratchTarget = new RenderTarget2D(device, Width, Height, false, SurfaceFormat.Color,
@@ -320,8 +322,10 @@ namespace Quaver.Shared.Screens.V2.UI
                     if (ContentLeftInset > 0)
                         game.SpriteBatch.Draw(WobbleAssets.WhiteBox, new Rectangle(0, 0, ContentLeftInset, Height), leftStripColor);
 
-                    var imageBounds = fitToBounds ? SkinV2ImageFit.GetRectangle(source, contentBounds) : contentBounds;
-                    game.SpriteBatch.Draw(sampledSource, imageBounds, sampledRect, Color.White);
+                    if (imageStyle != null)
+                        imageStyle.Draw(game.SpriteBatch, source, new MonoGame.Extended.RectangleF(contentBounds.X, 0, contentWidth, Height), Color.White, RenderScale);
+                    else
+                        game.SpriteBatch.Draw(sampledSource, contentBounds, sampledRect, Color.White);
                     game.TryEndBatch();
 
                     if (overlay != null)
@@ -486,7 +490,7 @@ namespace Quaver.Shared.Screens.V2.UI
         /// <summary>
         ///     Tracks one generated texture and every sprite currently using it
         /// </summary>
-        private readonly record struct TextureKey(Texture2D Source, Texture2D? Overlay, Color LeftStripColor, bool FitToBounds);
+        private readonly record struct TextureKey(Texture2D Source, Texture2D? Overlay, Color LeftStripColor, SkinV2ImageStyle? ImageStyle);
 
         private sealed class CachedTexture(TextureKey key)
         {

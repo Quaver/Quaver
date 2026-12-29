@@ -26,14 +26,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private const int BannerLoadDelayMilliseconds = 200;
         private const int SongLengthToleranceMilliseconds = 1000;
 
-        private static readonly Color Mode4K7KColor = SkinV2Color.Parse("#5969E2FF");
-        private static readonly Color ModeMixedColor = SkinV2Color.Parse("#808080FF");
-        private static readonly Color StatusVariousColor = SkinV2Color.Parse("#0FBAE5FF");
-        private static readonly Color StatusOsuColor = SkinV2Color.Parse("#EE5FACFF");
-        private static readonly Color StatusEtternaColor = SkinV2Color.Parse("#60407FFF");
-        private static readonly Color StatusRankedColor = SkinV2Color.Parse("#27B06EFF");
-        private static readonly Color StatusUnrankedColor = SkinV2Color.Parse("#F9645DFF");
-        private static readonly Color StatusUnsubmittedColor = SkinV2Color.Parse("#808080FF");
+        private SkinV2StateFill ModeFill { get; }
+        private SkinV2StateFill StatusFill { get; }
 
         private Color TextColor { get; }
         private Color CreatorTextColor { get; }
@@ -178,9 +172,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             ModePill = CreateMetadataPill(TopPillLayout);
             StatusPill = CreateMetadataPill(TopPillLayout);
+            ModeFill = new SkinV2StateFill(ModePill);
+            StatusFill = new SkinV2StateFill(StatusPill);
             StatusPillWidth = MeasureStatusPillWidth();
-            BannerDurationPill = CreateBannerStatPill(BottomPillLayout, CapsuleIcons.Get(CapsuleIcon.Time));
-            BannerBpmPill = CreateBannerStatPill(BottomPillLayout, UserInterface.SelectionBpm);
+            BannerDurationPill = CreateBannerStatPill(BottomPillLayout, list.Pills.Length, CapsuleIcons.Get(CapsuleIcon.Time));
+            BannerBpmPill = CreateBannerStatPill(BottomPillLayout, list.Pills.Bpm, UserInterface.SelectionBpm);
 
             SingleDifficultyContent = new SingleDifficultyRowContent(list)
             {
@@ -423,11 +419,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ModePill.CornerRadius = StatusPill.CornerRadius = Config.PillHeight / 2f;
             ModePill.SetLabel(RowFont, GetModeText(), Config.PillFontSize, pillTextColor);
             ModePill.Width = Math.Max(Config.PillMinimumWidth, ModePill.Label.Width + Config.PillHorizontalPadding);
-            ModePill.Tint = GetModePillColor();
+            ModeFill.Apply(GetModeFill());
 
             StatusPill.SetLabel(RowFont, GetStatusText(), Config.PillFontSize, pillTextColor);
             StatusPill.Width = StatusPillWidth;
-            StatusPill.Tint = GetStatusPillColor();
+            StatusFill.Apply(GetStatusFill());
         }
 
         private float MeasureStatusPillWidth()
@@ -649,7 +645,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return string.Join("/", maps.Select(map => ModeHelper.ToShortHand(map.Mode)).Distinct());
         }
 
-        private Color GetModePillColor()
+        private SkinV2Fill GetModeFill()
         {
             var maps = Item.Mapset.Maps;
             var firstMode = maps[0].Mode;
@@ -672,14 +668,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             if (secondMode == null)
-                return GameModeHelper.GetColor(firstMode);
+                return List.Pills.ForMode(firstMode);
 
             if (!moreThanTwo &&
                 ((firstMode == GameMode.Keys4 && secondMode.Value == GameMode.Keys7) ||
                  (firstMode == GameMode.Keys7 && secondMode.Value == GameMode.Keys4)))
-                return Mode4K7KColor;
+                return List.Pills.FourSevenKeys;
 
-            return ModeMixedColor;
+            return List.Pills.MixedKeys;
         }
 
         private string GetStatusText()
@@ -712,7 +708,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             };
         }
 
-        private Color GetStatusPillColor()
+        private SkinV2Fill GetStatusFill()
         {
             var maps = Item.Mapset.Maps;
             var firstGame = maps[0].Game;
@@ -721,27 +717,27 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             for (var i = 1; i < maps.Count; i++)
             {
                 if (maps[i].Game != firstGame)
-                    return StatusVariousColor;
+                    return List.Pills.Various;
 
                 if (maps[i].RankedStatus > highestStatus)
                     highestStatus = maps[i].RankedStatus;
             }
 
             if (firstGame == MapGame.Osu)
-                return StatusOsuColor;
+                return List.Pills.Osu;
 
             if (firstGame == MapGame.Etterna)
-                return StatusEtternaColor;
+                return List.Pills.Etterna;
 
             return highestStatus switch
             {
-                RankedStatus.Ranked => StatusRankedColor,
-                RankedStatus.Unranked => StatusUnrankedColor,
-                _ => StatusUnsubmittedColor
+                RankedStatus.Ranked => List.Pills.Ranked,
+                RankedStatus.Unranked => List.Pills.Unranked,
+                _ => List.Pills.Unsubmitted
             };
         }
 
-        private RoundedButton CreateBannerStatPill(Container parent, TextureRegion icon)
+        private RoundedButton CreateBannerStatPill(Container parent, SkinV2Fill fill, TextureRegion icon)
         {
             var pill = new RoundedButton
             {
@@ -755,7 +751,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 PerformHoverFade = false,
                 UsePreviousSpriteBatchOptions = true
             };
-            SkinV2FillRenderer.Bind(pill, List.BannerStatPill);
+            SkinV2FillRenderer.Bind(pill, fill);
             pill.SetIcon(icon, new Vector2(Config.BannerStatIconSize));
             pill.Icon.Tint = DifficultyStatColor;
 

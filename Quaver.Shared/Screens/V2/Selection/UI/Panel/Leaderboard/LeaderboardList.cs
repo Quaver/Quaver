@@ -23,6 +23,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 {
     internal sealed class LeaderboardList : PoolableScrollContainer<Score>
     {
+        internal SkinV2Fill RowBackground { get; }
+        internal SkinV2Fill RowHover { get; }
         private SkinV2SelectionLeaderboardConfig Config { get; }
         internal LeaderboardTheaterSelection TheaterSelection { get; }
         private Action<Score> ShowScoreMenu { get; }
@@ -52,17 +54,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             row.ScreenRectangle.Bottom > ScreenRectangle.Top && row.ScreenRectangle.Top < ScreenRectangle.Bottom);
         internal Drawable EmptyStateEditorSurface => EmptyMessage;
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, Action<Score> showScoreMenu,
+        internal LeaderboardList(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, Action<Score> showScoreMenu,
             Action<Score>? viewScore = null, bool showBeatability = true)
-            : this(config, new LeaderboardTheaterSelection(), showScoreMenu,
-                viewScore: viewScore, showBeatability: showBeatability)
+            : this(skin, config, new LeaderboardTheaterSelection(), showScoreMenu, viewScore: viewScore, showBeatability: showBeatability)
         {
         }
 
-        internal LeaderboardList(SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true, Action<Score>? viewScore = null, bool showBeatability = true)
+        internal LeaderboardList(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu, bool usesScrollbar = true, bool showRank = true, bool supportsEmptyMessage = true, Action<Score>? viewScore = null, bool showBeatability = true)
             : base(new List<Score>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
+            RowBackground = SkinV2FillRenderer.Resolve(skin, config.RowBackground);
+            RowHover = SkinV2FillRenderer.Resolve(skin, config.RowHover);
             TheaterSelection = theaterSelection;
             ShowScoreMenu = showScoreMenu;
             ViewScoreAction = viewScore ?? ViewScore;

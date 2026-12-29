@@ -104,7 +104,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SkinV2Fill SingleDifficultyBackground { get; }
         internal SkinV2Fill DifficultyPill { get; }
         internal SkinV2Fill SingleDifficultyPill { get; }
-        internal SkinV2Fill BannerStatPill { get; }
+        internal MapsetPillFills Pills { get; }
 
         internal event Action Scrolled;
 
@@ -127,7 +127,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SingleDifficultyBackground = SkinV2FillRenderer.Resolve(skin, singleDifficultyConfig.DifficultyBackground);
             DifficultyPill = SkinV2FillRenderer.Resolve(skin, difficultyConfig.DifficultyPill);
             SingleDifficultyPill = SkinV2FillRenderer.Resolve(skin, singleDifficultyConfig.DifficultyPill);
-            BannerStatPill = SkinV2FillRenderer.Resolve(skin, mapsetConfig.BannerStatPill);
+            Pills = new MapsetPillFills(skin, mapsetConfig);
             var defaultDifficultyBackground = difficultyConfig.CornerRadius == mapsetConfig.CornerRadius ? MapsetBackground : CreateRowBackground(difficultyConfig);
             DifficultyFill = SkinV2FillRenderer.Resolve(skin, difficultyConfig.Background);
             DifficultyBackground = DifficultyFill.Image ?? defaultDifficultyBackground;

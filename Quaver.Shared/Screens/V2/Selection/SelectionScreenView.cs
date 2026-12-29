@@ -207,9 +207,8 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             FilterPanel = new SelectionFilterPanel(Skin, Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, SelectionScreen.PlaylistSearchQuery,
                 SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap,
-                () => SelectionScreen.CanHandleInput && !SelectionScreen.IsPlayTestingInPreview.Value && !LeftPanel.IsRateInputFocused,
-                () => SelectionScreen.OpenedPlaylist != null,
-                () => SelectionScreen.HasOpenSkinEditor)
+                () => !EditorLayoutActive && SelectionScreen.CanHandleInput && !SelectionScreen.IsPlayTestingInPreview.Value && !LeftPanel.IsRateInputFocused,
+                () => SelectionScreen.OpenedPlaylist != null)
             {
                 Parent = RightPanel
             };

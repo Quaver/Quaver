@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     {
         private MapsetList List { get; }
         private SkinV2SelectionRowConfig Config { get; }
-        private NineSliceSprite Background { get; }
+        private SkinV2FillSprite Background { get; }
         private FlexContainer Layout { get; }
         private FlexContainer MainLayout { get; }
         private FlexContainer BadgeLayout { get; }
@@ -56,7 +56,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
             var defaultBackground = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius);
-            Background = new NineSliceSprite
+            Background = new SkinV2FillSprite
             {
                 Parent = this,
                 UsePreviousSpriteBatchOptions = true

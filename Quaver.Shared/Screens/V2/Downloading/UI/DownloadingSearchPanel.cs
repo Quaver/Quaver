@@ -103,6 +103,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             base.Update(gameTime);
         }
 
+        internal void FocusSearch() => SearchBox.FocusAtEnd();
+
         public void SetResultCount(long count)
         {
             SearchBox?.SetResultsText($"{Math.Max(0, count):N0} {LocalizationManager.Get("Screen_Selection_ResultsFound")}");

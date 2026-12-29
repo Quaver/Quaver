@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using Wobble.Graphics.UI.Navigation;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -36,13 +37,17 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public bool IsFill => chain.Length > 1 && chain[^2].PropertyType == typeof(SkinV2FillConfig);
 
-        public bool AllowsImage(SkinV2Config defaults)
+        public string? StyleGroup { get; }
+
+        public bool AllowsImage(SkinV2Config defaults) => GetParent(defaults) is SkinV2FillConfig { AllowImage: true };
+
+        private object GetParent(SkinV2Config root)
         {
-            object current = defaults;
+            object current = root;
             for (var i = 0; i < chain.Length - 1; i++)
                 current = chain[i].GetValue(current);
             
-            return current is SkinV2FillConfig { AllowImage: true };
+            return current;
         }
 
         public string FillName => chain[chain.Length - 2].GetCustomAttribute<DisplayAttribute>()?.GetName() ??
@@ -56,6 +61,12 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             Path = path;
             chain = properties.ToArray();
+            var group = Array.FindIndex(chain, p => p.PropertyType == typeof(SkinV2ImageStyle) ||
+                p.PropertyType == typeof(SkinV2BackgroundImageConfig) || p.PropertyType == typeof(SkinV2BackgroundGradientConfig));
+            if (group >= 0)
+                StyleGroup = string.Join(".", path.Split('.').Take(group + 1));
+            else if (IsFill && IsAssetPath)
+                StyleGroup = path[..path.LastIndexOf('.')] + ".ImageStyle";
             Name = chain[chain.Length - 1].GetCustomAttribute<DisplayAttribute>()?.GetName() ?? WordBoundary.Replace(chain[chain.Length - 1].Name, " $1");
             Validators = chain[chain.Length - 1].GetCustomAttributes<ValidationAttribute>(true).ToArray();
         }
@@ -66,7 +77,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public bool IsVisible(SkinV2Config root)
         {
             if (IsFill)
-                return IsColor;
+                return IsColor || IsAssetPath && GetParent(root) is SkinV2FillConfig { AllowImage: true, Mode: NavigationBarBackgroundType.Image };
 
             object current = root;
             foreach (var property in chain)

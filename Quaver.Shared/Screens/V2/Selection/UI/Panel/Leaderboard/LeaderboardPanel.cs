@@ -14,6 +14,7 @@ using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings.Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
+using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
@@ -52,18 +53,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal Drawable PersonalBestEmptyEditorSurface => Footer.EmptyEditorSurface;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
+        internal LeaderboardPanel(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
         {
             Config = config;
-            Footer = new LeaderboardFooter(Config, personalBestConfig, theaterSelection, showScoreMenu)
+            Footer = new LeaderboardFooter(skin, Config, personalBestConfig, theaterSelection, showScoreMenu)
             {
                 Parent = footerHost,
                 Size = footerHost.Size
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
 
-            Scores = new LeaderboardList(Config, theaterSelection, showScoreMenu)
+            Scores = new LeaderboardList(skin, Config, theaterSelection, showScoreMenu)
             {
                 Parent = this
             };

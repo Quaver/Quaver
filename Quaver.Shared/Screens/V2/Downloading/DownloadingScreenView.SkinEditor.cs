@@ -51,8 +51,20 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 rows.Part("download-title", "Title", item => item.Title, row + "TextColor"),
                 rows.Part("download-artist", "Artist", item => item.Artist, row + "SecondaryTextColor"),
                 rows.Part("download-creator", "Creator", item => item.Creator, row + "CreatorTextColor"),
-                rows.Part("download-stats", "Stat pills", item => item.BannerPills.IsHovered() && item.BannerPills.Parent.Visible
-                    ? item.BannerPills : item.MetadataLayout, row + "BannerStatPill", row + "PillTextColor", row + "DifficultyStatColor")
+                rows.Part("download-pill-mode", "Mode pill", item => item.ModePill,
+                    row + "FourKeysPill", row + "SevenKeysPill", row + "MixedKeysPill", row + "PillTextColor"),
+                rows.Part("download-pill-status", "Ranked status pill", item => item.StatusPill,
+                    row + "RankedPill", row + "UnrankedPill", row + "UnsubmittedPill", row + "PillTextColor"),
+                rows.Part("download-pill-count", "Map count pill", item => item.CountPill,
+                    row + "CountPill", row + "PillTextColor", row + "DifficultyStatColor"),
+                rows.Part("download-pill-difficulty", "Difficulty range pill", item => item.DifficultyPill,
+                    row + "DifficultyPill", row + "PillTextColor", row + "DifficultyStatColor"),
+                rows.Part("download-pill-longnote", "Long notes pill", item => item.LongNotePill,
+                    row + "LongNotePill", row + "PillTextColor", row + "DifficultyStatColor"),
+                rows.Part("download-pill-duration", "Length pill", item => item.DurationPill,
+                    row + "LengthPill", row + "PillTextColor", row + "DifficultyStatColor"),
+                rows.Part("download-pill-bpm", "BPM pill", item => item.BpmPill,
+                    row + "BpmPill", row + "PillTextColor", row + "DifficultyStatColor")
             };
         }
     }
