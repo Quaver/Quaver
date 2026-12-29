@@ -169,6 +169,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         private void BuildContent()
         {
             ContentRoot?.Destroy();
+            Skin.ClearGradients();
             ContentRoot = new Container
             {
                 Parent = PreviewRoot,
