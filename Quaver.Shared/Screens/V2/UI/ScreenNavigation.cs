@@ -330,7 +330,7 @@ namespace Quaver.Shared.Screens.V2.UI
             ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
             AlwaysShowLabel = true,
             ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
-            ClickAction = (sender, args) => action()
+            ClickAction = NavigationClick(action)
         };
 
         private void ShowBuiltInFooter(FooterLayout layoutType, FooterLayout cacheKey, bool expanded, Action<ScreenNavigationLayout> configure)
@@ -531,7 +531,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 CornerRadius = Config.Button.CornerRadius,
                 BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
                 ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
-                ClickAction = (sender, args) => action()
+                ClickAction = NavigationClick(action)
             });
 
             button.AddTooltip(new TooltipOptions(tooltip)
@@ -731,7 +731,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     ExpandLabelOnHover = true,
                     AlwaysShowLabel = active,
                     ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
-                    ClickAction = (sender, args) => action()
+                    ClickAction = NavigationClick(action)
                 });
 
             if (attachTooltip && !active)
@@ -793,8 +793,17 @@ namespace Quaver.Shared.Screens.V2.UI
             TopBar.Add(NavigationBarRegion.Right, HubButton);
         }
 
+        private static EventHandler NavigationClick(Action action) => (sender, args) =>
+        {
+            if (!SkinEditorController.PreviewActive)
+                action();
+        };
+
         private void OnProfileClicked(object sender, EventArgs args)
         {
+            if (SkinEditorController.PreviewActive)
+                return;
+
             if (!OnlineManager.Connected || OnlineManager.Self?.OnlineUser == null)
             {
                 ToggleAccountDropdown();

@@ -138,6 +138,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
     {
         string EditorGroupLabel { get; }
 
+        Container PreviewRoot { get; }
+
         Container EditorRoot { get; }
 
         IReadOnlyList<SkinEditorTarget> EditorTargets { get; }

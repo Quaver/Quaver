@@ -113,7 +113,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Container inspectorMenus = new();
         private bool IsOverInspectorMenu => inspectorDropdowns.ActiveDropdown?.EditorMenuSurface?.IsHovered() == true;
         private Sprite inspectorScrollbar;
-        private readonly List<(Sprite Background, float Top, float Bottom)> styleGroups = new();
         private readonly List<Drawable> inspectorDrawables = new List<Drawable>();
         private readonly List<SpriteTextPlus> inspectorErrorTexts = new List<SpriteTextPlus>();
         private IReadOnlyList<SkinEditorProperty> inspectorProperties = Array.Empty<SkinEditorProperty>();
@@ -627,10 +626,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             var dropdown = V2DropdownRegistry.ActiveDropdown;
             var overMenu = IsPreviewDrawableVisible(dropdown?.EditorMenuSurface) && dropdown.EditorMenuSurface.IsHovered();
-            SkinEditorTarget closestTarget = null;
-            Drawable closestDrawable = null;
-            var closestArea = float.MaxValue;
-
+            var targets = new Dictionary<Drawable, SkinEditorTarget>();
+            Drawable customHit = null;
             foreach (var target in GetEditableTargets())
             {
                 var drawables = target.PreviewHitTest == null
@@ -641,55 +638,65 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     if (overMenu && drawable != dropdown.EditorMenuSurface && drawable != dropdown.EditorScrollbarSurface)
                         continue;
 
-                    if (!IsPreviewDrawableVisible(drawable) || !drawable.IsHovered())
+                    if (!IsPreviewDrawableVisible(drawable))
                         continue;
 
-                    var area = drawable.ScreenRectangle.Width * drawable.ScreenRectangle.Height;
-                    if (area > closestArea)
-                        continue;
+                    targets[drawable] = target;
 
-                    closestArea = area;
-                    closestTarget = target;
-                    closestDrawable = FindSmallestHoveredDrawable(drawable);
+                    // Pooled rows can draw their visuals in separate layers outside the row hierarchy.
+                    if (target.PreviewHitTest != null && drawable.IsHovered() &&
+                        (customHit == null || drawable.ScreenRectangle.Width * drawable.ScreenRectangle.Height <= customHit.ScreenRectangle.Width * customHit.ScreenRectangle.Height))
+                        customHit = drawable;
                 }
             }
 
-            if (closestTarget == null)
+            var hit = FindPreviewHit(overMenu ? dropdown.EditorMenuSurface : host.PreviewRoot, targets);
+            while (hit != null && !targets.ContainsKey(hit))
+                hit = hit.Parent;
+
+            // A layered row's registered surface takes precedence over its enclosing list.
+            if (customHit != null && (hit == null || IsAncestorOf(hit, customHit)))
+                hit = customHit;
+
+            if (hit == null)
                 return;
 
-            if (selectedTarget?.Id == closestTarget.Id)
-            {
-                selectedTarget = closestTarget;
-                selectedPreviewDrawable = closestDrawable;
-                return;
-            }
+            var targetHit = targets[hit];
+            if (selectedTarget?.Id != targetHit.Id)
+                SelectTarget(targetHit, false);
+            else
+                selectedTarget = targetHit;
 
-            SelectTarget(closestTarget, false);
-            selectedPreviewDrawable = closestDrawable;
+            selectedPreviewDrawable = hit;
         }
 
-        private static Drawable FindSmallestHoveredDrawable(Drawable root)
+        private static bool IsAncestorOf(Drawable ancestor, Drawable child)
         {
-            if (root is RoundedButton or Textbox or MarqueeSpriteText or V2DropdownBase)
-                return root;
+            for (var parent = child.Parent; parent != null; parent = parent.Parent)
+                if (parent == ancestor)
+                    return true;
 
-            var closest = root;
-            var closestArea = root.ScreenRectangle.Width * root.ScreenRectangle.Height;
-            foreach (var child in root.Children)
+            return false;
+        }
+
+        private static Drawable FindPreviewHit(Drawable root, Dictionary<Drawable, SkinEditorTarget> targets)
+        {
+            if (!root.Visible || root.IsDisposed)
+                return null;
+
+            var hovered = root.IsHovered();
+            if (!hovered && root is ScrollContainer or HorizontalClippingContainer)
+                return null;
+
+            // Children draw in insertion order. Search front to back, ignoring empty layout layers
+            for (var i = root.Children.Count - 1; i >= 0; i--)
             {
-                if (!IsPreviewDrawableVisible(child) || !child.IsHovered())
-                    continue;
-
-                var match = FindSmallestHoveredDrawable(child);
-                var area = match.ScreenRectangle.Width * match.ScreenRectangle.Height;
-                if (area >= closestArea)
-                    continue;
-
-                closest = match;
-                closestArea = area;
+                var hit = FindPreviewHit(root.Children[i], targets);
+                if (hit != null)
+                    return hit;
             }
 
-            return closest;
+            return hovered && (targets.ContainsKey(root) || root is Sprite { Alpha: > 0, Tint.A: > 0 }) ? root : null;
         }
 
         private static bool IsPreviewDrawableVisible(Drawable drawable)
@@ -830,20 +837,20 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 top += 68;
             }
 
-            var viewportHeight = Math.Max(1, editorPanel.Height - top - 12);
+            var viewportHeight = Math.Max(1, editorPanel.Height - top - 10);
             inspectorDrawables.Clear();
-            styleGroups.Clear();
-            inspectorViewport = new Container
+            inspectorViewport = new InspectorViewport(this)
             {
                 Parent = inspectorRoot,
-                Size = new ScalableVector2(InspectorRowWidth, viewportHeight),
-                X = 10,
+                Size = new ScalableVector2(InspectorRowWidth + 8, viewportHeight),
+                X = 6,
                 Y = top
             };
             inspectorContent = new Container
             {
                 Parent = inspectorViewport,
-                Size = inspectorViewport.Size
+                X = 4,
+                Size = new ScalableVector2(InspectorRowWidth, viewportHeight)
             };
             inspectorScrollbar = new Sprite
             {
@@ -900,18 +907,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     Image = WobbleAssets.WhiteBox,
                     Tint = new Color(32, 40, 48),
                     X = -4,
+                    Y = y,
                     Width = InspectorRowWidth + 8
                 };
-                var start = y;
                 y += 6;
                 while (i < properties.Length && properties[i].StyleGroup == group)
                     y = AddInspectorProperty(properties[i++], y);
 
-                styleGroups.Add((background, start, y));
+                background.Height = inspectorDrawables[^1].Y + inspectorDrawables[^1].Height + 6 - background.Y;
+                y = background.Y + background.Height;
                 y += 10;
             }
 
-            FinalizeInspector(viewportHeight, y + 12);
+            FinalizeInspector(viewportHeight, inspectorContent.Children.Max(child => child.Y + child.Height));
         }
 
         private void FinalizeInspector(float viewportHeight, float contentHeight)
@@ -937,7 +945,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 var errorText = new SpriteTextPlus(FontManager.GetWobbleFont(Fonts.InterMedium), error, 11)
                 {
                     Parent = inspectorRoot,
-                    X = inspectorViewport.X,
+                    X = inspectorViewport.X + inspectorContent.X,
                     Tint = new Color(249, 100, 93)
                 };
                 errorText.MaxWidth = InspectorRowWidth;
@@ -1023,19 +1031,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             lastInspectorVisibilityViewportHeight = inspectorViewport.Height;
             lastInspectorVisibilityContentHeight = inspectorContent.Height;
 
-            foreach (var (background, start, end) in styleGroups)
-            {
-                var top = Math.Max(start, -inspectorContent.Y);
-                var bottom = Math.Min(end, inspectorViewport.Height - inspectorContent.Y);
-                background.Visible = bottom > top;
-                background.Y = top;
-                background.Height = Math.Max(0, bottom - top);
-            }
-
             foreach (var drawable in inspectorDrawables)
             {
                 var top = drawable.Y + inspectorContent.Y;
-                var visible = top >= 0 && top + drawable.Height <= inspectorViewport.Height;
+                var visible = top < inspectorViewport.Height && top + drawable.Height > 0;
                 drawable.Visible = visible;
 
                 if (drawable is SkinEditorTextbox textbox)
@@ -1998,6 +1997,30 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (property.IsAssetPath)
                 return LocalizationManager.Get("SkinEditor_InvalidAssetPath");
             return LocalizationManager.Get("SkinEditor_InvalidValue");
+        }
+
+        private sealed class InspectorViewport(SkinEditorOverlay editor) : HorizontalClippingContainer
+        {
+            public override void Update(GameTime gameTime)
+            {
+                if (IsHovered())
+                {
+                    base.Update(gameTime);
+                    return;
+                }
+
+                if (MouseManager.IsUniqueClick(MouseButton.Left))
+                {
+                    if (!editor.IsOverInspectorMenu)
+                        editor.inspectorDropdowns.ActiveDropdown?.CloseImmediatelyFromRegistry();
+
+                    foreach (var textbox in editor.inspectorDrawables.OfType<SkinEditorTextbox>())
+                        textbox.Focused = false;
+                }
+
+                using (MouseManager.SuppressPointer())
+                    base.Update(gameTime);
+            }
         }
 
         private sealed class SkinEditorTextbox : Textbox
