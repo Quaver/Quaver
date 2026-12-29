@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private const int CoverWidth = 80;
 
         private SkinV2SelectionPlaylistConfig Config { get; }
-        private Color NormalColor { get; }
+        private SkinV2Fill BackgroundFill { get; }
         private Color SelectedColor { get; }
         private Color PillTextColor { get; }
         private Action<Playlist> Open { get; }
@@ -39,6 +39,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private RoundedTextureCache CoverCache { get; }
         private Playlist Playlist { get; set; }
         private RoundedButton Background { get; }
+        private SkinV2FillSprite CustomBackground { get; }
         private RoundedButton MapCountPill { get; }
         private RoundedButton DifficultyPill { get; }
         private Sprite DifficultyIcon { get; }
@@ -55,10 +56,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Texture2D CoverSource { get; set; }
         private bool HasCustomCover { get; set; }
 
-        internal PlaylistCard(SkinV2SelectionPlaylistConfig config, RoundedTextureCache coverCache, Action<Playlist> open, Action<Playlist> showMenu)
+        internal Drawable TitleEditorSurface => Title;
+        internal Drawable BackgroundEditorSurface => Background;
+        internal Drawable DescriptionEditorSurface => Description;
+        internal Drawable CreatorEditorSurface => Creator;
+        internal Drawable MapCountEditorSurface => MapCountPill;
+        internal Drawable DifficultyEditorSurface => DifficultyPill;
+        internal Drawable ModeEditorSurface => ModesPill;
+        internal Drawable StatusEditorSurface => StatusPill;
+
+        internal PlaylistCard(SkinStoreV2Lease skin, SkinV2SelectionPlaylistConfig config, RoundedTextureCache coverCache, Action<Playlist> open, Action<Playlist> showMenu)
         {
             Config = config;
-            NormalColor = SkinV2Color.Parse(config.BackgroundColor);
+            BackgroundFill = SkinV2FillRenderer.Resolve(skin, config.Background);
             SelectedColor = SkinV2Color.Parse(config.SelectedBackgroundColor);
             PillTextColor = SkinV2Color.Parse(config.PillTextColor);
             
@@ -72,11 +82,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 Parent = this,
                 Size = Size,
                 CornerRadius = 8,
-                Tint = NormalColor,
+                Tint = BackgroundFill.Color,
                 PerformHoverFade = true,
                 UsePreviousSpriteBatchOptions = true
             };
             Background.RightClicked += (sender, args) => ShowMenu(Playlist);
+
+            if (BackgroundFill.Image != null)
+                CustomBackground = new SkinV2FillSprite
+                {
+                    Parent = this,
+                    Image = BackgroundFill.Image,
+                    UsePreviousSpriteBatchOptions = true
+                };
+            if (CustomBackground != null)
+                BackgroundFill.Resize(CustomBackground, Size);
 
             OnlineIcon = new Sprite
             {
@@ -93,13 +113,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Description = CreateMarqueeText(16, config.DescriptionColor, 12, 0);
             Creator = CreateText(18, config.CreatorColor, 12, 0);
 
-            MapCountPill = CreatePill(config.MapCountPillColor);
+            var mapCountFill = SkinV2FillRenderer.Resolve(skin, config.MapCountPill);
+            MapCountPill = CreatePill(mapCountFill.Color);
+            SkinV2FillRenderer.Bind(MapCountPill, mapCountFill);
             MapCountPill.WidthMode = ButtonSizeMode.Auto;
             MapCountPill.AutoSizePadding = new Vector2(24, 0);
             MapCountPill.SetIcon(CapsuleIcons.Get(CapsuleIcon.Music), CapsuleIcons.GetDisplaySize(CapsuleIcon.Music, CapsuleIcons.IconHeight));
             MapCountPill.Icon.Tint = PillTextColor;
 
-            DifficultyPill = CreatePill(config.DifficultyPillColor);
+            var difficultyFill = SkinV2FillRenderer.Resolve(skin, config.DifficultyPill);
+            DifficultyPill = CreatePill(difficultyFill.Color);
+            SkinV2FillRenderer.Bind(DifficultyPill, difficultyFill);
             var difficultyIconSize = CapsuleIcons.GetDisplaySize(CapsuleIcon.BarChart, CapsuleIcons.IconHeight);
             DifficultyIcon = new Sprite
             {
@@ -147,12 +171,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return text;
         }
 
-        private RoundedButton CreatePill(string color) => new()
+        private RoundedButton CreatePill(string color) => CreatePill(SkinV2Color.Parse(color));
+
+        private RoundedButton CreatePill(Color color) => new()
         {
             Parent = this,
             Size = new ScalableVector2(100, 30),
             CornerRadius = 15,
-            Tint = SkinV2Color.Parse(color),
+            Tint = color,
             IsClickable = false,
             IsInteractionEnabled = false,
             PerformHoverFade = false,
@@ -258,6 +284,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             Background.Width = Width;
+            if (CustomBackground != null)
+                BackgroundFill.Resize(CustomBackground, Size);
+            
             Title.Height = Title.TextSprite.Height + 10;
             Title.Y = 16 + (16 - Title.TextSprite.CapHeight) / 2f - Title.TextSprite.CapTopOffset - (Title.Height - Title.TextSprite.Height) / 2f;
             
@@ -304,7 +333,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Background.IsClickable = enabled;
         }
 
-        internal void SetSelected(bool selected) => Background.Tint = selected ? SelectedColor : NormalColor;
+        internal void SetSelected(bool selected)
+        {
+            if (CustomBackground == null)
+            {
+                Background.Tint = selected ? SelectedColor : BackgroundFill.Color;
+                return;
+            }
+
+            Background.Tint = Color.Transparent;
+            CustomBackground.Tint = selected ? Color.Lerp(Color.White, SelectedColor, 0.25f)
+                : Background.IsHovered ? Color.Lerp(Color.White, BackgroundFill.Color, 0.15f) : Color.White;
+        }
 
         public override void Update(GameTime gameTime)
         {

@@ -140,13 +140,11 @@ namespace Quaver.Shared.Screens.V2.Main
         [Range(0, 4096)]
         public float CornerRadius { get; set; } = SkinV2BorderRadiusConfig.Normal;
 
-        [SkinColor]
-        [ConfigEditable]
-        public string Color { get; set; } = "#1F88FF26";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Background { get; set; } = new("#1F88FF26");
 
-        [SkinColor]
-        [ConfigEditable]
-        public string HoverColor { get; set; } = "#1F88FF0F";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig HoverBackground { get; set; } = new("#1F88FF0F");
 
         [SkinColor]
         [ConfigEditable]

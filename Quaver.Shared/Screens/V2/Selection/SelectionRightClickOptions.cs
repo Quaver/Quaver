@@ -91,7 +91,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ShowMap(SelectionListEntry entry)
         {
-            if (!Screen.CanHandleInput)
+            if (!Screen.CanHandleInput || Screen.HasOpenSkinEditor)
                 return;
 
             var map = entry.IsDifficulty || Screen.UsesSingleDifficultyRows
@@ -107,7 +107,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ShowScore(Score score)
         {
-            if (!Screen.CanHandleInput || score == null)
+            if (!Screen.CanHandleInput || Screen.HasOpenSkinEditor || score == null)
                 return;
 
             Show(GetScoreOptions(score), action => PerformScoreAction(score, action));
@@ -115,7 +115,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ShowPlaylist(Playlist playlist)
         {
-            if (!Screen.CanHandleInput || playlist == null)
+            if (!Screen.CanHandleInput || Screen.HasOpenSkinEditor || playlist == null)
                 return;
 
             var options = new List<DropdownEntry<PlaylistAction>>

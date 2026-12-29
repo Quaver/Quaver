@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     /// <summary>
     ///     Search and filter header for the first V2 Download screen slice.
     /// </summary>
-    internal sealed class DownloadingSearchPanel : Sprite
+    internal sealed partial class DownloadingSearchPanel : Sprite
     {
         private DownloadingSearchState State { get; }
 
@@ -38,8 +38,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private V2FilterFieldStyle SearchStyle { get; }
 
         private V2FilterRangeStyle RangeStyle { get; }
-
-        private SkinV2DropdownConfig DropdownStyle { get; }
 
         private Container OverlayHost { get; }
 
@@ -75,7 +73,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private int ExtraRowLineCount { get; set; } = 1;
 
-        public DownloadingSearchPanel(float width, DownloadingSearchState state, SkinV2DownloadingConfig config, SkinV2DropdownConfig sharedDropdownConfig, Container overlayHost)
+        public DownloadingSearchPanel(float width, DownloadingSearchState state, SkinV2DownloadingConfig config, Container overlayHost)
         {
             State = state;
             Config = config;
@@ -84,7 +82,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             ButtonFont = FontManager.GetWobbleFont(config.Button.Font);
             SearchStyle = CreateFieldStyle(config);
             RangeStyle = CreateRangeStyle(config);
-            DropdownStyle = CreateDropdownStyle(config, sharedDropdownConfig);
             Size = new ScalableVector2(width, config.SearchArea.CompactHeight);
             Tint = SkinV2Color.Parse(config.FilterStyle.BackgroundColor);
 
@@ -105,6 +102,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             UpdateResponsiveLayout();
             base.Update(gameTime);
         }
+
+        internal void FocusSearch() => SearchBox.FocusAtEnd();
 
         public void SetResultCount(long count)
         {
@@ -140,6 +139,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             CloseExtraDropdowns();
             LayoutRoot?.Destroy();
             ExtraDropdowns.Clear();
+            Dropdowns.Clear();
+            Buttons.Clear();
+            RankedButtons.Clear();
             Textboxes.Clear();
             TopRowItemBases.Clear();
             ExtraRowItemBases.Clear();
@@ -257,6 +259,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             var active = (selected & status) != 0;
             var button = CreateButton(label, 1, false, () => ToggleRankedStatus(status));
+            RankedButtons.Add(button);
             if (active)
             {
                 button.Tint = SkinV2Color.Parse(status switch
@@ -357,6 +360,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Parent = group
             };
+            DifficultySlider = slider;
             AddFixed(group, slider, Config.Range.Width);
 
             var maximum = new V2FilterNumericTextbox(State.MaximumDifficulty, string.Empty, FieldFont, Config.Field.FontSize, SearchStyle,
@@ -420,7 +424,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             var entries = options.Select(option => (DropdownEntry<T>)
                 new DropdownOption<T>(option.Key, option.Value)).ToList();
             
-            var dropdown = new V2Dropdown<T>(width, value, entries, ButtonFont, DropdownStyle, OverlayHost, icon);
+            var dropdown = new V2Dropdown<T>(width, value, entries,
+                FontManager.GetWobbleFont(Config.Dropdown.Font), Config.Dropdown, OverlayHost, icon);
+            Dropdowns.Add(dropdown);
             if (showAllOptions)
                 dropdown.MaxVisibleItems = entries.Count;
             if (inExtraRow)
@@ -444,6 +450,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 PerformHoverFade = true
             };
 
+            Buttons.Add(button);
             if (icon.HasValue)
                 button.SetIcon(icon.Value, new Vector2(Config.Button.IconSize, Config.Button.IconSize));
             if (!string.IsNullOrEmpty(localizationKey))
@@ -724,37 +731,6 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 SelectedTrackColor = SkinV2Color.Parse(config.FilterStyle.RangeSelectedColor),
                 ThumbColor = SkinV2Color.Parse(config.FilterStyle.RangeThumbColor)
             };
-
-        private static SkinV2DropdownConfig CreateDropdownStyle(SkinV2DownloadingConfig config,
-            SkinV2DropdownConfig sharedConfig) => new SkinV2DropdownConfig
-        {
-            Height = config.Button.Height,
-            ItemHeight = config.Dropdown.ItemHeight,
-            HorizontalPadding = config.Button.HorizontalPadding,
-            MenuGap = sharedConfig.MenuGap,
-            ItemSpacing = sharedConfig.ItemSpacing,
-            CornerRadius = config.Dropdown.CornerRadius,
-            IconSize = config.Button.IconSize,
-            ChevronWidth = sharedConfig.ChevronWidth,
-            ChevronHeight = sharedConfig.ChevronHeight,
-            DividerInset = sharedConfig.DividerInset,
-            DividerThickness = sharedConfig.DividerThickness,
-            DefaultMaxVisibleItems = sharedConfig.DefaultMaxVisibleItems,
-            ScrollbarWidth = sharedConfig.ScrollbarWidth,
-            AnimationDurationMilliseconds = sharedConfig.AnimationDurationMilliseconds,
-            Font = config.Button.Font,
-            FontSize = config.Button.FontSize,
-            TriggerColor = config.FilterStyle.ControlColor,
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = sharedConfig.HoverColor,
-            SelectedItemColor = sharedConfig.SelectedItemColor,
-            TextColor = sharedConfig.TextColor,
-            SelectedTextColor = sharedConfig.SelectedTextColor,
-            IconColor = sharedConfig.IconColor,
-            DividerColor = sharedConfig.DividerColor,
-            ScrollbarColor = sharedConfig.ScrollbarColor,
-            ScrollbarTrackColor = sharedConfig.ScrollbarTrackColor
-        };
 
         private void CloseExtraDropdowns()
         {

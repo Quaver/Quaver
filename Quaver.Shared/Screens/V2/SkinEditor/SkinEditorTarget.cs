@@ -19,15 +19,42 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
     }
 
+    internal sealed class SkinEditorRows<T> where T : class
+    {
+        private readonly string parent;
+        private readonly Func<T> hovered;
+        private readonly Func<T> visible;
+        private readonly Action reveal;
+
+        public SkinEditorRows(string parent, Func<T> hovered, Func<T> visible, Action reveal = null)
+        {
+            this.parent = parent;
+            this.hovered = hovered;
+            this.visible = visible;
+            this.reveal = reveal;
+        }
+
+        public SkinEditorTarget Part(string id, string label, Func<T, Drawable> part, params string[] paths) =>
+            new SkinEditorTarget(id, label, paths)
+            {
+                ParentId = parent,
+                PreviewHitTest = () => hovered() is T row ? part(row) : null,
+                SelectedSurface = () => visible() is T row ? part(row) : null,
+                RevealStep = reveal
+            };
+    }
+
     internal sealed class SkinEditorTarget
     {
         public string Id { get; }
 
         public string Label { get; }
 
-        public string ConfigPath { get; }
+        public string ParentId { get; set; }
 
-        public bool IsSharedComponent { get; set; }
+        public bool UseCheckboxes { get; init; }
+
+        public bool IsGroup { get; }
 
         public IReadOnlyList<string> ConfigPaths { get; }
 
@@ -35,7 +62,28 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public IReadOnlyList<Drawable> Drawables { get; }
 
+        public Func<Drawable> PreviewHitTest { get; set; }
+
+        public Func<Drawable> SelectedSurface { get; set; }
+
+        public Action RevealStep { get; set; }
+
         private Action Selected { get; }
+
+        public static SkinEditorTarget Group(string id, string label, string parentId = null, Action reveal = null) =>
+            new SkinEditorTarget(id, label, parentId, reveal);
+
+        private SkinEditorTarget(string id, string label, string parentId, Action reveal)
+        {
+            Id = id;
+            Label = label;
+            ParentId = parentId;
+            ConfigPaths = Array.Empty<string>();
+            ExcludedConfigPaths = Array.Empty<string>();
+            Drawables = Array.Empty<Drawable>();
+            Selected = reveal;
+            IsGroup = true;
+        }
 
         public SkinEditorTarget(string id, string label, string configPath, params Drawable[] drawables)
             : this(id, label, configPath, Array.Empty<string>(), drawables)
@@ -47,8 +95,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             Id = id;
             Label = label;
-            ConfigPath = configPath;
-            IsSharedComponent = configPath.StartsWith("Shared.", StringComparison.Ordinal);
             ConfigPaths = new[] { configPath };
             ExcludedConfigPaths = excludedConfigPaths ?? Array.Empty<string>();
             Drawables = drawables.Where(x => x != null).ToArray();
@@ -98,8 +144,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         IReadOnlyList<SkinEditorTarget> EditorTargets { get; }
 
-        void SetSkinEditorLayout(bool active, float leftPanelWidth = 0, float rightPanelWidth = 0,
-            float assetPanelHeight = 0);
+        void SetSkinEditorLayout(bool active);
 
         void ApplySkinEditorPreview(SkinV2Config config);
 

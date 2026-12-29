@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     {
         private MapsetList List { get; }
         private SkinV2SelectionRowConfig Config { get; }
-        private NineSliceSprite Background { get; }
+        private SkinV2FillSprite Background { get; }
         private FlexContainer Layout { get; }
         private FlexContainer MainLayout { get; }
         private FlexContainer BadgeLayout { get; }
@@ -42,6 +42,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Color DifficultyStatColor { get; }
         private WobbleFontStore TitleFont { get; }
 
+        internal Drawable BackgroundEditorSurface => Background;
+        internal Drawable DifficultyPillEditorSurface => DifficultyPill;
+        internal Drawable StatsEditorSurface => StatsLayout;
+
         internal SingleDifficultyRowContent(MapsetList list)
         {
             List = list;
@@ -51,14 +55,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
-            Background = new NineSliceSprite
+            var defaultBackground = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius);
+            Background = new SkinV2FillSprite
             {
                 Parent = this,
-                Image = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius),
-                Margins = new SliceMargins(margin),
-                Tint = SkinV2Color.Parse(Config.BackgroundColor),
                 UsePreviousSpriteBatchOptions = true
             };
+            SkinV2FillRenderer.Bind(Background, this, List.SingleDifficultyBackground, defaultBackground, margin);
 
             Layout = new FlexContainer
             {
@@ -104,13 +107,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 WidthMode = ButtonSizeMode.Fixed,
                 Height = List.Config.SingleDifficultyPillHeight,
                 CornerRadius = List.Config.SingleDifficultyPillHeight / 2f,
-                Tint = SkinV2Color.Parse(Config.DifficultyPillColor),
                 CacheLabel = false,
                 IsClickable = false,
                 IsInteractionEnabled = false,
                 PerformHoverFade = false,
                 UsePreviousSpriteBatchOptions = true
             };
+            SkinV2FillRenderer.Bind(DifficultyPill, List.SingleDifficultyPill);
             DifficultyPill.SetIcon(CapsuleIcons.Get(CapsuleIcon.AreaChart), CapsuleIcons.GetDisplaySize(CapsuleIcon.AreaChart, CapsuleIcons.IconHeight));
             DifficultyPill.Icon.Tint = DifficultyStatColor;
 
@@ -146,7 +149,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal void SetMap(Map map, float width)
         {
             Size = new ScalableVector2(width, List.Config.SingleDifficultyContentHeight);
-            Background.Size = Size;
 
             var color = ColorHelper.DifficultyToColor((float) map.DifficultyFromMods(ModManager.Mods));
             var title = map.DifficultyName;
