@@ -155,8 +155,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             if (List.ShowDifficultyTimingStats)
             {
+                if (DurationStatLayout.Parent != StatsLayout)
+                    DurationStatLayout.Parent = StatsLayout;
+                if (BpmStatLayout.Parent != StatsLayout)
+                    BpmStatLayout.Parent = StatsLayout;
+                DurationStatLayout.Visible = BpmStatLayout.Visible = true;
                 ConfigureStatColumn(DurationStatLayout, List.DifficultyDurationStatWidth, -2);
                 ConfigureStatColumn(BpmStatLayout, List.DifficultyBpmStatWidth, -1);
+            }
+            else
+            {
+                DurationStatLayout.Visible = BpmStatLayout.Visible = false;
+                if (DurationStatLayout.Parent != this)
+                    DurationStatLayout.Parent = this;
+                if (BpmStatLayout.Parent != this)
+                    BpmStatLayout.Parent = this;
             }
 
             StatsLayout.ColumnGap = Config.DifficultyStatGroupGap;
@@ -173,11 +186,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             statsWidth += Config.DifficultyStatGroupGap * System.Math.Max(0, statCount - 1);
 
             StatsLayout.Size = new ScalableVector2(statsWidth, Height);
+            Layout.SetItemOptions(StatsLayout, new FlexItemOptions { Basis = statsWidth, Shrink = 0 });
 
             BadgeLayout.ColumnGap = Config.DifficultyGradeGap;
             BadgeLayout.Size = new ScalableVector2(
-                DifficultyPill.Width + (GradeSprite.Visible ? Config.DifficultyGradeSize + Config.DifficultyGradeGap : 0), 
+                DifficultyPill.Width + (GradeSprite.Visible ? Config.DifficultyGradeSize + Config.DifficultyGradeGap : 0),
                 Height);
+            BadgeLayout.SetItemOptions(DifficultyPill, new FlexItemOptions { Basis = DifficultyPill.Width, Shrink = 0 });
+            if (GradeSprite.Parent == BadgeLayout)
+                BadgeLayout.SetItemOptions(GradeSprite, new FlexItemOptions { Basis = Config.DifficultyGradeSize, Order = -1, Shrink = 0 });
+            MainLayout.SetItemOptions(BadgeLayout, new FlexItemOptions { Basis = BadgeLayout.Width, Shrink = 0 });
 
             MainLayout.ColumnGap = Config.DifficultyContentGap;
             MainLayout.Size = new ScalableVector2(

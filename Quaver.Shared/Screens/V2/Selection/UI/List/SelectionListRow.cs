@@ -195,7 +195,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal void SetActive(bool active)
         {
             if (!active)
+            {
                 Button.ResetInteractionState();
+                ContentBound = false;
+            }
 
             Visible = active;
         }

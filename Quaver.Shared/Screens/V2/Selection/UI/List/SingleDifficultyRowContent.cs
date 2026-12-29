@@ -204,9 +204,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             var hasStats = visibleStats > 0;
             StatsLayout.Visible = hasStats;
-            StatsLayout.Parent = hasStats ? Layout : this;
+            Drawable statsParent = hasStats ? Layout : this;
+            if (StatsLayout.Parent != statsParent)
+                StatsLayout.Parent = statsParent;
             if (hasStats)
-                Layout.SetItemOptions(StatsLayout, new FlexItemOptions { Shrink = 0 });
+                Layout.SetItemOptions(StatsLayout, new FlexItemOptions { Basis = statsWidth, Shrink = 0 });
             StatsLayout.ColumnGap = Config.DifficultyStatGroupGap;
             StatsLayout.Size = new ScalableVector2(statsWidth, height);
 
@@ -214,6 +216,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BadgeLayout.Size = new ScalableVector2(
                 DifficultyPill.Width + (GradeSprite.Visible ? List.Config.SingleDifficultyGradeSize + Config.DifficultyGradeGap : 0),
                 height);
+            BadgeLayout.SetItemOptions(DifficultyPill, new FlexItemOptions { Basis = DifficultyPill.Width, Shrink = 0 });
+            if (GradeSprite.Parent == BadgeLayout)
+                BadgeLayout.SetItemOptions(GradeSprite, new FlexItemOptions { Basis = List.Config.SingleDifficultyGradeSize, Order = -1, Shrink = 0 });
+            MainLayout.SetItemOptions(BadgeLayout, new FlexItemOptions { Basis = BadgeLayout.Width, Shrink = 0 });
 
             var statsGap = hasStats ? Config.DifficultyStatsGap : 0;
             MainLayout.ColumnGap = Config.DifficultyContentGap;
