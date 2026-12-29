@@ -1608,6 +1608,9 @@ for the selected game mode?</value>
   <data name="Screen_Download_LN" xml:space="preserve">
     <value>% โน้ตยาว</value>
   </data>
+  <data name="Screen_Download_LongNotePercentage" xml:space="preserve">
+    <value>Long Note Percentage</value>
+  </data>
   <data name="Screen_Download_PlayCount" xml:space="preserve">
     <value>จำนวนการเล่น</value>
   </data>
@@ -1718,6 +1721,30 @@ for the selected game mode?</value>
   <data name="Screen_Download_Download" xml:space="preserve">
     <value>ดาวน์โหลด</value>
   </data>
+  <data name="Screen_Download_Downloading" xml:space="preserve">
+    <value>Downloading</value>
+  </data>
+  <data name="Screen_Download_Owned" xml:space="preserve">
+    <value>Owned</value>
+  </data>
+  <data name="Screen_Download_Unsubmitted" xml:space="preserve">
+    <value>Unsubmitted</value>
+  </data>
+  <data name="Screen_Download_DanCourse" xml:space="preserve">
+    <value>Dan Course</value>
+  </data>
+  <data name="Screen_Download_LoadingMapsets" xml:space="preserve">
+    <value>Loading mapsets...</value>
+  </data>
+  <data name="Screen_Download_NoMapsetsFound" xml:space="preserve">
+    <value>No mapsets found.</value>
+  </data>
+  <data name="Screen_Download_MapsetSearchFailed" xml:space="preserve">
+    <value>Could not load mapsets. Retry</value>
+  </data>
+  <data name="Screen_Download_DailyDownloadLimitReached" xml:space="preserve">
+    <value>Daily mapset download limit reached.</value>
+  </data>
   <data name="Screen_Download_OnlineListing" xml:space="preserve">
     <value>รายการออนไลน์</value>
   </data>
@@ -1760,11 +1787,17 @@ for the selected game mode?</value>
   <data name="Screen_Download_OwnedMaps" xml:space="preserve">
     <value>Owned Maps</value>
   </data>
+  <data name="Screen_Download_Explicit" xml:space="preserve">
+    <value>Explicit</value>
+  </data>
   <data name="Screen_Download_OwnedPlaylists" xml:space="preserve">
     <value>Owned Playlists</value>
   </data>
   <data name="Screen_Download_Mapsets" xml:space="preserve">
     <value>แมพเซต</value>
+  </data>
+  <data name="Screen_Download_PlaylistsWorkInProgress" xml:space="preserve">
+    <value>Playlist downloads are still a work in progress.</value>
   </data>
   <data name="Screen_Download_AllKeymodes" xml:space="preserve">
     <value>All Keymodes</value>
@@ -1787,14 +1820,47 @@ for the selected game mode?</value>
   <data name="Screen_Download_AnyLength" xml:space="preserve">
     <value>Any Length</value>
   </data>
+  <data name="Screen_Download_LengthUnder30Seconds" xml:space="preserve">
+    <value>Under 0:30</value>
+  </data>
+  <data name="Screen_Download_Length30To90Seconds" xml:space="preserve">
+    <value>0:30 - 1:30</value>
+  </data>
+  <data name="Screen_Download_Length90To300Seconds" xml:space="preserve">
+    <value>1:30 - 5:00</value>
+  </data>
+  <data name="Screen_Download_LengthOver300Seconds" xml:space="preserve">
+    <value>Over 5:00</value>
+  </data>
   <data name="Screen_Download_AnyCombo" xml:space="preserve">
     <value>Any Combo</value>
+  </data>
+  <data name="Screen_Download_ComboUnder500" xml:space="preserve">
+    <value>Under 500</value>
+  </data>
+  <data name="Screen_Download_Combo500To1000" xml:space="preserve">
+    <value>500 - 1,000</value>
+  </data>
+  <data name="Screen_Download_Combo1000To2000" xml:space="preserve">
+    <value>1,000 - 2,000</value>
+  </data>
+  <data name="Screen_Download_ComboOver2000" xml:space="preserve">
+    <value>Over 2,000</value>
   </data>
   <data name="Screen_Download_Artist" xml:space="preserve">
     <value>Artist</value>
   </data>
   <data name="Screen_Download_AnyMapCount" xml:space="preserve">
     <value>Any Map Count</value>
+  </data>
+  <data name="Screen_Download_OneMap" xml:space="preserve">
+    <value>1 Map</value>
+  </data>
+  <data name="Screen_Download_TwoToFiveMaps" xml:space="preserve">
+    <value>2 - 5 Maps</value>
+  </data>
+  <data name="Screen_Download_MoreThanFiveMaps" xml:space="preserve">
+    <value>More Than 5 Maps</value>
   </data>
   <data name="Screen_Multi_ConfirmReadyTitle" xml:space="preserve">
     <value>CONFIRM READY</value>
