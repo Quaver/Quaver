@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using Quaver.Server.Client.Objects.Multiplayer;
@@ -21,7 +22,7 @@ using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 {
-    internal sealed class MultiplayerLobbyScreenView : ScreenView, ISkinV2EditorHost
+    internal sealed partial class MultiplayerLobbyScreenView : ScreenView, ISkinV2EditorHost, ISkinV2EditorTargetSelectionHost
     {
         private SkinStoreV2Lease Skin { get; }
         private SkinV2Config RootConfig { get; set; }
@@ -43,11 +44,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         private int LastGamesRevision { get; set; } = -1;
         private float LastWindowWidth { get; set; } = -1;
         private float LastWindowHeight { get; set; } = -1;
-
-        private bool EditorLayoutActive { get; set; }
-        private float EditorLeftWidth { get; set; }
-        private float EditorRightWidth { get; set; }
-        private float EditorBottomHeight { get; set; }
+        private MultiplayerGame EditorSelectedGame { get; set; }
+        private string SelectedEditorTargetId { get; set; }
 
         private List<SkinEditorTarget> editorTargets = new List<SkinEditorTarget>();
 
@@ -67,7 +65,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             RootConfig = Skin.Config;
 
             Container.Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
-            PreviewRoot = new Container
+            PreviewRoot = new SkinEditorPreviewRoot
             {
                 Parent = Container,
                 Size = new ScalableVector2(WindowManager.Width, WindowManager.Height),
@@ -116,31 +114,66 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
         public void ApplySkinEditorPreview(SkinV2Config config)
         {
+            var dropdown = SearchPanel.OpenDropdownIndex;
             RootConfig = config;
             BuildContent();
+            if (EditorRoot.Visible)
+                ApplyEditorTargetPreviewState();
+            if (dropdown >= 0)
+                SearchPanel.OpenDropdown(dropdown);
+
             var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
             ConfigureNavigation(navigation);
             AddNavigationTargets(navigation);
             UpdateEditorLayout();
         }
 
-        public void SetSkinEditorLayout(bool active, float leftPanelWidth = 0,
-            float rightPanelWidth = 0, float assetPanelHeight = 0)
+        public void SetSkinEditorLayout(bool active)
         {
-            EditorLayoutActive = active;
-            EditorLeftWidth = leftPanelWidth;
-            EditorRightWidth = rightPanelWidth;
-            EditorBottomHeight = assetPanelHeight;
             EditorRoot.Visible = active;
+            RightClickOptions?.Dismiss();
+
+            if (active)
+            {
+                var visibleGames = LobbyScreen.State.VisibleGames;
+                EditorSelectedGame = LobbyScreen.State.SelectedGame.Value ??
+                                     (visibleGames.Count > 0 ? visibleGames[0] : PreviewGames[0]);
+            }
+            else
+            {
+                V2DropdownRegistry.CloseActive();
+                EditorSelectedGame = null;
+                OnSkinEditorTargetSelected(null);
+            }
+
+            LastGamesRevision = -1;
+            SyncGames();
+            MatchInfoPanel.SetGame(GetDisplayedSelectedGame());
+            UpdateBodyLayout();
             UpdateEditorLayout();
         }
 
         private bool CanHandleInput() =>
-            !EditorLayoutActive && GameBase.Game.IsActive && DialogManager.Dialogs.Count == 0;
+            GameBase.Game.IsActive && DialogManager.Dialogs.Count == 0;
+
+        private MultiplayerGame GetDisplayedSelectedGame() =>
+            EditorRoot.Visible ? EditorSelectedGame : LobbyScreen.State.SelectedGame.Value;
+
+        private void HandleSelectGame(MultiplayerGame game)
+        {
+            if (EditorRoot.Visible)
+            {
+                EditorSelectedGame = game;
+                MatchInfoPanel?.SetGame(game);
+                return;
+            }
+
+            LobbyScreen.State.SelectGame(game);
+        }
 
         private void HandleRowNavigation()
         {
-            if (!CanHandleInput() || V2DropdownRegistry.HasActiveDropdown || SearchPanel.HasFocusedFilter)
+            if (EditorRoot.Visible || !CanHandleInput() || V2DropdownRegistry.HasActiveDropdown || SearchPanel.HasFocusedFilter)
                 return;
 
             if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
@@ -155,6 +188,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         {
             RightClickOptions?.Dispose();
             ContentRoot?.Destroy();
+            Skin.ClearGradients();
             ContentRoot = new Container
             {
                 Parent = PreviewRoot,
@@ -177,7 +211,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
             SearchPanel = new MultiplayerLobbySearchPanel(
                 Math.Max(1, WindowManager.Width - Config.Layout.HorizontalPadding * 2),
-                LobbyScreen.State, Config, RootConfig.Shared.Dropdown, DropdownOverlay)
+                LobbyScreen.State, Config, DropdownOverlay)
             {
                 Parent = ContentRoot,
                 Position = new ScalableVector2(Config.Layout.HorizontalPadding,
@@ -185,8 +219,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             };
 
             MatchInfoPanel = new MultiplayerLobbyMatchInfoPanel(
+                Skin,
                 Config.MatchInfo,
-                Config.GameList,
+                Config.GameRow,
                 game => MultiplayerLobbyState.JoinGame(game),
                 game => MultiplayerLobbyState.JoinGame(game, spectating: true),
                 MultiplayerLobbyState.ViewMatchHistory,
@@ -196,10 +231,11 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             };
 
             GameList = new MultiplayerGameList(
+                Skin,
                 Config.GameList,
                 Config.GameRow,
-                LobbyScreen.State.SelectedGame,
-                LobbyScreen.State.SelectGame,
+                GetDisplayedSelectedGame,
+                HandleSelectGame,
                 game => MultiplayerLobbyState.JoinGame(game),
                 game => RightClickOptions.ShowGame(game),
                 () => CanHandleInput() && !MatchInfoPanel.IsScrollAreaHovered)
@@ -208,26 +244,18 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             };
 
             LastGamesRevision = -1;
-            MatchInfoPanel.SetGame(LobbyScreen.State.SelectedGame.Value);
             SyncGames();
+            MatchInfoPanel.SetGame(GetDisplayedSelectedGame());
 
             editorTargets = new List<SkinEditorTarget>
             {
                 new SkinEditorTarget("lobby-background",
                     LocalizationManager.Get("SkinEditor_Component_Background"),
-                    "Screens.MultiplayerLobby.Background", Background),
-                new SkinEditorTarget("lobby-search",
-                    LocalizationManager.Get("SkinEditor_Component_SearchArea"),
-                    new[] { "Screens.MultiplayerLobby.SearchArea", "Screens.MultiplayerLobby.FilterStyle" },
-                    SearchPanel),
-                new SkinEditorTarget("lobby-match-info",
-                    LocalizationManager.Get("SkinEditor_Component_MatchInfo"),
-                    "Screens.MultiplayerLobby.MatchInfo", MatchInfoPanel),
-                new SkinEditorTarget("lobby-game-list",
-                    LocalizationManager.Get("SkinEditor_Component_GameList"),
-                    new[] { "Screens.MultiplayerLobby.GameList", "Screens.MultiplayerLobby.GameRow" },
-                    GameList)
+                    "Screens.MultiplayerLobby.Background", Background)
             };
+            editorTargets.AddRange(SearchPanel.GetSkinEditorTargets());
+            editorTargets.AddRange(GetListTargets());
+            editorTargets.AddRange(MatchInfoPanel.GetSkinEditorTargets());
 
             LastWindowWidth = -1;
             LastWindowHeight = -1;
@@ -244,7 +272,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         }
 
         private void AddNavigationTargets(ScreenNavigation navigation) =>
-            editorTargets.AddRange(navigation.GetSkinEditorTargets());
+            editorTargets.AddRange(navigation.GetSkinEditorTargets()
+                .Where(target => editorTargets.All(existing => existing.Id != target.Id)));
 
         private void SyncGames()
         {
@@ -256,12 +285,24 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 return;
 
             LastGamesRevision = state.Revision;
-            GameList.SetGames(state.VisibleGames, state.PreserveScroll);
+            var games = EditorRoot.Visible && state.VisibleGames.Count == 0
+                ? PreviewGames
+                : state.VisibleGames;
+
+            if (EditorRoot.Visible && (EditorSelectedGame == null || games.All(game => game.Id != EditorSelectedGame.Id)))
+                EditorSelectedGame = games.Count > 0 ? games[0] : null;
+
+            GameList.SetGames(games, state.PreserveScroll);
             SearchPanel.SetResultCount(state.VisibleGames.Count);
+            if (EditorRoot.Visible)
+                MatchInfoPanel?.SetGame(EditorSelectedGame);
         }
 
-        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> args) =>
-            MatchInfoPanel?.SetGame(args.Value);
+        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> args)
+        {
+            if (!EditorRoot.Visible)
+                MatchInfoPanel?.SetGame(args.Value);
+        }
 
         private void UpdateResponsiveLayout(bool force = false)
         {
@@ -295,6 +336,11 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             var panelGap = Config.Layout.MatchInfoPanelGap;
             var availableWidth = Math.Max(1, WindowManager.Width - Config.Layout.HorizontalPadding * 2);
             var showPanel = availableWidth >= Math.Max(Config.Layout.ReflowBreakpoint, panelWidth + panelGap + minimumListWidth);
+            if (EditorRoot.Visible && !showPanel)
+            {
+                panelWidth = Math.Min(panelWidth, availableWidth * 0.45f);
+                showPanel = true;
+            }
             var listWidth = showPanel ? availableWidth - panelWidth - panelGap : availableWidth;
             var y = SearchPanel.Y + SearchPanel.Height + Config.Layout.ListTopGap;
             var height = Math.Max(1, WindowManager.Height - NavigationBarHeight - Config.Layout.ListBottomPadding - y);
@@ -320,21 +366,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             Container.Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
             EditorRoot.Size = Container.Size;
 
-            if (!EditorLayoutActive)
-            {
-                PreviewRoot.Position = new ScalableVector2(0, 0);
-                PreviewRoot.Scale = Vector2.One;
-                return;
-            }
-
-            const float margin = 16;
-            var availableWidth = Math.Max(1, WindowManager.Width - EditorLeftWidth - EditorRightWidth - margin * 2);
-            var availableHeight = Math.Max(1, WindowManager.Height - EditorBottomHeight - margin * 2);
-            var scale = Math.Min(availableWidth / WindowManager.Width, availableHeight / WindowManager.Height);
-            PreviewRoot.Scale = new Vector2(scale);
-            PreviewRoot.Position = new ScalableVector2(
-                EditorLeftWidth + margin + (availableWidth - WindowManager.Width * scale) / 2f,
-                margin + (availableHeight - WindowManager.Height * scale) / 2f);
+            PreviewRoot.Position = new ScalableVector2(0, 0);
+            PreviewRoot.Scale = Vector2.One;
         }
     }
 }

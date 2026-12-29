@@ -37,26 +37,25 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             new SkinV2MultiplayerLobbyButtonConfig();
 
         [Required]
-        public SkinV2MultiplayerLobbyDropdownConfig Dropdown { get; set; } =
-            new SkinV2MultiplayerLobbyDropdownConfig();
+        public SkinV2DropdownConfig Dropdown { get; set; } = new()
+        {
+            Height = 40,
+            ItemHeight = 40,
+            HorizontalPadding = 10,
+            CornerRadius = SkinV2BorderRadiusConfig.Normal,
+            IconSize = 30,
+            Font = SkinV2FontWeightsConfig.Bold,
+            FontSize = SkinV2FontSizesConfig.TextLg,
+            TriggerColor = "#161D26FF"
+        };
 
         [Required]
         public SkinV2MultiplayerLobbyGameListConfig GameList { get; set; } =
             new SkinV2MultiplayerLobbyGameListConfig();
 
         [Required]
-        public SkinV2SelectionMapsetRowConfig GameRow { get; set; } =
-            new SkinV2SelectionMapsetRowConfig
-            {
-                DisplayStyle = SkinV2SelectionMapsetDisplayStyle.PartialBanner,
-                Height = 86,
-                PartialBannerHeight = 74,
-                LeftBorderWidth = 10,
-                TitleFontSize = SkinV2FontSizesConfig.Text2Xl,
-                ArtistFontSize = SkinV2FontSizesConfig.TextBase,
-                CreatorFontSize = SkinV2FontSizesConfig.TextBase,
-                SecondaryTextColor = "#A3B2CDFF"
-            };
+        public SkinV2MultiplayerLobbyGameRowConfig GameRow { get; set; } =
+            new SkinV2MultiplayerLobbyGameRowConfig();
 
         [Required]
         public SkinV2MultiplayerLobbyMatchInfoConfig MatchInfo { get; set; } =
@@ -112,9 +111,6 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
         [ConfigEditable, SkinColor]
         public string ControlColor { get; set; } = "#161D26FF";
-
-        [ConfigEditable, SkinColor]
-        public string SelectedControlColor { get; set; } = "#6B83B2FF";
 
         [ConfigEditable, SkinColor]
         public string TextColor { get; set; } = "#FFFFFFFF";
@@ -180,13 +176,25 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         public int FontSize { get; set; } = SkinV2FontSizesConfig.TextLg;
     }
 
-    public sealed class SkinV2MultiplayerLobbyDropdownConfig
+    public sealed class SkinV2MultiplayerLobbyGameRowConfig : SkinV2SelectionMapsetRowConfig
     {
-        [Range(1, 8192)]
-        public float ItemHeight { get; set; } = 40;
+        public SkinV2MultiplayerLobbyGameRowConfig()
+        {
+            DisplayStyle = SkinV2SelectionMapsetDisplayStyle.PartialBanner;
+            Height = 86;
+            PartialBannerHeight = 74;
+            LeftBorderWidth = 10;
+            TitleFontSize = SkinV2FontSizesConfig.Text2Xl;
+            ArtistFontSize = SkinV2FontSizesConfig.TextBase;
+            CreatorFontSize = SkinV2FontSizesConfig.TextBase;
+            SecondaryTextColor = "#A3B2CDFF";
+            DifficultyPill = new SkinV2FillConfig("#111820E6");
+        }
 
-        [Range(0, 4096)]
-        public float CornerRadius { get; set; } = SkinV2BorderRadiusConfig.Normal;
+        [Required, ConfigEditable] public SkinV2FillConfig InProgressPill { get; set; } = new("#E58B35FF");
+        [Required, ConfigEditable] public SkinV2FillConfig RulesetPill { get; set; } = new("#53617FFF");
+        [Required, ConfigEditable] public SkinV2FillConfig LockPill { get; set; } = new("#D94A64FF");
+        [Required, ConfigEditable] public SkinV2FillConfig PlayersPill { get; set; } = new("#111820E6");
     }
 
     public sealed class SkinV2MultiplayerLobbyGameListConfig
@@ -217,15 +225,6 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
         [ConfigEditable, SkinColor]
         public string StatusTextColor { get; set; } = "#A3B2CDFF";
-
-        [ConfigEditable, SkinColor]
-        public string InProgressPillColor { get; set; } = "#E58B35FF";
-
-        [ConfigEditable, SkinColor]
-        public string RulesetPillColor { get; set; } = "#53617FFF";
-
-        [ConfigEditable, SkinColor]
-        public string LockPillColor { get; set; } = "#D94A64FF";
     }
 
     public sealed class SkinV2MultiplayerLobbyMatchInfoConfig
@@ -269,20 +268,20 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         [Range(1, 256)]
         public int FontSize { get; set; } = SkinV2FontSizesConfig.TextLg;
 
-        [ConfigEditable, SkinColor]
-        public string HeaderColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Header { get; set; } = new("#273038FF");
 
-        [ConfigEditable, SkinColor]
-        public string ContentColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Content { get; set; } = new("#273038FF");
 
-        [ConfigEditable, SkinColor]
-        public string FooterColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Footer { get; set; } = new("#273038FF");
 
-        [ConfigEditable, SkinColor]
-        public string RowColor { get; set; } = "#181E25FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig RowBackground { get; set; } = new("#181E25FF");
 
-        [ConfigEditable, SkinColor]
-        public string AlternateRowColor { get; set; } = "#1D242DFF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig AlternateRowBackground { get; set; } = new("#1D242DFF");
 
         [ConfigEditable, SkinColor]
         public string TextColor { get; set; } = "#FFFFFFFF";
@@ -293,14 +292,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         [ConfigEditable, SkinColor]
         public string EnabledValueColor { get; set; } = "#27B06EFF";
 
-        [ConfigEditable, SkinColor]
-        public string JoinButtonColor { get; set; } = "#27B06EFF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig JoinButton { get; set; } = new("#27B06EFF");
 
-        [ConfigEditable, SkinColor]
-        public string SpectateButtonColor { get; set; } = "#6B83B2FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig SpectateButton { get; set; } = new("#6B83B2FF");
 
-        [ConfigEditable, SkinColor]
-        public string HistoryButtonColor { get; set; } = "#181E25FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig HistoryButton { get; set; } = new("#181E25FF");
 
         [ConfigEditable, SkinColor]
         public string ScrollbarColor { get; set; } = "#C5D3E7FF";

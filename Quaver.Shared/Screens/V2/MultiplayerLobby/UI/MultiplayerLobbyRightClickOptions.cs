@@ -5,6 +5,7 @@ using Quaver.Server.Client.Objects.Multiplayer;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Screens.MultiplayerLobby;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
@@ -46,7 +47,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         internal void ShowGame(MultiplayerGame game)
         {
-            if (game == null)
+            if (game == null || SkinEditorController.PreviewActive)
                 return;
 
             var options = new List<DropdownEntry<LobbyGameAction>>

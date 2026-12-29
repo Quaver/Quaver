@@ -67,7 +67,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
         internal void ExitToMainMenu()
         {
-            if (!Exiting)
+            if (!Exiting && !IsSkinEditorActive)
                 Exit(() => QuaverScreenFactory.CreateMainMenu());
         }
 

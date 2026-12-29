@@ -8,9 +8,9 @@ using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Screens.MultiplayerLobby;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.Selection.UI.List;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
-using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Sprites.Text;
@@ -24,50 +24,64 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
     /// </summary>
     internal sealed class MultiplayerGameList : PoolableScrollContainer<MultiplayerGame>
     {
+        private SkinStoreV2Lease Skin { get; }
         private SkinV2MultiplayerLobbyGameListConfig Config { get; }
-        internal SkinV2SelectionMapsetRowConfig RowConfig { get; }
+        internal SkinV2MultiplayerLobbyGameRowConfig RowConfig { get; }
         internal MapsetRowSurfaceCache SurfaceCache { get; private set; }
         private int SurfaceCacheWidth { get; set; }
         internal RoundedTextureCache PartialBannerCache { get; }
 
-        private Bindable<MultiplayerGame> SelectedGameBindable { get; }
+        private Func<MultiplayerGame> GetSelectedGame { get; }
         private Action<MultiplayerGame> OnSelectGame { get; }
         private Action<MultiplayerGame> OnJoinGame { get; }
         private Action<MultiplayerGame> OnRightClickGame { get; }
         private Func<bool> CanHandleInput { get; }
 
-        private SpriteTextPlus EmptyText { get; }
+        internal SpriteTextPlus EmptyText { get; }
+        private bool ShowingPreviewEmpty { get; set; }
         private string LastClickedId { get; set; }
         private long LastClickTime { get; set; }
         private Vector2 LastClickPosition { get; set; }
         private float LastClickScrollY { get; set; }
 
-        internal bool CanInteractWithPointer => CanHandleInput() && !V2DropdownRegistry.HasActiveDropdown && IsHovered();
+        internal bool CanInteractWithPointer => !ShowingPreviewEmpty && CanHandleInput() && !V2DropdownRegistry.HasActiveDropdown && IsHovered();
         internal float ContentWidth => V2Scrollbar.GetContentWidth(this);
         internal int RowGap => Config.Gap;
-        internal Color InProgressPillColor => SkinV2Color.Parse(Config.InProgressPillColor);
-        internal Color RulesetPillColor => SkinV2Color.Parse(Config.RulesetPillColor);
-        internal Color LockPillColor => SkinV2Color.Parse(Config.LockPillColor);
+        internal MapsetPillFills Pills { get; }
+        internal SkinV2Fill InProgressPill { get; }
+        internal SkinV2Fill RulesetPill { get; }
+        internal SkinV2Fill LockPill { get; }
+        internal SkinV2Fill DifficultyPill { get; }
+        internal SkinV2Fill PlayersPill { get; }
 
-        internal MultiplayerGame SelectedGame => SelectedGameBindable.Value;
+        internal MultiplayerGame SelectedGame => GetSelectedGame();
 
         internal MultiplayerGameList(
+            SkinStoreV2Lease skin,
             SkinV2MultiplayerLobbyGameListConfig config,
-            SkinV2SelectionMapsetRowConfig rowConfig,
-            Bindable<MultiplayerGame> selectedGame,
+            SkinV2MultiplayerLobbyGameRowConfig rowConfig,
+            Func<MultiplayerGame> getSelectedGame,
             Action<MultiplayerGame> onSelectGame,
             Action<MultiplayerGame> onJoinGame,
             Action<MultiplayerGame> onRightClickGame,
             Func<bool> canHandleInput)
             : base(new List<MultiplayerGame>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
+            Skin = skin;
             Config = config;
             RowConfig = rowConfig;
-            SelectedGameBindable = selectedGame;
+            GetSelectedGame = getSelectedGame;
             OnSelectGame = onSelectGame;
             OnJoinGame = onJoinGame;
             OnRightClickGame = onRightClickGame;
             CanHandleInput = canHandleInput;
+
+            Pills = new MapsetPillFills(skin, rowConfig);
+            InProgressPill = SkinV2FillRenderer.Resolve(skin, rowConfig.InProgressPill);
+            RulesetPill = SkinV2FillRenderer.Resolve(skin, rowConfig.RulesetPill);
+            LockPill = SkinV2FillRenderer.Resolve(skin, rowConfig.LockPill);
+            DifficultyPill = SkinV2FillRenderer.Resolve(skin, rowConfig.DifficultyPill);
+            PlayersPill = SkinV2FillRenderer.Resolve(skin, rowConfig.PlayersPill);
 
             SurfaceCacheWidth = rowConfig.Width;
             SurfaceCache = CreateSurfaceCache(SurfaceCacheWidth);
@@ -179,14 +193,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         }
 
         internal bool IsSelected(MultiplayerGame game) =>
-            game != null && SelectedGameBindable.Value?.Id == game.Id;
+            game != null && SelectedGame?.Id == game.Id;
 
         internal void MoveSelection(int direction)
         {
             if (AvailableItems.Count == 0)
                 return;
 
-            var selectedId = SelectedGameBindable.Value?.Id;
+            var selectedId = SelectedGame?.Id;
             var selectedIndex = string.IsNullOrEmpty(selectedId)
                 ? -1
                 : AvailableItems.FindIndex(game => game.Id == selectedId);
@@ -229,13 +243,13 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             LastClickScrollY = ContentContainer.Y;
 
             OnSelectGame(game);
-            if (doubleClick)
+            if (doubleClick && !SkinEditorController.PreviewActive)
                 OnJoinGame(game);
         }
 
         internal void HandleRowRightClick(MultiplayerGame game)
         {
-            if (game == null)
+            if (game == null || SkinEditorController.PreviewActive)
                 return;
 
             OnSelectGame(game);
@@ -244,7 +258,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         public override void Update(GameTime gameTime)
         {
-            InputEnabled = CanHandleInput() && !V2DropdownRegistry.HasActiveDropdown;
+            InputEnabled = !ShowingPreviewEmpty && CanHandleInput() && !V2DropdownRegistry.HasActiveDropdown;
             base.Update(gameTime);
         }
 
@@ -265,7 +279,17 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             PartialBannerCache.Dispose();
         }
 
-        private void UpdateEmptyState() => EmptyText.Visible = AvailableItems.Count == 0;
+        internal void PreviewEmptyState(bool visible)
+        {
+            if (ShowingPreviewEmpty == visible)
+                return;
+
+            ShowingPreviewEmpty = visible;
+            ContentContainer.Visible = !visible;
+            UpdateEmptyState();
+        }
+
+        private void UpdateEmptyState() => EmptyText.Visible = ShowingPreviewEmpty || AvailableItems.Count == 0;
 
         private bool IsSameIds(IReadOnlyList<MultiplayerGame> games)
         {
@@ -279,7 +303,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         }
 
         private MapsetRowSurfaceCache CreateSurfaceCache(int width) =>
-            new MapsetRowSurfaceCache(RowConfig, RowConfig.Height,
+            new MapsetRowSurfaceCache(Skin, RowConfig, RowConfig.Height,
                 Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
     }
 }

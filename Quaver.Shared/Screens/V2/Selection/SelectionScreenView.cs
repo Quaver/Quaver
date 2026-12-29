@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.V2.Selection
     /// <summary>
     ///     Builds and sets the Song Select interface and its skin editor preview
     /// </summary>
-    internal sealed class SelectionScreenView : ScreenView, ISkinV2EditorHost, ISkinV2EditorTargetSelectionHost
+    internal sealed partial class SelectionScreenView : ScreenView, ISkinV2EditorHost, ISkinV2EditorTargetSelectionHost
     {
         private SelectionScreen SelectionScreen => (SelectionScreen)Screen;
         private SkinStoreV2Lease Skin { get; }
@@ -59,11 +59,6 @@ namespace Quaver.Shared.Screens.V2.Selection
         private float LastHeight { get; set; } = -1;
         private bool Destroyed { get; set; }
         private bool EditorLayoutActive { get; set; }
-        private bool TheaterModeBeforeEditor { get; set; }
-        private string SelectedEditorTargetId { get; set; }
-        private float EditorLeftWidth { get; set; }
-        private float EditorRightWidth { get; set; }
-        private float EditorBottomHeight { get; set; }
         private Mapset CollapsedSelectionTarget { get; set; }
         private List<SkinEditorTarget> Targets { get; set; } = new();
 
@@ -72,11 +67,13 @@ namespace Quaver.Shared.Screens.V2.Selection
         public string EditorGroupLabel => LocalizationManager.Get("Screen_V2_SelectionScreen");
         public IReadOnlyList<SkinEditorTarget> EditorTargets => Targets;
 
+        internal bool IsTextInputFocused => FilterPanel?.IsTextInputFocused == true || LeftPanel?.IsRateInputFocused == true;
+
         internal SelectionScreenView(SelectionScreen screen) : base(screen)
         {
             Skin = SkinManager.AcquireV2();
             RootConfig = Skin.Config;
-            PreviewRoot = new Container { Parent = Container, Pivot = Vector2.Zero };
+            PreviewRoot = new SkinEditorPreviewRoot { Parent = Container, Pivot = Vector2.Zero };
             EditorRoot = new Container
             {
                 Parent = Container,
@@ -137,56 +134,6 @@ namespace Quaver.Shared.Screens.V2.Selection
             SetEditorTargets(Navigation);
         }
 
-        public void ApplySkinEditorPreview(SkinV2Config config)
-        {
-            RootConfig = config;
-            Navigation = null;
-            BuildContent(preserveListState: true);
-            if (EditorLayoutActive)
-                ApplyLeftPanelSkinEditorState();
-            Navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
-            ConfigureNavigation(Navigation);
-            SetEditorTargets(Navigation);
-        }
-
-        public void SetSkinEditorLayout(bool active, float leftPanelWidth = 0, float rightPanelWidth = 0, float assetPanelHeight = 0)
-        {
-            if (active && !EditorLayoutActive)
-            {
-                TheaterModeBeforeEditor = LeftPanel.IsTheaterModeEnabled;
-                LeftPanel.SetSkinEditorState(true, TheaterModeBeforeEditor);
-            }
-            else if (!active && EditorLayoutActive)
-            {
-                SelectedEditorTargetId = null;
-                LeftPanel.SetSkinEditorState(false, TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard);
-                TheaterModeBeforeEditor = false;
-            }
-
-            EditorLayoutActive = active;
-            EditorLeftWidth = leftPanelWidth;
-            EditorRightWidth = rightPanelWidth;
-            EditorBottomHeight = assetPanelHeight;
-            EditorRoot.Visible = active;
-            UpdateEditorLayout();
-        }
-
-        public void OnSkinEditorTargetSelected(string? targetId)
-        {
-            SelectedEditorTargetId = targetId;
-            if (!EditorLayoutActive)
-                return;
-
-            ApplyLeftPanelSkinEditorState();
-        }
-
-        private void ApplyLeftPanelSkinEditorState()
-        {
-            var theaterEnabled = SelectedEditorTargetId == "selection-leaderboard" ||
-                                 TheaterModeBeforeEditor && SelectionScreen.ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard;
-            LeftPanel.SetSkinEditorState(true, theaterEnabled, SelectedEditorTargetId == "selection-personal-best");
-        }
-
         private void BuildContent(bool preserveListState = false)
         {
             MapsetRefreshTransitionActive = false;
@@ -201,6 +148,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             SelectionScreen.ReleaseSelectionBackground();
             ContentRoot?.Destroy();
+            Skin.ClearGradients();
             PlaylistCoverCache?.Dispose();
             ContentRoot = new Container { Parent = PreviewRoot };
             BackgroundClearColor = SkinV2Color.Parse(Config.Background.SolidColor);
@@ -217,7 +165,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             };
             DropdownOverlay = new Container { Parent = ContentRoot };
             RightClickOptions = new SelectionRightClickOptions(SelectionScreen, DropdownOverlay);
-            LeftPanel = new Panel(SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.PersonalBest, Config.Modifiers, DropdownOverlay, RightClickOptions.ShowScore, SelectionScreen.ToggleMapPreview)
+            LeftPanel = new Panel(Skin, SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.PersonalBest, Config.Modifiers, RootConfig.Shared.Dropdown, DropdownOverlay, RightClickOptions.ShowScore, SelectionScreen.ToggleMapPreview)
             {
                 Parent = Columns
             };
@@ -229,19 +177,20 @@ namespace Quaver.Shared.Screens.V2.Selection
             ListRegion = new Container { Parent = RightPanel };
             PlaylistCoverCache = new RoundedTextureCache(80, 80, 6, true);
 
-            PlaylistList = new PlaylistList(Config.List, Config.Playlist, PlaylistCoverCache, CanHandleListInput, CanHandleListPointerInput,
+            PlaylistList = new PlaylistList(Skin, Config.List, Config.Playlist, PlaylistCoverCache, CanHandleListInput, CanHandleListPointerInput,
                 SelectionScreen.OpenPlaylist, RightClickOptions.ShowPlaylist)
             {
                 Parent = ListRegion
             };
             MapsetHost = new Container { Parent = ListRegion };
-            List = new MapsetList(Config.List, Config.Mapset, Config.Difficulty, Config.SingleDifficulty, CanHandleMapsetListInput, CanHandleListPointerInput,
+            List = new MapsetList(Skin, Config.List, Config.Mapset, Config.Difficulty, Config.SingleDifficulty, CanHandleMapsetListInput, CanHandleListPointerInput,
                 SelectionScreen.SelectMapset, SelectionScreen.SelectMap, SelectionScreen.ExitToGameplay, RightClickOptions.ShowMap)
             {
                 Parent = MapsetHost
             };
             List.TopContentInset = SelectionScreen.OpenedPlaylist != null ? PlaylistList.RowHeight + Config.List.Gap : 0;
-            PlaylistHeader = new PlaylistCard(Config.Playlist, PlaylistCoverCache, playlist => SelectionScreen.ClosePlaylist(), RightClickOptions.ShowPlaylist)
+            PlaylistHeader = new PlaylistCard(Skin, Config.Playlist, PlaylistCoverCache,
+                playlist => SelectionScreen.ClosePlaylist(), RightClickOptions.ShowPlaylist)
             {
                 Parent = List.ContentContainer,
                 Size = new ScalableVector2(1, PlaylistList.RowHeight),
@@ -256,9 +205,9 @@ namespace Quaver.Shared.Screens.V2.Selection
                 Tint = SkinV2Color.Parse(Config.Details.SecondaryTextColor)
             };
 
-            FilterPanel = new SelectionFilterPanel(Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, SelectionScreen.PlaylistSearchQuery,
+            FilterPanel = new SelectionFilterPanel(Skin, Config.Filter, RootConfig.Shared.Dropdown, DropdownOverlay, SelectionScreen.SearchQuery, SelectionScreen.PlaylistSearchQuery,
                 SelectionScreen.MinimumDifficulty, SelectionScreen.MaximumDifficulty, SelectionScreen.MapOrigin, SelectionScreen.SelectRandomMap,
-                () => SelectionScreen.CanHandleInput && !SelectionScreen.IsPlayTestingInPreview.Value && !LeftPanel.IsRateInputFocused,
+                () => !EditorLayoutActive && SelectionScreen.CanHandleInput && !SelectionScreen.IsPlayTestingInPreview.Value && !LeftPanel.IsRateInputFocused,
                 () => SelectionScreen.OpenedPlaylist != null)
             {
                 Parent = RightPanel
@@ -291,63 +240,15 @@ namespace Quaver.Shared.Screens.V2.Selection
             navigation.ShowSelectionFooter(SelectionScreen.HandleBackAction,
                 SelectionScreen.ExitToEditor,
                 SelectionScreen.HandleFooterPlayAction,
-                () => Wobble.Graphics.UI.Dialogs.DialogManager.Show(new PlaylistV2Dialog()), 
+                () =>
+                {
+                    if (!EditorLayoutActive)
+                        Wobble.Graphics.UI.Dialogs.DialogManager.Show(new PlaylistV2Dialog());
+                },
                 SelectionScreen.ToggleMapPreview,
                 ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && SelectionScreen.OpenedPlaylist == null,
                 () => SelectionScreen.MoveDifficultyOrMapsetSelection(-1),
                 () => SelectionScreen.MoveDifficultyOrMapsetSelection(1));
-        }
-
-        private void SetEditorTargets(ScreenNavigation navigation)
-        {
-            Targets = new List<SkinEditorTarget>
-            {
-                new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Selection.Background", Background),
-                new("selection-left-panel", LocalizationManager.Get("Screen_V2_SelectionScreen"), "Screens.Selection.LeftPanel", LeftPanel),
-                new("selection-leaderboard", "Leaderboard", "Screens.Selection.Leaderboard", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.LeaderboardEditorSurface),
-                new("selection-personal-best", "Personal Best", "Screens.Selection.PersonalBest", () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard, LeftPanel.PersonalBestEditorSurface),
-                new("selection-modifiers", SelectionLocalization.Get("Modifiers"), "Screens.Selection.Modifiers",
-                    () => SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers, LeftPanel.ModifiersEditorSurface),
-                new("selection-filters", LocalizationManager.Get("Screen_Editor_Filter"), "Screens.Selection.Filter", () => FilterPanel.Expand(), FilterPanel),
-                new("selection-mapsets", LocalizationManager.Get("Screen_Download_Mapsets"), new[] { "Screens.Selection.List", "Screens.Selection.Mapset" },
-                    new[]
-                    {
-                        "Screens.Selection.List.ExpandedMapsetBackgroundColor",
-                        "Screens.Selection.Mapset.HoveredBackgroundColor",
-                        "Screens.Selection.Mapset.SelectedBackgroundColor",
-                        "Screens.Selection.Mapset.DifficultyPillColor"
-                    }, () => FilterPanel.SelectGroup(false), List),
-                new("selection-difficulty", LocalizationManager.Get("Screen_Selection_Difficulty"), new[] { "Screens.Selection.Difficulty", "Screens.Selection.List.ExpandedMapsetBackgroundColor" },
-                    new[]
-                    {
-                        "Screens.Selection.Difficulty.TextColor",
-                        "Screens.Selection.Difficulty.SecondaryTextColor",
-                        "Screens.Selection.Difficulty.CreatorTextColor",
-                        "Screens.Selection.Difficulty.PillTextColor",
-                        "Screens.Selection.Difficulty.BannerStatPillColor"
-                    }, () => FilterPanel.SelectGroup(false), List),
-                new("selection-single-difficulty", "Maps", "Screens.Selection.SingleDifficulty",
-                    () => FilterPanel.SelectGroup(false), List),
-                new("selection-playlists", "Playlists", "Screens.Selection.Playlist",
-                    () =>
-                    {
-                        if (SelectionScreen.OpenedPlaylist != null)
-                            SelectionScreen.ClosePlaylist();
-                        else
-                            FilterPanel.SelectGroup(true);
-                    }, PlaylistList, PlaylistHeader)
-            };
-            Targets.Add(new SkinEditorTarget("footer-music-player-selection-stats", "Stat Panel", new[]
-            {
-                "Shared.MusicPlayer.SelectionStatsDisplay",
-                "Shared.MusicPlayer.SelectionStatsBackgroundColor",
-                "Shared.MusicPlayer.SelectionStatsColor",
-                "Shared.MusicPlayer.SelectionStats"
-            }, navigation.SelectionStatsEditorSurface)
-            {
-                IsSharedComponent = false
-            });
-            Targets.AddRange(navigation.GetSkinEditorTargets());
         }
 
         internal bool IsSelectedMapsetExpanded => List.IsSelectedMapsetExpanded;
@@ -502,7 +403,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 PlaylistList.UpdateEmptyState(hasPlaylistSearch);
                 PlaylistList.RefreshContent();
             }
-            EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
+            PreviewEmptyStates();
             UpdateFilterMapCount();
             if (SelectionScreen.OpenedPlaylist != null && PlaylistHeader.Visible)
                 PlaylistHeader.SetPlaylist(SelectionScreen.OpenedPlaylist);
@@ -564,23 +465,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void UpdateEditorLayout()
         {
             EditorRoot.Size = Container.Size;
-            if (!EditorLayoutActive)
-            {
-                PreviewRoot.Position = new ScalableVector2(0, 0);
-                PreviewRoot.Scale = Vector2.One;
-                return;
-            }
-            const float margin = 16;
-            var width = WindowManager.Width;
-            var height = WindowManager.Height;
-            var availableWidth = Math.Max(1, width - EditorLeftWidth - EditorRightWidth - margin * 2);
-            var availableHeight = Math.Max(1, height - EditorBottomHeight - margin * 2);
-            var scale = Math.Min(availableWidth / width, availableHeight / height);
-
-            PreviewRoot.Scale = new Vector2(scale);
-            PreviewRoot.Position = new ScalableVector2(
-                EditorLeftWidth + margin + (availableWidth - width * scale) / 2f,
-                margin + (availableHeight - height * scale) / 2f);
+            PreviewRoot.Position = new ScalableVector2(0, 0);
+            PreviewRoot.Scale = Vector2.One;
         }
 
         public override void Destroy()

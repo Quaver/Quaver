@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     /// <summary>
     ///     Manages song select scrolling, row pooling, selection and mapset expansion
     /// </summary>
-    internal sealed class MapsetList : PoolableScrollContainer<SelectionListEntry>
+    internal sealed partial class MapsetList : PoolableScrollContainer<SelectionListEntry>
     {
         private const int ExpansionAnimationMilliseconds = 240;
         private const int MaximumCachedBanners = 64;
@@ -96,10 +96,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal float DifficultyDurationStatWidth { get; private set; }
         internal float DifficultyBpmStatWidth { get; private set; }
         internal bool ShowDifficultyTimingStats { get; private set; }
+        internal bool HasCustomMapsetImage => UsesSingleDifficultyRows
+            ? SingleDifficultyMapsetSurfaceCache.HasCustomImage
+            : MapsetSurfaceCache.HasCustomImage;
+        internal SkinV2Fill DifficultyFill { get; }
+        internal bool HasDifficultyImage => DifficultyFill.Image != null;
+        internal SkinV2Fill SingleDifficultyBackground { get; }
+        internal SkinV2Fill DifficultyPill { get; }
+        internal SkinV2Fill SingleDifficultyPill { get; }
+        internal MapsetPillFills Pills { get; }
 
         internal event Action Scrolled;
 
-        internal MapsetList(SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig,
+        internal MapsetList(SkinStoreV2Lease skin, SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig,
             SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleDifficultyConfig,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Mapset> selectMapset, Action<Map> selectMap, Action startSelectedMap, Action<SelectionListEntry> showMenu)
             : base(new List<SelectionListEntry>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
@@ -109,13 +118,19 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SingleDifficultyConfig = singleDifficultyConfig;
 
             MapsetBackground = CreateRowBackground(mapsetConfig);
-            MapsetSurfaceCache = new MapsetRowSurfaceCache(mapsetConfig, mapsetConfig.Height, MapsetLeftBorderWidth);
-            SingleDifficultyMapsetSurfaceCache = new MapsetRowSurfaceCache(singleDifficultyConfig.ToMapsetRowConfig(mapsetConfig), config.SingleDifficultyRowHeight, MapsetLeftBorderWidth);
+            MapsetSurfaceCache = new MapsetRowSurfaceCache(skin, mapsetConfig, mapsetConfig.Height, MapsetLeftBorderWidth);
+            SingleDifficultyMapsetSurfaceCache = new MapsetRowSurfaceCache(skin, singleDifficultyConfig.ToMapsetRowConfig(mapsetConfig), config.SingleDifficultyRowHeight, MapsetLeftBorderWidth);
             PartialBannerCache = new RoundedTextureCache(mapsetConfig.PartialBannerWidth, mapsetConfig.PartialBannerHeight, mapsetConfig.PartialBannerCornerRadius, true);
 
             DifficultyConfig = difficultyConfig;
             SingleDifficultyRowConfig = singleDifficultyConfig.ToDifficultyRowConfig(difficultyConfig);
-            DifficultyBackground = difficultyConfig.CornerRadius == mapsetConfig.CornerRadius ? MapsetBackground : CreateRowBackground(difficultyConfig);
+            SingleDifficultyBackground = SkinV2FillRenderer.Resolve(skin, singleDifficultyConfig.DifficultyBackground);
+            DifficultyPill = SkinV2FillRenderer.Resolve(skin, difficultyConfig.DifficultyPill);
+            SingleDifficultyPill = SkinV2FillRenderer.Resolve(skin, singleDifficultyConfig.DifficultyPill);
+            Pills = new MapsetPillFills(skin, mapsetConfig);
+            var defaultDifficultyBackground = difficultyConfig.CornerRadius == mapsetConfig.CornerRadius ? MapsetBackground : CreateRowBackground(difficultyConfig);
+            DifficultyFill = SkinV2FillRenderer.Resolve(skin, difficultyConfig.Background);
+            DifficultyBackground = DifficultyFill.Image ?? defaultDifficultyBackground;
 
             CanHandleInput = canHandleInput;
             CanHandlePointerInput = canHandlePointerInput;

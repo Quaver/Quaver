@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.API.Maps.Processors.Rating;
 using Quaver.Shared.Assets;
-using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics.Containers;
@@ -14,7 +14,6 @@ using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
-using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Skinning.V2;
 using Steamworks;
 using Wobble;
@@ -39,8 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private LeaderboardList List { get; }
         private LeaderboardRowsView View => List.RowsView;
         private SkinV2SelectionLeaderboardConfig Config { get; }
-        private Color NormalColor { get; }
-        private Color HoverColor { get; }
+        private SkinV2StateFill BackgroundFill { get; }
         private Sprite Background { get; }
         private SharedTextAtlasSprite Rank { get; }
         private CheckboxV2 SelectionCheckbox { get; }
@@ -60,6 +58,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private IDisposable? BeatabilityTooltipRegistration { get; }
         private List<Sprite> ModifierIcons { get; } = new();
 
+        internal Drawable EditorSurface => Background;
+        internal Drawable TextEditorSurface => new Drawable[] { Rank, Clan, Username, ComboAccuracy }
+            .FirstOrDefault(text => text.Visible && text.IsHovered()) ?? Username;
+        internal Drawable TimeEditorSurface => Clock.IsHovered() ? Clock : Time;
+        internal Drawable RatingEditorSurface => PerformanceRating;
+        internal Drawable BeatabilityEditorSurface => BeatabilityBar;
+
         public override int HEIGHT => (int) Math.Round(Config.RowHeight + Config.Gap);
 
         /// <summary>
@@ -74,8 +79,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             List = list;
             Config = config;
-            NormalColor = SkinV2Color.Parse(Config.ComponentColor);
-            HoverColor = SkinV2Color.Parse(Config.HoverColor);
             Size = new ScalableVector2(Math.Max(1, list.ContentContainer.Width), Config.RowHeight);
             Tint = Color.Transparent;
 
@@ -84,10 +87,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 Parent = View.BackgroundLayer,
                 Size = Size,
                 Image = RoundedRectTextureCache.Get(Width, Height, Config.CornerRadius),
-                Tint = NormalColor,
                 UsePreviousSpriteBatchOptions = true
             };
 
+            BackgroundFill = new SkinV2StateFill(Background);
+            BackgroundFill.Apply(list.RowBackground);
             Rank = CreateText(LeaderboardTextField.Rank, SkinV2Color.Parse(Config.TextColor));
 
             SelectionCheckbox = new CheckboxV2
@@ -195,9 +199,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         internal void UpdateHover()
         {
-            Background.Tint = List.CanOpenContextMenu &&
+            BackgroundFill.Apply(List.CanOpenContextMenu &&
                 (GameBase.Game.IsActive || MouseManager.IsSyntheticInputEnabled) && DialogManager.IsInputAllowed(List) && 
-                ContainsPointer() ? HoverColor : NormalColor;
+                ContainsPointer() ? List.RowHover : List.RowBackground);
         }
 
         internal bool ContainsPointer() => GraphicsHelper.RectangleContains(Background.ScreenRectangle, MouseManager.CurrentState.Position);
@@ -400,7 +404,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         private ulong GetSteamId()
         {
-            if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
+            if (!Item.IsOnline)
                 return SteamUser.GetSteamID().m_SteamID;
 
             return (ulong) Math.Max(0, Item.SteamId);

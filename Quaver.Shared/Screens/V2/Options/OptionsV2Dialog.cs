@@ -216,7 +216,8 @@ namespace Quaver.Shared.Screens.V2.Options
             if (selectedId != Guid.Empty && !LoadedPresets.ContainsKey(selectedId))
             {
                 selectedId = Guid.Empty;
-                SetAppliedPreset(Guid.Empty);
+                if (!PreviewMode)
+                    SetAppliedPreset(Guid.Empty);
             }
 
             AppliedPresetHasChanges = AppliedPresetId != Guid.Empty &&
@@ -251,7 +252,10 @@ namespace Quaver.Shared.Screens.V2.Options
                 Shrink = 0
             });
 
-            PressetDropdown.OptionSelected += OnPresetSelected;
+            if (PreviewMode)
+                PressetDropdown.SetInteractionEnabled(false);
+            else
+                PressetDropdown.OptionSelected += OnPresetSelected;
             HeaderContentLayout.RefreshLayout();
         }
 
@@ -526,7 +530,12 @@ namespace Quaver.Shared.Screens.V2.Options
 
             foreach (var option in options)
             {
-                var control = OptionsList.CreateControl(option, Container, SkinV2Color.Parse(Config.Content.RowBackgroundColor), SkinV2Color.Parse(Config.Content.ValueColor));
+                Drawable control = PreviewMode
+                    ? new SpriteTextPlus(FontManager.GetWobbleFont(Config.Header.Font), option.ReadPresetValue?.Invoke() ?? "", 18)
+                    {
+                        Tint = SkinV2Color.Parse(Config.Content.ValueColor)
+                    }
+                    : OptionsList.CreateControl(option, Container, SkinV2Color.Parse(Config.Content.RowBackgroundColor), SkinV2Color.Parse(Config.Content.ValueColor));
                 if (control == null)
                     continue;
 
@@ -1163,16 +1172,20 @@ namespace Quaver.Shared.Screens.V2.Options
                 "Screens.Options.Layout", () => ExpandIconList(false), Panel),
             new SkinEditorTarget("options-panel",
                 LocalizationManager.Get("SkinEditor_Component_OptionsPanel"),
-                "Screens.Options.Panel", () => ExpandIconList(false), Panel),
+                "Screens.Options.Panel", () => ExpandIconList(false), Panel)
+                { ParentId = "options-layout" },
             new SkinEditorTarget("options-header",
                 LocalizationManager.Get("SkinEditor_Component_OptionsHeader"),
-                "Screens.Options.Header", () => ExpandIconList(false), HeaderMenuLayout, HeaderContentLayout),
+                "Screens.Options.Header", () => ExpandIconList(false), HeaderMenuLayout, HeaderContentLayout)
+                { ParentId = "options-panel" },
             new SkinEditorTarget("options-sidebar",
                 LocalizationManager.Get("SkinEditor_Component_OptionsSidebar"),
-                "Screens.Options.Sidebar", () => ExpandIconList(true), IconList, MenuLayout),
+                "Screens.Options.Sidebar", () => ExpandIconList(true), IconList, MenuLayout)
+                { ParentId = "options-panel" },
             new SkinEditorTarget("options-content",
                 LocalizationManager.Get("SkinEditor_Component_OptionsContent"),
                 "Screens.Options.Content", () => ExpandIconList(false), ContentBackground)
+                { ParentId = "options-panel" }
         };
 
         internal void RefreshPreviewLayout() => UpdateLayout();

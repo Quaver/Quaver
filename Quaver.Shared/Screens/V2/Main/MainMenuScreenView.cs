@@ -1,12 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Overlays.V2Chatting;
 using Quaver.Shared.Graphics.Overlays.V2Hub;
-using Quaver.Shared.Helpers;
 using Quaver.Shared.Screens.V2.Main.UI;
 using Quaver.Shared.Screens.V2.Options;
 using Quaver.Shared.Screens.V2.SkinEditor;
@@ -107,12 +107,6 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private bool EditorLayoutActive { get; set; }
 
-        private float EditorLeftWidth { get; set; }
-
-        private float EditorRightWidth { get; set; }
-
-        private float EditorBottomHeight { get; set; }
-
         private float LastWindowWidth { get; set; } = -1;
 
         private float LastWindowHeight { get; set; } = -1;
@@ -125,7 +119,7 @@ namespace Quaver.Shared.Screens.V2.Main
             RootConfig = Skin.Config;
 
             Container.Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
-            PreviewRoot = new Container
+            PreviewRoot = new SkinEditorPreviewRoot
             {
                 Parent = Container,
                 Size = new ScalableVector2(WindowManager.Width, WindowManager.Height),
@@ -152,6 +146,7 @@ namespace Quaver.Shared.Screens.V2.Main
         private void BuildContent()
         {
             ContentRoot?.Destroy();
+            Skin.ClearGradients();
             ContentRoot = new Container
             {
                 Parent = PreviewRoot,
@@ -254,27 +249,15 @@ namespace Quaver.Shared.Screens.V2.Main
 
             editorTargets = new List<SkinEditorTarget>
             {
-                new SkinEditorTarget("main-background",
-                    LocalizationManager.Get("SkinEditor_Component_Background"),
-                    "Screens.Main.Background", Background),
-                new SkinEditorTarget("main-effects",
-                    LocalizationManager.Get("SkinEditor_Component_BackgroundEffects"),
-                    "Screens.Main.BackgroundEffects", BackgroundEffect ?? Background),
-                new SkinEditorTarget("main-logo",
-                    LocalizationManager.Get("SkinEditor_Component_Logo"),
-                    "Screens.Main.Logo", Logo),
-                new SkinEditorTarget("main-actions",
-                    LocalizationManager.Get("SkinEditor_Component_Actions"),
-                    "Screens.Main.Actions", ActionButtons.ToArray()),
-                new SkinEditorTarget("main-news",
-                    LocalizationManager.Get("SkinEditor_Component_News"),
-                    "Screens.Main.News", News)
+                new("main-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Main.Background", Background),
+                new ("main-effects", LocalizationManager.Get("SkinEditor_Component_BackgroundEffects"), "Screens.Main.BackgroundEffects", BackgroundEffect ?? Background) { ParentId = "main-background" },
+                new ("main-logo", LocalizationManager.Get("SkinEditor_Component_Logo"), "Screens.Main.Logo", Logo),
+                new ("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), "Screens.Main.Actions", ActionButtons.ToArray()),
+                new ("main-news", LocalizationManager.Get("SkinEditor_Component_News"), "Screens.Main.News", News)
             };
             if (UsesBundledLogo)
             {
-                editorTargets.Insert(3, new SkinEditorTarget("brand-logo-accent",
-                    LocalizationManager.Get("SkinEditor_Component_LogoAccent"),
-                    "Shared.Brand", Logo));
+                editorTargets.Insert(3, new SkinEditorTarget("brand-logo-accent", LocalizationManager.Get("SkinEditor_Component_LogoAccent"), "Shared.Brand", Logo) { ParentId = "main-logo" });
             }
 
             LastWindowWidth = -1;
@@ -420,16 +403,12 @@ namespace Quaver.Shared.Screens.V2.Main
             UpdateEditorLayout();
         }
 
-        public void SetSkinEditorLayout(bool active, float leftPanelWidth = 0, float rightPanelWidth = 0,
-            float assetPanelHeight = 0)
+        public void SetSkinEditorLayout(bool active)
         {
             if (!active && ActiveEditorSurfaceId != MainEditorSurfaceId)
                 SelectEditorSurface(MainEditorSurfaceId, RootConfig);
 
             EditorLayoutActive = active;
-            EditorLeftWidth = leftPanelWidth;
-            EditorRightWidth = rightPanelWidth;
-            EditorBottomHeight = assetPanelHeight;
             EditorRoot.Visible = active;
 
             if (!active)
@@ -440,9 +419,16 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private void AddNavigationTargets(ScreenNavigation navigation)
         {
-            editorTargets.AddRange(navigation.GetSkinEditorTargets());
-            editorTargets.Add(VolumeDialog.CreateSkinEditorTarget(navigation.VolumeDialogAnchor));
-            editorTargets.Add(MusicQueueDialog.CreateSkinEditorTarget(navigation.QueueDialogAnchor));
+            editorTargets.AddRange(navigation.GetSkinEditorTargets()
+                .Where(target => editorTargets.All(existing => existing.Id != target.Id)));
+            
+            var volume = VolumeDialog.CreateSkinEditorTarget(navigation.VolumeDialogAnchor);
+            volume.ParentId = "jukebox";
+            editorTargets.Add(volume);
+            
+            var queue = MusicQueueDialog.CreateSkinEditorTarget(navigation.QueueDialogAnchor);
+            queue.ParentId = "jukebox";
+            editorTargets.Add(queue);
         }
 
         public void OnSkinEditorTargetSelected(string? targetId)
@@ -529,16 +515,19 @@ namespace Quaver.Shared.Screens.V2.Main
 
             editorTargets = new List<SkinEditorTarget>
             {
-                new SkinEditorTarget("hub-layout", LocalizationManager.Get("SkinEditor_Component_HubLayout"), "Screens.Hub.Layout", HubPreview),
-                new SkinEditorTarget("hub-panel", LocalizationManager.Get("SkinEditor_Component_HubPanel"), "Screens.Hub.Panel", HubPreview.NavigationHeader, HubPreview.SectionsHeader, HubPreview.ContentBackground),
-                new SkinEditorTarget("hub-tabs", LocalizationManager.Get("SkinEditor_Component_HubTabs"), "Screens.Hub.Tabs", HubPreview.TabButtons[0], HubPreview.TabButtons[1], HubPreview.TabButtons[2]),
-                new SkinEditorTarget("hub-sections", LocalizationManager.Get("SkinEditor_Component_HubSections"), "Screens.Hub.Sections", HubPreview.NotificationsSection.Header, HubPreview.UserSection.Header, HubPreview.SongRequestsSection.Header),
-                new SkinEditorTarget("hub-users", LocalizationManager.Get("SkinEditor_Component_HubUsers"), "Screens.Hub.Users",
-                    () => HubPreview?.SelectTab(HubPanel.HubSection.Users), HubPreview.UserSection.Header),
-                new SkinEditorTarget("hub-notifications", LocalizationManager.Get("SkinEditor_Component_HubNotifications"), "Screens.Hub.Notifications",
-                    () => HubPreview?.SelectTab(HubPanel.HubSection.Notifications), HubPreview.NotificationsSection.Header),
-                new SkinEditorTarget("hub-song-requests", LocalizationManager.Get("SkinEditor_Component_HubSongRequests"), "Screens.Hub.SongRequests",
-                    () => HubPreview?.SelectTab(HubPanel.HubSection.SongRequest), HubPreview.SongRequestsSection.Header)
+                new ("hub-layout", LocalizationManager.Get("SkinEditor_Component_HubLayout"), "Screens.Hub.Layout", HubPreview),
+                new ("hub-panel", LocalizationManager.Get("SkinEditor_Component_HubPanel"), "Screens.Hub.Panel", 
+                    HubPreview.NavigationHeader, HubPreview.SectionsHeader, HubPreview.ContentBackground) { ParentId = "hub-layout" },
+                new ("hub-tabs", LocalizationManager.Get("SkinEditor_Component_HubTabs"), "Screens.Hub.Tabs", 
+                    HubPreview.TabButtons[0], HubPreview.TabButtons[1], HubPreview.TabButtons[2]) { ParentId = "hub-panel" },
+                new ("hub-sections", LocalizationManager.Get("SkinEditor_Component_HubSections"), "Screens.Hub.Sections", 
+                    HubPreview.NotificationsSection.Header, HubPreview.UserSection.Header, HubPreview.SongRequestsSection.Header) { ParentId = "hub-panel" },
+                new ("hub-users", LocalizationManager.Get("SkinEditor_Component_HubUsers"), "Screens.Hub.Users",
+                    () => HubPreview?.SelectTab(HubPanel.HubSection.Users), HubPreview.UserSection.Header) { ParentId = "hub-sections" },
+                new ("hub-notifications", LocalizationManager.Get("SkinEditor_Component_HubNotifications"), "Screens.Hub.Notifications",
+                    () => HubPreview?.SelectTab(HubPanel.HubSection.Notifications), HubPreview.NotificationsSection.Header) { ParentId = "hub-sections" },
+                new ("hub-song-requests", LocalizationManager.Get("SkinEditor_Component_HubSongRequests"), "Screens.Hub.SongRequests",
+                    () => HubPreview?.SelectTab(HubPanel.HubSection.SongRequest), HubPreview.SongRequestsSection.Header) { ParentId = "hub-sections" }
             };
 
             LastWindowWidth = -1;
@@ -604,26 +593,9 @@ namespace Quaver.Shared.Screens.V2.Main
             Container.Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
             EditorRoot.Size = Container.Size;
 
-            if (!EditorLayoutActive)
-            {
-                PreviewRoot.Position = new ScalableVector2(0, 0);
-                PreviewRoot.Scale = Vector2.One;
-                VolumePreview?.RefreshPreviewLayout();
-                MusicQueuePreview?.RefreshPreviewLayout();
-                return;
-            }
-
-            const float margin = 16;
-            var availableWidth = Math.Max(1,
-                WindowManager.Width - EditorLeftWidth - EditorRightWidth - margin * 2);
-            var availableHeight = Math.Max(1,
-                WindowManager.Height - EditorBottomHeight - margin * 2);
-            var scale = Math.Min(availableWidth / WindowManager.Width,
-                availableHeight / WindowManager.Height);
-            PreviewRoot.Scale = new Vector2(scale);
-            PreviewRoot.Position = new ScalableVector2(
-                EditorLeftWidth + margin + (availableWidth - WindowManager.Width * scale) / 2f,
-                margin + (availableHeight - WindowManager.Height * scale) / 2f);
+            PreviewRoot.Position = new ScalableVector2(0, 0);
+            PreviewRoot.Scale = Vector2.One;
+            
             VolumePreview?.RefreshPreviewLayout();
             MusicQueuePreview?.RefreshPreviewLayout();
         }
@@ -631,15 +603,16 @@ namespace Quaver.Shared.Screens.V2.Main
         private void CreateAction(TextureRegion icon, string localizationKey, Action action)
         {
             var index = ActionButtons.Count;
-            var button = new MainActionButton(action, Config.Actions)
+            var button = new MainActionButton(() =>
+            {
+                if (!EditorLayoutActive)
+                    action();
+            }, Skin, Config.Actions)
             {
                 Parent = ActionRow,
                 Size = new ScalableVector2(Config.Actions.ButtonWidth, Config.Actions.ButtonHeight),
-                Tint = SkinV2Color.Parse(Config.Actions.Color),
                 CornerRadius = Config.Actions.CornerRadius,
                 PerformHoverFade = false,
-                NormalColor = SkinV2Color.Parse(Config.Actions.Color),
-                HoverColor = SkinV2Color.Parse(Config.Actions.HoverColor),
                 AccentColor = SkinV2Color.Parse(Config.Actions.AccentColor)
             };
             button.SetIcon(icon, new Vector2(Config.Actions.IconSize, Config.Actions.IconSize));
@@ -787,9 +760,9 @@ namespace Quaver.Shared.Screens.V2.Main
                 }
             }
 
-            public Color NormalColor { get; set; }
-
-            public Color HoverColor { get; set; }
+            private SkinV2StateFill Fill { get; }
+            private SkinV2Fill Normal { get; }
+            private SkinV2Fill Hover { get; }
 
             public Color AccentColor
             {
@@ -798,10 +771,14 @@ namespace Quaver.Shared.Screens.V2.Main
 
             private SkinV2MainActionsConfig Config { get; }
 
-            public MainActionButton(Action action, SkinV2MainActionsConfig config)
+            public MainActionButton(Action action, SkinStoreV2Lease skin, SkinV2MainActionsConfig config)
                 : base((sender, args) => action())
             {
                 Config = config;
+                Normal = SkinV2FillRenderer.Resolve(skin, config.Background);
+                Hover = SkinV2FillRenderer.Resolve(skin, config.HoverBackground);
+                Fill = new SkinV2StateFill(this);
+                Fill.Apply(Normal);
                 Indicator = new RoundedButton
                 {
                     Parent = this,
@@ -818,7 +795,7 @@ namespace Quaver.Shared.Screens.V2.Main
 
             private void UpdateVisualState()
             {
-                Tint = IsSelected ? HoverColor : NormalColor;
+                Fill.Apply(IsSelected ? Hover : Normal);
                 Indicator.Alpha = IsSelected ? 1 : Config.IndicatorIdleOpacity;
             }
         }

@@ -7,7 +7,6 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Containers;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Online.API.MapsetSearch;
-using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
@@ -28,36 +27,35 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     /// </summary>
     internal sealed class DownloadingDifficultyList : PoolableScrollContainer<DownloadableMap>
     {
-        private SkinV2SelectionListConfig ListConfig { get; }
-        private SkinV2SelectionSingleDifficultyConfig SingleConfig { get; }
-        internal SkinV2SelectionRowConfig RowConfig { get; }
+        private SkinV2DownloadingDifficultyConfig RowConfig { get; }
         private Action<DownloadableMap> OnSelected { get; }
         private bool IsActive { get; set; }
         private int SelectedMapId { get; set; }
         internal int RowHeight => RowConfig.Height;
-        internal int RowGap => ListConfig.Gap;
+        internal int RowGap => RowConfig.Gap;
         internal float ContentWidth => V2Scrollbar.GetContentWidth(this);
         internal bool CanInteractWithPointer => IsActive && IsHovered() && DialogManager.IsInputAllowed(this) && !V2DropdownRegistry.HasActiveDropdown;
-        internal Color BackgroundColor => SkinV2Color.Parse(SingleConfig.BackgroundColor);
+        private SkinV2Fill BackgroundFill { get; }
         internal Color HoverColor => SkinV2Color.Parse(RowConfig.HoveredBackgroundColor);
         internal Color SelectedColor => SkinV2Color.Parse(RowConfig.SelectedBackgroundColor);
-        internal Color TextColor => SkinV2Color.Parse(SingleConfig.TextColor);
-        internal Color StatColor => SkinV2Color.Parse(SingleConfig.DifficultyStatColor);
-        internal Color PillColor => SkinV2Color.Parse(SingleConfig.DifficultyPillColor);
+        internal Color TextColor => SkinV2Color.Parse(RowConfig.TextColor);
+        internal Color StatColor => SkinV2Color.Parse(RowConfig.DifficultyStatColor);
+        private SkinV2Fill PillFill { get; }
 
-        internal DownloadingDifficultyList(SkinV2SelectionListConfig listConfig, SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleConfig, Action<DownloadableMap> onSelected)
+        internal DownloadingDifficultyList(SkinStoreV2Lease skin, SkinV2DownloadingDifficultyConfig config,
+            Action<DownloadableMap> onSelected)
             : base(new List<DownloadableMap>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
-            ListConfig = listConfig;
-            SingleConfig = singleConfig;
-            RowConfig = singleConfig.ToDifficultyRowConfig(difficultyConfig);
+            RowConfig = config;
+            BackgroundFill = SkinV2FillRenderer.Resolve(skin, config.Background);
+            PillFill = SkinV2FillRenderer.Resolve(skin, config.DifficultyPill);
             OnSelected = onSelected;
             
             Tint = Color.Transparent;
             CapturesMouseWheelInput = true;
-            ScrollSpeed = listConfig.ScrollSpeed;
-            TimeToCompleteScroll = listConfig.ScrollMilliseconds;
-            V2Scrollbar.Apply(this, listConfig.ScrollbarWidth, SkinV2Color.Parse(listConfig.ScrollbarColor), SkinV2Color.Parse(listConfig.ScrollbarTrackColor), listConfig.ScrollbarWidth / 2f);
+            ScrollSpeed = config.ScrollSpeed;
+            TimeToCompleteScroll = config.ScrollMilliseconds;
+            V2Scrollbar.Apply(this, config.ScrollbarWidth, SkinV2Color.Parse(config.ScrollbarColor), SkinV2Color.Parse(config.ScrollbarTrackColor), config.ScrollbarWidth / 2f);
             
             CreatePool();
         }
@@ -116,7 +114,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         internal void Select(DownloadableMap map)
         {
-            if (map == null)
+            if (map == null || map.Id <= 0)
                 return;
 
             if (SelectedMapId != map.Id)
@@ -153,16 +151,16 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private int CalculatePoolSize() => Math.Max(1,
             (int) Math.Ceiling(Math.Max(1, Height) / (RowHeight + RowGap)) + 2);
 
-        private sealed class DifficultyRow : PoolableSprite<DownloadableMap>
+        internal sealed class DifficultyRow : PoolableSprite<DownloadableMap>
         {
             private DownloadingDifficultyList List { get; }
-            private SkinV2SelectionRowConfig Config => List.RowConfig;
-            private NineSliceSprite Background { get; }
+            private SkinV2DownloadingDifficultyConfig Config => List.RowConfig;
+            private SkinV2FillSprite Background { get; }
             private RowHitButton Button { get; }
             private MarqueeSpriteText DifficultyName { get; }
-            private RoundedButton RatingPill { get; }
-            private Sprite LongNoteIcon { get; }
-            private SpriteTextPlus LongNoteValue { get; }
+            internal RoundedButton RatingPill { get; }
+            internal Sprite LongNoteIcon { get; }
+            internal SpriteTextPlus LongNoteValue { get; }
             private WobbleFontStore Font { get; }
 
             public override int HEIGHT => List.RowHeight + List.RowGap;
@@ -175,7 +173,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = new ScalableVector2(Math.Max(1, list.ContentWidth), list.RowHeight);
                 var radius = Config.CornerRadius;
                 var corner = (int) Math.Ceiling(radius);
-                Background = new NineSliceSprite
+                Background = new SkinV2FillSprite
                 {
                     Parent = this,
                     Image = RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius),
@@ -183,6 +181,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     Size = Size,
                     UsePreviousSpriteBatchOptions = true
                 };
+                if (list.BackgroundFill.Image != null)
+                {
+                    Background.Image = list.BackgroundFill.Image;
+                    Background.Margins = new SliceMargins(0);
+                }
                 Button = new RowHitButton
                 {
                     Parent = this,
@@ -197,19 +200,19 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     Parent = this,
                     Height = Config.DifficultyPillHeight,
                     CornerRadius = Config.DifficultyPillHeight / 2f,
-                    Tint = List.PillColor,
                     IsClickable = false,
                     IsInteractionEnabled = false,
                     PerformHoverFade = false,
                     CacheLabel = false,
                     UsePreviousSpriteBatchOptions = true
                 };
+                SkinV2FillRenderer.Bind(RatingPill, List.PillFill);
                 RatingPill.SetIcon(CapsuleIcons.Get(CapsuleIcon.AreaChart),
                     CapsuleIcons.GetDisplaySize(CapsuleIcon.AreaChart, Config.DifficultyStatIconSize));
 
                 LongNoteIcon = CreateStatIcon(UserInterface.SelectionLongNotePercentage);
                 LongNoteValue = CreateStatText();
-                LongNoteIcon.Visible = LongNoteValue.Visible = list.SingleConfig.ShowLongNoteStat;
+                LongNoteIcon.Visible = LongNoteValue.Visible = Config.ShowLongNoteStat;
             }
 
             public override void UpdateContent(DownloadableMap item, int index)
@@ -235,9 +238,10 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 var width = Math.Max(1, List.ContentWidth);
                 if (Math.Abs(Width - width) >= 0.5f || Height != List.RowHeight)
                     Size = new ScalableVector2(width, List.RowHeight);
-                Background.Size = Button.Size = Size;
+                Button.Size = Size;
+                List.BackgroundFill.Resize(Background, Size);
 
-                var left = List.ListConfig.SingleDifficultyContentInset + Config.DifficultyLeftPadding;
+                var left = Config.ContentInset + Config.DifficultyLeftPadding;
                 var right = Width - Config.DifficultyRightPadding;
                 RatingPill.Position = new ScalableVector2(left,(Height - RatingPill.Height) / 2f);
                 var statRight = right;
@@ -269,7 +273,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             internal void RefreshSelection()
             {
                 Background.Tint = List.IsSelected(Item) ? List.SelectedColor :
-                    Button.IsHovered && List.CanInteractWithPointer ? List.HoverColor : List.BackgroundColor;
+                    Button.IsHovered && List.CanInteractWithPointer ? List.HoverColor : List.BackgroundFill.Image == null ? List.BackgroundFill.Color : Color.White;
             }
 
             public override void Update(GameTime gameTime)

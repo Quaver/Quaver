@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Text.RegularExpressions;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using Wobble.Graphics.UI.Navigation;
 using YamlDotNet.Serialization;
 using YamlDotNet.Serialization.NamingConventions;
 
@@ -34,6 +35,24 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public bool IsGradientStops => Attribute<SkinV2GradientStopsAttribute>() != null;
 
+        public bool IsFill => chain.Length > 1 && chain[^2].PropertyType == typeof(SkinV2FillConfig);
+
+        public string? StyleGroup { get; }
+
+        public bool AllowsImage(SkinV2Config defaults) => GetParent(defaults) is SkinV2FillConfig { AllowImage: true };
+
+        private object GetParent(SkinV2Config root)
+        {
+            object current = root;
+            for (var i = 0; i < chain.Length - 1; i++)
+                current = chain[i].GetValue(current);
+            
+            return current;
+        }
+
+        public string FillName => chain[chain.Length - 2].GetCustomAttribute<DisplayAttribute>()?.GetName() ??
+            WordBoundary.Replace(chain[chain.Length - 2].Name, " $1");
+
         public RangeAttribute Range => Attribute<RangeAttribute>();
 
         public IReadOnlyList<ValidationAttribute> Validators { get; }
@@ -42,12 +61,35 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             Path = path;
             chain = properties.ToArray();
+            var group = Array.FindIndex(chain, p => p.PropertyType == typeof(SkinV2ImageStyle) ||
+                p.PropertyType == typeof(SkinV2BackgroundImageConfig) || p.PropertyType == typeof(SkinV2BackgroundGradientConfig));
+            if (group >= 0)
+                StyleGroup = string.Join(".", path.Split('.').Take(group + 1));
+            else if (IsFill && IsAssetPath)
+                StyleGroup = path[..path.LastIndexOf('.')] + ".ImageStyle";
             Name = chain[chain.Length - 1].GetCustomAttribute<DisplayAttribute>()?.GetName() ?? WordBoundary.Replace(chain[chain.Length - 1].Name, " $1");
             Validators = chain[chain.Length - 1].GetCustomAttributes<ValidationAttribute>(true).ToArray();
         }
 
         public T Attribute<T>() where T : Attribute =>
             chain[chain.Length - 1].GetCustomAttribute<T>(true);
+
+        public bool IsVisible(SkinV2Config root)
+        {
+            if (IsFill)
+                return IsColor || IsAssetPath && GetParent(root) is SkinV2FillConfig { AllowImage: true, Mode: NavigationBarBackgroundType.Image };
+
+            object current = root;
+            foreach (var property in chain)
+            {
+                var condition = property.GetCustomAttribute<SkinVisibleWhenAttribute>();
+                if (condition != null && !Equals(property.DeclaringType.GetProperty(condition.Property)?.GetValue(current), condition.Value))
+                    return false;
+                current = property.GetValue(current);
+            }
+
+            return true;
+        }
 
         public object GetValue(SkinV2Config root)
         {
@@ -184,6 +226,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             .EmitDefaults()
             .Build();
 
+        private readonly Dictionary<string, IReadOnlyList<SkinEditorProperty>> propertiesByPath = new();
         private string initialSerialized;
         private bool workingDirty;
 
@@ -213,10 +256,16 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             initialSerialized = Serializer.Serialize(Initial);
         }
 
-        public IReadOnlyList<SkinEditorProperty> GetProperties(string componentPath) =>
-            Properties.Where(x => x.Path == componentPath ||
-                                  x.Path.StartsWith(componentPath + ".", StringComparison.Ordinal))
-                .ToArray();
+        public IReadOnlyList<SkinEditorProperty> GetProperties(string componentPath)
+        {
+            if (!propertiesByPath.TryGetValue(componentPath, out var properties))
+            {
+                properties = Properties.Where(x => x.Path == componentPath || x.Path.StartsWith(componentPath + ".", StringComparison.Ordinal)).ToArray();
+                propertiesByPath.Add(componentPath, properties);
+            }
+
+            return properties;
+        }
 
         public void RefreshDirtyState() =>
             workingDirty = initialSerialized != Serializer.Serialize(Working);

@@ -13,6 +13,8 @@ using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.MultiplayerLobby;
+using Quaver.Shared.Screens.V2.Selection.UI.List;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
@@ -30,12 +32,13 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
     ///     Left panel showing detailed match info, map banner, and join/spectate/history actions
     ///     for the currently selected multiplayer lobby.
     /// </summary>
-    internal sealed class MultiplayerLobbyMatchInfoPanel : Container
+    internal sealed partial class MultiplayerLobbyMatchInfoPanel : Container
     {
         private const int DetailRowCount = 11;
 
         private SkinV2MultiplayerLobbyMatchInfoConfig Config { get; }
-        private SkinV2MultiplayerLobbyGameListConfig ListConfig { get; }
+        private SkinV2MultiplayerLobbyGameRowConfig RowConfig { get; }
+        private MapsetPillFills Pills { get; }
         private Action<MultiplayerGame> OnJoinGame { get; }
         private Action<MultiplayerGame> OnSpectateGame { get; }
         private Action<MultiplayerGame> OnViewHistory { get; }
@@ -55,6 +58,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private Container BannerHost { get; }
         private Sprite BannerImage { get; }
         private RoundedButton BannerModePill { get; }
+        private SkinV2StateFill BannerModeFill { get; }
         private RoundedButton BannerRulesetPill { get; }
 
         private ScrollContainer DetailsScroll { get; }
@@ -74,20 +78,23 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         private MultiplayerGame Game { get; set; }
         private bool IsActive { get; set; } = true;
+        private bool ShowingPreviewEmpty { get; set; }
 
         internal bool IsScrollAreaHovered =>
-            Visible && Game != null && DetailsScroll.IsHovered();
+            Visible && !ShowingPreviewEmpty && Game != null && DetailsScroll.IsHovered();
 
         internal MultiplayerLobbyMatchInfoPanel(
+            SkinStoreV2Lease skin,
             SkinV2MultiplayerLobbyMatchInfoConfig config,
-            SkinV2MultiplayerLobbyGameListConfig listConfig,
+            SkinV2MultiplayerLobbyGameRowConfig rowConfig,
             Action<MultiplayerGame> onJoinGame,
             Action<MultiplayerGame> onSpectateGame,
             Action<MultiplayerGame> onViewHistory,
             Func<bool> canHandleInput)
         {
             Config = config;
-            ListConfig = listConfig;
+            RowConfig = rowConfig;
+            Pills = new MapsetPillFills(skin, rowConfig);
             OnJoinGame = onJoinGame;
             OnSpectateGame = onSpectateGame;
             OnViewHistory = onViewHistory;
@@ -97,9 +104,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             Size = new ScalableVector2(600, 1);
 
-            Header = CreateSurface(config.HeaderColor);
-            Content = CreateSurface(config.ContentColor);
-            Footer = CreateSurface(config.FooterColor);
+            Header = CreateSurface(SkinV2FillRenderer.Resolve(skin, config.Header));
+            Content = CreateSurface(SkinV2FillRenderer.Resolve(skin, config.Content));
+            Footer = CreateSurface(SkinV2FillRenderer.Resolve(skin, config.Footer));
             Footer.Visible = false;
             Footer.UpdateWhenInvisible = false;
 
@@ -109,15 +116,17 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 Tint = SkinV2Color.Parse(config.TextColor)
             };
 
-            HeaderInProgressPill = CreateBadge(Header, 28, SkinV2Color.Parse(listConfig.InProgressPillColor));
+            HeaderInProgressPill = CreateBadge(Header, 28);
+            SkinV2FillRenderer.Bind(HeaderInProgressPill, SkinV2FillRenderer.Resolve(skin, rowConfig.InProgressPill));
             HeaderInProgressPill.SetLabel(Font, MultiplayerLobbyLocalization.Get("InProgress").ToUpperInvariant(),
-                SkinV2FontSizesConfig.TextSm, SkinV2Color.Parse(config.TextColor));
+                SkinV2FontSizesConfig.TextSm, SkinV2Color.Parse(rowConfig.PillTextColor));
             HeaderInProgressPill.Width = HeaderInProgressPill.Label.Width + 20;
             HeaderInProgressPill.Visible = false;
 
-            HeaderLockPill = CreateBadge(Header, 28, SkinV2Color.Parse(listConfig.LockPillColor));
+            HeaderLockPill = CreateBadge(Header, 28);
+            SkinV2FillRenderer.Bind(HeaderLockPill, SkinV2FillRenderer.Resolve(skin, rowConfig.LockPill));
             HeaderLockPill.SetLabel(Font, MultiplayerLobbyLocalization.Get("Locked").ToUpperInvariant(),
-                SkinV2FontSizesConfig.TextSm, SkinV2Color.Parse(config.TextColor));
+                SkinV2FontSizesConfig.TextSm, SkinV2Color.Parse(rowConfig.PillTextColor));
             HeaderLockPill.Width = HeaderLockPill.Label.Width + 20;
             HeaderLockPill.Visible = false;
 
@@ -147,8 +156,10 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 UsePreviousSpriteBatchOptions = true
             };
 
-            BannerModePill = CreateBadge(BannerHost, 26, Color.White);
-            BannerRulesetPill = CreateBadge(BannerHost, 26, SkinV2Color.Parse(listConfig.RulesetPillColor));
+            BannerModePill = CreateBadge(BannerHost, 26);
+            BannerModeFill = new SkinV2StateFill(BannerModePill);
+            BannerRulesetPill = CreateBadge(BannerHost, 26);
+            SkinV2FillRenderer.Bind(BannerRulesetPill, SkinV2FillRenderer.Resolve(skin, rowConfig.RulesetPill));
 
             DetailsScroll = new ScrollContainer(new ScalableVector2(1, 1), new ScalableVector2(1, 1))
             {
@@ -167,25 +178,27 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             DetailsScroll.Scrollbar.X = 0;
             DetailsScroll.ScrollbarBackground.X = 0;
 
+            var rowFill = SkinV2FillRenderer.Resolve(skin, config.RowBackground);
+            var alternateRowFill = SkinV2FillRenderer.Resolve(skin, config.AlternateRowBackground);
             for (var i = 0; i < DetailRowCount; i++)
             {
-                var row = new DetailRow(Font, config, i % 2 == 1);
+                var row = new DetailRow(Font, config, i % 2 == 1 ? alternateRowFill : rowFill);
                 DetailsScroll.AddContainedDrawable(row);
                 DetailRows.Add(row);
             }
 
             JoinButton = new RoundedButton((sender, args) =>
             {
-                if (Game != null && CanInteractWithButtons())
+                if (Game != null && CanInteractWithButtons() && !SkinEditorController.PreviewActive)
                     OnJoinGame(Game);
             })
             {
                 Parent = Footer,
                 Height = config.ActionButtonHeight,
                 CornerRadius = config.CornerRadius,
-                Tint = SkinV2Color.Parse(config.JoinButtonColor),
                 PerformHoverFade = true
             };
+            SkinV2FillRenderer.Bind(JoinButton, SkinV2FillRenderer.Resolve(skin, config.JoinButton));
             var actionIconSize = new Vector2(config.ActionButtonHeight, config.ActionButtonHeight);
             JoinButton.SetIcon(GlobalIcons.Get(GlobalIcon.Play), actionIconSize);
             JoinButton.SetLabel(Font, MultiplayerLobbyLocalization.Get("JoinGame"), config.FontSize,
@@ -193,16 +206,16 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             SpectateButton = new RoundedButton((sender, args) =>
             {
-                if (Game != null && CanInteractWithButtons())
+                if (Game != null && CanInteractWithButtons() && !SkinEditorController.PreviewActive)
                     OnSpectateGame(Game);
             })
             {
                 Parent = Footer,
                 Height = config.ActionButtonHeight,
                 CornerRadius = config.CornerRadius,
-                Tint = SkinV2Color.Parse(config.SpectateButtonColor),
                 PerformHoverFade = true
             };
+            SkinV2FillRenderer.Bind(SpectateButton, SkinV2FillRenderer.Resolve(skin, config.SpectateButton));
             SpectateButton.SetIcon(GlobalIcons.Get(GlobalIcon.Theatre), actionIconSize);
             SpectateButton.SetLabel(Font, MultiplayerLobbyLocalization.Get("SpectateGame"), config.FontSize,
                 SkinV2Color.Parse(config.TextColor));
@@ -210,16 +223,16 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             HistoryButton = new RoundedButton((sender, args) =>
             {
-                if (Game != null && CanInteractWithButtons())
+                if (Game != null && CanInteractWithButtons() && !SkinEditorController.PreviewActive)
                     OnViewHistory(Game);
             })
             {
                 Parent = Footer,
                 Size = new ScalableVector2(config.ActionButtonHeight, config.ActionButtonHeight),
                 CornerRadius = config.CornerRadius,
-                Tint = SkinV2Color.Parse(config.HistoryButtonColor),
                 PerformHoverFade = true
             };
+            SkinV2FillRenderer.Bind(HistoryButton, SkinV2FillRenderer.Resolve(skin, config.HistoryButton));
             HistoryButton.SetIcon(GlobalIcons.Get(GlobalIcon.History), actionIconSize);
             HistoryTooltip = HistoryButton.AddTooltip(new TooltipOptions(
                 MultiplayerLobbyLocalization.Get("ViewMatchHistory"))
@@ -240,11 +253,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             Game = game;
 
             var hasGame = game != null;
-            EmptyText.Visible = !hasGame;
-            MatchContent.Visible = hasGame;
-            MatchContent.UpdateWhenInvisible = hasGame;
-            Footer.Visible = hasGame;
-            Footer.UpdateWhenInvisible = hasGame;
+            UpdateEmptyVisibility();
 
             if (!hasGame)
             {
@@ -274,6 +283,28 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             LayoutPanel();
         }
 
+        internal void PreviewEmptyState(bool visible)
+        {
+            if (ShowingPreviewEmpty == visible)
+                return;
+
+            ShowingPreviewEmpty = visible;
+            UpdateEmptyVisibility();
+            LayoutPanel();
+        }
+
+        private void UpdateEmptyVisibility()
+        {
+            var showMatch = Game != null && !ShowingPreviewEmpty;
+            EmptyText.Visible = !showMatch;
+            MatchContent.Visible = showMatch;
+            MatchContent.UpdateWhenInvisible = showMatch;
+            Footer.Visible = showMatch;
+            Footer.UpdateWhenInvisible = showMatch;
+            HeaderInProgressPill.Visible = showMatch && Game.InProgress;
+            HeaderLockPill.Visible = showMatch && Game.HasPassword;
+        }
+
         internal void SetActive(bool active)
         {
             if (IsActive == active)
@@ -288,7 +319,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         public override void Update(GameTime gameTime)
         {
             var canInteract = CanInteractWithButtons();
-            DetailsScroll.InputEnabled = canInteract && Game != null && DetailsScroll.IsHovered();
+            DetailsScroll.InputEnabled = canInteract && Game != null && !ShowingPreviewEmpty && DetailsScroll.IsHovered();
             JoinButton.IsInteractionEnabled = canInteract && Footer.Visible;
             SpectateButton.IsInteractionEnabled = canInteract && Footer.Visible;
             HistoryButton.IsInteractionEnabled = canInteract && Footer.Visible;
@@ -310,21 +341,21 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         private void UpdateHeaderBadges(MultiplayerGame game)
         {
-            HeaderInProgressPill.Visible = game.InProgress;
-            HeaderLockPill.Visible = game.HasPassword;
+            HeaderInProgressPill.Visible = !ShowingPreviewEmpty && game.InProgress;
+            HeaderLockPill.Visible = !ShowingPreviewEmpty && game.HasPassword;
         }
 
         private void UpdateBannerContent(MultiplayerGame game)
         {
             var gameMode = (GameMode) game.GameMode;
-            BannerModePill.Tint = GameModeHelper.GetColor(gameMode);
+            var pillTextColor = SkinV2Color.Parse(RowConfig.PillTextColor);
+            BannerModeFill.Apply(Pills.ForMode(gameMode));
             BannerModePill.SetLabel(Font, ModeHelper.ToShortHand(gameMode),
-                SkinV2FontSizesConfig.TextSm, SkinV2Color.Parse(Config.TextColor));
+                SkinV2FontSizesConfig.TextSm, pillTextColor);
             BannerModePill.Width = Math.Max(48, BannerModePill.Label.Width + 18);
 
-            BannerRulesetPill.Tint = SkinV2Color.Parse(ListConfig.RulesetPillColor);
             BannerRulesetPill.SetLabel(Font, MultiplayerGameRow.GetRulesetLabel(game.Ruleset).ToUpperInvariant(),
-                SkinV2FontSizesConfig.TextSm, SkinV2Color.Parse(Config.TextColor));
+                SkinV2FontSizesConfig.TextSm, pillTextColor);
             BannerRulesetPill.Width = Math.Max(64, BannerRulesetPill.Label.Width + 18);
         }
 
@@ -475,7 +506,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             var padding = Config.Padding;
             var gap = Config.Gap;
-            var showFooter = Game != null;
+            var showFooter = Game != null && !ShowingPreviewEmpty;
 
             Header.Position = new ScalableVector2(0, 0);
             Header.Size = new ScalableVector2(Width, Config.HeaderHeight);
@@ -563,29 +594,26 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                     Math.Min(0, scrollHeight - DetailsScroll.ContentContainer.Height), 0);
         }
 
-        private Container CreateSurface(string color)
+        private Container CreateSurface(SkinV2Fill fill)
         {
             var surface = new Container { Parent = this };
             var radius = Config.CornerRadius;
             var corner = (int) Math.Ceiling(radius);
-            var background = new NineSliceSprite
+            var background = new SkinV2FillSprite
             {
                 Parent = surface,
-                Image = RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius),
-                Margins = new SliceMargins(corner),
-                Tint = SkinV2Color.Parse(color),
                 UsePreviousSpriteBatchOptions = true
             };
-            surface.SizeChanged += (sender, size) => background.Size = size;
+            SkinV2FillRenderer.Bind(background, surface, fill,
+                RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius), corner);
             return surface;
         }
 
-        private static RoundedButton CreateBadge(Drawable parent, float height, Color tint) => new RoundedButton
+        private static RoundedButton CreateBadge(Drawable parent, float height) => new RoundedButton
         {
             Parent = parent,
             Size = new ScalableVector2(height, height),
             CornerRadius = height / 2f,
-            Tint = tint,
             IsClickable = false,
             IsInteractionEnabled = false,
             CacheLabel = false,
@@ -637,21 +665,20 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             private const float HorizontalPadding = 14;
             private const float LabelValueGap = 16;
 
-            private NineSliceSprite Background { get; }
+            private SkinV2FillSprite Background { get; }
             private SpriteTextPlus Label { get; }
             private MarqueeSpriteText Value { get; }
 
-            internal DetailRow(WobbleFontStore font, SkinV2MultiplayerLobbyMatchInfoConfig config, bool alternate)
+            internal DetailRow(WobbleFontStore font, SkinV2MultiplayerLobbyMatchInfoConfig config, SkinV2Fill fill)
             {
                 var corner = (int) Math.Ceiling(config.CornerRadius);
-                Background = new NineSliceSprite
+                Background = new SkinV2FillSprite
                 {
                     Parent = this,
-                    Image = RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, config.CornerRadius),
-                    Margins = new SliceMargins(corner),
-                    Tint = SkinV2Color.Parse(alternate ? config.AlternateRowColor : config.RowColor),
                     UsePreviousSpriteBatchOptions = true
                 };
+                SkinV2FillRenderer.Bind(Background, this, fill,
+                    RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, config.CornerRadius), corner);
                 Label = new SpriteTextPlus(font, string.Empty, config.FontSize, cache: false)
                 {
                     Parent = this,
@@ -686,7 +713,6 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             {
                 var sizeChanged = Math.Abs(Width - width) >= 0.5f || Math.Abs(Height - height) >= 0.5f;
                 Size = new ScalableVector2(width, height);
-                Background.Size = Size;
                 LayoutText(sizeChanged);
             }
 

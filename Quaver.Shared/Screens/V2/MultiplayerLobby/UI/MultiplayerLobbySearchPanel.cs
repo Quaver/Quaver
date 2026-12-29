@@ -23,14 +23,13 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
     ///     Top search and filter bar for the V2 Multiplayer Lobby screen,
     ///     modeled on the V2 Download screen search panel.
     /// </summary>
-    internal sealed class MultiplayerLobbySearchPanel : Sprite
+    internal sealed partial class MultiplayerLobbySearchPanel : Sprite
     {
         private MultiplayerLobbyState State { get; }
         private SkinV2MultiplayerLobbyConfig Config { get; }
         private WobbleFontStore FieldFont { get; }
         private WobbleFontStore ButtonFont { get; }
         private V2FilterFieldStyle SearchStyle { get; }
-        private SkinV2DropdownConfig DropdownStyle { get; }
         private Container OverlayHost { get; }
 
         private V2FilterSearchTextbox SearchBox { get; set; }
@@ -53,16 +52,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         internal bool HasFocusedFilter => SearchBox?.Focused == true;
 
         internal MultiplayerLobbySearchPanel(float width, MultiplayerLobbyState state,
-            SkinV2MultiplayerLobbyConfig config, SkinV2DropdownConfig sharedDropdownConfig,
-            Container overlayHost)
+            SkinV2MultiplayerLobbyConfig config, Container overlayHost)
         {
             State = state;
             Config = config;
             OverlayHost = overlayHost;
             FieldFont = FontManager.GetWobbleFont(config.Field.Font);
-            ButtonFont = FontManager.GetWobbleFont(config.Button.Font);
+            ButtonFont = FontManager.GetWobbleFont(config.Dropdown.Font);
             SearchStyle = CreateFieldStyle(config);
-            DropdownStyle = CreateDropdownStyle(config, sharedDropdownConfig);
             Size = new ScalableVector2(width, config.SearchArea.CompactHeight);
             Tint = SkinV2Color.Parse(config.FilterStyle.BackgroundColor);
 
@@ -190,7 +187,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var entries = options.Select(option =>
                 (DropdownEntry<T>) new DropdownOption<T>(option.Key, option.Value)).ToList();
 
-            var dropdown = new V2Dropdown<T>(width, value, entries, ButtonFont, DropdownStyle, OverlayHost)
+            var dropdown = new V2Dropdown<T>(width, value, entries, ButtonFont, Config.Dropdown, OverlayHost)
             {
                 MaxVisibleItems = entries.Count
             };
@@ -315,36 +312,5 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 PlaceholderColor = SkinV2Color.Parse(config.FilterStyle.PlaceholderColor),
                 CursorColor = SkinV2Color.Parse(config.FilterStyle.TextColor)
             };
-
-        private static SkinV2DropdownConfig CreateDropdownStyle(SkinV2MultiplayerLobbyConfig config,
-            SkinV2DropdownConfig sharedConfig) => new SkinV2DropdownConfig
-        {
-            Height = config.Button.Height,
-            ItemHeight = config.Dropdown.ItemHeight,
-            HorizontalPadding = config.Button.HorizontalPadding,
-            MenuGap = sharedConfig.MenuGap,
-            ItemSpacing = sharedConfig.ItemSpacing,
-            CornerRadius = config.Dropdown.CornerRadius,
-            IconSize = config.Button.IconSize,
-            ChevronWidth = sharedConfig.ChevronWidth,
-            ChevronHeight = sharedConfig.ChevronHeight,
-            DividerInset = sharedConfig.DividerInset,
-            DividerThickness = sharedConfig.DividerThickness,
-            DefaultMaxVisibleItems = sharedConfig.DefaultMaxVisibleItems,
-            ScrollbarWidth = sharedConfig.ScrollbarWidth,
-            AnimationDurationMilliseconds = sharedConfig.AnimationDurationMilliseconds,
-            Font = config.Button.Font,
-            FontSize = config.Button.FontSize,
-            TriggerColor = config.FilterStyle.ControlColor,
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = sharedConfig.HoverColor,
-            SelectedItemColor = sharedConfig.SelectedItemColor,
-            TextColor = sharedConfig.TextColor,
-            SelectedTextColor = sharedConfig.SelectedTextColor,
-            IconColor = sharedConfig.IconColor,
-            DividerColor = sharedConfig.DividerColor,
-            ScrollbarColor = sharedConfig.ScrollbarColor,
-            ScrollbarTrackColor = sharedConfig.ScrollbarTrackColor
-        };
     }
 }

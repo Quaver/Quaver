@@ -31,28 +31,29 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
     internal sealed class MultiplayerGameRow : PoolableSprite<MultiplayerGame>
     {
         private MultiplayerGameList List { get; }
-        private SkinV2SelectionMapsetRowConfig Config => List.RowConfig;
+        private SkinV2MultiplayerLobbyGameRowConfig Config => List.RowConfig;
+        private SkinV2StateFill ModeFill { get; }
         private MapsetRowSurface Surface { get; }
         private Sprite PartialBanner { get; }
         private RowHitButton RowButton { get; }
 
-        private MarqueeSpriteText Title { get; }
-        private MarqueeSpriteText MapName { get; }
-        private MarqueeSpriteText DifficultyName { get; }
+        internal MarqueeSpriteText Title { get; }
+        internal MarqueeSpriteText MapName { get; }
+        internal MarqueeSpriteText DifficultyName { get; }
 
         private FlexContainer MetadataLayout { get; }
         private FlexContainer TopPills { get; }
         private FlexContainer BottomPills { get; }
         private Container HiddenPills { get; }
 
-        private RoundedButton InProgressPill { get; }
-        private RoundedButton ModePill { get; }
-        private RoundedButton RulesetPill { get; }
-        private RoundedButton LockPill { get; }
-        private RoundedButton DifficultyPill { get; }
+        internal RoundedButton InProgressPill { get; }
+        internal RoundedButton ModePill { get; }
+        internal RoundedButton RulesetPill { get; }
+        internal RoundedButton LockPill { get; }
+        internal RoundedButton DifficultyPill { get; }
         private Sprite DifficultyIcon { get; }
         private SpriteTextPlus DifficultyText { get; }
-        private RoundedButton PlayersPill { get; }
+        internal RoundedButton PlayersPill { get; }
 
         private WobbleFontStore RowFont { get; }
         private Texture2D Banner { get; set; }
@@ -61,6 +62,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private bool HasBannerSpace { get; set; }
         private bool ShowInProgress { get; set; }
         private bool ShowLock { get; set; }
+
+        internal bool HasInProgressPill => ShowInProgress;
+        internal bool HasLockPill => ShowLock;
 
         public override int HEIGHT => Config.Height + List.RowGap;
 
@@ -125,6 +129,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             InProgressPill = CreatePill(HiddenPills, Config.PillHeight);
             ModePill = CreatePill(TopPills, Config.PillHeight);
+            ModeFill = new SkinV2StateFill(ModePill);
             RulesetPill = CreatePill(TopPills, Config.PillHeight);
 
             LockPill = CreatePill(HiddenPills, Config.BannerStatPillHeight);
@@ -151,6 +156,12 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 CapsuleIcons.Get(CapsuleIcon.Users),
                 CapsuleIcons.GetDisplaySize(CapsuleIcon.Users, Config.BannerStatIconSize));
             PlayersPill.Icon.Tint = SkinV2Color.Parse(Config.DifficultyStatColor);
+
+            SkinV2FillRenderer.Bind(InProgressPill, list.InProgressPill);
+            SkinV2FillRenderer.Bind(RulesetPill, list.RulesetPill);
+            SkinV2FillRenderer.Bind(LockPill, list.LockPill);
+            SkinV2FillRenderer.Bind(DifficultyPill, list.DifficultyPill);
+            SkinV2FillRenderer.Bind(PlayersPill, list.PlayersPill);
 
             SizeChanged += OnSizeChanged;
             BackgroundHelper.BannerLoaded += OnLocalBannerLoaded;
@@ -222,19 +233,18 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 SetPill(InProgressPill,
                     MultiplayerLobbyLocalization.Get("InProgress").ToUpperInvariant(),
                     Config.PillFontSize,
-                    List.InProgressPillColor,
                     Config.PillMinimumWidth,
                     Config.PillHorizontalPadding);
             }
 
             var gameMode = (GameMode) Item.GameMode;
             var modeText = ModeHelper.ToShortHand(gameMode);
+            ModeFill.Apply(List.Pills.ForMode(gameMode));
             SetPill(ModePill, modeText, Config.PillFontSize,
-                GameModeHelper.GetColor(gameMode),
                 56, Config.PillHorizontalPadding);
 
             SetPill(RulesetPill, GetRulesetLabel(Item.Ruleset).ToUpperInvariant(),
-                Config.PillFontSize, List.RulesetPillColor,
+                Config.PillFontSize,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             ShowLock = Item.HasPassword;
@@ -243,7 +253,6 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 SetPill(LockPill,
                     MultiplayerLobbyLocalization.Get("Locked").ToUpperInvariant(),
                     Config.BannerStatFontSize,
-                    List.LockPillColor,
                     Config.PillMinimumWidth,
                     Config.BannerStatPillPadding);
             }
@@ -252,12 +261,11 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             DifficultyText.Text = Item.DifficultyRating.ToString("0.00");
             DifficultyText.Tint = difficultyColor;
             DifficultyIcon.Tint = difficultyColor;
-            DifficultyPill.Tint = SkinV2Color.Parse(Config.BannerStatPillColor);
             LayoutDifficultyPill();
 
             var playerCount = Item.PlayerIds?.Count ?? 0;
             SetPill(PlayersPill, $"{playerCount}/{Item.MaxPlayers}",
-                Config.BannerStatFontSize, SkinV2Color.Parse(Config.BannerStatPillColor),
+                Config.BannerStatFontSize,
                 Config.PillMinimumWidth, Config.BannerStatPillPadding);
 
             LayoutMetadata();
@@ -515,10 +523,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             UsePreviousSpriteBatchOptions = true
         };
 
-        private void SetPill(RoundedButton pill, string text, int fontSize, Color color,
+        private void SetPill(RoundedButton pill, string text, int fontSize,
             float minimumWidth, float horizontalPadding)
         {
-            pill.Tint = color;
             pill.SetLabel(RowFont, text, fontSize, SkinV2Color.Parse(Config.PillTextColor));
             pill.Width = Math.Max(minimumWidth,
                 pill.Label.Width + (pill.Icon?.Width ?? 0) + (pill.Icon == null ? 0 : 8) + horizontalPadding);

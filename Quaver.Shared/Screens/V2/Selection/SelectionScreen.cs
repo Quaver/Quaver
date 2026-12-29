@@ -109,7 +109,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         protected override ISkinV2EditorHost SkinEditorHost => (SelectionScreenView)View;
 
-        internal bool CanHandleInput => !Destroyed && !Exiting && !IsSkinEditorActive && DialogManager.Dialogs.Count == 0 && ReferenceEquals(((QuaverGame)GameBase.Game).CurrentScreen, this);
+        internal bool CanHandleInput => !Destroyed && !Exiting && !EditorCapturesInput && DialogManager.Dialogs.Count == 0 && ReferenceEquals(((QuaverGame)GameBase.Game).CurrentScreen, this);
 
         // Keep the factory signature compatible while the remaining panels are rebuilt.
         internal SelectionScreen(SelectScrollContainerType? activeScrollContainer = null, SelectContainerPanel activeLeftPanel = SelectContainerPanel.Leaderboard)
@@ -212,7 +212,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public override void Update(GameTime gameTime)
         {
-            if (CanHandleInput)
+            if (CanHandleInput && (!IsSkinEditorActive || !((SelectionScreenView)View).IsTextInputFocused))
                 HandleKeyboardInput();
 
             UpdateDifficultyFilterDebounce(gameTime);
@@ -442,6 +442,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (!CanHandleInput)
                 return;
 
+            if (IsSkinEditorActive && OpenedPlaylist == null)
+                return;
+
             if (OpenedPlaylist != null)
                 ClosePlaylist();
             else
@@ -492,13 +495,19 @@ namespace Quaver.Shared.Screens.V2.Selection
             ((SelectionScreenView)View).ShowPlaylist(playlist);
         }
 
-        internal void ClosePlaylist()
-        {
-            if (OpenedPlaylist == null)
-                return;
+        internal void ClosePlaylist() => ShowPlaylist(null);
 
-            SetOpenedPlaylist(null);
-            ((SelectionScreenView)View).ShowPlaylist(null);
+        internal void ShowPlaylist(Playlist playlist, bool animate = true)
+        {
+            if (OpenedPlaylist == playlist)
+            {
+                if (!animate)
+                    ((SelectionScreenView)View).ShowPlaylist(playlist, false);
+                return;
+            }
+
+            SetOpenedPlaylist(playlist);
+            ((SelectionScreenView)View).ShowPlaylist(playlist, animate);
             RefreshLibrary();
             LibraryChanged?.Invoke(false);
         }
@@ -1025,6 +1034,9 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ExitToGameplay()
         {
+            if (IsSkinEditorActive)
+                return;
+
             var map = MapManager.Selected.Value;
             if (map == null)
                 return;
@@ -1055,6 +1067,9 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void ExitToEditor()
         {
+            if (IsSkinEditorActive)
+                return;
+
             if (MapManager.Selected.Value == null)
                 return;
 
@@ -1161,7 +1176,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             public override GlobalInputHandleResult Handle(GlobalKeybindActions action,
                 bool isKeyPress = true, bool isRelease = false)
             {
-                if (!screen.CanHandleInput || !isKeyPress || isRelease)
+                if (!screen.CanHandleInput || screen.IsSkinEditorActive || !isKeyPress || isRelease)
                     return GlobalInputHandleResult.Pass;
 
                 switch (action.BaseWithLayer())

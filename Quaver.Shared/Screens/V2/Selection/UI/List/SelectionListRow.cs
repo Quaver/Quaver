@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         protected virtual int RowHeight => Config.Height;
         protected bool IsHovered => Button.IsHovered;
 
-        private NineSliceSprite Background { get; }
+        private SkinV2FillSprite Background { get; }
         private RowButton Button { get; }
         private Color NormalColor { get; }
         protected virtual Color NormalBackgroundColor => NormalColor;
@@ -42,11 +42,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Config = config;
             SetChildrenAlpha = true;
 
-            NormalColor = SkinV2Color.Parse(Config.BackgroundColor);
+            NormalColor = SkinV2Color.Parse(Config.Background.Color);
             HoverColor = SkinV2Color.Parse(Config.HoveredBackgroundColor);
             SelectedColor = SkinV2Color.Parse(Config.SelectedBackgroundColor);
 
-            Background = new NineSliceSprite
+            Background = new SkinV2FillSprite
             {
                 Parent = this,
                 UsePreviousSpriteBatchOptions = true
@@ -85,7 +85,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (Background.Image != backgroundTexture)
                 Background.Image = backgroundTexture;
 
-            var cornerMargin = (int) Math.Ceiling(Config.CornerRadius);
+            var cornerMargin = List.HasDifficultyImage && Item.IsDifficulty ? 0 : (int) Math.Ceiling(Config.CornerRadius);
             if (Background.Margins.Left != cornerMargin)
                 Background.Margins = new SliceMargins(cornerMargin);
 
@@ -133,7 +133,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return;
 
             X = V2Scrollbar.GetContentWidth(List) - Width - RightInset;
-            Background.Size = Size;
+            if (List.HasDifficultyImage && Item.IsDifficulty)
+                List.DifficultyFill.Resize(Background, Size);
+            else
+                Background.Size = Size;
             Button.Size = Size;
 
             UpdateRowLayout(Width);
@@ -153,6 +156,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private void UpdateBackgroundTint()
         {
+            if (List.HasDifficultyImage && Item.IsDifficulty)
+            {
+                Background.Tint = List.IsSelected(Item) ? Color.Lerp(Color.White, SelectedColor, 0.25f)
+                    : Button.IsHovered ? Color.Lerp(Color.White, HoverColor, 0.2f) : Color.White;
+                return;
+            }
+
             Background.Tint = DrawsCustomBackground
                 ? Color.Transparent
                 : UsesInteractionOverlay ? NormalBackgroundColor

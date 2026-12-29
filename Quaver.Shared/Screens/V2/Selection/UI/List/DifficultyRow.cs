@@ -41,6 +41,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Color DifficultyStatColor { get; }
         private WobbleFontStore TitleFont { get; }
 
+        internal Drawable TitleEditorSurface => Title;
+        internal Drawable DifficultyPillEditorSurface => DifficultyPill;
+        internal Drawable StatsEditorSurface => StatsLayout;
+
         internal DifficultyRow(MapsetList list, SelectionListEntry item, int index) : base(list, item, index, list.DifficultyConfig)
         {
             DifficultyStatColor = SkinV2Color.Parse(Config.DifficultyStatColor);
@@ -94,7 +98,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 WidthMode = ButtonSizeMode.Fixed,
                 Height = Config.DifficultyPillHeight,
                 CornerRadius = Config.DifficultyPillHeight / 2f,
-                Tint = SkinV2Color.Parse(Config.DifficultyPillColor),
                 CacheLabel = false,
                 IsClickable = false,
                 IsInteractionEnabled = false,
@@ -102,6 +105,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 UsePreviousSpriteBatchOptions = true
             };
 
+            SkinV2FillRenderer.Bind(DifficultyPill, List.DifficultyPill);
             DifficultyPill.SetIcon(CapsuleIcons.Get(CapsuleIcon.AreaChart), CapsuleIcons.GetDisplaySize(CapsuleIcon.AreaChart, CapsuleIcons.IconHeight));
             DifficultyPill.Icon.Tint = DifficultyStatColor;
 
@@ -231,7 +235,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BadgeLayout.SetItemOptions(GradeSprite, new FlexItemOptions { Order = -1, Shrink = 0 });
 
             var color = ColorHelper.DifficultyToColor((float) Item.Difficulty.DifficultyFromMods(ModManager.Mods));
-            Title.TextSprite.Tint = color;
+            Title.TextSprite.Tint = new Color(color.ToVector4() * SkinV2Color.Parse(Config.TextColor).ToVector4());
             if (Title.TextSprite.Text != (Item.Difficulty.DifficultyName ?? ""))
             {
                 Title.TextSprite.Text = Item.Difficulty.DifficultyName ?? "";
