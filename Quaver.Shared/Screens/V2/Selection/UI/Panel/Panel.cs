@@ -110,7 +110,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             IsSkinEditorOpen = active;
             IsPersonalBestPreviewEnabled = active && personalBestPreviewEnabled;
-            LeaderboardPanel?.SetPersonalBestPreview(IsPersonalBestPreviewEnabled);
+            LeaderboardPanel?.SetSkinEditorState(IsSkinEditorOpen, IsPersonalBestPreviewEnabled);
             TheaterSelection.SetEnabled(theaterEnabled);
             OnTheaterSelectionChanged();
             RefreshSelectedPanel();
@@ -764,7 +764,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Size = LeaderboardContent.Size
             };
             LeaderboardPanel.PersonalBestAvailabilityChanged += OnPersonalBestAvailabilityChanged;
-            LeaderboardPanel.SetPersonalBestPreview(IsPersonalBestPreviewEnabled);
+            LeaderboardPanel.SetSkinEditorState(IsSkinEditorOpen, IsPersonalBestPreviewEnabled);
         }
 
         private void OnPersonalBestAvailabilityChanged(bool hasPersonalBest) => RefreshSelectedPanel();

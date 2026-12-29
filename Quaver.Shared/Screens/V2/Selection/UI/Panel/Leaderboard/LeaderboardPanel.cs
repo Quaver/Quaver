@@ -2,16 +2,21 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Threading;
+using Microsoft.Xna.Framework;
 using Quaver.API.Enums;
 using Quaver.Server.Client;
+using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
 using Quaver.Shared.Graphics.Form;
+using Quaver.Shared.Graphics.Form.Dropdowns;
+using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Modifiers;
 using Quaver.Shared.Online;
+using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
@@ -21,6 +26,9 @@ using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
+using Wobble.Graphics.Buttons;
+using Wobble.Graphics.Sprites.Text;
+using Wobble.Managers;
 using Wobble.Scheduling;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
@@ -30,13 +38,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     /// </summary>
     internal sealed class LeaderboardPanel : Container
     {
+        private const float StatusButtonGap = 16;
+
         private SkinV2SelectionLeaderboardConfig Config { get; }
         private LeaderboardList Scores { get; }
         private LeaderboardFooter Footer { get; }
         private LoadingWheel LoadingWheel { get; }
+        private Container StatusOverlay { get; }
+        private SpriteTextPlus StatusText { get; }
+        private RoundedButton UpdateButton { get; }
         private TaskHandler<Map, FetchedScoreStore> FetchScoreTask { get; }
         private FetchedScoreStore LastFetchedScores { get; set; }
         private bool IsPersonalBestPreviewEnabled { get; set; }
+        private bool IsSkinEditorOpen { get; set; }
+        private bool IsPanelActive { get; set; }
+        private bool HasStatusMessage { get; set; }
+        private bool ShowUpdateButton { get; set; }
+        private Map? UpdatingMap { get; set; }
 
         internal bool HasPersonalBest { get; private set; }
         internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
@@ -53,7 +71,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
 
-            Scores = new LeaderboardList(Config, theaterSelection, showScoreMenu)
+            Scores = new LeaderboardList(Config, theaterSelection, showScoreMenu, supportsEmptyMessage: false)
             {
                 Parent = this
             };
@@ -65,10 +83,44 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 Alpha = 0
             };
 
+            StatusOverlay = new Container
+            {
+                Parent = this,
+                Visible = false,
+                UpdateWhenInvisible = false
+            };
+
+            StatusText = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), string.Empty, Config.FontSize)
+            {
+                Parent = StatusOverlay,
+                Tint = SkinV2Color.Parse(Config.TextColor),
+                TextAlignment = TextAlignment.Center
+            };
+
+            UpdateButton = new RoundedButton(OnUpdateMapClicked)
+            {
+                Parent = StatusOverlay,
+                Size = new ScalableVector2(1, Config.HeaderHeight),
+                WidthMode = ButtonSizeMode.Auto,
+                AutoSizePadding = new Vector2(Config.Padding * 3, 0),
+                CornerRadius = Config.CornerRadius,
+                Tint = SkinV2Color.Parse(Config.UpdateButtonBackgroundColor),
+                PerformHoverFade = true,
+                Visible = false,
+                UpdateWhenInvisible = false,
+                IsClickable = false,
+                IsInteractionEnabled = false
+            };
+            UpdateButton.SetIcon(GlobalIcons.Get(GlobalIcon.Download), new Vector2(Config.HeaderHeight));
+            UpdateButton.SetLabel(FontManager.GetWobbleFont(Config.Font),
+                LocalizationManager.Get("Screen_Selection_UpdateToLatestVersion"),
+                Config.FontSize, SkinV2Color.Parse(Config.TextColor));
+
             FetchScoreTask = new TaskHandler<Map, FetchedScoreStore>(FetchScores);
             FetchScoreTask.OnCompleted += OnFetchedScores;
 
             MapManager.Selected.ValueChanged += OnMapChanged;
+            MapManager.MapUpdated += OnMapUpdated;
             ConfigManager.LeaderboardSection.ValueChanged += OnLeaderboardSectionChanged;
             ConfigManager.DisplayFailedLocalScores.ValueChanged += OnDisplayFailedLocalScoresChanged;
             ModManager.ModsChanged += OnModsChanged;
@@ -80,13 +132,28 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             RequestScores();
         }
 
+        public override void Update(GameTime gameTime)
+        {
+            UpdateButtonInteractionState();
+            base.Update(gameTime);
+        }
+
         /// <summary>
         ///     Enables leaderboard scrolling only while its tab is displayed
         /// </summary>
         internal void SetActive(bool active)
         {
+            IsPanelActive = active;
             Scores.SetActive(active);
             Footer.SetActive(active);
+            UpdateStatusVisibility();
+        }
+
+        internal void SetSkinEditorState(bool open, bool personalBestPreviewEnabled)
+        {
+            IsSkinEditorOpen = open;
+            UpdateButtonInteractionState();
+            SetPersonalBestPreview(personalBestPreviewEnabled);
         }
 
         internal void SetPersonalBestPreview(bool enabled)
@@ -98,20 +165,38 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             RefreshFooterScores();
         }
 
+        private void ScheduleRequestScores() =>
+            ScheduleUpdate(() =>
+            {
+                if (!IsDisposed)
+                    RequestScores();
+            });
+
         /// <summary>
         ///     Clears the old rows and starts the delayed score fetch
         /// </summary>
         private void RequestScores()
         {
+            var selectedMap = MapManager.Selected.Value;
             LastFetchedScores = default;
             SetHasPersonalBest(false);
             Scores.SetScores(new List<Score>(), false);
             RefreshFooterScores();
+            HideStatusOverlay();
 
             LoadingWheel.ClearAnimations();
             LoadingWheel.FadeTo(1, Easing.Linear, 250);
 
-            FetchScoreTask.Run(MapManager.Selected.Value, 400);
+            if (selectedMap != null && ReferenceEquals(UpdatingMap, selectedMap))
+            {
+                FetchScoreTask.Cancel();
+                return;
+            }
+
+            if (selectedMap != null)
+                selectedMap.NeedsOnlineUpdate = false;
+
+            FetchScoreTask.Run(selectedMap, 400);
         }
 
         /// <summary>
@@ -150,14 +235,188 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 if (IsDisposed || args.Input != MapManager.Selected.Value)
                     return;
 
+                if (args.Input != null && ReferenceEquals(UpdatingMap, args.Input))
+                    return;
+
                 LoadingWheel.ClearAnimations();
                 LoadingWheel.FadeTo(0, Easing.Linear, 250);
 
-                Scores.SetScores(args.Result.Scores ?? new List<Score>());
+                var scores = args.Result.Scores ?? new List<Score>();
+                Scores.SetScores(scores, false);
                 LastFetchedScores = args.Result;
                 SetHasPersonalBest(args.Result.PersonalBest != null);
                 RefreshFooterScores();
+                UpdateStatusOverlay(args.Input, scores);
             });
+
+        private void OnUpdateMapClicked(object sender, EventArgs args)
+        {
+            if (!IsPanelActive || IsSkinEditorOpen || V2DropdownRegistry.HasActiveDropdown || UpdatingMap != null)
+                return;
+
+            var map = MapManager.Selected.Value;
+            if (map == null || !map.NeedsOnlineUpdate || map.MapId <= 0)
+                return;
+
+            UpdatingMap = map;
+            FetchScoreTask.Cancel();
+            HideStatusOverlay();
+
+            LoadingWheel.ClearAnimations();
+            LoadingWheel.FadeTo(1, Easing.Linear, 250);
+
+            ThreadScheduler.Run(() => MapManager.UpdateMapToLatestVersion(map));
+        }
+
+        private void OnMapUpdated(object sender, MapUpdatedEventArgs args) =>
+            ScheduleUpdate(() =>
+            {
+                if (IsDisposed)
+                    return;
+
+                var wasUpdatingThisMap = ReferenceEquals(UpdatingMap, args.Original);
+                if (wasUpdatingThisMap)
+                    UpdatingMap = null;
+
+                if (ReferenceEquals(args.Original, args.Updated))
+                {
+                    if (wasUpdatingThisMap)
+                        NotificationManager.Show(NotificationLevel.Error, LocalizationManager.Get("Screen_Selection_FailedToUpdateMap"));
+
+                    if (ReferenceEquals(MapManager.Selected.Value, args.Original))
+                    {
+                        LoadingWheel.ClearAnimations();
+                        LoadingWheel.FadeTo(0, Easing.Linear, 250);
+                        UpdateStatusOverlay(args.Original, LastFetchedScores.Scores);
+                    }
+                    return;
+                }
+
+                if (wasUpdatingThisMap && ReferenceEquals(MapManager.Selected.Value, args.Updated))
+                    RequestScores();
+            });
+
+        private void UpdateStatusOverlay(Map map, IReadOnlyList<Score> scores)
+        {
+            if (scores != null && scores.Count > 0)
+            {
+                HideStatusOverlay();
+                return;
+            }
+
+            var (message, needsUpdate) = GetEmptyStatus(map);
+            HasStatusMessage = !string.IsNullOrEmpty(message);
+            ShowUpdateButton = needsUpdate;
+
+            if (!HasStatusMessage)
+            {
+                HideStatusOverlay();
+                return;
+            }
+
+            StatusText.Text = message.ToUpper();
+            UpdateStatusVisibility();
+            LayoutStatusOverlay();
+        }
+
+        private void HideStatusOverlay()
+        {
+            HasStatusMessage = false;
+            ShowUpdateButton = false;
+            UpdateStatusVisibility();
+        }
+
+        private void UpdateStatusVisibility()
+        {
+            var overlayVisible = IsPanelActive && HasStatusMessage;
+            StatusOverlay.Visible = overlayVisible;
+            StatusOverlay.UpdateWhenInvisible = overlayVisible;
+
+            var buttonVisible = overlayVisible && ShowUpdateButton;
+            UpdateButton.Visible = buttonVisible;
+            UpdateButton.UpdateWhenInvisible = buttonVisible;
+
+            UpdateButtonInteractionState();
+            if (!buttonVisible)
+                UpdateButton.ResetInteractionState();
+        }
+
+        private void UpdateButtonInteractionState()
+        {
+            var interactive = IsPanelActive && !IsSkinEditorOpen && StatusOverlay.Visible && ShowUpdateButton &&
+                              !V2DropdownRegistry.HasActiveDropdown;
+
+            UpdateButton.IsClickable = interactive;
+            UpdateButton.IsInteractionEnabled = interactive;
+        }
+
+        private void LayoutStatusOverlay()
+        {
+            StatusOverlay.Position = new ScalableVector2(Config.Padding, Config.Padding);
+            StatusOverlay.Size = new ScalableVector2(
+                Math.Max(1, Width - Config.Padding * 2),
+                Math.Max(1, Height - Config.Padding * 2));
+
+            var contentWidth = Math.Max(1, StatusOverlay.Width - Config.Padding * 2);
+            StatusText.MaxWidth = contentWidth;
+
+            if (ShowUpdateButton)
+            {
+                var totalHeight = StatusText.Height + StatusButtonGap + UpdateButton.Height;
+                var startY = (StatusOverlay.Height - totalHeight) / 2f;
+
+                StatusText.Position = new ScalableVector2(
+                    (StatusOverlay.Width - StatusText.Width) / 2f,
+                    startY);
+
+                UpdateButton.Position = new ScalableVector2(
+                    (StatusOverlay.Width - UpdateButton.Width) / 2f,
+                    startY + StatusText.Height + StatusButtonGap);
+                return;
+            }
+
+            StatusText.Position = new ScalableVector2(
+                (StatusOverlay.Width - StatusText.Width) / 2f,
+                (StatusOverlay.Height - StatusText.Height) / 2f);
+        }
+
+        private static (string Message, bool NeedsUpdate) GetEmptyStatus(Map map)
+        {
+            if (map == null)
+                return (SelectionLocalization.Get("There is currently no map selected!"), false);
+
+            var requiresOnline = RequiresOnline();
+            if (requiresOnline && !OnlineManager.Connected)
+                return (SelectionLocalization.Get("You must be online to access this leaderboard!"), false);
+
+            if (requiresOnline && map.NeedsOnlineUpdate)
+                return (SelectionLocalization.Get("Your map is outdated. Please update it!"), true);
+
+            if (requiresOnline && RequiresDonator() && !OnlineManager.IsDonator)
+                return (SelectionLocalization.Get("You must be a donator to access this leaderboard!"), false);
+
+            if (requiresOnline && map.RankedStatus != RankedStatus.Ranked && OnlineManager.IsDonator)
+                return (SelectionLocalization.Get("Scores on this map will be unranked!"), false);
+
+            if (requiresOnline)
+            {
+                return map.RankedStatus switch
+                {
+                    RankedStatus.NotSubmitted => (SelectionLocalization.Get("This map is not submitted online!"), false),
+                    RankedStatus.Unranked => (SelectionLocalization.Get("This map is not ranked!"), false),
+                    RankedStatus.Ranked => (SelectionLocalization.Get("No scores available. Be the first!"), false),
+                    RankedStatus.DanCourse => (SelectionLocalization.Get("No scores available. Be the first!"), false),
+                    _ => (SelectionLocalization.Get("No scores available. Be the first!"), false)
+                };
+            }
+
+            return (SelectionLocalization.Get("No scores available. Be the first!"), false);
+        }
+
+        private static bool RequiresOnline() => ConfigManager.LeaderboardSection.Value != LeaderboardType.Local;
+
+        private static bool RequiresDonator() =>
+            ConfigManager.LeaderboardSection.Value is LeaderboardType.Country or LeaderboardType.Friends;
 
         private void RefreshFooterScores() =>
             Footer.SetScores(LastFetchedScores.PersonalBest == null && IsPersonalBestPreviewEnabled
@@ -204,38 +463,38 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             PersonalBestAvailabilityChanged?.Invoke(hasPersonalBest);
         }
 
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => RequestScores();
+        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => ScheduleRequestScores();
 
-        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> args) => RequestScores();
+        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> args) => ScheduleRequestScores();
 
         private void OnDisplayFailedLocalScoresChanged(object sender, BindableValueChangedEventArgs<bool> args)
         {
             if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
-                RequestScores();
+                ScheduleRequestScores();
         }
 
         private void OnModsChanged(object sender, ModsChangedEventArgs args)
         {
             if (ConfigManager.LeaderboardSection.Value is LeaderboardType.Mods or LeaderboardType.Rate)
-                RequestScores();
+                ScheduleRequestScores();
         }
 
         private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args)
         {
             if (args.Value == ConnectionStatus.Connected && ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
-                RequestScores();
+                ScheduleRequestScores();
         }
 
         private void OnScoreDeleted(object sender, ScoreDeletedEventArgs args)
         {
             if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
-                RequestScores();
+                ScheduleRequestScores();
         }
 
         private void OnMapLocalScoresDeleted(object sender, LocalScoresDeletedEventArgs args)
         {
             if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
-                RequestScores();
+                ScheduleRequestScores();
         }
 
         private void OnFooterSizeChanged(object sender, ScalableVector2 size) => Footer.Size = size;
@@ -255,6 +514,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             LoadingWheel.Position = new ScalableVector2(
                 Scores.X + (Scores.Width - LoadingWheel.Width) / 2f,
                 Scores.Y + (Scores.Height - LoadingWheel.Height) / 2f);
+
+            LayoutStatusOverlay();
         }
 
         public override void Destroy()
@@ -263,11 +524,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             FetchScoreTask.Dispose();
 
             MapManager.Selected.ValueChanged -= OnMapChanged;
+            MapManager.MapUpdated -= OnMapUpdated;
             ModManager.ModsChanged -= OnModsChanged;
 
             ConfigManager.LeaderboardSection.ValueChanged -= OnLeaderboardSectionChanged;
             ConfigManager.DisplayFailedLocalScores.ValueChanged -= OnDisplayFailedLocalScoresChanged;
-
 
             OnlineManager.Status.ValueChanged -= OnConnectionStatusChanged;
 

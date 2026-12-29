@@ -204,6 +204,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#D9E3F4FF";
         [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
         [ConfigEditable, SkinColor] public string WatchButtonBackgroundColor { get; set; } = "#364E67FF";
+        [ConfigEditable, SkinColor] public string UpdateButtonBackgroundColor { get; set; } = "#F4B15BFF";
     }
 
     public sealed class SkinV2SelectionPersonalBestConfig
@@ -253,7 +254,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             UnbeatableColor = UnbeatableColor,
             ScrollbarColor = leaderboard.ScrollbarColor,
             ScrollbarTrackColor = leaderboard.ScrollbarTrackColor,
-            WatchButtonBackgroundColor = leaderboard.WatchButtonBackgroundColor
+            WatchButtonBackgroundColor = leaderboard.WatchButtonBackgroundColor,
+            UpdateButtonBackgroundColor = leaderboard.UpdateButtonBackgroundColor
         };
     }
 
