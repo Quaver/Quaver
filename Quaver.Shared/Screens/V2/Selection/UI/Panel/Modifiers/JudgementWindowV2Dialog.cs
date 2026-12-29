@@ -1035,7 +1035,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
             internal JudgementWindows Preset { get; }
             private JudgementWindowBadgeView BadgeView { get; }
-            private SpriteTextPlus NameLabel { get; }
+            private MarqueeSpriteText NameLabel { get; }
             private float FullTextWidth { get; }
             private float CompactTextWidth { get; }
             private Func<bool> ViewportHitTest { get; }
@@ -1068,16 +1068,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
                 var textX = BadgeView.X + BadgeView.Width + 12;
                 FullTextWidth = Math.Max(1f, width - textX - 12);
-                CompactTextWidth = Math.Max(1f, width - textX - RightPadding - ActionButtonSize * 2 - ActionButtonGap - 10);
+                CompactTextWidth = Math.Max(1f, width - textX - RightPadding - ActionButtonSize * 2 - ActionButtonGap - 12);
 
-                NameLabel = new SpriteTextPlus(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), string.Empty, SkinV2FontSizesConfig.TextLg)
+                NameLabel = new MarqueeSpriteText(FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold),
+                    preset.Name ?? string.Empty, SkinV2FontSizesConfig.TextLg, FullTextWidth)
                 {
                     Parent = this,
                     Alignment = Alignment.MidLeft,
                     X = textX,
-                    Tint = PrimaryTextColor,
                     UsePreviousSpriteBatchOptions = true
                 };
+                NameLabel.TextSprite.Tint = PrimaryTextColor;
+                NameLabel.StartDelayMilliseconds = 450;
 
                 if (!preset.IsDefault)
                 {
@@ -1146,6 +1148,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             {
                 base.Update(gameTime);
                 UpdateActionButtonsState();
+                UpdateMarqueeState();
                 UpdateBackgroundColor();
             }
 
@@ -1161,8 +1164,26 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
             private void UpdateNameText()
             {
-                NameLabel.Text = Preset.Name ?? string.Empty;
-                NameLabel.TruncateWithEllipsis((int)(ActionsVisible ? CompactTextWidth : FullTextWidth));
+                var targetText = Preset.Name ?? string.Empty;
+                var targetWidth = ActionsVisible ? CompactTextWidth : FullTextWidth;
+                var textChanged = NameLabel.TextSprite.Text != targetText;
+                var widthChanged = Math.Abs(NameLabel.Width - targetWidth) > 0.5f;
+
+                if (textChanged)
+                    NameLabel.TextSprite.Text = targetText;
+
+                if (widthChanged)
+                    NameLabel.Width = targetWidth;
+
+                if (textChanged || widthChanged)
+                    NameLabel.ResetPosition();
+            }
+
+            private void UpdateMarqueeState()
+            {
+                var active = ReferenceEquals(JudgementWindowsDatabaseCache.Selected.Value, Preset) || IsRowOrActionHovered();
+                if (NameLabel.IsActive != active)
+                    NameLabel.IsActive = active;
             }
 
             private void UpdateActionButtonsState()
