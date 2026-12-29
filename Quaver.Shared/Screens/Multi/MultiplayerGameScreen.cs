@@ -301,10 +301,11 @@ namespace Quaver.Shared.Screens.Multi
                 return GlobalInputHandleResult.Consumed;
             }
 
-            if ((action.BaseWithLayer()) == GlobalKeybindActions.IncreaseOffset &&
+            if (action.BaseWithLayer() == GlobalKeybindActions.IncreaseOffset &&
+                action.HasFlag(GlobalKeybindActions.Visual) &&
                 MapManager.Selected.Value != null)
             {
-                GlobalInputHandler.HandleOffsetAction(action);
+                GlobalInputHandler.HandleOffsetAction(action & ~GlobalKeybindActions.Visual);
                 return GlobalInputHandleResult.Consumed;
             }
 
