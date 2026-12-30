@@ -604,6 +604,12 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Selection_YourmapisoutdatedPleaseupdateit" xml:space="preserve">
     <value>Ta map n'est plus à jour. Mets-la à jour!</value>
   </data>
+  <data name="Screen_Selection_UpdateToLatestVersion" xml:space="preserve">
+    <value>Update to Latest Version</value>
+  </data>
+  <data name="Screen_Selection_FailedToUpdateMap" xml:space="preserve">
+    <value>Failed to update map to the latest version!</value>
+  </data>
   <data name="Screen_Options_Video" xml:space="preserve">
     <value>Vidéo</value>
   </data>
@@ -798,6 +804,12 @@ you must achieve higher than {0} accuracy.</value>
   </data>
   <data name="Screen_Options_CustomFpsSet" xml:space="preserve">
     <value>Custom FPS set to {0}.</value>
+  </data>
+  <data name="Screen_Options_ReloadMapsOnClose" xml:space="preserve">
+    <value>Maps will reload when you close Options.</value>
+  </data>
+  <data name="Screen_Options_ReloadMapsOnSongSelect" xml:space="preserve">
+    <value>Maps will reload the next time you open Song Select.</value>
   </data>
   <data name="Screen_Options_OverwriteSkinConfig" xml:space="preserve">
     <value>Overwrite skin.yml?</value>
@@ -2199,7 +2211,7 @@ Utilisez les filtres pour affiner votre recherche.</value>
     <value>Recherche de partie...</value>
   </data>
   <data name="Screen_MultiplayerLobby_CreateGame" xml:space="preserve">
-    <value>CREER UNE PARTIE</value>
+    <value>Create Game</value>
   </data>
   <data name="Screen_MultiplayerLobby_QuickMatch" xml:space="preserve">
     <value>Partie Rapide</value>
@@ -2302,6 +2314,45 @@ Utilisez les filtres pour affiner votre recherche.</value>
   </data>
   <data name="Screen_MultiplayerLobby_MaximumSongLength" xml:space="preserve">
     <value>Durée Maximale de la Musique</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_AllMaps" xml:space="preserve">
+    <value>All Maps</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_AllRooms" xml:space="preserve">
+    <value>All Rooms</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_BattleRoyale" xml:space="preserve">
+    <value>Battle Royale</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_NoGamesFound" xml:space="preserve">
+    <value>No games found! Modify your filtering settings or create your own game.</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_NoMatchSelected" xml:space="preserve">
+    <value>No match selected! Select a lobby to view its details.</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_JoinGame" xml:space="preserve">
+    <value>Join Game</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_SpectateGame" xml:space="preserve">
+    <value>Spectate</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_ViewMatchHistory" xml:space="preserve">
+    <value>View Match History</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_Locked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_PasswordRequired" xml:space="preserve">
+    <value>Enter a game name to create a lobby.</value>
+  </data>
+  <data name="Screen_MultiplayerLobby_SpectateDonatorRequired" xml:space="preserve">
+    <value>You must be a donator in order to spectate multiplayer games!</value>
   </data>
   <data name="Screen_Editor_File" xml:space="preserve">
     <value>Fichier</value>
@@ -3947,6 +3998,15 @@ You might want to back up your keymap first.</value>
   </data>
   <data name="SkinEditor_Group_Download" xml:space="preserve">
     <value>Download</value>
+  </data>
+  <data name="SkinEditor_Group_MultiplayerLobby" xml:space="preserve">
+    <value>Multiplayer Lobby</value>
+  </data>
+  <data name="SkinEditor_Component_MatchInfo" xml:space="preserve">
+    <value>Match Info</value>
+  </data>
+  <data name="SkinEditor_Component_GameList" xml:space="preserve">
+    <value>Games List</value>
   </data>
   <data name="SkinEditor_Component_SearchArea" xml:space="preserve">
     <value>Search Area</value>
