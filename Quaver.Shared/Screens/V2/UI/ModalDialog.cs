@@ -1,10 +1,14 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Quaver.Shared.Assets;
+using Quaver.Shared.Database.Maps;
+using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
+using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
@@ -38,6 +42,7 @@ namespace Quaver.Shared.Screens.V2.UI
         private readonly List<RoundedButton> Buttons = new List<RoundedButton>();
 
         private FlexContainer ModalLayout { get; set; }
+        private Sprite Banner { get; set; }
         private Sprite Panel { get; set; }
         private FlexContainer FormLayout { get; set; }
         private FlexContainer ButtonsLayout { get; set; }
@@ -45,8 +50,31 @@ namespace Quaver.Shared.Screens.V2.UI
         private int FormItemCount { get; set; }
         private float FormItemsHeight { get; set; }
         private bool Closing { get; set; }
+        protected bool IsClosing => Closing;
+        private Textbox PendingInitialFocus { get; set; }
         private bool ClosedCallbackInvoked { get; set; }
+        private bool TrackingCurrentMapBanner { get; set; }
+        private Texture2D OwnedBannerTexture { get; set; }
+        private long BannerRequestVersion { get; set; }
+        private string LoadedBannerDirectory { get; set; }
         protected float FormWidth => FormLayout.Width;
+        protected Vector2 BannerSize => new Vector2(Config.Width, Config.BannerHeight);
+
+        protected void SetBannerImage(Texture2D image)
+        {
+            if (Banner != null && image != null && !image.IsDisposed)
+                Banner.Image = image;
+        }
+
+        protected void UseCurrentMapBanner()
+        {
+            if (TrackingCurrentMapBanner)
+                return;
+
+            TrackingCurrentMapBanner = true;
+            MapManager.Selected.ValueChanged += OnSelectedMapChanged;
+            LoadCurrentMapBanner(MapManager.Selected?.Value);
+        }
 
         public ModalDialog(string title, string description, Action onClosed = null) : base(0)
         {
@@ -98,24 +126,24 @@ namespace Quaver.Shared.Screens.V2.UI
             header.Parent = titleBackground;
             ModalLayout.SetItemOptions(titleBackground, new FlexItemOptions { Basis = Config.TitleHeight, Shrink = 0 });
 
-            var banner = new Sprite
+            Banner = new Sprite
             {
                 Parent = ModalLayout,
                 Size = new ScalableVector2(Config.Width, Config.BannerHeight),
                 Image = Skin.LoadTexture(Config.BannerImage, UserInterface.DefaultBanner)
             };
-            ModalLayout.SetItemOptions(banner, new FlexItemOptions { Basis = Config.BannerHeight, Shrink = 0 });
+            ModalLayout.SetItemOptions(Banner, new FlexItemOptions { Basis = Config.BannerHeight, Shrink = 0 });
 
             new Sprite
             {
-                Parent = banner,
-                Size = banner.Size,
+                Parent = Banner,
+                Size = Banner.Size,
                 Tint = SkinV2Color.Parse(Config.BannerShadeColor)
             };
 
             new SpriteTextPlus(FontManager.GetWobbleFont(Config.Font), Description, Config.DescriptionFontSize)
             {
-                Parent = banner,
+                Parent = Banner,
                 Alignment = Alignment.MidCenter,
                 TextAlignment = TextAlignment.Center,
                 Tint = SkinV2Color.Parse(Config.TextColor)
@@ -190,8 +218,11 @@ namespace Quaver.Shared.Screens.V2.UI
                 Tint = Color.Transparent,
                 AllowSubmission = onSubmit != null,
                 MaxCharacters = maxCharacters,
-                Focused = initiallyFocused
+                Focused = false
             };
+
+            if (initiallyFocused)
+                PendingInitialFocus = textbox;
 
             TextInputs.Add((inputBackground, textbox));
             return textbox;
@@ -271,6 +302,19 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             base.Update(gameTime);
 
+            if (PendingInitialFocus != null)
+            {
+                if (!Closing)
+                {
+                    foreach (var input in TextInputs)
+                        input.Textbox.Focused = input.Textbox == PendingInitialFocus;
+
+                    PendingInitialFocus.ReadjustCursor();
+                }
+
+                PendingInitialFocus = null;
+            }
+
             if (Container.Width != Width || Container.Height != Height)
                 Container.Size = Size;
         }
@@ -307,6 +351,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void ReleaseControls()
         {
+            PendingInitialFocus = null;
+
             foreach (var input in TextInputs)
             {
                 input.Textbox.Focused = false;
@@ -328,11 +374,71 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public override void Destroy()
         {
+            if (TrackingCurrentMapBanner)
+            {
+                MapManager.Selected.ValueChanged -= OnSelectedMapChanged;
+                TrackingCurrentMapBanner = false;
+            }
+            BannerRequestVersion++;
             Closing = true;
             ReleaseControls();
             InvokeClosedCallback();
             base.Destroy();
+            DisposeOwnedBanner(OwnedBannerTexture);
+            OwnedBannerTexture = null;
             Skin.Dispose();
+        }
+
+        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) =>
+            LoadCurrentMapBanner(args.Value);
+
+        private void LoadCurrentMapBanner(Map map)
+        {
+            var mapset = map?.Mapset;
+            if (mapset == null)
+                return;
+
+            var directory = mapset.Directory;
+            if (directory == LoadedBannerDirectory && OwnedBannerTexture != null && !OwnedBannerTexture.IsDisposed)
+                return;
+
+            var width = (int) BannerSize.X;
+            var height = (int) BannerSize.Y;
+            var version = ++BannerRequestVersion;
+
+            BackgroundHelper.LoadMapsetBanner(mapset, width, height, (banner, loadedMapset) =>
+            {
+                if (IsDisposed || version != BannerRequestVersion)
+                {
+                    DisposeOwnedBanner(banner);
+                    return;
+                }
+
+                AddScheduledUpdate(() =>
+                {
+                    if (IsDisposed || version != BannerRequestVersion ||
+                        banner == null || banner.IsDisposed || loadedMapset == null ||
+                        MapManager.Selected?.Value?.Mapset?.Directory != directory)
+                    {
+                        DisposeOwnedBanner(banner);
+                        return;
+                    }
+
+                    var previous = OwnedBannerTexture;
+                    OwnedBannerTexture = banner == UserInterface.DefaultBanner ? null : banner;
+                    LoadedBannerDirectory = directory;
+                    SetBannerImage(banner);
+
+                    if (previous != banner)
+                        DisposeOwnedBanner(previous);
+                });
+            });
+        }
+
+        private static void DisposeOwnedBanner(Texture2D texture)
+        {
+            if (texture != null && texture != UserInterface.DefaultBanner && !texture.IsDisposed)
+                texture.Dispose();
         }
     }
 }
