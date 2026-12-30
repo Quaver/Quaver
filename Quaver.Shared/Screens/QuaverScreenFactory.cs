@@ -63,6 +63,7 @@ namespace Quaver.Shared.Screens
                 NewScreens.Initialization)();
 
         internal static bool HasPendingImportWork =>
+            MapDatabaseCache.NeedsExternalMapReload ||
             MapsetImporter.HasQueuedItems ||
             QuaverSettingsDatabaseCache.OutdatedMaps.Count != 0 ||
             MapDatabaseCache.MapsToUpdate.Count != 0;

@@ -24,6 +24,11 @@ namespace Quaver.Shared.Database.Maps
 {
     public static class MapDatabaseCache
     {
+        private static bool? LoadedExternalMapsSetting { get; set; }
+
+        internal static bool NeedsExternalMapReload =>
+            LoadedExternalMapsSetting is bool loaded && loaded != ConfigManager.AutoLoadOsuBeatmaps.Value;
+
         /// <summary>
         ///     List of maps to force update after editing them.
         /// </summary>
@@ -393,14 +398,15 @@ namespace Quaver.Shared.Database.Maps
 
             var maps = FetchAll();
 
-            if (ConfigManager.AutoLoadOsuBeatmaps.Value)
+            var loadExternalMaps = ConfigManager.AutoLoadOsuBeatmaps.Value;
+            if (loadExternalMaps)
                 maps = maps.Concat(OtherGameMapDatabaseCache.Load()).ToList();
 
             var mapsets = MapsetHelper.ConvertMapsToMapsets(maps);
             MapManager.Mapsets = MapsetHelper.OrderMapsByDifficulty(MapsetHelper.OrderMapsetsByArtist(mapsets));
             MapManager.RecentlyPlayed = new List<Map>();
 
-            if (!skipPlaylistLoad)
+            if (!skipPlaylistLoad || LoadedExternalMapsSetting != loadExternalMaps)
                 PlaylistManager.Load();
 
             // Schedule maps that don't have difficulty ratings to recalculate.
@@ -422,6 +428,7 @@ namespace Quaver.Shared.Database.Maps
 
             var outdated = FetchAll().FindAll(x => x.DifficultyProcessorVersion != DifficultyProcessorKeys.Version);
             OtherGameMapDatabaseCache.MapsToCache[OtherGameCacheAction.Update].AddRange(outdated);
+            LoadedExternalMapsSetting = loadExternalMaps;
         }
 
         /// <summary>
