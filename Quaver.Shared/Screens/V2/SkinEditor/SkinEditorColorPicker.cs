@@ -16,6 +16,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
     {
         private const ImGuiColorEditFlags PickerFlags =
             ImGuiColorEditFlags.DisplayRGB |
+            ImGuiColorEditFlags.DisplayHex |
             ImGuiColorEditFlags.InputRGB |
             ImGuiColorEditFlags.Uint8;
 
