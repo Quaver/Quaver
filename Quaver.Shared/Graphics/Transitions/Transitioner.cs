@@ -47,6 +47,7 @@ namespace Quaver.Shared.Graphics.Transitions
             }
 
             WindowManager.ResolutionChanged += OnResolutionChanged;
+            WindowManager.VirtualScreenSizeChanged += OnVirtualScreenSizeChanged;
         }
 
         public static void Update(GameTime gameTime)
@@ -102,6 +103,7 @@ namespace Quaver.Shared.Graphics.Transitions
             }
 
             WindowManager.ResolutionChanged -= OnResolutionChanged;
+            WindowManager.VirtualScreenSizeChanged -= OnVirtualScreenSizeChanged;
         }
 
         /// <summary>
@@ -110,6 +112,9 @@ namespace Quaver.Shared.Graphics.Transitions
         /// <param name="sender"></param>
         /// <param name="e"></param>
         private static void OnResolutionChanged(object sender, EventArgs e) =>
+            ResizeBlackness();
+
+        private static void OnVirtualScreenSizeChanged(object sender, EventArgs e) =>
             ResizeBlackness();
 
         private static void ResizeBlackness()

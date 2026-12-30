@@ -239,6 +239,7 @@ namespace Quaver.Shared.Screens
                         backdropScreen.SetCapturedBackdrop(backdrop);
                 }
 
+                Window.QuaverWindowManager.ApplyVirtualScreenSize(screen);
                 ScreenManager.ChangeScreen(screen, retainedElements, switchImmediately);
                 game.CurrentScreen = screen;
                 game.RefreshFpsCounterVisibility();

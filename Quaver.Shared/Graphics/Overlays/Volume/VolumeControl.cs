@@ -16,6 +16,7 @@ using Wobble.Graphics.UI.Buttons;
 using Wobble.Graphics.UI.Form;
 using Wobble.Input;
 using Wobble.Managers;
+using Wobble.Window;
 
 namespace Quaver.Shared.Graphics.Overlays.Volume
 {
@@ -69,7 +70,17 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
 
             FocusedSlider = Sliders.First();
             PositionSliders();
+            WindowManager.VirtualScreenSizeChanged += OnVirtualScreenSizeChanged;
         }
+
+        public override void Destroy()
+        {
+            WindowManager.VirtualScreenSizeChanged -= OnVirtualScreenSizeChanged;
+            base.Destroy();
+        }
+
+        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs e) =>
+            RecalculateRectangles();
 
         /// <summary>
         ///     Reveals the volume controller without changing the currently selected volume value.

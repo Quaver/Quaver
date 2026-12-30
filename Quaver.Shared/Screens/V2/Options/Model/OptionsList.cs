@@ -555,7 +555,8 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
             AddSection(options, OptionCategory.Advanced, "Video",
                 ("advanced.video.editor-imgui-scale", "EditorImGuiScale", Slider(() => ConfigManager.EditorImGuiScalePercentage)),
-                ("advanced.video.editor-imgui-font-size", "EditorImGuiFontSize", Slider(() => ConfigManager.EditorImGuiFontSize)));
+                ("advanced.video.editor-imgui-font-size", "EditorImGuiFontSize", Slider(() => ConfigManager.EditorImGuiFontSize)),
+                ("advanced.video.v2-ui-scale", "V2UiScale", Slider(() => ConfigManager.V2UiScalePercentage)));
             AddSection(options, OptionCategory.Advanced, "Audio",
                 ("advanced.audio.smooth-timing", "UseSmoothAudioFrameTimingDuringGameplay", Toggle(() => ConfigManager.SmoothAudioTimingGameplay)));
 

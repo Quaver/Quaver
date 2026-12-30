@@ -57,11 +57,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private bool LayoutDirty { get; set; }
 
+        private const float HideResultsTextWidth = 320f;
+
         private bool IsNarrow { get; set; }
 
         private float LastLayoutWidth { get; set; } = -1;
 
         private float MapsetRightControlsWidth { get; set; }
+
+        private float ActualTabsWidth { get; set; }
 
         private List<float> TopRowItemBases { get; } = new List<float>();
 
@@ -187,7 +191,9 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             var rightControls = CreateMapsetRightControls();
             MapsetRightControlsWidth = rightControls.Width;
-            AddFixed(TopRow, CreateTabs());
+            var tabs = CreateTabs();
+            ActualTabsWidth = tabs.Width;
+            AddFixed(TopRow, tabs);
             AddSearchBox(TopRow, State.MapsetQuery, "Screen_Download_SearchMaps", SelectionSearchHelpDialog.ShowDownloading, GetMapsetSearchWidth());
             AddFixed(TopRow, CreateDifficultyRange(), GetDifficultyRangeWidth());
             
@@ -331,7 +337,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 Basis = searchWidth,
                 Grow = State.ActiveTab.Value == DownloadSearchTab.Mapsets ? 0 : 1,
-                Shrink = 1
+                Shrink = State.ActiveTab.Value == DownloadSearchTab.Mapsets ? 0 : 1
             };
             parent.SetItemOptions(SearchBox, SearchItemOptions);
             TopRowItemBases.Add(searchWidth);
@@ -477,13 +483,21 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             IsNarrow = Width < Config.Layout.ReflowBreakpoint;
             var padding = Config.SearchArea.Padding;
             var contentWidth = Math.Max(1, Width - padding * 2);
-            var searchBasis = IsNarrow
-                ? Config.Field.SearchMinimumWidth
-                : State.ActiveTab.Value == DownloadSearchTab.Mapsets ? GetMapsetSearchWidth() : Config.Field.SearchWidth;
-            
+            var searchBasis = State.ActiveTab.Value == DownloadSearchTab.Mapsets
+                ? GetMapsetSearchWidth(contentWidth)
+                : IsNarrow ? Config.Field.SearchMinimumWidth : Config.Field.SearchWidth;
+
             if (SearchItemOptions != null)
                 SearchItemOptions.Basis = searchBasis;
-            
+
+            if (SearchBox != null)
+            {
+                if (State.ActiveTab.Value == DownloadSearchTab.Mapsets)
+                    SearchBox.SetWidth(searchBasis);
+
+                SearchBox.SetResultsTextVisible(searchBasis >= HideResultsTextWidth);
+            }
+
             if (TopRowItemBases.Count > 1)
                 TopRowItemBases[1] = searchBasis;
 
@@ -564,16 +578,29 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             Config.Field.NumericWidth * 2 + Config.Range.Width +
             Config.SearchArea.ColumnGap * 2;
 
-        private float GetMapsetSearchWidth()
+        private float GetMapsetSearchWidth(float? contentWidthOverride = null)
         {
-            var preferredWidth = GetDifficultyRangeWidth() + Config.Button.StaticSelectorWidth * 2 + Config.SearchArea.ColumnGap - GetTabsWidth();
-            var availableWidth = Width - Config.SearchArea.Padding * 2 - GetTabsWidth() - GetDifficultyRangeWidth() - MapsetRightControlsWidth - Config.SearchArea.ColumnGap * 3;
-            
-            return Math.Max(1, Math.Min(preferredWidth, Math.Max(Config.Field.SearchMinimumWidth, availableWidth)));
+            var contentWidth = contentWidthOverride ?? Math.Max(1, Width - Config.SearchArea.Padding * 2);
+            var tabsWidth = GetTabsWidth();
+            var difficultyWidth = GetDifficultyRangeWidth();
+            var gap = Config.SearchArea.ColumnGap;
+            var preferredWidth = difficultyWidth + Config.Button.StaticSelectorWidth * 2 + gap - tabsWidth;
+            var minWidth = Config.Field.SearchMinimumWidth;
+
+            var singleLineAvailable = contentWidth - tabsWidth - difficultyWidth - MapsetRightControlsWidth - gap * 3;
+            if (singleLineAvailable >= minWidth)
+                return Math.Min(preferredWidth, singleLineAvailable);
+
+            var twoLineAvailable = contentWidth - tabsWidth - difficultyWidth - gap * 2;
+            if (twoLineAvailable >= minWidth)
+                return (float) Math.Floor(twoLineAvailable);
+
+            var fallbackAvailable = contentWidth - tabsWidth - gap;
+            return Math.Max(1, Math.Min(preferredWidth, Math.Max(120f, (float) Math.Floor(fallbackAvailable))));
         }
 
         private float GetTabsWidth() =>
-            Config.Button.MapsetsTabWidth + Config.Button.PlaylistsTabWidth;
+            ActualTabsWidth > 0 ? ActualTabsWidth : Config.Button.MapsetsTabWidth + Config.Button.PlaylistsTabWidth;
 
         private void OnTabChanged(object sender, BindableValueChangedEventArgs<DownloadSearchTab> args) =>
             LayoutDirty = true;

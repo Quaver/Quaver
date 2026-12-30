@@ -249,6 +249,25 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             UpdateInputClip();
         }
 
+        public void SetWidth(float width)
+        {
+            width = Math.Max(1, width);
+            if (Math.Abs(Width - width) < 0.001f)
+                return;
+
+            Width = width;
+            UpdateInputClip();
+        }
+
+        public void SetResultsTextVisible(bool visible)
+        {
+            if (ResultsText.Visible == visible)
+                return;
+
+            ResultsText.Visible = visible;
+            UpdateInputClip();
+        }
+
         public void SetQuery(Bindable<string> query, string placeholder)
         {
             PlaceholderText = placeholder ?? string.Empty;
@@ -297,7 +316,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         private void UpdateInputClip()
         {
-            var reservedWidth = ResultsText.Width + ResultsTextInset * 2;
+            var reservedWidth = ResultsText.Visible ? ResultsText.Width + ResultsTextInset * 2 : ResultsTextInset;
 
             if (ResultsActionButton != null)
                 reservedWidth += ResultsActionButton.Width + ResultsActionGap;
