@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using Wobble.Graphics;
 using Wobble.Graphics.UI.Navigation;
 
 namespace Quaver.Shared.Screens.V2.Main
@@ -94,6 +95,9 @@ namespace Quaver.Shared.Screens.V2.Main
 
     public sealed class SkinV2MainLogoConfig
     {
+        [Required, ConfigEditable]
+        public SkinV2PlacementConfig Placement { get; set; } = new SkinV2PlacementConfig(Alignment.MidCenter);
+
         [SkinAssetPath]
         public string Image { get; set; } = "";
 
@@ -111,8 +115,23 @@ namespace Quaver.Shared.Screens.V2.Main
         public float ViewportWidthRatio { get; set; } = 0.4166667f;
     }
 
+    public enum SkinV2MainActionsLayout
+    {
+        Horizontal,
+        Vertical
+    }
+
     public sealed class SkinV2MainActionsConfig
     {
+        [Required, ConfigEditable]
+        public SkinV2PlacementConfig Placement { get; set; } = new SkinV2PlacementConfig(Alignment.MidCenter);
+
+        [ConfigEditable, EnumDataType(typeof(SkinV2MainActionsLayout))]
+        public SkinV2MainActionsLayout Layout { get; set; } = SkinV2MainActionsLayout.Horizontal;
+
+        [ConfigEditable, Range(-180, 180)]
+        public float RotationDegrees { get; set; }
+
         [Range(0, 2048)]
         public float Gap { get; set; } = 34;
 
@@ -178,6 +197,13 @@ namespace Quaver.Shared.Screens.V2.Main
 
     public sealed class SkinV2MainNewsConfig
     {
+        public const float DefaultBottomOffset = -127;
+        public const float DefaultOffsetY = -57;
+
+        [Required, ConfigEditable]
+        public SkinV2PlacementConfig Placement { get; set; } =
+            new SkinV2PlacementConfig(Alignment.BotCenter, 0, DefaultOffsetY);
+
         [Range(1, 8192)]
         public float MaximumWidth { get; set; } = 570;
 
@@ -187,9 +213,10 @@ namespace Quaver.Shared.Screens.V2.Main
         [Range(0, 2048)]
         public float HorizontalMargin { get; set; } = 40;
 
+        // Reads Main Menu skins saved before news positioning used Placement.
         [Range(-4096, 4096)]
-        [ConfigEditable]
-        public float BottomOffset { get; set; } = -127;
+        [ConfigEditable, SkinEditorIgnore]
+        public float BottomOffset { get; set; } = DefaultBottomOffset;
 
         [Range(1, 8192)]
         public float BannerHeight { get; set; } = 128;

@@ -267,6 +267,28 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             return properties;
         }
 
+        public SkinV2PlacementConfig GetPlacement(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return null;
+
+            object current = Working;
+            foreach (var segment in path.Split('.'))
+            {
+                if (current == null)
+                    return null;
+
+                var property = current.GetType().GetProperty(segment,
+                    BindingFlags.Instance | BindingFlags.Public);
+                if (property == null)
+                    return null;
+
+                current = property.GetValue(current);
+            }
+
+            return current as SkinV2PlacementConfig;
+        }
+
         public void RefreshDirtyState() =>
             workingDirty = initialSerialized != Serializer.Serialize(Working);
 

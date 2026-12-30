@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using MonoGame.Extended;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Form;
@@ -42,6 +43,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private static readonly Color OptionRowColor = new Color(24, 29, 37);
         private static readonly Color FieldColor = new Color(32, 44, 58);
         private static readonly Color AccentColor = new Color(31, 187, 255);
+        private static readonly Color AnchorColor = new Color(255, 213, 74);
         private static readonly Color MutedColor = new Color(160, 175, 193);
         private const double PreviewDebounceMilliseconds = 100;
         private const float InspectorHeight = 600;
@@ -94,6 +96,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private SpriteTextPlus instructions;
         private float CollapsedHeight => instructions.Y + instructions.Height + 10 + (readOnly ? 68 : 0);
         private Vector2? inspectorDragOffset;
+        private PlacementDragState placementDrag;
+        private const float DragThreshold = 4f;
+        private const float AnchorSnapRadius = 12f;
+        private const float AnchorPinHitRadius = 14f;
+        private static readonly Alignment[] AllAnchors = (Alignment[]) Enum.GetValues(typeof(Alignment));
         private Sprite assetPanel;
         private readonly SkinEditorHierarchy hierarchyWindow;
         private RoundedButton hierarchyInteractionBlocker;
@@ -104,6 +111,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private Sprite selectionBadge;
         private SpriteTextPlus selectionSize;
         private Point lastSelectionSize;
+        private AnchorGuideOverlay anchorGuide;
+        private Sprite anchorBadge;
+        private SpriteTextPlus anchorLabel;
+        private string lastAnchorLabel;
         private readonly Sprite[] screenBorder = new Sprite[4];
         private Drawable selectedPreviewDrawable;
         private Container inspectorRoot;
@@ -213,6 +224,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             CompleteAssetRefresh();
             Resize();
             UpdateInspectorDrag();
+            var handledPlacementDrag = UpdatePlacementDrag();
             BuildNextAssetButtons();
             UpdateInspectorScrolling();
             if (hierarchyInteractionBlocker != null)
@@ -235,7 +247,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     hierarchyWindow?.IsPointerOverWindow != true;
             base.Update(gameTime);
 
-            if (DialogManager.Dialogs.Count == 0 && !IsModalPickerOpen &&
+            if (!handledPlacementDrag && DialogManager.Dialogs.Count == 0 && !IsModalPickerOpen &&
                 (MouseManager.IsUniqueClick(MouseButton.Left) || MouseManager.IsUniqueClick(MouseButton.Right)))
             {
                 if (session.FocusedAssetProperty != null && !assetPanel.IsHovered() && !folderMenuOpen &&
@@ -356,6 +368,15 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void BuildChrome()
         {
+            anchorGuide = new AnchorGuideOverlay
+            {
+                Parent = this,
+                Size = new ScalableVector2(WindowManager.Width, WindowManager.Height),
+                Image = WobbleAssets.WhiteBox,
+                Alpha = 1,
+                Visible = true
+            };
+
             editorPanel = CreatePanel(this);
 
             for (var i = 0; i < selectionOutline.Length; i++)
@@ -370,6 +391,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             selectionBadge = CreatePanel(this);
             selectionBadge.Visible = false;
             selectionSize = CreateHeader(selectionBadge, "", 6, 3, AccentColor, 14);
+
+            anchorBadge = CreatePanel(this);
+            anchorBadge.Visible = false;
+            anchorLabel = CreateHeader(anchorBadge, "", 6, 3, AnchorColor, 13);
 
             for (var i = 0; i < screenBorder.Length; i++)
                 screenBorder[i] = new Sprite
@@ -576,6 +601,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private void SelectTarget(SkinEditorTarget target, bool activate = true)
         {
             inspectorDragOffset = null;
+            CancelPlacementDrag();
             if (target?.Id != pendingRevealTargetId)
             {
                 pendingRevealTargetId = null;
@@ -729,6 +755,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void UpdateSelectionOutline()
         {
+            UpdateAnchorGuide();
+
             var drawable = GetSelectedPreviewDrawable();
 
             selectionBadge.Visible = drawable != null;
@@ -768,6 +796,222 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             selectionOutline[3].Size = new ScalableVector2(2, bottom - top);
         }
 
+        private void UpdateAnchorGuide()
+        {
+            if (anchorGuide == null)
+                return;
+
+            anchorGuide.Clear();
+            anchorBadge.Visible = false;
+
+            if (selectedTarget != null && !string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+            {
+                AddTargetAnchorGuide(selectedTarget, true);
+                return;
+            }
+
+            if (selectedTarget == null)
+            {
+                foreach (var target in host.EditorTargets)
+                {
+                    if (!string.IsNullOrWhiteSpace(target.PlacementPath))
+                        AddTargetAnchorGuide(target, false);
+                }
+            }
+        }
+
+        private void AddTargetAnchorGuide(SkinEditorTarget target, bool isSelected)
+        {
+            var placement = session.GetPlacement(target.PlacementPath);
+            if (placement == null)
+                return;
+
+            var drawable = ResolveAnchorDrawable(target, isSelected);
+            if (drawable == null || !IsPreviewDrawableVisible(drawable))
+                return;
+
+            var container = target.AnchorContainer ?? drawable.Parent;
+            if (container == null || container.IsDisposed ||
+                container.ScreenRectangle.Width <= 0 || container.ScreenRectangle.Height <= 0)
+                return;
+
+            var dragging = isSelected && placementDrag != null && placementDrag.Active &&
+                           ReferenceEquals(placementDrag.Target, target);
+            var anchor = dragging ? placementDrag.CurrentAnchor : placement.Anchor;
+            var offsetX = dragging ? placementDrag.CurrentOffsetX : placement.OffsetX;
+            var offsetY = dragging ? placementDrag.CurrentOffsetY : placement.OffsetY;
+
+            var containerRect = container.ScreenRectangle;
+            var elementRect = drawable.ScreenRectangle;
+            var parentPoint = GetAnchorPoint(containerRect, anchor);
+            var elementPoint = GetAnchorPoint(elementRect, anchor);
+
+            anchorGuide.Add(containerRect, parentPoint, elementPoint, anchor, isSelected);
+
+            if (!isSelected)
+                return;
+
+            var text = $"{anchor} ({offsetX:0.#}, {offsetY:0.#})";
+            if (!string.Equals(text, lastAnchorLabel, StringComparison.Ordinal))
+            {
+                lastAnchorLabel = text;
+                anchorLabel.Text = text;
+                anchorBadge.Size = new ScalableVector2(anchorLabel.Width + 12, anchorLabel.Height + 6);
+            }
+
+            var badgeX = MathHelper.Clamp(parentPoint.X - anchorBadge.Width / 2f, 4,
+                Math.Max(4, WindowManager.Width - anchorBadge.Width - 4));
+            var badgeY = parentPoint.Y + 12;
+            if (badgeY + anchorBadge.Height > WindowManager.Height - 4)
+                badgeY = Math.Max(4, parentPoint.Y - anchorBadge.Height - 12);
+
+            anchorBadge.Position = new ScalableVector2(badgeX, badgeY);
+            anchorBadge.Visible = true;
+        }
+
+        private Drawable ResolveAnchorDrawable(SkinEditorTarget target, bool isSelected)
+        {
+            var drawable = isSelected
+                ? GetSelectedPreviewDrawable()
+                : target.SelectedSurface?.Invoke() ?? target.Drawables.FirstOrDefault(IsPreviewDrawableVisible);
+
+            if (drawable == null || target.AnchorContainer == null)
+                return drawable;
+
+            // If a composite target registered child drawables (e.g. ActionButtons inside ActionRow),
+            // walk up to the direct child of AnchorContainer that owns the placement.
+            var current = drawable;
+            while (current.Parent != null && current.Parent != target.AnchorContainer)
+                current = current.Parent;
+
+            return current.Parent == target.AnchorContainer ? current : drawable;
+        }
+
+        private static Vector2 GetAnchorPoint(RectangleF rect, Alignment alignment)
+        {
+            var x = alignment switch
+            {
+                Alignment.TopLeft or Alignment.MidLeft or Alignment.BotLeft => rect.Left,
+                Alignment.TopCenter or Alignment.MidCenter or Alignment.BotCenter => rect.X + rect.Width / 2f,
+                _ => rect.Right
+            };
+            var y = alignment switch
+            {
+                Alignment.TopLeft or Alignment.TopCenter or Alignment.TopRight => rect.Top,
+                Alignment.MidLeft or Alignment.MidCenter or Alignment.MidRight => rect.Y + rect.Height / 2f,
+                _ => rect.Bottom
+            };
+            return new Vector2(x, y);
+        }
+
+        private sealed class AnchorGuideOverlay : Sprite
+        {
+            private readonly record struct GuideEntry(
+                RectangleF ContainerRect,
+                Vector2 ParentPoint,
+                Vector2 ElementPoint,
+                Alignment Anchor,
+                bool IsSelected);
+
+            private readonly List<GuideEntry> entries = new();
+
+            public void Clear() => entries.Clear();
+
+            public void Add(RectangleF containerRect, Vector2 parentPoint,
+                Vector2 elementPoint, Alignment anchor, bool isSelected)
+            {
+                entries.Add(new GuideEntry(containerRect, parentPoint, elementPoint, anchor, isSelected));
+            }
+
+            public override void DrawToSpriteBatch()
+            {
+                if (!Visible || entries.Count == 0 || Image == null)
+                    return;
+
+                var spriteBatch = GameBase.Game.SpriteBatch;
+                var drawnContainer = false;
+                RectangleF firstContainer = default;
+
+                foreach (var entry in entries)
+                {
+                    if (!drawnContainer || !entry.ContainerRect.Equals(firstContainer))
+                    {
+                        drawnContainer = true;
+                        firstContainer = entry.ContainerRect;
+                        DrawContainerGrid(spriteBatch, entry.ContainerRect, entry.IsSelected);
+                    }
+
+                    var lineAlpha = entry.IsSelected ? 0.9f : 0.45f;
+                    var thickness = entry.IsSelected ? 2f : 1.5f;
+                    var lineColor = AnchorColor * lineAlpha;
+
+                    DrawDashedLine(spriteBatch, entry.ParentPoint, entry.ElementPoint, lineColor, thickness,
+                        entry.IsSelected ? 8f : 6f, 5f);
+
+                    var elementDotSize = entry.IsSelected ? 8f : 6f;
+                    DrawSquare(spriteBatch, entry.ElementPoint, elementDotSize, AccentColor * (entry.IsSelected ? 1f : 0.7f));
+                    DrawAnchorMarker(spriteBatch, entry.ParentPoint, entry.IsSelected ? 12f : 9f,
+                        AnchorColor * (entry.IsSelected ? 1f : 0.75f));
+                }
+            }
+
+            private void DrawContainerGrid(SpriteBatch spriteBatch, RectangleF rect, bool emphasized)
+            {
+                var borderColor = AnchorColor * (emphasized ? 0.35f : 0.18f);
+                DrawSolidLine(spriteBatch, new Vector2(rect.Left, rect.Top), new Vector2(rect.Right, rect.Top), borderColor, 1f);
+                DrawSolidLine(spriteBatch, new Vector2(rect.Left, rect.Bottom), new Vector2(rect.Right, rect.Bottom), borderColor, 1f);
+                DrawSolidLine(spriteBatch, new Vector2(rect.Left, rect.Top), new Vector2(rect.Left, rect.Bottom), borderColor, 1f);
+                DrawSolidLine(spriteBatch, new Vector2(rect.Right, rect.Top), new Vector2(rect.Right, rect.Bottom), borderColor, 1f);
+
+                var dotColor = AnchorColor * (emphasized ? 0.55f : 0.3f);
+                var dotSize = emphasized ? 6f : 4f;
+                foreach (var anchor in AllAnchors)
+                    DrawSquare(spriteBatch, GetAnchorPoint(rect, anchor), dotSize, dotColor);
+            }
+
+            private void DrawSolidLine(SpriteBatch spriteBatch, Vector2 from, Vector2 to, Color color, float thickness)
+            {
+                var delta = to - from;
+                var length = delta.Length();
+                if (length < 0.5f)
+                    return;
+
+                var angle = (float) Math.Atan2(delta.Y, delta.X);
+                spriteBatch.Draw(Image, from, null, color, angle, new Vector2(0, Image.Height / 2f),
+                    new Vector2(length / Image.Width, thickness / Image.Height), SpriteEffects.None, 0f);
+            }
+
+            private void DrawDashedLine(SpriteBatch spriteBatch, Vector2 from, Vector2 to, Color color,
+                float thickness, float dashLength, float gapLength)
+            {
+                var delta = to - from;
+                var totalLength = delta.Length();
+                if (totalLength < 1f)
+                    return;
+
+                var direction = delta / totalLength;
+                for (var distance = 0f; distance < totalLength; distance += dashLength + gapLength)
+                {
+                    var end = Math.Min(totalLength, distance + dashLength);
+                    DrawSolidLine(spriteBatch, from + direction * distance, from + direction * end, color, thickness);
+                }
+            }
+
+            private void DrawSquare(SpriteBatch spriteBatch, Vector2 center, float size, Color color)
+            {
+                spriteBatch.Draw(Image, center, null, color, 0f,
+                    new Vector2(Image.Width / 2f, Image.Height / 2f),
+                    new Vector2(size / Image.Width, size / Image.Height), SpriteEffects.None, 0f);
+            }
+
+            private void DrawAnchorMarker(SpriteBatch spriteBatch, Vector2 center, float size, Color color)
+            {
+                spriteBatch.Draw(Image, center, null, color, MathHelper.PiOver4,
+                    new Vector2(Image.Width / 2f, Image.Height / 2f),
+                    new Vector2(size / Image.Width, size / Image.Height), SpriteEffects.None, 0f);
+            }
+        }
+
         private Drawable GetSelectedPreviewDrawable()
         {
             if (selectedPreviewDrawable != null && IsPreviewDrawableVisible(selectedPreviewDrawable))
@@ -779,6 +1023,208 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             return selectedTarget?.PreviewHitTest == null
                 ? selectedTarget?.Drawables.FirstOrDefault(IsPreviewDrawableVisible) : null;
+        }
+
+        private bool UpdatePlacementDrag()
+        {
+            if (readOnly || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 || inspectorDragOffset.HasValue)
+            {
+                CancelPlacementDrag();
+                return false;
+            }
+
+            var mouse = MouseManager.CurrentState;
+            var mousePos = mouse.Position;
+
+            if (placementDrag == null)
+            {
+                if (!MouseManager.IsUniquePress(MouseButton.Left) || IsPointerOverControls ||
+                    selectedTarget == null || string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+                    return false;
+
+                var placement = session.GetPlacement(selectedTarget.PlacementPath);
+                var drawable = ResolveAnchorDrawable(selectedTarget, true);
+                if (placement == null || drawable == null || !IsPreviewDrawableVisible(drawable))
+                    return false;
+
+                var container = selectedTarget.AnchorContainer ?? drawable.Parent;
+                if (container == null || container.IsDisposed ||
+                    container.ScreenRectangle.Width <= 0 || container.ScreenRectangle.Height <= 0)
+                    return false;
+
+                var containerRect = container.ScreenRectangle;
+                var elementRect = drawable.ScreenRectangle;
+                var pinPoint = GetAnchorPoint(containerRect, placement.Anchor);
+                var overPin = Vector2.Distance(mousePos, pinPoint) <= AnchorPinHitRadius;
+                var overElement = elementRect.Contains(mousePos);
+                if (!overPin && !overElement)
+                    return false;
+
+                placementDrag = new PlacementDragState(
+                    selectedTarget,
+                    drawable,
+                    container,
+                    mousePos,
+                    elementRect,
+                    placement.Anchor,
+                    placement.OffsetX,
+                    placement.OffsetY,
+                    drawable.Alignment,
+                    new Vector2(drawable.X, drawable.Y));
+                PointerCaptured = true;
+                return false;
+            }
+
+            if (placementDrag.Drawable.IsDisposed || placementDrag.Container.IsDisposed)
+            {
+                CancelPlacementDrag();
+                return false;
+            }
+
+            var delta = mousePos - placementDrag.StartMouse;
+            if (!placementDrag.Active && delta.Length() >= DragThreshold)
+                placementDrag.Active = true;
+
+            if (placementDrag.Active)
+            {
+                PointerCaptured = true;
+                var containerRect = placementDrag.Container.ScreenRectangle;
+                var movedRect = new RectangleF(
+                    placementDrag.StartElementRect.X + delta.X,
+                    placementDrag.StartElementRect.Y + delta.Y,
+                    placementDrag.StartElementRect.Width,
+                    placementDrag.StartElementRect.Height);
+
+                var snapEnabled = !KeyboardManager.CurrentState.IsKeyDown(Keys.LeftShift) &&
+                                  !KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift);
+                var targetAnchor = FindNearestAnchor(containerRect, movedRect.Center);
+                var rawOffset = GetAnchorPoint(movedRect, targetAnchor) - GetAnchorPoint(containerRect, targetAnchor);
+
+                if (snapEnabled)
+                {
+                    if (Math.Abs(rawOffset.X) <= AnchorSnapRadius)
+                        rawOffset.X = 0;
+                    if (Math.Abs(rawOffset.Y) <= AnchorSnapRadius)
+                        rawOffset.Y = 0;
+                }
+
+                var baseOffset = placementDrag.Target.PlacementBaseOffset?.Invoke(targetAnchor) ?? Vector2.Zero;
+                var roundedOffsetX = MathF.Round(MathHelper.Clamp(rawOffset.X - baseOffset.X, -4096f, 4096f));
+                var roundedOffsetY = MathF.Round(MathHelper.Clamp(rawOffset.Y - baseOffset.Y, -4096f, 4096f));
+
+                placementDrag.CurrentAnchor = targetAnchor;
+                placementDrag.CurrentOffsetX = roundedOffsetX;
+                placementDrag.CurrentOffsetY = roundedOffsetY;
+
+                placementDrag.Drawable.Alignment = targetAnchor;
+                placementDrag.Drawable.Position = new ScalableVector2(baseOffset.X + roundedOffsetX, baseOffset.Y + roundedOffsetY);
+            }
+
+            if (mouse.LeftButton == ButtonState.Released)
+            {
+                var finished = placementDrag;
+                placementDrag = null;
+
+                if (finished.Active)
+                {
+                    CommitPlacementDrag(finished);
+                    return true;
+                }
+            }
+
+            return placementDrag?.Active == true;
+        }
+
+        private void CancelPlacementDrag()
+        {
+            if (placementDrag == null)
+                return;
+
+            var cancelled = placementDrag;
+            placementDrag = null;
+            if (cancelled.Active && !cancelled.Drawable.IsDisposed)
+            {
+                cancelled.Drawable.Alignment = cancelled.StartAlignment;
+                cancelled.Drawable.Position = new ScalableVector2(cancelled.StartPosition.X, cancelled.StartPosition.Y);
+            }
+        }
+
+        private void CommitPlacementDrag(PlacementDragState drag)
+        {
+            var path = drag.Target.PlacementPath;
+            var changed = false;
+
+            changed |= TrySetPlacementProperty(path + ".Anchor", drag.CurrentAnchor);
+            changed |= TrySetPlacementProperty(path + ".OffsetX", drag.CurrentOffsetX);
+            changed |= TrySetPlacementProperty(path + ".OffsetY", drag.CurrentOffsetY);
+
+            if (!changed)
+                return;
+
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+            BuildInspector();
+            QueuePreview();
+        }
+
+        private bool TrySetPlacementProperty(string path, object value)
+        {
+            var property = session.Properties.FirstOrDefault(p => p.Path == path);
+            if (property == null || !property.TrySetValue(session.Working, value, out _))
+                return false;
+
+            invalidPaths.Remove(path);
+            invalidText.Remove(path);
+            return true;
+        }
+
+        private static Alignment FindNearestAnchor(RectangleF containerRect, Vector2 point)
+        {
+            var best = Alignment.MidCenter;
+            var bestDistance = float.MaxValue;
+            foreach (var anchor in AllAnchors)
+            {
+                var distance = Vector2.DistanceSquared(GetAnchorPoint(containerRect, anchor), point);
+                if (distance < bestDistance)
+                {
+                    bestDistance = distance;
+                    best = anchor;
+                }
+            }
+
+            return best;
+        }
+
+        private sealed class PlacementDragState
+        {
+            public SkinEditorTarget Target { get; }
+            public Drawable Drawable { get; }
+            public Drawable Container { get; }
+            public Vector2 StartMouse { get; }
+            public RectangleF StartElementRect { get; }
+            public Alignment StartAlignment { get; }
+            public Vector2 StartPosition { get; }
+            public Alignment CurrentAnchor { get; set; }
+            public float CurrentOffsetX { get; set; }
+            public float CurrentOffsetY { get; set; }
+            public bool Active { get; set; }
+
+            public PlacementDragState(SkinEditorTarget target, Drawable drawable, Drawable container,
+                Vector2 startMouse, RectangleF startElementRect, Alignment startAnchor,
+                float startOffsetX, float startOffsetY, Alignment startAlignment, Vector2 startPosition)
+            {
+                Target = target;
+                Drawable = drawable;
+                Container = container;
+                StartMouse = startMouse;
+                StartElementRect = startElementRect;
+                StartAlignment = startAlignment;
+                StartPosition = startPosition;
+                CurrentAnchor = startAnchor;
+                CurrentOffsetX = startOffsetX;
+                CurrentOffsetY = startOffsetY;
+            }
         }
 
         private void UpdateInspectorDrag()
@@ -1953,7 +2399,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             lastWidth = WindowManager.Width;
             lastHeight = WindowManager.Height;
+            CancelPlacementDrag();
             Size = new ScalableVector2(lastWidth, lastHeight);
+            if (anchorGuide != null)
+                anchorGuide.Size = Size;
             screenBorder[0].Size = new ScalableVector2(lastWidth, 4);
             screenBorder[1].Position = new ScalableVector2(0, lastHeight - 4);
             screenBorder[1].Size = new ScalableVector2(lastWidth, 4);

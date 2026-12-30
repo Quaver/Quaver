@@ -68,6 +68,21 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public Action RevealStep { get; set; }
 
+        /// <summary>
+        ///     Optional dot-separated path to a <see cref="SkinV2PlacementConfig"/> controlling this target's anchor.
+        /// </summary>
+        public string PlacementPath { get; set; }
+
+        /// <summary>
+        ///     Optional container whose 9-point anchor positions this target attaches to.
+        /// </summary>
+        public Drawable AnchorContainer { get; set; }
+
+        /// <summary>
+        ///     Optional layout-computed base offset added to the placement config for a given anchor.
+        /// </summary>
+        public Func<Alignment, Microsoft.Xna.Framework.Vector2> PlacementBaseOffset { get; set; }
+
         private Action Selected { get; }
 
         public static SkinEditorTarget Group(string id, string label, string parentId = null, Action reveal = null) =>
