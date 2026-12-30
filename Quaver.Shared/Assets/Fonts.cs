@@ -28,6 +28,7 @@ namespace Quaver.Shared.Assets
         private const long MaxCustomFontFileSizeBytes = 50L * 1024 * 1024;
         private const string Folder = "Quaver.Resources/Fonts";
         private const string CustomFontsReadmeFileName = "README.txt";
+        private const string CustomImGuiFontFileName = "imgui-custom.ttf";
         private const string CustomFontsReadmeText =
 @"Quaver Custom UI Fonts (Experimental)
 =====================================
@@ -102,6 +103,8 @@ THINGS TO KEEP IN MIND
 
         internal static bool HasCustomFont => CustomFontsByWeight.Count > 0;
 
+        internal static string? CustomImGuiFontPath { get; private set; }
+
         #region NEW_FONTS
 
         public static string InterRegular { get; } = "Inter-Regular";
@@ -166,6 +169,47 @@ THINGS TO KEEP IN MIND
             File.WriteAllBytes(Path.Join(dir, "noto-sans-cjk.ttc"),
                 GameBase.Game.Resources.Get($@"{Folder}/NotoCJK/NotoSansCJK-VF.ttf.ttc"));
             File.WriteAllBytes(Path.Join(dir, "lato-black.ttf"), interFont);
+
+            UpdateCustomImGuiFont(dir);
+        }
+
+        private static void UpdateCustomImGuiFont(string dir)
+        {
+            var customImGuiPath = Path.Join(dir, CustomImGuiFontFileName);
+            CustomImGuiFontPath = null;
+
+            byte[]? customFont = null;
+            if (CustomFontsByWeight.TryGetValue(FontWeight.Regular, out var regular))
+                customFont = regular;
+            else if (CustomFontsByWeight.TryGetValue(FontWeight.Medium, out var medium))
+                customFont = medium;
+
+            if (customFont == null)
+            {
+                try
+                {
+                    if (File.Exists(customImGuiPath))
+                        File.Delete(customImGuiPath);
+                }
+                catch (Exception e)
+                {
+                    Logger.Warning($"Failed to remove stale custom ImGui font '{customImGuiPath}': {e.Message}",
+                        LogType.Runtime);
+                }
+
+                return;
+            }
+
+            try
+            {
+                File.WriteAllBytes(customImGuiPath, customFont);
+                CustomImGuiFontPath = customImGuiPath;
+            }
+            catch (Exception e)
+            {
+                Logger.Warning($"Failed to write custom ImGui font '{customImGuiPath}', falling back to Inter: {e.Message}",
+                    LogType.Runtime);
+            }
         }
 
         public static void ReloadCjkFontFace(string cultureName)
