@@ -237,6 +237,12 @@ namespace Quaver.Shared
         /// </summary>
         public bool FirstUpdateCalled { get; private set; }
 
+        /// <summary>
+        ///     Set when <see cref="ConfigManager.V2UiScalePercentage"/> changes so the new virtual screen
+        ///     size is applied once the user stops dragging a slider.
+        /// </summary>
+        private bool PendingV2UiScaleApply { get; set; }
+
 #if VISUAL_TESTS
         /// <summary>
         ///     The visual screen type in the previous frame
@@ -354,6 +360,7 @@ namespace Quaver.Shared
             // Handle file dropped event.
             Window.FileDropped += MapsetImporter.OnFileDropped;
             Window.ClientSizeChanged += OnClientSizeChanged;
+            ConfigManager.V2UiScalePercentage.ValueChanged += OnV2UiScalePercentageChanged;
             AudioManager.OutputDeviceChanged += OnAudioOutputDeviceChanged;
             AudioManager.ShouldSkipLostOutputDeviceCheck = () => CurrentScreen?.Type == QuaverScreenType.Gameplay;
 
@@ -397,6 +404,7 @@ namespace Quaver.Shared
         protected override void UnloadContent()
         {
             SdlUrlSchemeHandler.Uninstall();
+            ConfigManager.V2UiScalePercentage.ValueChanged -= OnV2UiScalePercentageChanged;
             AudioManager.OutputDeviceChanged -= OnAudioOutputDeviceChanged;
             AudioManager.ShouldSkipLostOutputDeviceCheck = null;
             ConfigManager.WriteConfigFileAsync().Wait();
@@ -451,6 +459,12 @@ namespace Quaver.Shared
 
             // Run scheduled background tasks
             CommonTaskScheduler.Run();
+
+            if (PendingV2UiScaleApply && MouseManager.CurrentState.LeftButton == ButtonState.Released)
+            {
+                PendingV2UiScaleApply = false;
+                QuaverWindowManager.ApplyVirtualScreenSize(CurrentScreen);
+            }
 
             if (CurrentScreen != null && CurrentScreen.Type != QuaverScreenType.Initialization && !CurrentScreen.Exiting)
                 SdlUrlSchemeHandler.ProcessPending(QuaverIpcHandler.HandleMessage);
@@ -1145,12 +1159,7 @@ namespace Quaver.Shared
             if (Graphics.PreferredBackBufferWidth != ConfigManager.WindowWidth.Value || Graphics.PreferredBackBufferHeight != ConfigManager.WindowHeight.Value)
                 WindowManager.ChangeScreenResolution(new Point(ConfigManager.WindowWidth.Value, ConfigManager.WindowHeight.Value));
 
-            var ratio = (float)ConfigManager.WindowWidth.Value / ConfigManager.WindowHeight.Value;
-
-            if (ratio >= 16 / 9f)
-                WindowManager.ChangeVirtualScreenSize(new Vector2(WindowManager.BaseResolution.Y * ratio, WindowManager.BaseResolution.Y));
-            else
-                WindowManager.ChangeVirtualScreenSize(new Vector2(WindowManager.BaseResolution.X, WindowManager.BaseResolution.X / ratio));
+            QuaverWindowManager.ApplyVirtualScreenSize(CurrentScreen, force: true);
 
             if (CurrentScreen == null)
                 return;
@@ -1185,6 +1194,9 @@ namespace Quaver.Shared
             VolumeController?.Destroy();
             VolumeController = new VolumeControl();
         }
+
+        private void OnV2UiScalePercentageChanged(object sender, Wobble.Bindables.BindableValueChangedEventArgs<int> e) =>
+            PendingV2UiScaleApply = true;
 
         private void OnClientSizeChanged(object sender, EventArgs e)
         {

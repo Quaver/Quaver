@@ -52,6 +52,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private bool SelectionMode { get; set; }
 
+        private bool SelectionStatsAllowed { get; set; } = true;
+
         private Action SelectionPrevious { get; set; }
 
         private Action SelectionNext { get; set; }
@@ -421,6 +423,15 @@ namespace Quaver.Shared.Screens.V2.UI
                 UpdateBanner(MapManager.Selected?.Value);
         }
 
+        public void SetSelectionStatsAvailable(bool available)
+        {
+            if (SelectionStatsAllowed == available)
+                return;
+
+            SelectionStatsAllowed = available;
+            SelectionStats.Visible = SelectionMode && SelectionStatsAllowed && GetSelectionStatsReservedWidth(Config) > 0 && MapManager.Selected?.Value != null;
+        }
+
         public void SetSelectionMode(bool enabled)
         {
             if (SelectionMode == enabled)
@@ -430,7 +441,7 @@ namespace Quaver.Shared.Screens.V2.UI
             ProgressButton.ResetInteractionState();
             ProgressButton.Parent = enabled ? HiddenControls : Controls;
             SelectionTitle.IsActive = enabled;
-            SelectionStats.Visible = enabled && GetSelectionStatsReservedWidth(Config) > 0 && MapManager.Selected?.Value != null;
+            SelectionStats.Visible = enabled && SelectionStatsAllowed && GetSelectionStatsReservedWidth(Config) > 0 && MapManager.Selected?.Value != null;
 
             if (enabled)
             {
@@ -484,7 +495,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public void ApplyWidth(float width)
         {
-            width = Math.Max(Config.MinimumWidth, width);
+            width = Math.Max(1, width);
             if (Math.Abs(Width - width) < 0.001f)
                 return;
 
@@ -762,7 +773,7 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             SelectionTitle.TextSprite.Text = map == null ? string.Empty : $"{map.Artist} - {map.Title} [{map.DifficultyName}]";
             SelectionTitle.ResetPosition();
-            SelectionStats.Visible = map != null && GetSelectionStatsReservedWidth(Config) > 0;
+            SelectionStats.Visible = SelectionStatsAllowed && map != null && GetSelectionStatsReservedWidth(Config) > 0;
 
             if (map == null)
                 return;

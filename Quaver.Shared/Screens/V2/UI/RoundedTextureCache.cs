@@ -68,11 +68,17 @@ namespace Quaver.Shared.Screens.V2.UI
 
             UpdateRenderDimensions();
             WindowManager.ResolutionChanged += OnResolutionChanged;
+            WindowManager.VirtualScreenSizeChanged += OnVirtualScreenSizeChanged;
         }
 
         private static float GetRenderScale()
         {
-            var scale = Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y);
+            var graphics = GameBase.Game?.Graphics;
+            var scale = graphics != null && WindowManager.VirtualScreen.X > 0 && WindowManager.VirtualScreen.Y > 0
+                ? Math.Max(
+                    graphics.PreferredBackBufferWidth / WindowManager.VirtualScreen.X,
+                    graphics.PreferredBackBufferHeight / WindowManager.VirtualScreen.Y)
+                : Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y);
             return scale > 0 ? Math.Max(0.25f, scale) : 1f;
         }
 
@@ -87,7 +93,13 @@ namespace Quaver.Shared.Screens.V2.UI
                 : 0;
         }
 
-        private void OnResolutionChanged(object? sender, WindowResolutionChangedEventArgs e)
+        private void OnResolutionChanged(object? sender, WindowResolutionChangedEventArgs e) =>
+            InvalidateForScaleChange();
+
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e) =>
+            InvalidateForScaleChange();
+
+        private void InvalidateForScaleChange()
         {
             lock (SyncRoot)
             {
@@ -463,6 +475,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
                 IsDisposed = true;
                 WindowManager.ResolutionChanged -= OnResolutionChanged;
+                WindowManager.VirtualScreenSizeChanged -= OnVirtualScreenSizeChanged;
 
                 var textures = new List<CachedTexture>(Textures.Values);
                 var pooledTargets = new List<RenderTarget2D>(PooledTargets);

@@ -29,6 +29,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
     internal sealed partial class SelectionFilterPanel : Container
     {
         private const float ExpandedContentRevealStart = 0.2f;
+        private const float MinimumSearchWidth = 100f;
+        private const float HideResultsTextWidth = 220f;
 
         private SkinV2SelectionFilterConfig Config { get; }
         private Bindable<string> SearchQuery { get; }
@@ -38,6 +40,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private SkinV2FillSprite Background { get; }
         private RoundedButton RandomButton { get; }
         private V2FilterSearchTextbox SearchBox { get; }
+        private FlexContainer GroupToggle { get; }
         private RoundedButton MapsetsButton { get; }
         private RoundedButton PlaylistsButton { get; }
         private V2Dropdown<GameMode> KeymodeDropdown { get; }
@@ -100,10 +103,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                 Y = Config.ExpandButtonRightInset
             };
 
-            var groupToggle = new FlexContainer
+            GroupToggle = new FlexContainer
             {
                 Parent = this,
-                Position = new ScalableVector2( SearchBox.X + SearchBox.Width + Config.RowGap, Config.ExpandButtonRightInset),
+                Position = new ScalableVector2(SearchBox.X + SearchBox.Width + Config.RowGap, Config.ExpandButtonRightInset),
                 Size = new ScalableVector2(Config.GroupToggleWidth, Config.ExpandButtonSize),
                 Direction = FlexDirection.Row,
                 AlignItems = FlexAlignItems.Stretch,
@@ -112,20 +115,20 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             };
 
             var groupButtonWidth = Config.GroupToggleWidth / 2f;
-            MapsetsButton = CreateGroupButton(groupToggle, LocalizationManager.Get("Screen_Download_Mapsets"), false, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius));
-            groupToggle.SetItemOptions(MapsetsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
+            MapsetsButton = CreateGroupButton(GroupToggle, LocalizationManager.Get("Screen_Download_Mapsets"), false, new RoundedRectCornerRadii(Config.CornerRadius, 0, 0, Config.CornerRadius));
+            GroupToggle.SetItemOptions(MapsetsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
 
-            PlaylistsButton = CreateGroupButton(groupToggle, LocalizationManager.Get("Screen_Selection_Playlists"), true, new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0));
-            groupToggle.SetItemOptions(PlaylistsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
+            PlaylistsButton = CreateGroupButton(GroupToggle, LocalizationManager.Get("Screen_Selection_Playlists"), true, new RoundedRectCornerRadii(0, Config.CornerRadius, Config.CornerRadius, 0));
+            GroupToggle.SetItemOptions(PlaylistsButton, new FlexItemOptions { Basis = groupButtonWidth, Grow = 1, Shrink = 1 });
 
             UpdateGroupButtonTints();
-            groupToggle.RefreshLayout();
+            GroupToggle.RefreshLayout();
 
             KeymodeDropdown = new V2Dropdown<GameMode>(Config.KeymodeDropdownWidth, ConfigManager.SelectFilterGameModeBy, CreateKeymodeEntries(),
                 FontManager.GetWobbleFont(SkinV2FontWeightsConfig.Bold), CreateDropdownStyle(sharedDropdownConfig), overlayHost)
             {
                 Parent = this,
-                Position = new ScalableVector2(groupToggle.X + groupToggle.Width + Config.RowGap, Config.ExpandButtonRightInset),
+                Position = new ScalableVector2(GroupToggle.X + GroupToggle.Width + Config.RowGap, Config.ExpandButtonRightInset),
                 Size = new ScalableVector2(Config.KeymodeDropdownWidth, Config.ExpandButtonSize)
             };
 
@@ -201,7 +204,21 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             UpdateExpandedContentVisibility();
         }
 
-        internal void Resize(float width) => Width = Math.Max(1, width);
+        internal void Resize(float width)
+        {
+            Width = Math.Max(1, width);
+
+            var rightEdge = Width - Config.ExpandButtonRightInset - ExpandButton.Width - Config.RowGap;
+            var searchX = RandomButton.X + RandomButton.Width + Config.RowGap;
+            var rightControlsWidth = GroupToggle.Width + Config.RowGap + KeymodeDropdown.Width;
+            var availableSearchWidth = rightEdge - searchX - rightControlsWidth - Config.RowGap;
+            var searchWidth = Math.Clamp(availableSearchWidth, MinimumSearchWidth, Config.SearchWidth);
+
+            SearchBox.SetWidth(searchWidth);
+            SearchBox.SetResultsTextVisible(searchWidth >= HideResultsTextWidth);
+            GroupToggle.X = SearchBox.X + SearchBox.Width + Config.RowGap;
+            KeymodeDropdown.X = GroupToggle.X + GroupToggle.Width + Config.RowGap;
+        }
 
         internal void SetMapCount(int count) => SearchBox.SetResultsText($"{count:N0} {LocalizationManager.Get("Screen_Main_Menu_Maps")}");
 
