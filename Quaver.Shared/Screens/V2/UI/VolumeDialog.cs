@@ -27,9 +27,13 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private bool OwnsSkin { get; }
 
+        private SkinV2FooterMusicPlayerConfig MusicPlayerConfig { get; }
+
+        private SkinV2NavigationConfig NavigationConfig { get; }
+
         private SkinV2VolumeDialogConfig Config { get; }
 
-        private Drawable Anchor { get; }
+        private Drawable? Anchor { get; }
 
         private bool PreviewMode { get; }
 
@@ -57,14 +61,16 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public bool IsClosing => Closing;
 
-        public VolumeDialog(Drawable anchor, SkinV2FooterMusicPlayerConfig musicPlayerConfig, bool keyboardControlled = false) : base(0)
+        public VolumeDialog(Drawable? anchor, SkinV2FooterMusicPlayerConfig musicPlayerConfig, bool keyboardControlled = false, SkinV2NavigationConfig? navigationConfig = null) : base(0)
         {
-            Anchor = anchor ?? throw new ArgumentNullException(nameof(anchor));
+            Anchor = anchor;
             if (musicPlayerConfig == null)
                 throw new ArgumentNullException(nameof(musicPlayerConfig));
 
             Skin = SkinManager.AcquireV2();
             OwnsSkin = true;
+            MusicPlayerConfig = musicPlayerConfig;
+            NavigationConfig = navigationConfig ?? Skin.Config.Shared.Navigation;
             Config = musicPlayerConfig.VolumeDialog;
             KeyboardControlled = keyboardControlled;
             UsesConfiguredPosition = keyboardControlled;
@@ -82,6 +88,8 @@ namespace Quaver.Shared.Screens.V2.UI
                 throw new ArgumentNullException(nameof(musicPlayerConfig));
 
             Anchor = anchor;
+            MusicPlayerConfig = musicPlayerConfig;
+            NavigationConfig = Skin.Config.Shared.Navigation;
             Config = musicPlayerConfig.VolumeDialog;
             PreviewMode = true;
             UsesConfiguredPosition = true;
@@ -150,30 +158,47 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void PositionPanel()
         {
-            if (Anchor == null || Anchor.IsDisposed)
-                return;
-
-            var anchor = Anchor.ScreenRectangle;
-            var container = Container.ScreenRectangle;
-            var scaleX = Math.Abs(Container.AbsoluteScale.X) < float.Epsilon
-                ? 1
-                : Container.AbsoluteScale.X;
-            var scaleY = Math.Abs(Container.AbsoluteScale.Y) < float.Epsilon
-                ? 1
-                : Container.AbsoluteScale.Y;
-            var anchorLeft = (anchor.Left - container.Left) / scaleX;
-            var anchorRight = (anchor.Right - container.Left) / scaleX;
-            var anchorCenterY = (anchor.Center.Y - container.Top) / scaleY;
-            var rightX = anchorRight + Config.AnchorGap;
-            AnchorsRight = rightX + Panel.Width <= Width - Config.WindowInset;
             var offsetX = UsesConfiguredPosition ? Config.PositionOffsetX : 0;
             var offsetY = UsesConfiguredPosition ? Config.PositionOffsetY : 0;
+            var maximumX = Math.Max(Config.WindowInset, Width - Config.WindowInset - Panel.Width);
+            var maximumY = Math.Max(Config.WindowInset, Height - Config.WindowInset - Panel.Height);
+
+            float anchorLeft;
+            float anchorRight;
+            float anchorCenterY;
+
+            if (Anchor != null && !Anchor.IsDisposed)
+            {
+                var anchor = Anchor.ScreenRectangle;
+                var container = Container.ScreenRectangle;
+                var scaleX = Math.Abs(Container.AbsoluteScale.X) < float.Epsilon
+                    ? 1
+                    : Container.AbsoluteScale.X;
+                var scaleY = Math.Abs(Container.AbsoluteScale.Y) < float.Epsilon
+                    ? 1
+                    : Container.AbsoluteScale.Y;
+                anchorLeft = (anchor.Left - container.Left) / scaleX;
+                anchorRight = (anchor.Right - container.Left) / scaleX;
+                anchorCenterY = (anchor.Center.Y - container.Top) / scaleY;
+            }
+            else
+            {
+                var reservedSideWidth = NavigationConfig.EdgePadding + (NavigationConfig.Button.Size + NavigationConfig.ItemSpacing) * 3;
+                var availableWidth = Width - reservedSideWidth * 2;
+                var preferredWidth = MusicPlayerConfig.BannerWidth + MusicPlayerConfig.Padding * 2;
+                var musicPlayerWidth = Math.Min(preferredWidth, Math.Max(MusicPlayerConfig.MinimumWidth, availableWidth));
+
+                anchorRight = (Width + musicPlayerWidth) / 2f + MusicPlayerConfig.PositionOffsetX - MusicPlayerConfig.Padding;
+                anchorLeft = anchorRight - MusicPlayerConfig.VolumeIconWidth;
+                anchorCenterY = Height - NavigationConfig.EdgePadding - MusicPlayerConfig.Padding - MusicPlayerConfig.ControlsHeight / 2f + MusicPlayerConfig.PositionOffsetY;
+            }
+
+            var rightX = anchorRight + Config.AnchorGap;
+            AnchorsRight = rightX + Panel.Width <= Width - Config.WindowInset;
             OpenX = (AnchorsRight ? rightX : anchorLeft - Config.AnchorGap - Panel.Width) +
                     Config.HorizontalOffset + offsetX;
-            OpenX = MathHelper.Clamp(OpenX, Config.WindowInset,
-                Math.Max(Config.WindowInset, Width - Config.WindowInset - Panel.Width));
+            OpenX = MathHelper.Clamp(OpenX, Config.WindowInset, maximumX);
 
-            var maximumY = Math.Max(Config.WindowInset, Height - Config.WindowInset - Panel.Height);
             var anchoredY = MathHelper.Clamp(anchorCenterY - Panel.Height / 2f, Config.WindowInset, maximumY);
             Panel.Position = new ScalableVector2(OpenX, MathHelper.Clamp(anchoredY + offsetY, Config.WindowInset, maximumY));
         }

@@ -100,6 +100,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         {
             if (EditorRoot.Visible || !GameBase.Game.IsActive || DialogManager.Dialogs.Count > 0 ||
                 V2DropdownRegistry.HasActiveDropdown || SearchPanel.HasFocusedFilter ||
+                KeyboardManager.IsAltDown() ||
                 ((DownloadingScreen) Screen).SearchState.ActiveTab.Value != DownloadSearchTab.Mapsets)
                 return;
 
