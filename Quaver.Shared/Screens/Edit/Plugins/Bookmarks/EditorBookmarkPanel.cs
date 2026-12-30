@@ -326,7 +326,12 @@ public class EditorBookmarkPanel : SpriteImGui, IEditorPlugin, IColoredImGuiTitl
             if (!isSelected)
                 ImGui.PushStyleColor(ImGuiCol.Button, new Vector4(100, 100, 100, 0));
 
-            if (ImGui.Button($@"{TimeSpan.FromMilliseconds(bookmark.StartTime):mm\:ss\.fff}"))
+            string hour = "";
+            if (Screen.Track.Length >= 1000 * 60 * 60)
+            {
+                hour = @"h\:";
+            }
+            if (ImGui.Button(TimeSpan.FromMilliseconds(bookmark.StartTime).ToString(hour + @"mm\:ss\.fff")))
                 SelectBookmark(bookmark, KeyboardManager.IsCtrlDown(), KeyboardManager.IsShiftDown());
 
             if (!isSelected)
