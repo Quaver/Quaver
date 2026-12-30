@@ -16,8 +16,11 @@ namespace Quaver.Shared.Skinning.V2
         [EnumDataType(typeof(NavigationBarBackgroundType))]
         public NavigationBarBackgroundType Type { get; set; } = NavigationBarBackgroundType.SolidColor;
 
+        [SkinVisibleWhen(nameof(Type), NavigationBarBackgroundType.SolidColor)]
         [SkinColor] public string SolidColor { get; set; } = "#00000000";
+        [SkinVisibleWhen(nameof(Type), NavigationBarBackgroundType.Image)]
         [Required] public SkinV2BackgroundImageConfig Image { get; set; } = new SkinV2BackgroundImageConfig();
+        [SkinVisibleWhen(nameof(Type), NavigationBarBackgroundType.Gradient)]
         [Required] public SkinV2BackgroundGradientConfig Gradient { get; set; } =
             new SkinV2BackgroundGradientConfig();
     }
@@ -42,10 +45,26 @@ namespace Quaver.Shared.Skinning.V2
             new SkinV2GradientStopConfig(1, "#24384AFF")
         };
 
+        [SkinVisibleWhen(nameof(Type), NavigationBarGradientType.Linear)]
         [Range(-360, 360)] public float AngleDegrees { get; set; }
+        [SkinVisibleWhen(nameof(Type), NavigationBarGradientType.Radial)]
         [Required] public SkinV2GradientOriginConfig RadialOrigin { get; set; } =
             new SkinV2GradientOriginConfig();
+        [SkinVisibleWhen(nameof(Type), NavigationBarGradientType.Radial)]
         [Range(0.01, 100)] public float RadialRadius { get; set; } = 1;
+
+        internal NavigationBarGradientOptions ToOptions() => new()
+        {
+            Type = Type,
+            Stops = Stops.Select(stop => new NavigationBarGradientStop
+            {
+                Position = stop.Position,
+                Color = SkinV2Color.Parse(stop.Color)
+            }).ToArray(),
+            AngleDegrees = AngleDegrees,
+            RadialOrigin = new Vector2(RadialOrigin.X, RadialOrigin.Y),
+            RadialRadius = RadialRadius
+        };
     }
 
     public sealed class SkinV2GradientStopConfig
@@ -116,19 +135,7 @@ namespace Quaver.Shared.Skinning.V2
                     return new NavigationBarBackgroundOptions
                     {
                         Type = NavigationBarBackgroundType.Gradient,
-                        Gradient = new NavigationBarGradientOptions
-                        {
-                            Type = config.Gradient.Type,
-                            Stops = config.Gradient.Stops.Select(stop => new NavigationBarGradientStop
-                            {
-                                Position = stop.Position,
-                                Color = SkinV2Color.Parse(stop.Color)
-                            }).ToArray(),
-                            AngleDegrees = config.Gradient.AngleDegrees,
-                            RadialOrigin = new Vector2(config.Gradient.RadialOrigin.X,
-                                config.Gradient.RadialOrigin.Y),
-                            RadialRadius = config.Gradient.RadialRadius
-                        }
+                        Gradient = config.Gradient.ToOptions()
                     };
                 default:
                     return new NavigationBarBackgroundOptions

@@ -76,6 +76,12 @@ namespace Quaver.Shared.Graphics.Form
 
         private bool DisplayedValue { get; set; }
 
+        public Color TrackColor
+        {
+            get => ToggleArea.Tint;
+            set => ToggleArea.Tint = value;
+        }
+
         public bool IsClickable
         {
             get => ToggleArea.IsClickable;

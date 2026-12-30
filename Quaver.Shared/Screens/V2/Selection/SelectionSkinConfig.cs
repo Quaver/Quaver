@@ -25,10 +25,14 @@ namespace Quaver.Shared.Screens.V2.Selection
         [EnumDataType(typeof(SkinV2SelectionBackgroundType))]
         public SkinV2SelectionBackgroundType Type { get; set; } = SkinV2SelectionBackgroundType.SolidColor;
 
+        [SkinVisibleWhen(nameof(Type), SkinV2SelectionBackgroundType.SolidColor)]
         [SkinColor] public string SolidColor { get; set; } = "#080D13FF";
+        [SkinVisibleWhen(nameof(Type), SkinV2SelectionBackgroundType.Image)]
         [Required] public SkinV2BackgroundImageConfig Image { get; set; } = new();
+        [SkinVisibleWhen(nameof(Type), SkinV2SelectionBackgroundType.Gradient)]
         [Required] public SkinV2BackgroundGradientConfig Gradient { get; set; } = new();
         // 0 is black and 100 is full brightness, matching the V1 setting.
+        [SkinVisibleWhen(nameof(Type), SkinV2SelectionBackgroundType.MapBackground)]
         [Range(0, 100)] public int MapBackgroundBrightness { get; set; } = 15;
 
         internal SkinV2BackgroundConfig ToStandardBackground() => new()
@@ -67,7 +71,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             Height = 98,
             TitleFont = SkinV2FontWeightsConfig.Bold,
             TitleFontSize = 22,
-            BackgroundColor = "#181D25FF",
+            Background = new("#181D25FF"),
             HoveredBackgroundColor = "#222C3AFF"
         };
         [Required] public SkinV2SelectionRowConfig Difficulty { get; set; } = new()
@@ -75,7 +79,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             Width = 935,
             Height = 60,
             TitleFontSize = 20,
-            BackgroundColor = "#181D25FF",
+            Background = new("#181D25FF"),
             HoveredBackgroundColor = "#364E67FF",
             SelectedBackgroundColor = "#6B83B2FF"
         };
@@ -85,14 +89,17 @@ namespace Quaver.Shared.Screens.V2.Selection
 
     public sealed class SkinV2SelectionPlaylistConfig
     {
-        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26323CFF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Background { get; set; } = new("#26323CFF");
         [ConfigEditable, SkinColor] public string SelectedBackgroundColor { get; set; } = "#405D75FF";
         [ConfigEditable, SkinColor] public string TitleColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string DescriptionColor { get; set; } = "#C3C3C3FF";
         [ConfigEditable, SkinColor] public string CreatorColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string PillTextColor { get; set; } = "#FFFFFFFF";
-        [ConfigEditable, SkinColor] public string MapCountPillColor { get; set; } = "#181E25FF";
-        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#181E25FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig MapCountPill { get; set; } = new("#181E25FF");
+        [Required, ConfigEditable]
+        public SkinV2FillConfig DifficultyPill { get; set; } = new("#181E25FF");
         [ConfigEditable, SkinColor] public string ModePillColor { get; set; } = "#137DD0FF";
         [ConfigEditable, SkinColor] public string RankedStatusPillColor { get; set; } = "#27B06EFF";
         [ConfigEditable, SkinColor] public string UnrankedStatusPillColor { get; set; } = "#F05280FF";
@@ -135,7 +142,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public float RangeThumbHeight { get; set; } = 40;
         [Range(1, 1024)] public float SortDropdownWidth { get; set; } = 264;
         [Range(0, 10000)] public int ExpansionMilliseconds { get; set; } = 180;
-        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#26313BFF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Background { get; set; } = new("#26313BFF");
         [ConfigEditable, SkinColor, Display(Name = "Button Color")]
         public string ExpandButtonColor { get; set; } = "#161D26FF";
         [ConfigEditable, SkinColor] public string ExpandIconColor { get; set; } = "#FFFFFFFF";
@@ -161,9 +169,12 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(0, 128)] public float CornerRadius { get; set; } = 6;
         [SkinFont] public string Font { get; set; } = SkinV2FontWeightsConfig.Bold;
         [Range(1, 256)] public int FontSize { get; set; } = 18;
-        [ConfigEditable, SkinColor] public string HeaderColor { get; set; } = "#273038FF";
-        [ConfigEditable, SkinColor] public string ContentColor { get; set; } = "#273038FF";
-        [ConfigEditable, SkinColor] public string FooterColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Header { get; set; } = new("#273038FF");
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Content { get; set; } = new("#273038FF");
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Footer { get; set; } = new("#273038FF");
         [ConfigEditable, SkinColor] public string SelectedButtonColor { get; set; } = "#6B83B2FF";
         [ConfigEditable, SkinColor] public string UnselectedButtonColor { get; set; } = "#181E25FF";
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
@@ -191,9 +202,9 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(1, 256)] public int FontSize { get; set; } = 18;
         [Range(1, 256)] public int MetadataFontSize { get; set; } = 14;
         [Range(1, 256)] public int RatingFontSize { get; set; } = 22;
-        [ConfigEditable, SkinColor] public string ComponentColor { get; set; } = "#181E25FF";
+        [Required, ConfigEditable] public SkinV2FillConfig RowBackground { get; set; } = new("#181E25FF");
         [SkinColor, SkinEditorIgnore] public string FooterLabelColor { get; set; } = "#4B5973FF";
-        [ConfigEditable, SkinColor] public string HoverColor { get; set; } = "#354451FF";
+        [Required, ConfigEditable] public SkinV2FillConfig RowHover { get; set; } = new("#354451FF");
         [ConfigEditable, SkinColor] public string SelectedColor { get; set; } = "#6B83B2FF";
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string MetadataColor { get; set; } = "#A3B2CDFF";
@@ -203,16 +214,17 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string UnbeatableColor { get; set; } = "#FF3A6FFF";
         [ConfigEditable, SkinColor] public string ScrollbarColor { get; set; } = "#D9E3F4FF";
         [ConfigEditable, SkinColor] public string ScrollbarTrackColor { get; set; } = "#181E25FF";
-        [ConfigEditable, SkinColor] public string WatchButtonBackgroundColor { get; set; } = "#364E67FF";
-        [ConfigEditable, SkinColor] public string UpdateButtonBackgroundColor { get; set; } = "#F4B15BFF";
+        [Required, ConfigEditable] public SkinV2FillConfig WatchButtonBackground { get; set; } = new("#364E67FF");
+        [Required, ConfigEditable] public SkinV2FillConfig UpdateButtonBackground { get; set; } = new("#F4B15BFF");
     }
 
     public sealed class SkinV2SelectionPersonalBestConfig
     {
-        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable] public SkinV2FillConfig Background { get; set; } = new("#273038FF");
         [ConfigEditable, SkinColor] public string LabelColor { get; set; } = "#4B5973FF";
         [ConfigEditable, SkinColor] public string ComponentColor { get; set; } = "#181E25FF";
-        [ConfigEditable, SkinColor] public string HoverColor { get; set; } = "#354451FF";
+        [Required, ConfigEditable] public SkinV2FillConfig RowBackground { get; set; } = new("#181E25FF");
+        [Required, ConfigEditable] public SkinV2FillConfig RowHover { get; set; } = new("#354451FF");
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string MetadataColor { get; set; } = "#A3B2CDFF";
         [ConfigEditable, SkinColor] public string RecentScoreColor { get; set; } = "#6EF7F7FF";
@@ -242,9 +254,9 @@ namespace Quaver.Shared.Screens.V2.Selection
             FontSize = leaderboard.FontSize,
             MetadataFontSize = leaderboard.MetadataFontSize,
             RatingFontSize = leaderboard.RatingFontSize,
-            ComponentColor = ComponentColor,
+            RowBackground = RowBackground,
             FooterLabelColor = LabelColor,
-            HoverColor = HoverColor,
+            RowHover = RowHover,
             SelectedColor = leaderboard.SelectedColor,
             TextColor = TextColor,
             MetadataColor = MetadataColor,
@@ -254,8 +266,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             UnbeatableColor = UnbeatableColor,
             ScrollbarColor = leaderboard.ScrollbarColor,
             ScrollbarTrackColor = leaderboard.ScrollbarTrackColor,
-            WatchButtonBackgroundColor = leaderboard.WatchButtonBackgroundColor,
-            UpdateButtonBackgroundColor = leaderboard.UpdateButtonBackgroundColor
+            WatchButtonBackground = leaderboard.WatchButtonBackground,
+            UpdateButtonBackground = leaderboard.UpdateButtonBackground
         };
     }
 
@@ -278,6 +290,13 @@ namespace Quaver.Shared.Screens.V2.Selection
         [ConfigEditable, SkinColor] public string SectionColor { get; set; } = "#53617FFF";
         [ConfigEditable, SkinColor] public string SectionTextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string DescriptionColor { get; set; } = "#B9C8E5FF";
+        [ConfigEditable, SkinColor] public string DropdownItemColor { get; set; } = "#4A607BFF";
+        [ConfigEditable, SkinColor] public string DropdownHoverColor { get; set; } = "#354451FF";
+        [ConfigEditable, SkinColor] public string DropdownSelectedItemColor { get; set; } = "#6B83B2FF";
+        [ConfigEditable, SkinColor] public string DropdownTextColor { get; set; } = "#F2C94CFF";
+        [ConfigEditable, SkinColor] public string DropdownDividerColor { get; set; } = "#FFFFFF80";
+        [ConfigEditable, SkinColor] public string DropdownScrollbarColor { get; set; } = "#D9E3F4FF";
+        [ConfigEditable, SkinColor] public string DropdownScrollbarTrackColor { get; set; } = "#181E25FF";
     }
 
     public sealed class SkinV2SelectionListConfig
@@ -337,20 +356,33 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Range(0, 256)] public float BannerStatInset { get; set; } = 8;
         [Range(1, 256)] public float BannerStatIconSize { get; set; } = 18;
         [Range(1, 256)] public int BannerStatFontSize { get; set; } = 14;
-        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#162333FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Background { get; set; } = new("#162333FF");
         [ConfigEditable, SkinColor] public string HoveredBackgroundColor { get; set; } = "#263C55FF";
         [ConfigEditable, SkinColor] public string SelectedBackgroundColor { get; set; } = "#44618CFF";
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string SecondaryTextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string CreatorTextColor { get; set; } = "#F2C94CFF";
         [ConfigEditable, SkinColor] public string PillTextColor { get; set; } = "#FFFFFFFF";
-        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable] public SkinV2FillConfig DifficultyPill { get; set; } = new("#273038FF");
         [ConfigEditable, SkinColor] public string DifficultyStatColor { get; set; } = "#FFFFFFFF";
-        [ConfigEditable, SkinColor] public string BannerStatPillColor { get; set; } = "#111820E6";
     }
 
-    public sealed class SkinV2SelectionMapsetRowConfig : SkinV2SelectionRowConfig
+    public class SkinV2SelectionMapsetRowConfig : SkinV2SelectionRowConfig
     {
+        [Required, ConfigEditable] public SkinV2FillConfig FourKeysPill { get; set; } = new("#0587E5FF");
+        [Required, ConfigEditable] public SkinV2FillConfig SevenKeysPill { get; set; } = new("#9B51E0FF");
+        [Required, ConfigEditable] public SkinV2FillConfig MixedKeysPill { get; set; } = new("#808080FF");
+        [Required, ConfigEditable] public SkinV2FillConfig RankedPill { get; set; } = new("#27B06EFF");
+        [Required, ConfigEditable] public SkinV2FillConfig UnrankedPill { get; set; } = new("#F9645DFF");
+        [Required, ConfigEditable] public SkinV2FillConfig UnsubmittedPill { get; set; } = new("#808080FF");
+        [Required, ConfigEditable] public SkinV2FillConfig LengthPill { get; set; } = new("#111820E6");
+        [Required, ConfigEditable] public SkinV2FillConfig BpmPill { get; set; } = new("#111820E6");
+        [Required, ConfigEditable] public SkinV2FillConfig FourSevenKeysPill { get; set; } = new("#5969E2FF");
+        [Required, ConfigEditable] public SkinV2FillConfig VariousPill { get; set; } = new("#0FBAE5FF");
+        [Required, ConfigEditable] public SkinV2FillConfig OsuPill { get; set; } = new("#EE5FACFF");
+        [Required, ConfigEditable] public SkinV2FillConfig EtternaPill { get; set; } = new("#60407FFF");
+
         [ConfigEditable, EnumDataType(typeof(SkinV2SelectionMapsetDisplayStyle))]
         public SkinV2SelectionMapsetDisplayStyle DisplayStyle { get; set; } =
             SkinV2SelectionMapsetDisplayStyle.FullBackground;
@@ -373,13 +405,15 @@ namespace Quaver.Shared.Screens.V2.Selection
 
     public sealed class SkinV2SelectionSingleDifficultyConfig
     {
-        [ConfigEditable, SkinColor] public string DifficultyBackgroundColor { get; set; } = "#181D25FF";
-        [ConfigEditable, SkinColor] public string DifficultyPillColor { get; set; } = "#273038FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig DifficultyBackground { get; set; } = new("#181D25FF");
+        [Required, ConfigEditable] public SkinV2FillConfig DifficultyPill { get; set; } = new("#273038FF");
         [ConfigEditable, SkinColor] public string DifficultyStatColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable] public bool ShowLengthStat { get; set; } = true;
         [ConfigEditable] public bool ShowBpmStat { get; set; } = true;
         [ConfigEditable] public bool ShowLongNoteStat { get; set; } = true;
-        [ConfigEditable, SkinColor] public string BackgroundColor { get; set; } = "#181D25FF";
+        [Required, ConfigEditable]
+        public SkinV2FillConfig Background { get; set; } = new("#181D25FF");
         [ConfigEditable, SkinColor] public string TextColor { get; set; } = "#FFFFFFFF";
         [ConfigEditable, SkinColor] public string CreatorTextColor { get; set; } = "#F2C94CFF";
         [ConfigEditable, SkinColor] public string PillTextColor { get; set; } = "#FFFFFFFF";
@@ -435,16 +469,15 @@ namespace Quaver.Shared.Screens.V2.Selection
             PartialBannerStatPillHeight = mapset.PartialBannerStatPillHeight,
             LeftBorderWidth = mapset.LeftBorderWidth,
             ContentStripGap = mapset.ContentStripGap,
-            BackgroundColor = BackgroundColor,
+            Background = Background,
             HoveredBackgroundColor = mapset.HoveredBackgroundColor,
             SelectedBackgroundColor = mapset.SelectedBackgroundColor,
             TextColor = TextColor,
             SecondaryTextColor = mapset.SecondaryTextColor,
             CreatorTextColor = CreatorTextColor,
             PillTextColor = PillTextColor,
-            DifficultyPillColor = DifficultyPillColor,
+            DifficultyPill = DifficultyPill,
             DifficultyStatColor = DifficultyStatColor,
-            BannerStatPillColor = mapset.BannerStatPillColor,
             LeftBorderColor = LeftBorderColor,
             SelectedLeftBorderColor = SelectedLeftBorderColor,
             NormalGradient = NormalGradient,
@@ -487,16 +520,15 @@ namespace Quaver.Shared.Screens.V2.Selection
             BannerStatInset = difficulty.BannerStatInset,
             BannerStatIconSize = difficulty.BannerStatIconSize,
             BannerStatFontSize = difficulty.BannerStatFontSize,
-            BackgroundColor = DifficultyBackgroundColor,
+            Background = DifficultyBackground,
             HoveredBackgroundColor = difficulty.HoveredBackgroundColor,
             SelectedBackgroundColor = difficulty.SelectedBackgroundColor,
             TextColor = difficulty.TextColor,
             SecondaryTextColor = difficulty.SecondaryTextColor,
             CreatorTextColor = difficulty.CreatorTextColor,
             PillTextColor = difficulty.PillTextColor,
-            DifficultyPillColor = DifficultyPillColor,
-            DifficultyStatColor = DifficultyStatColor,
-            BannerStatPillColor = difficulty.BannerStatPillColor
+            DifficultyPill = DifficultyPill,
+            DifficultyStatColor = DifficultyStatColor
         };
     }
 

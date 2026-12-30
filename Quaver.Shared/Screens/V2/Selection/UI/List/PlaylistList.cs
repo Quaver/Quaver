@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     /// <summary>
     ///     Displays the playlist menu before a playlist's maps are opened
     /// </summary>
-    internal sealed class PlaylistList : PoolableScrollContainer<Playlist>
+    internal sealed partial class PlaylistList : PoolableScrollContainer<Playlist>
     {
         internal const int RowHeight = 100;
         internal const int RowGap = 10;
@@ -30,6 +30,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Func<bool> CanHandlePointerInput { get; }
         private SkinV2SelectionListConfig Config { get; }
         internal SkinV2SelectionPlaylistConfig PlaylistConfig { get; }
+        internal SkinStoreV2Lease Skin { get; }
         internal RoundedTextureCache CoverCache { get; }
         private bool IsActive { get; set; }
         private bool IsFiltered { get; set; }
@@ -39,11 +40,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal event Action Scrolled;
 
-        internal PlaylistList(SkinV2SelectionListConfig config, SkinV2SelectionPlaylistConfig playlistConfig, RoundedTextureCache coverCache,
+        internal PlaylistList(SkinStoreV2Lease skin, SkinV2SelectionListConfig config, SkinV2SelectionPlaylistConfig playlistConfig, RoundedTextureCache coverCache,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Playlist> openPlaylist, Action<Playlist> showMenu)
             : base(new List<Playlist>(), 1, 0, new ScalableVector2(1, 1), new ScalableVector2(1, 1))
         {
             Config = config;
+            Skin = skin;
             PlaylistConfig = playlistConfig;
             CoverCache = coverCache;
             CanHandleInput = canHandleInput;

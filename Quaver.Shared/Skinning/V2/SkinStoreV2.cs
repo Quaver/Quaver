@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Wobble.Assets;
 using Wobble.Configuration;
 using Wobble.Logging;
+using Wobble.Graphics.UI.Navigation;
 
 namespace Quaver.Shared.Skinning.V2
 {
@@ -284,6 +285,26 @@ namespace Quaver.Shared.Skinning.V2
     public sealed class SkinStoreV2Lease : IDisposable
     {
         private SkinStoreV2 store;
+        private readonly Dictionary<SkinV2BackgroundGradientConfig, Texture2D> gradients = new();
+
+        internal Texture2D GetGradient(SkinV2BackgroundGradientConfig config)
+        {
+            if (!gradients.TryGetValue(config, out var texture))
+            {
+                texture = GradientTexture.Create(config.ToOptions(), 256, 256);
+                gradients.Add(config, texture);
+            }
+
+            return texture;
+        }
+
+        internal void ClearGradients()
+        {
+            foreach (var texture in gradients.Values)
+                texture?.Dispose();
+            
+            gradients.Clear();
+        }
 
         public long Generation => store?.Generation ?? -1;
 
@@ -301,6 +322,7 @@ namespace Quaver.Shared.Skinning.V2
 
         public void Dispose()
         {
+            ClearGradients();
             var oldStore = Interlocked.Exchange(ref store, null);
             oldStore?.Release();
         }

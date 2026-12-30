@@ -15,6 +15,7 @@ using Quaver.Shared.Modifiers.Mods;
 using Quaver.Shared.Online;
 using Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows;
 using Quaver.Shared.Screens.V2.UI;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Assets;
 using Wobble.Bindables;
@@ -45,6 +46,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         private List<ModifierToggleRow> UnrankedRows { get; }
 
         internal bool IsRateInputFocused => SpeedRow?.Control is ModifierSpeedControl speed && speed.IsInputFocused;
+        internal Drawable DropdownTriggerEditorSurface => JudgementDropdown;
+        internal Drawable DropdownMenuEditorSurface => JudgementDropdown?.EditorMenuSurface;
+        internal Drawable DropdownScrollbarEditorSurface => JudgementDropdown?.EditorScrollbarSurface;
+        internal Drawable SectionEditorSurface => RankedHeader.IsHovered() ? RankedHeader : UnrankedHeader;
+        internal Drawable RepresentativeSectionEditorSurface => RankedHeader;
+        internal Drawable RowEditorSurface => new Drawable[] { JudgementRow, SpeedRow }
+            .Concat(RankedRows).Concat(UnrankedRows).FirstOrDefault(row => row.IsHovered());
+        internal Drawable RepresentativeRowEditorSurface => JudgementRow;
+        internal bool IsDropdownOpen => JudgementDropdown?.Opened == true;
+
+        internal void OpenEditorDropdown() => JudgementDropdown?.Open();
 
         internal void UnfocusRateInput() => (SpeedRow?.Control as ModifierSpeedControl)?.UnfocusInput();
 
@@ -84,7 +96,11 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             JudgementWindowsDatabaseCache.Selected.ValueChanged += OnJudgementWindowChanged;
             ModManager.ModsChanged += OnPanelModsChanged;
 
-            var resetButton = new RoundedButton((sender, args) => ModManager.RemoveAllMods())
+            var resetButton = new RoundedButton((sender, args) =>
+            {
+                if (!SkinEditorController.PreviewActive)
+                    ModManager.RemoveAllMods();
+            })
             {
                 Parent = footerHost,
                 Alignment = Alignment.MidCenter,
@@ -114,6 +130,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             JudgementDropdown = new V2Dropdown<JudgementWindows>(1, JudgementWindowsDatabaseCache.Selected, entries, FontManager.GetWobbleFont(Config.Font), style, overlayHost)
             {
                 Parent = control,
+                CanSelect = () => !SkinEditorController.PreviewActive,
                 Position = new ScalableVector2(Config.RowHeight, 0),
                 Size = new ScalableVector2(1, Config.RowHeight)
             };
@@ -122,6 +139,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             var wrench = FontAwesome.Get(FontAwesomeIcon.fa_open_wrench_tool_silhouette);
             var wrenchButton = new RoundedButton((sender, args) =>
             {
+                if (SkinEditorController.PreviewActive)
+                    return;
+
                 JudgementDropdown.CloseImmediately();
                 DialogManager.Show(new JudgementWindowDialog());
             })
@@ -208,12 +228,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             Font = Config.Font,
             FontSize = Config.FontSize,
             TriggerColor = Config.RowColor,
-            ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-            HoverColor = "#354451FF",
-            SelectedItemColor = "#6B83B2FF",
-            TextColor = "#F2C94CFF",
-            SelectedTextColor = "#F2C94CFF",
-            IconColor = "#F2C94CFF"
+            ItemColor = Config.DropdownItemColor,
+            HoverColor = Config.DropdownHoverColor,
+            SelectedItemColor = Config.DropdownSelectedItemColor,
+            TextColor = Config.DropdownTextColor,
+            SelectedTextColor = Config.DropdownTextColor,
+            IconColor = Config.DropdownTextColor,
+            DividerColor = Config.DropdownDividerColor,
+            ScrollbarColor = Config.DropdownScrollbarColor,
+            ScrollbarTrackColor = Config.DropdownScrollbarTrackColor
         };
 
         private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) => JudgementRow.SetBadge(GetJudgementTexture(args.Value));
@@ -689,6 +712,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
         private static bool CanChangeModifier(IGameplayModifier modifier)
         {
+            if (SkinEditorController.PreviewActive)
+                return false;
+
             var game = OnlineManager.CurrentGame;
 
             if (game == null)

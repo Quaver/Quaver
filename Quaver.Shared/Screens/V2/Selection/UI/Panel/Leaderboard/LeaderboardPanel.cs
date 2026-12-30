@@ -10,7 +10,6 @@ using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
-using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Helpers;
@@ -21,7 +20,7 @@ using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings.Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings;
-using Quaver.Shared.Screens.V2.UI;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Bindables;
 using Wobble.Graphics;
@@ -33,6 +32,16 @@ using Wobble.Scheduling;
 
 namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 {
+    internal enum LeaderboardPreview
+    {
+        None,
+        Rows,
+        Empty,
+        Outdated,
+        PersonalBest,
+        EmptyPersonalBest
+    }
+
     /// <summary>
     ///     Leaderboard content section
     /// </summary>
@@ -41,37 +50,43 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private const float StatusButtonGap = 16;
 
         private SkinV2SelectionLeaderboardConfig Config { get; }
-        private LeaderboardList Scores { get; }
-        private LeaderboardFooter Footer { get; }
+        internal LeaderboardList Scores { get; }
+        internal LeaderboardFooter Footer { get; }
         private LoadingWheel LoadingWheel { get; }
         private Container StatusOverlay { get; }
         private SpriteTextPlus StatusText { get; }
         private RoundedButton UpdateButton { get; }
         private TaskHandler<Map, FetchedScoreStore> FetchScoreTask { get; }
         private FetchedScoreStore LastFetchedScores { get; set; }
-        private bool IsPersonalBestPreviewEnabled { get; set; }
-        private bool IsSkinEditorOpen { get; set; }
+        private LeaderboardPreview Preview { get; set; }
         private bool IsPanelActive { get; set; }
+        private bool HasLoadedScores { get; set; }
         private bool HasStatusMessage { get; set; }
         private bool ShowUpdateButton { get; set; }
         private Map? UpdatingMap { get; set; }
 
         internal bool HasPersonalBest { get; private set; }
         internal bool IsScrollAreaHovered => Scores.IsScrollAreaHovered;
+        internal Drawable ScrollbarEditorSurface => Scores.Scrollbar.IsHovered() ? Scores.Scrollbar : Scores.ScrollbarBackground;
+        internal Drawable EmptyStateEditorSurface => StatusText;
+        internal Drawable UpdateButtonEditorSurface => UpdateButton;
+        internal Drawable PersonalBestLabelEditorSurface => Footer.LabelEditorSurface;
+        internal Drawable PersonalBestPositionEditorSurface => Footer.PositionEditorSurface;
+        internal Drawable PersonalBestEmptyEditorSurface => Footer.EmptyEditorSurface;
         internal event Action<bool> PersonalBestAvailabilityChanged;
 
-        internal LeaderboardPanel(SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
+        internal LeaderboardPanel(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
         {
             Config = config;
-            Footer = new LeaderboardFooter(Config, personalBestConfig, theaterSelection, showScoreMenu)
+            Footer = new LeaderboardFooter(skin, Config, personalBestConfig, theaterSelection, showScoreMenu)
             {
                 Parent = footerHost,
                 Size = footerHost.Size
             };
             footerHost.SizeChanged += OnFooterSizeChanged;
 
-            Scores = new LeaderboardList(Config, theaterSelection, showScoreMenu, supportsEmptyMessage: false)
+            Scores = new LeaderboardList(skin, Config, theaterSelection, showScoreMenu, supportsEmptyMessage: false)
             {
                 Parent = this
             };
@@ -104,7 +119,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 WidthMode = ButtonSizeMode.Auto,
                 AutoSizePadding = new Vector2(Config.Padding * 3, 0),
                 CornerRadius = Config.CornerRadius,
-                Tint = SkinV2Color.Parse(Config.UpdateButtonBackgroundColor),
                 PerformHoverFade = true,
                 Visible = false,
                 UpdateWhenInvisible = false,
@@ -115,6 +129,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             UpdateButton.SetLabel(FontManager.GetWobbleFont(Config.Font),
                 LocalizationManager.Get("Screen_Selection_UpdateToLatestVersion"),
                 Config.FontSize, SkinV2Color.Parse(Config.TextColor));
+            SkinV2FillRenderer.Bind(UpdateButton, SkinV2FillRenderer.Resolve(skin, Config.UpdateButtonBackground));
 
             FetchScoreTask = new TaskHandler<Map, FetchedScoreStore>(FetchScores);
             FetchScoreTask.OnCompleted += OnFetchedScores;
@@ -149,20 +164,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             UpdateStatusVisibility();
         }
 
-        internal void SetSkinEditorState(bool open, bool personalBestPreviewEnabled)
+        internal void SetPreview(LeaderboardPreview preview)
         {
-            IsSkinEditorOpen = open;
-            UpdateButtonInteractionState();
-            SetPersonalBestPreview(personalBestPreviewEnabled);
-        }
-
-        internal void SetPersonalBestPreview(bool enabled)
-        {
-            if (IsPersonalBestPreviewEnabled == enabled)
+            if (Preview == preview)
                 return;
 
-            IsPersonalBestPreviewEnabled = enabled;
-            RefreshFooterScores();
+            Preview = preview;
+            RefreshScores();
+            UpdateButtonInteractionState();
         }
 
         private void ScheduleRequestScores() =>
@@ -179,10 +188,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             var selectedMap = MapManager.Selected.Value;
             LastFetchedScores = default;
+            HasLoadedScores = false;
             SetHasPersonalBest(false);
-            Scores.SetScores(new List<Score>(), false);
-            RefreshFooterScores();
-            HideStatusOverlay();
+            RefreshScores();
 
             LoadingWheel.ClearAnimations();
             LoadingWheel.FadeTo(1, Easing.Linear, 250);
@@ -241,17 +249,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 LoadingWheel.ClearAnimations();
                 LoadingWheel.FadeTo(0, Easing.Linear, 250);
 
-                var scores = args.Result.Scores ?? new List<Score>();
-                Scores.SetScores(scores, false);
                 LastFetchedScores = args.Result;
+                HasLoadedScores = true;
                 SetHasPersonalBest(args.Result.PersonalBest != null);
-                RefreshFooterScores();
-                UpdateStatusOverlay(args.Input, scores);
+                RefreshScores();
             });
 
         private void OnUpdateMapClicked(object sender, EventArgs args)
         {
-            if (!IsPanelActive || IsSkinEditorOpen || V2DropdownRegistry.HasActiveDropdown || UpdatingMap != null)
+            if (!IsPanelActive || SkinEditorController.PreviewActive || Preview != LeaderboardPreview.None ||
+                V2DropdownRegistry.HasActiveDropdown || UpdatingMap != null)
                 return;
 
             var map = MapManager.Selected.Value;
@@ -287,7 +294,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                     {
                         LoadingWheel.ClearAnimations();
                         LoadingWheel.FadeTo(0, Easing.Linear, 250);
-                        UpdateStatusOverlay(args.Original, LastFetchedScores.Scores);
+                        RefreshScores();
                     }
                     return;
                 }
@@ -305,8 +312,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             }
 
             var (message, needsUpdate) = GetEmptyStatus(map);
+            ShowStatusOverlay(message, needsUpdate);
+        }
+
+        private void ShowStatusOverlay(string message, bool showUpdateButton)
+        {
             HasStatusMessage = !string.IsNullOrEmpty(message);
-            ShowUpdateButton = needsUpdate;
+            ShowUpdateButton = HasStatusMessage && showUpdateButton;
 
             if (!HasStatusMessage)
             {
@@ -343,8 +355,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         private void UpdateButtonInteractionState()
         {
-            var interactive = IsPanelActive && !IsSkinEditorOpen && StatusOverlay.Visible && ShowUpdateButton &&
-                              !V2DropdownRegistry.HasActiveDropdown;
+            var interactive = IsPanelActive && !SkinEditorController.PreviewActive && Preview == LeaderboardPreview.None &&
+                              StatusOverlay.Visible && ShowUpdateButton && !V2DropdownRegistry.HasActiveDropdown;
 
             UpdateButton.IsClickable = interactive;
             UpdateButton.IsInteractionEnabled = interactive;
@@ -418,16 +430,50 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private static bool RequiresDonator() =>
             ConfigManager.LeaderboardSection.Value is LeaderboardType.Country or LeaderboardType.Friends;
 
-        private void RefreshFooterScores() =>
-            Footer.SetScores(LastFetchedScores.PersonalBest == null && IsPersonalBestPreviewEnabled
-                ? CreatePreviewPersonalBestStore()
-                : LastFetchedScores);
+        private void RefreshScores()
+        {
+            LoadingWheel.Visible = Preview is not (LeaderboardPreview.Empty or LeaderboardPreview.Outdated or LeaderboardPreview.Rows);
 
-        private static FetchedScoreStore CreatePreviewPersonalBestStore()
+            var scores = LastFetchedScores;
+            if (Preview is LeaderboardPreview.Empty or LeaderboardPreview.Outdated)
+                scores = default;
+            else if (Preview == LeaderboardPreview.Rows && !(scores.Scores?.Count > 0))
+                scores = CreatePreviewPersonalBestStore();
+
+            Scores.SetScores(scores.Scores, false);
+            Footer.SetScores(Preview switch
+            {
+                LeaderboardPreview.EmptyPersonalBest => default,
+                LeaderboardPreview.PersonalBest => CreatePreviewPersonalBestStore(),
+                _ => LastFetchedScores
+            });
+
+            switch (Preview)
+            {
+                case LeaderboardPreview.Empty:
+                    ShowStatusOverlay(SelectionLocalization.Get("No scores available. Be the first!"), false);
+                    break;
+                case LeaderboardPreview.Outdated:
+                    ShowStatusOverlay(SelectionLocalization.Get("Your map is outdated. Please update it!"), true);
+                    break;
+                case LeaderboardPreview.Rows:
+                    HideStatusOverlay();
+                    break;
+                default:
+                    if (HasLoadedScores && (MapManager.Selected.Value == null || !ReferenceEquals(UpdatingMap, MapManager.Selected.Value)))
+                        UpdateStatusOverlay(MapManager.Selected.Value, scores.Scores);
+                    else
+                        HideStatusOverlay();
+                    break;
+            }
+        }
+
+        internal static FetchedScoreStore CreatePreviewPersonalBestStore()
         {
             var aheadScore = new Score
             {
                 Id = -1,
+                IsOnline = true,
                 Name = "Top Player",
                 Grade = Grade.SS,
                 Accuracy = 99.42,
@@ -441,6 +487,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             var personalBest = new Score
             {
                 Id = -2,
+                IsOnline = true,
                 Name = OnlineManager.Self?.OnlineUser?.Username ?? "Player",
                 Grade = Grade.S,
                 Accuracy = 98.15,

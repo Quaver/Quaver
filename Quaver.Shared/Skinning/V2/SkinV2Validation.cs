@@ -8,6 +8,19 @@ using Quaver.Shared.Assets;
 namespace Quaver.Shared.Skinning.V2
 {
     [AttributeUsage(AttributeTargets.Property)]
+    internal sealed class SkinVisibleWhenAttribute : Attribute
+    {
+        public string Property { get; }
+        public object Value { get; }
+
+        public SkinVisibleWhenAttribute(string property, object value)
+        {
+            Property = property;
+            Value = value;
+        }
+    }
+
+    [AttributeUsage(AttributeTargets.Property)]
     public sealed class SkinEditorIgnoreAttribute : Attribute
     {
     }

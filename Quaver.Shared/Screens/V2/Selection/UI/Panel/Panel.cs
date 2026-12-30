@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
     /// <summary>
     ///     Owns the Song Select left-side tabs and its content
     /// </summary>
-    internal sealed class Panel : Container
+    internal sealed partial class Panel : Container
     {
         private const float MapViewButtonSize = 40;
         private const float TheaterMapViewGap = 10;
@@ -52,6 +52,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
         private Bindable<SelectContainerPanel> ActivePanel { get; }
         private SkinV2SelectionLeftPanelConfig Config { get; }
+        private SkinStoreV2Lease Skin { get; }
         private FlexContainer Layout { get; }
         private Container Header { get; }
         private Container HeaderGap { get; }
@@ -61,6 +62,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private Container FooterGap { get; }
         private Container Footer { get; }
         private NineSliceSprite FooterBackground { get; }
+        private NineSliceSprite PersonalBestBackground { get; }
         private Container LeaderboardFooterContent { get; }
         private Container ModifiersFooterContent { get; }
         private RoundedButton LeaderboardButton { get; }
@@ -76,9 +78,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private RoundedButton MapViewButton { get; }
         private float ModifiersButtonBaseWidth { get; }
         private List<Sprite> ModifierIcons { get; } = new();
-        private LeaderboardTheaterSelection TheaterSelection { get; } = new();
+        internal LeaderboardTheaterSelection TheaterSelection { get; } = new();
         private bool IsSkinEditorOpen { get; set; }
-        private bool IsPersonalBestPreviewEnabled { get; set; }
         private bool IsLoadingReplays { get; set; }
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
@@ -101,31 +102,18 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             MapPreviewClip.IsHovered() &&
             MapPreviewContent?.IsSeekBarHovered == true;
         internal bool IsRateInputFocused => ActivePanel.Value == SelectContainerPanel.Modifiers && ModifiersPanel?.IsRateInputFocused == true;
-        internal bool IsTheaterModeEnabled => TheaterSelection.Enabled;
-        internal Container LeaderboardEditorSurface => LeaderboardContent;
-        internal Container PersonalBestEditorSurface => Footer;
-        internal Container ModifiersEditorSurface => ModifiersContent;
-
-        internal void SetSkinEditorState(bool active, bool theaterEnabled, bool personalBestPreviewEnabled = false)
-        {
-            IsSkinEditorOpen = active;
-            IsPersonalBestPreviewEnabled = active && personalBestPreviewEnabled;
-            LeaderboardPanel?.SetSkinEditorState(IsSkinEditorOpen, IsPersonalBestPreviewEnabled);
-            TheaterSelection.SetEnabled(theaterEnabled);
-            OnTheaterSelectionChanged();
-            RefreshSelectedPanel();
-        }
-
-        internal Panel(Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
+        internal Panel(SkinStoreV2Lease skin, Bindable<SelectContainerPanel> activePanel, Bindable<bool> isPlayTestingInPreview,
             SkinV2SelectionLeftPanelConfig config,
             SkinV2SelectionLeaderboardConfig leaderboardConfig,
             SkinV2SelectionPersonalBestConfig personalBestConfig,
-            SkinV2SelectionModifiersConfig modifiersConfig, Container overlayHost, Action<Score> showScoreMenu,
+            SkinV2SelectionModifiersConfig modifiersConfig, SkinV2DropdownConfig sharedDropdownConfig,
+            Container overlayHost, Action<Score> showScoreMenu,
             Action toggleMapPreview)
         {
             ActivePanel = activePanel;
             IsPlayTestingInPreview = isPlayTestingInPreview;
             Config = config;
+            Skin = skin;
             LeaderboardConfig = leaderboardConfig;
             PersonalBestConfig = personalBestConfig;
             ShowScoreMenu = showScoreMenu;
@@ -139,12 +127,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Font = SkinV2FontWeightsConfig.Bold,
                 FontSize = 18,
                 TriggerColor = Config.SelectedButtonColor,
-                ItemColor = SkinV2DropdownConfig.DefaultItemColor,
-                HoverColor = "#174E76FF",
-                SelectedItemColor = "#256EAAFF",
+                ItemColor = sharedDropdownConfig.ItemColor,
+                HoverColor = sharedDropdownConfig.HoverColor,
+                SelectedItemColor = sharedDropdownConfig.SelectedItemColor,
                 TextColor = LeaderboardConfig.TextColor,
                 SelectedTextColor = LeaderboardConfig.TextColor,
-                IconColor = "#FFFFFFFF"
+                IconColor = "#FFFFFFFF",
+                DividerColor = sharedDropdownConfig.DividerColor,
+                ScrollbarColor = sharedDropdownConfig.ScrollbarColor,
+                ScrollbarTrackColor = sharedDropdownConfig.ScrollbarTrackColor
             };
             ModifiersConfig = modifiersConfig;
             OverlayHost = overlayHost;
@@ -155,7 +146,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 Direction = FlexDirection.Column,
                 AlignItems = FlexAlignItems.Stretch
             };
-            Header = CreatePanel(Layout, Config.HeaderColor, out _);
+            Header = CreatePanel(Config.Header, out _);
             Layout.SetItemOptions(Header, new FlexItemOptions { Basis = Config.HeaderHeight, Shrink = 0 });
 
             HeaderLayout = new FlexContainer
@@ -243,6 +234,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 PerformHoverFade = true,
                 Visible = false
             };
+            SkinV2FillRenderer.Bind(TheaterWatchButton, SkinV2FillRenderer.Resolve(Skin, LeaderboardConfig.WatchButtonBackground));
             TheaterControl.Width = TheaterToggleButton.Width;
             TheaterWatchTooltipRegistration = TheaterWatchButton.AddTooltip(new TooltipOptions("Watch selected replays")
             {
@@ -263,7 +255,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             HeaderGap = new Container { Parent = Layout };
             Layout.SetItemOptions(HeaderGap, new FlexItemOptions { Basis = Config.Gap, Shrink = 0 });
 
-            Content = CreatePanel(Layout, Config.ContentColor, out var contentBackground);
+            Content = CreatePanel(Config.Content, out var contentBackground);
             ContentBackground = contentBackground;
             Layout.SetItemOptions(Content, new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
             Content.SizeChanged += OnContentSizeChanged;
@@ -274,8 +266,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             FooterGap = new Container { Parent = Layout };
             Layout.SetItemOptions(FooterGap, new FlexItemOptions { Basis = 0, Shrink = 0 });
 
-            Footer = CreatePanel(Layout, Config.FooterColor, out var footerBackground);
+            Footer = CreatePanel(Config.Footer, out var footerBackground);
             FooterBackground = footerBackground;
+            PersonalBestBackground = CreateBackground(Footer, PersonalBestConfig.Background);
             Layout.SetItemOptions(Footer, new FlexItemOptions { Basis = 0, Shrink = 0 });
             Footer.SizeChanged += OnFooterSizeChanged;
             LeaderboardFooterContent = new Container { Parent = Footer };
@@ -371,7 +364,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private void LayoutModifierIcons()
         {
             var count = ModifierIcons.Count;
-            var hasMods = ModManager.CurrentModifiersList.Count > 0;
+            var hasMods = IsSkinEditorOpen || ModManager.CurrentModifiersList.Count > 0;
             var iconWidth = GlobalGameplayAssets.ModDisplaySize.X;
             var leadingControlWidth = ActivePanel.Value == SelectContainerPanel.Leaderboard
                 ? LeaderboardControl.Width
@@ -379,7 +372,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             ModifiersButton.Label.Visible = true;
             ResetModifiersButton.Visible = hasMods;
-            ResetModifiersButton.IsInteractionEnabled = hasMods;
+            ResetModifiersButton.IsInteractionEnabled = hasMods && !IsSkinEditorOpen;
 
             var defaultIconStep = iconWidth - 6;
             var iconStart = Config.ButtonHorizontalPadding + ModifiersButton.Label.Width + Config.ButtonGap;
@@ -417,23 +410,26 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             return modifier is ModSpeed ? GlobalGameplayAssets.GetRate(ModHelper.GetRateFromMods(ModManager.Mods)) : GlobalGameplayAssets.GetMod(identifier);
         }
 
-        private Container CreatePanel(FlexContainer parent, string color, out NineSliceSprite background)
+        private Container CreatePanel(SkinV2FillConfig config, out NineSliceSprite background)
         {
-            var panel = new Container { Parent = parent };
+            var panel = new Container { Parent = Layout };
+            background = CreateBackground(panel, config);
+            return panel;
+        }
+
+        private NineSliceSprite CreateBackground(Container panel, SkinV2FillConfig config)
+        {
             var margin = (int) Math.Ceiling(Config.CornerRadius);
             var textureSize = Math.Max(2, margin * 2 + 2);
-            var panelBackground = new NineSliceSprite
+            var defaultBackground = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius);
+            var panelBackground = new SkinV2FillSprite
             {
                 Parent = panel,
-                Image = RoundedRectTextureCache.Get(textureSize, textureSize, Config.CornerRadius),
-                Margins = new SliceMargins(margin),
-                Tint = SkinV2Color.Parse(color),
                 UsePreviousSpriteBatchOptions = true
             };
-            panel.SizeChanged += (sender, size) => panelBackground.Size = size;
-            background = panelBackground;
-
-            return panel;
+            var fill = SkinV2FillRenderer.Resolve(Skin, config);
+            SkinV2FillRenderer.Bind(panelBackground, panel, fill, defaultBackground, margin);
+            return panelBackground;
         }
 
         private void OnSizeChanged(object sender, ScalableVector2 size)
@@ -620,7 +616,6 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             TheaterWatchButton.UpdateWhenInvisible = enabled;
             TheaterWatchButton.IsClickable = enabled && ActivePanel.Value == SelectContainerPanel.Leaderboard && !IsSkinEditorOpen;
             TheaterWatchButton.IsInteractionEnabled = TheaterWatchButton.IsClickable;
-            TheaterWatchButton.Tint = SkinV2Color.Parse(LeaderboardConfig.WatchButtonBackgroundColor);
             TheaterControl.Width = TheaterToggleButton.Width + (enabled ? TheaterWatchButton.Width : 0);
             
             LayoutHeaderControls();
@@ -699,12 +694,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 MapPreviewContent.UpdateWhenInvisible = mapPreviewSelected;
             }
 
-            var leaderboardFooterVisible = leaderboardSelected && (LeaderboardPanel?.HasPersonalBest == true || IsPersonalBestPreviewEnabled);
+            var leaderboardFooterVisible = leaderboardSelected && (LeaderboardPanel?.HasPersonalBest == true ||
+                Preview is LeaderboardPreview.PersonalBest or LeaderboardPreview.EmptyPersonalBest);
             var footerHeight = leaderboardFooterVisible
                 ? Config.LeaderboardFooterHeight
                 : modifiersSelected ? Config.ModifiersFooterHeight : 0;
             var footerVisible = footerHeight > 0;
-            FooterBackground.Tint = SkinV2Color.Parse(leaderboardFooterVisible ? PersonalBestConfig.BackgroundColor : Config.FooterColor);
+            FooterBackground.Visible = modifiersSelected;
+            PersonalBestBackground.Visible = leaderboardFooterVisible;
             Layout.SetItemOptions(Content, leaderboardSelected
                 ? new FlexItemOptions { Basis = Config.LeaderboardContentHeight, Grow = 1, Shrink = 1 }
                 : new FlexItemOptions { Basis = 0, Grow = 1, Shrink = 1 });
@@ -758,13 +755,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             if (LeaderboardPanel != null)
                 return;
 
-            LeaderboardPanel = new LeaderboardPanel(LeaderboardConfig, PersonalBestConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
+            LeaderboardPanel = new LeaderboardPanel(Skin, LeaderboardConfig, PersonalBestConfig, LeaderboardFooterContent, TheaterSelection, ShowScoreMenu)
             {
                 Parent = LeaderboardContent,
                 Size = LeaderboardContent.Size
             };
             LeaderboardPanel.PersonalBestAvailabilityChanged += OnPersonalBestAvailabilityChanged;
-            LeaderboardPanel.SetSkinEditorState(IsSkinEditorOpen, IsPersonalBestPreviewEnabled);
+            LeaderboardPanel.SetPreview(Preview);
         }
 
         private void OnPersonalBestAvailabilityChanged(bool hasPersonalBest) => RefreshSelectedPanel();

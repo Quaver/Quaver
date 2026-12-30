@@ -36,6 +36,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private readonly List<GradientStopItem> stops = new List<GradientStopItem>();
         private Action<List<SkinV2GradientStopConfig>> changed;
+        private Action? copy;
+        private Action? paste;
+        private bool canPaste;
         private string title = "Gradient";
         private int selectedIndex;
         private int draggingIndex = -1;
@@ -52,7 +55,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public void Open(string label, IEnumerable<SkinV2GradientStopConfig> initialStops,
-            Action<List<SkinV2GradientStopConfig>> onChanged)
+            Action<List<SkinV2GradientStopConfig>> onChanged, Action onCopy, Action onPaste, bool hasGradient)
         {
             title = string.IsNullOrWhiteSpace(label) ? "Gradient" : label;
             stops.Clear();
@@ -73,6 +76,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             selectedIndex = 0;
             draggingIndex = -1;
             changed = onChanged;
+            copy = onCopy;
+            paste = onPaste;
+            canPaste = hasGradient;
             dirty = false;
             positionWindow = true;
             IsOpen = stops.Count >= 2;
@@ -84,6 +90,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             IsOpen = false;
             draggingIndex = -1;
             changed = null;
+            copy = null;
+            paste = null;
         }
 
         protected override void RenderImguiLayout()
@@ -109,6 +117,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (visible)
             {
                 selectedIndex = Math.Clamp(selectedIndex, 0, stops.Count - 1);
+                if (ImGui.Button("Copy gradient"))
+                {
+                    CommitPendingChanges();
+                    copy?.Invoke();
+                    canPaste = true;
+                }
+
+                ImGui.SameLine();
+                ImGui.BeginDisabled(!canPaste);
+                if (ImGui.Button("Paste gradient"))
+                    paste?.Invoke();
+                ImGui.EndDisabled();
+
                 RenderGradientBar();
                 RenderStopControls();
                 ImGui.Spacing();
