@@ -9,6 +9,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net;
 using Emik;
 using Microsoft.Xna.Framework.Graphics;
 using Quaver.API.Enums;
@@ -495,11 +496,14 @@ namespace Quaver.Shared.Database.Maps
         /// <param name="outdated"></param>
         public static void UpdateMapToLatestVersion(Map outdated)
         {
+            if (outdated == null)
+                return;
+
             try
             {
                 var lookup = new APIRequestMapInformation(outdated.MapId).ExecuteRequest();
 
-                if (lookup.Status != 200)
+                if (lookup.Status != 200 || lookup.Map == null)
                     throw new Exception($"Map updated failed. APIRequestMapInformation failed with status: {lookup.Status}");
 
                 // Check if we already have the updated version of the map. If we do, just delete the old one,
@@ -532,9 +536,14 @@ namespace Quaver.Shared.Database.Maps
                 Logger.Important($"Downloading latest version of map: {outdated.Id}", LogType.Runtime);
 
                 var client = new RestClient($"{OnlineClient.API_ENDPOINT}");
-                ApiRequestExecutor.Execute(client,
+                var response = ApiRequestExecutor.Execute(client,
                     new RestRequest($"{OnlineClient.API_ENDPOINT}/d/web/map/{outdated.MapId}", Method.GET),
-                    message => Logger.Error(message, LogType.Network)).RawBytes.SaveAs(path);
+                    message => Logger.Error(message, LogType.Network));
+
+                if (response == null || response.StatusCode != HttpStatusCode.OK || response.RawBytes == null || response.RawBytes.Length == 0)
+                    throw new Exception($"Map update download failed with status: {response?.StatusCode}");
+
+                response.RawBytes.SaveAs(path);
 
                 Logger.Important($"Successfully downloaded latest version of map: {outdated.Id}", LogType.Runtime);
 
@@ -547,8 +556,19 @@ namespace Quaver.Shared.Database.Maps
                 newMap.DateAdded = outdated.DateAdded;
                 newMap.TimesPlayed = outdated.TimesPlayed;
                 newMap.LocalOffset = outdated.LocalOffset;
+                newMap.CustomScrollSpeed = outdated.CustomScrollSpeed;
+                newMap.OnlineOffset = outdated.OnlineOffset;
+                newMap.LastTimePlayed = outdated.LastTimePlayed;
+                newMap.RankedStatus = lookup.Map.RankedStatus;
+                newMap.LastFileWrite = File.GetLastWriteTimeUtc(path);
 
-                MapDatabaseCache.UpdateMap(outdated);
+                if (newMap.MapId <= 0)
+                    newMap.MapId = outdated.MapId;
+
+                if (newMap.MapSetId <= 0)
+                    newMap.MapSetId = outdated.MapSetId;
+
+                MapDatabaseCache.UpdateMap(newMap);
 
                 outdated.Mapset.Maps.Remove(outdated);
                 outdated.Mapset.Maps.Add(newMap);

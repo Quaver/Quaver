@@ -30,6 +30,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             {
                 "selection-personal-best-empty" => LeaderboardPreview.EmptyPersonalBest,
                 "selection-leaderboard-empty" => LeaderboardPreview.Empty,
+                "selection-leaderboard-update-button" => LeaderboardPreview.Outdated,
                 "selection-leaderboard" or "selection-leaderboard-text" or "selection-leaderboard-time" or
                     "selection-leaderboard-rating" or "selection-leaderboard-beatability" => LeaderboardPreview.Rows,
                 _ when target?.StartsWith("selection-personal-best", StringComparison.Ordinal) == true => LeaderboardPreview.PersonalBest,
@@ -108,6 +109,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                     ParentId = "Left Panel/Leaderboard",
                     PreviewHitTest = () => LeaderboardPanel?.EmptyStateEditorSurface,
                     SelectedSurface = () => LeaderboardPanel?.EmptyStateEditorSurface
+                },
+                new("selection-leaderboard-update-button", "Update Map Button", new[]
+                {
+                    "Screens.Selection.Leaderboard.UpdateButtonBackground",
+                    "Screens.Selection.Leaderboard.TextColor"
+                }, LeaderboardContent)
+                {
+                    ParentId = "Left Panel/Leaderboard",
+                    PreviewHitTest = () => LeaderboardPanel?.UpdateButtonEditorSurface,
+                    SelectedSurface = () => LeaderboardPanel?.UpdateButtonEditorSurface
                 },
                 new("selection-leaderboard-dropdown", "Leaderboard Dropdown", new[]
                 {

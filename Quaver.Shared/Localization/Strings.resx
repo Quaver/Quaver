@@ -604,6 +604,12 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Selection_YourmapisoutdatedPleaseupdateit" xml:space="preserve">
     <value>Your map is outdated. Please update it!</value>
   </data>
+  <data name="Screen_Selection_UpdateToLatestVersion" xml:space="preserve">
+    <value>Update to Latest Version</value>
+  </data>
+  <data name="Screen_Selection_FailedToUpdateMap" xml:space="preserve">
+    <value>Failed to update map to the latest version!</value>
+  </data>
   <data name="Screen_Options_Video" xml:space="preserve">
     <value>Video</value>
   </data>
