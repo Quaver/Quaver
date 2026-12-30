@@ -96,7 +96,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             RowButton.RightClicked += OnRowRightClicked;
 
             Title = CreateText(Config.TitleFont, Config.TitleFontSize, Config.TextColor);
-            MapName = CreateText(SkinV2FontWeightsConfig.Medium, Config.ArtistFontSize, Config.SecondaryTextColor);
+            MapName = CreateText(Config.Font, Config.ArtistFontSize, Config.SecondaryTextColor);
             DifficultyName = CreateText(Config.Font, Config.CreatorFontSize, Config.CreatorTextColor);
 
             MetadataLayout = new FlexContainer
@@ -127,13 +127,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 UpdateWhenInvisible = false
             };
 
-            InProgressPill = CreatePill(HiddenPills, Config.PillHeight);
+            InProgressPill = CreatePill(TopPills, Config.PillHeight);
+            InProgressPill.Visible = false;
             ModePill = CreatePill(TopPills, Config.PillHeight);
             ModeFill = new SkinV2StateFill(ModePill);
             RulesetPill = CreatePill(TopPills, Config.PillHeight);
 
-            LockPill = CreatePill(HiddenPills, Config.BannerStatPillHeight);
-
+            LockPill = CreatePill(BottomPills, Config.BannerStatPillHeight);
+            LockPill.Visible = false;
             DifficultyPill = CreatePill(BottomPills, Config.BannerStatPillHeight);
             var difficultyIconSize = CapsuleIcons.GetDisplaySize(CapsuleIcon.BarChart, Config.BannerStatIconSize);
             DifficultyIcon = new Sprite
@@ -228,34 +229,30 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 return;
 
             ShowInProgress = Item.InProgress;
-            if (ShowInProgress)
-            {
-                SetPill(InProgressPill,
-                    MultiplayerLobbyLocalization.Get("InProgress").ToUpperInvariant(),
-                    Config.PillFontSize,
-                    Config.PillMinimumWidth,
-                    Config.PillHorizontalPadding);
-            }
+            InProgressPill.Visible = ShowInProgress;
+            SetPill(InProgressPill,
+                MultiplayerLobbyLocalization.Get("InProgress").ToUpperInvariant(),
+                Config.PillFontSize,
+                List.StatusPillWidth,
+                Config.PillHorizontalPadding);
 
             var gameMode = (GameMode) Item.GameMode;
             var modeText = ModeHelper.ToShortHand(gameMode);
             ModeFill.Apply(List.Pills.ForMode(gameMode));
             SetPill(ModePill, modeText, Config.PillFontSize,
-                56, Config.PillHorizontalPadding);
+                Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             SetPill(RulesetPill, GetRulesetLabel(Item.Ruleset).ToUpperInvariant(),
                 Config.PillFontSize,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
             ShowLock = Item.HasPassword;
-            if (ShowLock)
-            {
-                SetPill(LockPill,
-                    MultiplayerLobbyLocalization.Get("Locked").ToUpperInvariant(),
-                    Config.BannerStatFontSize,
-                    Config.PillMinimumWidth,
-                    Config.BannerStatPillPadding);
-            }
+            LockPill.Visible = ShowLock;
+            SetPill(LockPill,
+                MultiplayerLobbyLocalization.Get("Locked").ToUpperInvariant(),
+                Config.PillFontSize,
+                List.StatusPillWidth,
+                Config.PillHorizontalPadding);
 
             var difficultyColor = ColorHelper.DifficultyToColor((float) Item.DifficultyRating);
             DifficultyText.Text = Item.DifficultyRating.ToString("0.00");
@@ -278,34 +275,30 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             var showRuleset = Width >= 920;
 
-            InProgressPill.Parent = ShowInProgress ? TopPills : HiddenPills;
+            var statusWidth = Math.Max(List.StatusPillWidth, Math.Max(InProgressPill.Width, LockPill.Width));
+            InProgressPill.Width = statusWidth;
+            LockPill.Width = statusWidth;
+
+            InProgressPill.Parent = TopPills;
             ModePill.Parent = TopPills;
             RulesetPill.Parent = showRuleset ? TopPills : HiddenPills;
 
-            var topWidth = ModePill.Width;
-            if (ShowInProgress)
-                topWidth += InProgressPill.Width + Config.PillGap;
-            if (showRuleset)
-                topWidth += RulesetPill.Width + Config.PillGap;
-
+            var topWidth = InProgressPill.Width + Config.PillGap + ModePill.Width +
+                           (showRuleset ? RulesetPill.Width + Config.PillGap : 0);
             TopPills.Size = new ScalableVector2(topWidth, Config.PillHeight);
-            if (ShowInProgress)
-                TopPills.SetItemOptions(InProgressPill, new FlexItemOptions { Basis = InProgressPill.Width, Shrink = 0, Order = 0 });
+            TopPills.SetItemOptions(InProgressPill, new FlexItemOptions { Basis = InProgressPill.Width, Shrink = 0, Order = 0 });
             TopPills.SetItemOptions(ModePill, new FlexItemOptions { Basis = ModePill.Width, Shrink = 0, Order = 1 });
             if (showRuleset)
                 TopPills.SetItemOptions(RulesetPill, new FlexItemOptions { Basis = RulesetPill.Width, Shrink = 0, Order = 2 });
             TopPills.RefreshLayout();
 
-            LockPill.Parent = ShowLock ? BottomPills : HiddenPills;
+            LockPill.Parent = BottomPills;
             DifficultyPill.Parent = BottomPills;
             PlayersPill.Parent = BottomPills;
 
-            var bottomWidth = DifficultyPill.Width + PlayersPill.Width + Config.PillGap +
-                              (ShowLock ? LockPill.Width + Config.PillGap : 0);
-
+            var bottomWidth = LockPill.Width + DifficultyPill.Width + PlayersPill.Width + Config.PillGap * 2;
             BottomPills.Size = new ScalableVector2(bottomWidth, Config.BannerStatPillHeight);
-            if (ShowLock)
-                BottomPills.SetItemOptions(LockPill, new FlexItemOptions { Basis = LockPill.Width, Shrink = 0, Order = 0 });
+            BottomPills.SetItemOptions(LockPill, new FlexItemOptions { Basis = LockPill.Width, Shrink = 0, Order = 0 });
             BottomPills.SetItemOptions(DifficultyPill, new FlexItemOptions { Basis = DifficultyPill.Width, Shrink = 0, Order = 1 });
             BottomPills.SetItemOptions(PlayersPill, new FlexItemOptions { Basis = PlayersPill.Width, Shrink = 0, Order = 2 });
             BottomPills.RefreshLayout();
@@ -313,8 +306,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var width = Math.Max(TopPills.Width, BottomPills.Width);
             var height = TopPills.Height + Config.PillGap + BottomPills.Height;
             MetadataLayout.Size = new ScalableVector2(width, height);
-            MetadataLayout.SetItemOptions(TopPills, new FlexItemOptions { Basis = TopPills.Height, Shrink = 0 });
-            MetadataLayout.SetItemOptions(BottomPills, new FlexItemOptions { Basis = BottomPills.Height, Shrink = 0 });
+            MetadataLayout.SetItemOptions(TopPills, new FlexItemOptions { Basis = TopPills.Height, Shrink = 0, Order = 0 });
+            MetadataLayout.SetItemOptions(BottomPills, new FlexItemOptions { Basis = BottomPills.Height, Shrink = 0, Order = 1 });
             MetadataLayout.RefreshLayout();
 
             LayoutContent();
@@ -527,9 +520,11 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             float minimumWidth, float horizontalPadding)
         {
             pill.SetLabel(RowFont, text, fontSize, SkinV2Color.Parse(Config.PillTextColor));
-            pill.Width = Math.Max(minimumWidth,
-                pill.Label.Width + (pill.Icon?.Width ?? 0) + (pill.Icon == null ? 0 : 8) + horizontalPadding);
+            pill.Width = Math.Max(minimumWidth, GetPillContentWidth(pill, horizontalPadding));
         }
+
+        private static float GetPillContentWidth(RoundedButton pill, float horizontalPadding) =>
+            (pill.Label?.Width ?? 0) + (pill.Icon?.Width ?? 0) + (pill.Icon == null ? 0 : 8) + horizontalPadding;
 
         private MarqueeSpriteText CreateText(string font, int size, string color)
         {

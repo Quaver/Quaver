@@ -156,9 +156,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 UsePreviousSpriteBatchOptions = true
             };
 
-            BannerModePill = CreateBadge(BannerHost, 26);
+            BannerModePill = CreateBadge(BannerHost, rowConfig.PillHeight);
             BannerModeFill = new SkinV2StateFill(BannerModePill);
-            BannerRulesetPill = CreateBadge(BannerHost, 26);
+            BannerRulesetPill = CreateBadge(BannerHost, rowConfig.PillHeight);
             SkinV2FillRenderer.Bind(BannerRulesetPill, SkinV2FillRenderer.Resolve(skin, rowConfig.RulesetPill));
 
             DetailsScroll = new ScrollContainer(new ScalableVector2(1, 1), new ScalableVector2(1, 1))
@@ -351,12 +351,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var pillTextColor = SkinV2Color.Parse(RowConfig.PillTextColor);
             BannerModeFill.Apply(Pills.ForMode(gameMode));
             BannerModePill.SetLabel(Font, ModeHelper.ToShortHand(gameMode),
-                SkinV2FontSizesConfig.TextSm, pillTextColor);
-            BannerModePill.Width = Math.Max(48, BannerModePill.Label.Width + 18);
+                RowConfig.PillFontSize, pillTextColor);
+            BannerModePill.Width = Math.Max(RowConfig.PillMinimumWidth,
+                BannerModePill.Label.Width + RowConfig.PillHorizontalPadding);
 
             BannerRulesetPill.SetLabel(Font, MultiplayerGameRow.GetRulesetLabel(game.Ruleset).ToUpperInvariant(),
-                SkinV2FontSizesConfig.TextSm, pillTextColor);
-            BannerRulesetPill.Width = Math.Max(64, BannerRulesetPill.Label.Width + 18);
+                RowConfig.PillFontSize, pillTextColor);
+            BannerRulesetPill.Width = Math.Max(RowConfig.PillMinimumWidth,
+                BannerRulesetPill.Label.Width + RowConfig.PillHorizontalPadding);
         }
 
         private void UpdateDetailRows(MultiplayerGame game)
@@ -559,7 +561,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             var pillRight = BannerHost.Width - 12;
             BannerRulesetPill.Position = new ScalableVector2(pillRight - BannerRulesetPill.Width, 12);
-            BannerModePill.Position = new ScalableVector2(BannerRulesetPill.X - 6 - BannerModePill.Width, 12);
+            BannerModePill.Position = new ScalableVector2(BannerRulesetPill.X - RowConfig.PillGap - BannerModePill.Width, 12);
 
             if (Game != null)
                 BindBanner();

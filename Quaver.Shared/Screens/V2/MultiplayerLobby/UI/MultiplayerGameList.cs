@@ -16,6 +16,7 @@ using Wobble.Graphics.Animations;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Input;
 using Wobble.Managers;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 {
@@ -53,6 +54,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         internal SkinV2Fill LockPill { get; }
         internal SkinV2Fill DifficultyPill { get; }
         internal SkinV2Fill PlayersPill { get; }
+        internal float StatusPillWidth { get; private set; }
 
         internal MultiplayerGame SelectedGame => GetSelectedGame();
 
@@ -82,6 +84,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             LockPill = SkinV2FillRenderer.Resolve(skin, rowConfig.LockPill);
             DifficultyPill = SkinV2FillRenderer.Resolve(skin, rowConfig.DifficultyPill);
             PlayersPill = SkinV2FillRenderer.Resolve(skin, rowConfig.PlayersPill);
+            UpdatePillWidths();
 
             SurfaceCacheWidth = rowConfig.Width;
             SurfaceCache = CreateSurfaceCache(SurfaceCacheWidth);
@@ -180,6 +183,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                                        Config.OverscanRows + 2);
             if (Pool == null || widthChanged || PoolSize != poolSize || previousSurfaceCache != null)
             {
+                UpdatePillWidths();
                 SetGames(AvailableItems, true, rebuildPool: true);
                 previousSurfaceCache?.Dispose();
                 return;
@@ -305,5 +309,33 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private MapsetRowSurfaceCache CreateSurfaceCache(int width) =>
             new MapsetRowSurfaceCache(Skin, RowConfig, RowConfig.Height,
                 Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
+
+        private void UpdatePillWidths()
+        {
+            var font = FontManager.GetWobbleFont(RowConfig.Font);
+            var previousSize = font.FontSize;
+            var renderScale = Math.Max(1f, Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y));
+
+            float MeasureText(string text, int fontSize)
+            {
+                font.FontSize = fontSize * renderScale;
+                return (float) Math.Ceiling(font.Store.MeasureString(text).X) / renderScale;
+            }
+
+            try
+            {
+                var inProgressWidth = MeasureText(
+                    MultiplayerLobbyLocalization.Get("InProgress").ToUpperInvariant(),
+                    RowConfig.PillFontSize) + RowConfig.PillHorizontalPadding;
+                var lockedWidth = MeasureText(
+                    MultiplayerLobbyLocalization.Get("Locked").ToUpperInvariant(),
+                    RowConfig.PillFontSize) + RowConfig.PillHorizontalPadding;
+                StatusPillWidth = Math.Max(RowConfig.PillMinimumWidth, Math.Max(inProgressWidth, lockedWidth));
+            }
+            finally
+            {
+                font.FontSize = previousSize;
+            }
+        }
     }
 }
