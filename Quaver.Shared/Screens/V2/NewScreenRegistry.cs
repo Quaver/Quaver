@@ -18,11 +18,11 @@ namespace Quaver.Shared.Screens.V2
                 new Selection.SelectionScreen(activeScrollContainer, activeLeftPanel),
             Downloading = previousScreen => new Downloading.DownloadingScreen(previousScreen),
             MultiplayerLobby = () => new MultiplayerLobby.MultiplayerLobbyScreen(),
-            MultiplayerGame = () => new Multi.MultiplayerGameScreen(),
-            Multiplayer = (game, playTrackOnFirstUpdate) =>
-                new Multiplayer.MultiplayerScreen(game, playTrackOnFirstUpdate),
-            MusicPlayer = () => new Music.MusicPlayerScreen(),
-            Theater = () => new Theater.TheaterScreen(),
+            // MultiplayerGame = () => new Multi.MultiplayerGameScreen(),
+            // Multiplayer = (game, playTrackOnFirstUpdate) =>
+            //     new Multiplayer.MultiplayerScreen(game, playTrackOnFirstUpdate),
+            // MusicPlayer = () => new Music.MusicPlayerScreen(),
+            // Theater = () => new Theater.TheaterScreen(),
             // Results = context => new Results.ResultsScreen(context)
 #else
             MainMenu = () => new Main.MainMenuScreen(),
@@ -30,6 +30,8 @@ namespace Quaver.Shared.Screens.V2
                 new Importing.ImportingScreen(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport),
             Selection = (activeScrollContainer, activeLeftPanel) =>
                 new Selection.SelectionScreen(activeScrollContainer, activeLeftPanel),
+            Downloading = previousScreen => new Downloading.DownloadingScreen(previousScreen),
+            MultiplayerLobby = () => new MultiplayerLobby.MultiplayerLobbyScreen(),
 #endif
         };
     }

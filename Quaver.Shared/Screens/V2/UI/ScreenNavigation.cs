@@ -136,6 +136,12 @@ namespace Quaver.Shared.Screens.V2.UI
         private Action SelectionCreatePlaylistAction { get; set; }
         private Action SelectionViewMapAction { get; set; }
 
+        private Action LobbyBackAction { get; set; }
+
+        private Action LobbyQuickMatchAction { get; set; }
+
+        private Action LobbyCreateGameAction { get; set; }
+
         private List<DelayedButtonReveal> DelayedButtonReveals { get; } =
             new List<DelayedButtonReveal>();
 
@@ -314,9 +320,28 @@ namespace Quaver.Shared.Screens.V2.UI
             MusicPlayer.SetSelectionActions(previousAction, nextAction);
         }
 
-        private NavigationBarButtonOptions CreateFooterActionButtonOptions(GlobalIcon icon, string localizationKey, Action action) => new()
+        public void ShowMultiplayerLobbyFooter(Action backAction, Action quickMatchAction, Action createGameAction)
         {
-            IconRegion = GlobalIcons.Get(icon),
+            ShowBuiltInFooter(FooterLayout.MultiplayerLobby, FooterLayout.MultiplayerLobby, false, layout =>
+            {
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Back, "Screen_Selection_Back", () => LobbyBackAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Options, "Screen_Main_Options", () => DialogManager.Show(new OptionsV2Dialog())));
+                layout.AddRoundedButton(NavigationBarRegion.Right,
+                    CreateFooterActionButtonOptions(null, "Screen_MultiplayerLobby_QuickMatch", () => LobbyQuickMatchAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Right,
+                    CreateFooterActionButtonOptions(null, "Screen_MultiplayerLobby_CreateGame", () => LobbyCreateGameAction?.Invoke()));
+            });
+
+            LobbyBackAction = backAction;
+            LobbyQuickMatchAction = quickMatchAction;
+            LobbyCreateGameAction = createGameAction;
+        }
+
+        private NavigationBarButtonOptions CreateFooterActionButtonOptions(GlobalIcon? icon, string localizationKey, Action action) => new()
+        {
+            IconRegion = icon.HasValue ? GlobalIcons.Get(icon.Value) : (TextureRegion?) null,
             IconSize = new Vector2(Config.Button.IconSize, Config.Button.IconSize),
             Text = LocalizationManager.Get(localizationKey),
             Font = FontManager.GetWobbleFont(Fonts.InterBold),
@@ -324,11 +349,11 @@ namespace Quaver.Shared.Screens.V2.UI
             Width = Config.Button.Size,
             WidthMode = ButtonSizeMode.Auto,
             Height = Config.Button.Size,
-            AutoSizePadding = new Vector2(Config.EdgePadding, 0),
+            AutoSizePadding = new Vector2(icon.HasValue ? Config.EdgePadding : Config.EdgePadding * 2, 0),
             CornerRadius = Config.Button.CornerRadius,
             BackgroundColor = SkinV2Color.Parse(Config.Button.BackgroundColor),
             ForegroundColor = SkinV2Color.Parse(Config.Button.ForegroundColor),
-            AlwaysShowLabel = true,
+            AlwaysShowLabel = icon.HasValue,
             ExpandedLabelRightPadding = Config.Button.ExpandedLabelRightPadding,
             ClickAction = NavigationClick(action)
         };
@@ -492,6 +517,9 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionPlayAction = null;
             SelectionCreatePlaylistAction = null;
             SelectionViewMapAction = null;
+            LobbyBackAction = null;
+            LobbyQuickMatchAction = null;
+            LobbyCreateGameAction = null;
 
             foreach (var entry in ApplicationButtons.Values)
                 entry.TooltipRegistration?.Dispose();
@@ -875,6 +903,9 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionPlayAction = null;
             SelectionCreatePlaylistAction = null;
             SelectionViewMapAction = null;
+            LobbyBackAction = null;
+            LobbyQuickMatchAction = null;
+            LobbyCreateGameAction = null;
             MusicPlayer?.ResetInteractionState();
             MusicPlayer?.SetExpanded(false);
             MusicPlayer?.SetSelectionMode(false);
@@ -1211,6 +1242,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Default,
             Selection,
             SelectionPlaylist,
+            MultiplayerLobby,
             Custom
         }
 

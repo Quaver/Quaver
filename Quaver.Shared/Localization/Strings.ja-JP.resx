@@ -1921,7 +1921,7 @@ for other players to download?</value>
     <value>Search for games...</value>
   </data>
   <data name="Screen_MultiplayerLobby_CreateGame" xml:space="preserve">
-    <value>CREATE GAME</value>
+    <value>Create Game</value>
   </data>
   <data name="Screen_MultiplayerLobby_QuickMatch" xml:space="preserve">
     <value>Quick Match</value>
