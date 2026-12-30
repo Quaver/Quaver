@@ -319,7 +319,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!IsActive)
                 return;
 
-            InputEnabled = !ShowingPreviewStatus && CanHandleInput();
+            InputEnabled = !ShowingPreviewStatus && CanHandleInput() && !KeyboardManager.IsAltDown();
             StatusButton.IsInteractionEnabled = StatusButton.Visible && StatusButton.IsClickable && CanHandleInput();
             
             base.Update(gameTime);

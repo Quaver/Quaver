@@ -18,6 +18,7 @@ using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Buttons;
 using Wobble.Graphics.UI.Dialogs;
+using Wobble.Input;
 using Wobble.Managers;
 
 namespace Quaver.Shared.Screens.V2.Downloading.UI
@@ -129,7 +130,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         public override void Update(GameTime gameTime)
         {
-            InputEnabled = CanInteractWithPointer;
+            InputEnabled = CanInteractWithPointer && !KeyboardManager.IsAltDown();
             base.Update(gameTime);
         }
 

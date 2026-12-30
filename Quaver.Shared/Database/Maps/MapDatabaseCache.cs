@@ -108,57 +108,130 @@ namespace Quaver.Shared.Database.Maps
 
             ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Checking {maps.Count} cached maps for missing or changed files", 0, maps.Count, false);
 
+            var existingMaps = new List<(Map Map, string FilePath)>(maps.Count);
+            var processed = 0;
+
+            // First pass: delete rows whose files no longer exist so moved/replaced maps
+            // don't collide with stale MD5 checksums when updating remaining rows.
             for (var i = 0; i < maps.Count; i++)
             {
                 var map = maps[i];
                 var filePath = BackslashToForward($"{ConfigManager.SongDirectory.Value}/{map.Directory}/{map.Path}");
-                // Check if the file actually exists.
+
                 if (fileHashSet.Contains(filePath))
                 {
-                    // Check if the file was updated. In this case, we check if the last write times are different
-                    // BEFORE checking Md5 checksum of the file since it's faster to check if we even need to
-                    // bother updating it.
-                    if (map.LastFileWrite != File.GetLastWriteTimeUtc(filePath))
-                    {
-                        if (map.Md5Checksum == MapsetHelper.GetMd5Checksum(filePath))
-                        {
-                            ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Skipping {Path.GetFileName(map.Path)}", i + 1, maps.Count);
-                            continue;
-                        }
-
-                        Map newMap;
-
-                        try
-                        {
-                            newMap = Map.FromQua(map.LoadQua(false), filePath);
-                        }
-                        catch (Exception e)
-                        {
-                            Logger.Error(e, LogType.Runtime);
-                            File.Delete(filePath);
-                            DatabaseManager.Connection.Delete(map);
-                            Logger.Important($"Removed {filePath} from the cache, as the file could not be parsed", LogType.Runtime);
-                            ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Removed {Path.GetFileName(map.Path)} from the cache, as the file could not be parsed", i + 1, maps.Count);
-                            continue;
-                        }
-
-                        PreserveCachedOnlineMetadata(map, newMap);
-                        newMap.CalculateDifficulties();
-
-                        newMap.Id = map.Id;
-                        DatabaseManager.Connection.Update(newMap);
-
-                        Logger.Important($"Updated cached map: {newMap.Id}, as the file was updated.", LogType.Runtime);
-                    }
-
-                    ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Checked {Path.GetFileName(map.Path)}", i + 1, maps.Count, true, MapsetImporter.GetPreviewBackgroundPath(map));
+                    existingMaps.Add((map, filePath));
                     continue;
                 }
 
                 // The file doesn't exist, so we can safely delete it from the cache.
                 DatabaseManager.Connection.Delete(map);
                 Logger.Important($"Removed {filePath} from the cache, as the file no longer exists", LogType.Runtime);
-                ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Removed {Path.GetFileName(map.Path)} from the cache as the file no longer exists", i + 1, maps.Count);
+                ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Removed {Path.GetFileName(map.Path)} from the cache as the file no longer exists", ++processed, maps.Count);
+            }
+
+            var deletedIds = new HashSet<int>();
+
+            // Second pass: check and update existing files whose contents changed.
+            for (var i = 0; i < existingMaps.Count; i++)
+            {
+                var (map, filePath) = existingMaps[i];
+
+                if (deletedIds.Contains(map.Id))
+                {
+                    ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Skipping {Path.GetFileName(map.Path)}", ++processed, maps.Count);
+                    continue;
+                }
+
+                // Check if the file was updated. In this case, we check if the last write times are different
+                // BEFORE checking Md5 checksum of the file since it's faster to check if we even need to
+                // bother updating it.
+                if (map.LastFileWrite != File.GetLastWriteTimeUtc(filePath))
+                {
+                    if (map.Md5Checksum == MapsetHelper.GetMd5Checksum(filePath))
+                    {
+                        ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Skipping {Path.GetFileName(map.Path)}", ++processed, maps.Count);
+                        continue;
+                    }
+
+                    Map newMap;
+
+                    try
+                    {
+                        newMap = Map.FromQua(map.LoadQua(false), filePath);
+                    }
+                    catch (Exception e)
+                    {
+                        Logger.Error(e, LogType.Runtime);
+                        File.Delete(filePath);
+                        DatabaseManager.Connection.Delete(map);
+                        Logger.Important($"Removed {filePath} from the cache, as the file could not be parsed", LogType.Runtime);
+                        ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Removed {Path.GetFileName(map.Path)} from the cache, as the file could not be parsed", ++processed, maps.Count);
+                        continue;
+                    }
+
+                    PreserveCachedOnlineMetadata(map, newMap);
+                    newMap.CalculateDifficulties();
+
+                    newMap.Id = map.Id;
+
+                    if (TryUpdateSyncedMap(map, newMap, filePath, deletedIds))
+                        Logger.Important($"Updated cached map: {newMap.Id}, as the file was updated.", LogType.Runtime);
+                }
+
+                ImportProgressEventArgs.Report(progress, "Checking Cached Maps", $"Checked {Path.GetFileName(map.Path)}", ++processed, maps.Count, true, MapsetImporter.GetPreviewBackgroundPath(map));
+            }
+        }
+
+        /// <summary>
+        ///     Updates a modified map row during full sync, handling UNIQUE Md5Checksum collisions gracefully.
+        /// </summary>
+        private static bool TryUpdateSyncedMap(Map oldMap, Map newMap, string filePath, HashSet<int> deletedIds)
+        {
+            try
+            {
+                DatabaseManager.Connection.Update(newMap);
+                return true;
+            }
+            catch (SQLite.SQLiteException e)
+            {
+                try
+                {
+                    var conflicting = DatabaseManager.Connection.Find<Map>(x => x.Md5Checksum == newMap.Md5Checksum);
+                    if (conflicting == null || conflicting.Id == oldMap.Id)
+                    {
+                        Logger.Error(e, LogType.Runtime);
+                        return false;
+                    }
+
+                    var conflictingPath = BackslashToForward($"{ConfigManager.SongDirectory.Value}/{conflicting.Directory}/{conflicting.Path}");
+
+                    // If the conflicting row is stale (file missing or its content on disk changed too),
+                    // remove the stale row so this update succeeds; AddNonCachedFiles will re-index the other file if it still exists.
+                    if (!File.Exists(conflictingPath) || MapsetHelper.GetMd5Checksum(conflictingPath) != newMap.Md5Checksum)
+                    {
+                        DatabaseManager.Connection.Delete(conflicting);
+                        deletedIds.Add(conflicting.Id);
+                        DatabaseManager.Connection.Update(newMap);
+                        return true;
+                    }
+
+                    // True duplicate checksum on disk: drop this redundant cache row instead of crashing the sync.
+                    Logger.Warning($"Duplicate MD5 checksum `{newMap.Md5Checksum}` while syncing `{filePath}` (already cached at `{conflictingPath}`). Removing duplicate cache entry.", LogType.Runtime);
+                    DatabaseManager.Connection.Delete(oldMap);
+                    deletedIds.Add(oldMap.Id);
+                    return false;
+                }
+                catch (Exception conflictEx)
+                {
+                    Logger.Error(conflictEx, LogType.Runtime);
+                    return false;
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, LogType.Runtime);
+                return false;
             }
         }
 

@@ -30,7 +30,6 @@ using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.UI;
 using Wobble.Logging;
-using Wobble.Managers;
 using Wobble.Window;
 using Logger = Wobble.Logging.Logger;
 
@@ -166,12 +165,14 @@ namespace Quaver.Shared.Graphics.Backgrounds
 
                 Loaded?.Invoke(typeof(BackgroundHelper), new BackgroundLoadedEventArgs(map, tex));
 
-                lock (TextureManager.Textures)
+                // The fallback may need a render-thread upload, so never look it up under the texture cache lock.
+                if (oldRawTexture != null && oldRawTexture != tex && oldRawTexture != UserInterface.MenuBackgroundRaw)
                 {
-                    if (oldRawTexture != null && oldRawTexture != UserInterface.MenuBackgroundRaw)
+                    GameBase.Game.ScheduleRenderTargetDrawAfterPending(() =>
                     {
-                        oldRawTexture?.Dispose();
-                    }
+                        if (oldRawTexture != RawTexture && !oldRawTexture.IsDisposed)
+                            oldRawTexture.Dispose();
+                    });
                 }
             }
             catch (OperationCanceledException e)

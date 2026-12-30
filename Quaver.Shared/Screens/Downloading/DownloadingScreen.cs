@@ -28,6 +28,8 @@ using Quaver.Shared.Screens.MultiplayerLobby;
 using Quaver.Shared.Screens.Music;
 using Quaver.Shared.Screens.Selection;
 using Quaver.Shared.Screens.Theater;
+using Quaver.Shared.Screens.V2.Downloading;
+using Wobble.Audio;
 using Wobble.Audio.Tracks;
 using Wobble.Bindables;
 using Wobble.Graphics.UI.Dialogs;
@@ -193,6 +195,19 @@ namespace Quaver.Shared.Screens.Downloading
         public Dictionary<int, IAudioTrack> AudioPreviews { get; private set; } = new Dictionary<int, IAudioTrack>();
 
         /// <summary>
+        ///    Temporary files backing cached audio previews
+        /// </summary>
+        private Dictionary<int, string> AudioPreviewFiles { get; } = new Dictionary<int, string>();
+
+        /// <summary>
+        /// </summary>
+        private CancellationTokenSource? PreviewLoadCts { get; set; }
+
+        /// <summary>
+        /// </summary>
+        private bool PreviewsDisposed { get; set; }
+
+        /// <summary>
         ///     The song preview that is currently playing
         /// </summary>
         private IAudioTrack CurrentPreview { get; set; } = new AudioTrackVirtual(10000);
@@ -294,6 +309,7 @@ namespace Quaver.Shared.Screens.Downloading
         public void OnScreenExiting(object sender, ScreenExitingEventArgs e)
         {
             ShouldPreviewPlay = false;
+            CancelPendingPreviewLoad();
         }
 
         /// <inheritdoc />
@@ -353,13 +369,16 @@ namespace Quaver.Shared.Screens.Downloading
                 ? DownloadLocalization.Get("Music is currently paused!")
                 : DownloadLocalization.Get("Music is now playing!"));
 
-            if (CurrentPreview.IsDisposed)
-                return;
+            lock (AudioPreviews)
+            {
+                if (CurrentPreview == null || CurrentPreview.IsDisposed)
+                    return;
 
-            if (ShouldPreviewPlay && !CurrentPreview.IsPlaying)
-                CurrentPreview.Play();
-            else if (!ShouldPreviewPlay && CurrentPreview.IsPlaying)
-                CurrentPreview.Pause();
+                if (ShouldPreviewPlay && !CurrentPreview.IsPlaying)
+                    CurrentPreview.Play();
+                else if (!ShouldPreviewPlay && CurrentPreview.IsPlaying)
+                    CurrentPreview.Pause();
+            }
         }
 
         /// <summary>
@@ -804,59 +823,146 @@ namespace Quaver.Shared.Screens.Downloading
             };
         }
 
-            /// <summary>
-            ///     Loads an plays the audio preview for the selected map
-            /// </summary>
-            private void LoadAudioPreview()
+        private void CancelPendingPreviewLoad()
         {
-            if (CurrentPreview != null && CurrentPreview.IsPlaying)
-                CurrentPreview?.Stop();
+            lock (AudioPreviews)
+            {
+                if (PreviewLoadCts == null)
+                    return;
+
+                try
+                {
+                    PreviewLoadCts.Cancel();
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+
+                PreviewLoadCts = null;
+            }
+        }
+
+        /// <summary>
+        ///     Loads and plays the audio preview for the selected map
+        /// </summary>
+        private void LoadAudioPreview()
+        {
+            CancelPendingPreviewLoad();
+
+            lock (AudioPreviews)
+            {
+                if (CurrentPreview != null && !CurrentPreview.IsDisposed && CurrentPreview.IsPlaying)
+                    CurrentPreview.Stop();
+            }
 
             if (SelectedMapset.Value == null)
                 return;
 
             var mapset = SelectedMapset.Value;
+            var cts = new CancellationTokenSource();
 
-            ThreadScheduler.Run(async () =>
+            lock (AudioPreviews)
             {
-                await Task.Delay(250);
-
-                if (SelectedMapset.Value != mapset)
+                if (PreviewsDisposed)
                 {
-                    Logger.Debug($"Skipped preview load on: {mapset.Artist} - {mapset.Title}", LogType.Runtime, false);
+                    cts.Dispose();
                     return;
                 }
 
-                lock (CurrentPreview)
-                    lock (AudioPreviews)
-                    {
-                        try
-                        {
-                            if (CurrentPreview != null && CurrentPreview.IsPlaying)
-                                CurrentPreview?.Stop();
+                PreviewLoadCts = cts;
+            }
 
-                            if (AudioPreviews.ContainsKey(mapset.Id))
+            _ = Task.Run(async () =>
+            {
+                string? filePath = null;
+                AudioTrack? loadedTrack = null;
+
+                try
+                {
+                    using (cts)
+                    {
+                        var token = cts.Token;
+                        await Task.Delay(250, token).ConfigureAwait(false);
+
+                        if (token.IsCancellationRequested || SelectedMapset.Value != mapset)
+                        {
+                            Logger.Debug($"Skipped preview load on: {mapset.Artist} - {mapset.Title}", LogType.Runtime, false);
+                            return;
+                        }
+
+                        lock (AudioPreviews)
+                        {
+                            if (PreviewsDisposed || token.IsCancellationRequested || SelectedMapset.Value != mapset)
+                                return;
+
+                            if (AudioPreviews.TryGetValue(mapset.Id, out var cached) && !cached.IsDisposed)
                             {
-                                CurrentPreview = AudioPreviews[mapset.Id];
+                                if (CurrentPreview != null && !CurrentPreview.IsDisposed && CurrentPreview.IsPlaying)
+                                    CurrentPreview.Stop();
+
+                                CurrentPreview = cached;
                                 CurrentPreview.Seek(0);
 
                                 if (ShouldPreviewPlay)
                                     CurrentPreview.Play();
                                 return;
                             }
+                        }
 
-                            var uri = new Uri($"https://cdn.quavergame.com/audio-previews/{mapset.Id}.mp3");
-                            CurrentPreview = new AudioTrack(uri, false, false);
-                            AudioPreviews.Add(mapset.Id, CurrentPreview);
+                        filePath = await DownloadingMapsetPreview.DownloadPreviewFileAsync(mapset.Id, token).ConfigureAwait(false);
+                        if (string.IsNullOrEmpty(filePath))
+                            return;
+
+                        lock (AudioPreviews)
+                        {
+                            if (PreviewsDisposed || token.IsCancellationRequested || SelectedMapset.Value != mapset || AudioManager.InitializedDevice < 0)
+                            {
+                                DownloadingMapsetPreview.TryDeleteFile(filePath);
+                                filePath = null;
+                                return;
+                            }
+
+                            if (CurrentPreview != null && !CurrentPreview.IsDisposed && CurrentPreview.IsPlaying)
+                                CurrentPreview.Stop();
+
+                            loadedTrack = new AudioTrack(filePath, true, false);
+                            if (!loadedTrack.StreamLoaded)
+                            {
+                                loadedTrack.Dispose();
+                                loadedTrack = null;
+                                DownloadingMapsetPreview.TryDeleteFile(filePath);
+                                filePath = null;
+                                return;
+                            }
+
+                            if (AudioPreviews.TryGetValue(mapset.Id, out var existingTrack) && !existingTrack.IsDisposed)
+                                existingTrack.Dispose();
+                            if (AudioPreviewFiles.TryGetValue(mapset.Id, out var existingFile))
+                                DownloadingMapsetPreview.TryDeleteFile(existingFile);
+
+                            CurrentPreview = loadedTrack;
+                            AudioPreviews[mapset.Id] = loadedTrack;
+                            AudioPreviewFiles[mapset.Id] = filePath;
+                            loadedTrack = null;
+                            filePath = null;
 
                             if (ShouldPreviewPlay)
                                 CurrentPreview.Play();
                         }
-                        catch (Exception e)
-                        {
-                            Logger.Error(e, LogType.Network);
-                        }
                     }
+                }
+                catch (OperationCanceledException)
+                {
+                    DownloadingMapsetPreview.TryDeleteFile(filePath);
+                }
+                catch (Exception e)
+                {
+                    if (loadedTrack != null && !loadedTrack.IsDisposed)
+                        loadedTrack.Dispose();
+
+                    DownloadingMapsetPreview.TryDeleteFile(filePath);
+                    Logger.Error(e, LogType.Network);
+                }
             });
         }
 
@@ -882,13 +988,25 @@ namespace Quaver.Shared.Screens.Downloading
         /// </summary>
         private void DisposePreviews()
         {
-            foreach (var track in AudioPreviews.Values)
+            lock (AudioPreviews)
             {
-                if (!track.IsDisposed)
-                    track.Dispose();
+                PreviewsDisposed = true;
+                CancelPendingPreviewLoad();
 
-                if (!CurrentPreview.IsDisposed)
+                foreach (var track in AudioPreviews.Values)
+                {
+                    if (!track.IsDisposed)
+                        track.Dispose();
+                }
+
+                if (CurrentPreview != null && !CurrentPreview.IsDisposed)
                     CurrentPreview.Dispose();
+
+                foreach (var file in AudioPreviewFiles.Values)
+                    DownloadingMapsetPreview.TryDeleteFile(file);
+
+                AudioPreviews.Clear();
+                AudioPreviewFiles.Clear();
             }
         }
 

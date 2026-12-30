@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
-using Quaver.Shared.Scheduling;
+using System.IO;
+using System.Net.Http;
+using System.Threading;
+using System.Threading.Tasks;
+using Quaver.Shared.Config;
+using Wobble.Audio;
 using Wobble.Audio.Tracks;
 using Wobble.Logging;
 
@@ -11,10 +16,18 @@ namespace Quaver.Shared.Screens.V2.Downloading
         private const int CacheSize = 8;
         private const int SelectionDelayMilliseconds = 250;
 
+        private static readonly HttpClient HttpClient = new()
+        {
+            Timeout = TimeSpan.FromSeconds(10)
+        };
+
+        private sealed record CachedPreview(IAudioTrack Track, string FilePath);
+
         private object SyncRoot { get; } = new();
-        private Dictionary<int, IAudioTrack> Tracks { get; } = new();
+        private Dictionary<int, CachedPreview> Tracks { get; } = new();
         private LinkedList<int> RecentIds { get; } = new();
-        private IAudioTrack Current { get; set; }
+        private IAudioTrack? Current { get; set; }
+        private CancellationTokenSource? LoadCts { get; set; }
         private int SelectedId { get; set; }
         private int Generation { get; set; }
         private bool IsDisposed { get; set; }
@@ -27,33 +40,32 @@ namespace Quaver.Shared.Screens.V2.Downloading
                     return;
 
                 StopCurrent();
+                CancelPendingLoad();
                 SelectedId = mapsetId;
                 var generation = ++Generation;
-                if (mapsetId == 0)
+                if (mapsetId <= 0)
                     return;
 
-                if (Tracks.TryGetValue(mapsetId, out var cached) && !cached.IsDisposed)
+                if (Tracks.TryGetValue(mapsetId, out var cached) && !cached.Track.IsDisposed)
                 {
                     try
                     {
-                        cached.Seek(0);
-                        cached.Play();
-                        Current = cached;
+                        cached.Track.Seek(0);
+                        cached.Track.Play();
+                        Current = cached.Track;
                         Touch(mapsetId);
                         return;
                     }
                     catch (Exception exception)
                     {
-                        Tracks.Remove(mapsetId);
-                        RecentIds.Remove(mapsetId);
-                        if (!cached.IsDisposed)
-                            cached.Dispose();
+                        RemoveCachedTrack(mapsetId);
                         Logger.Error(exception, LogType.Network);
                     }
                 }
 
-                ThreadScheduler.RunAfter(() => Load(mapsetId, generation),
-                    SelectionDelayMilliseconds);
+                var cts = new CancellationTokenSource();
+                LoadCts = cts;
+                _ = Task.Run(() => LoadAsync(mapsetId, generation, cts));
             }
         }
 
@@ -63,68 +75,185 @@ namespace Quaver.Shared.Screens.V2.Downloading
             {
                 ++Generation;
                 SelectedId = 0;
+                CancelPendingLoad();
                 StopCurrent();
             }
         }
 
-        private void Load(int mapsetId, int generation)
+        private async Task LoadAsync(int mapsetId, int generation, CancellationTokenSource cts)
         {
-            lock (SyncRoot)
-            {
-                if (IsDisposed || SelectedId != mapsetId || Generation != generation)
-                    return;
-            }
-
-            AudioTrack track = null;
+            string? filePath = null;
+            AudioTrack? track = null;
             try
             {
-                track = new AudioTrack(
-                    new Uri($"https://cdn.quavergame.com/audio-previews/{mapsetId}.mp3"),
-                    false, false);
-                if (track.Stream == 0)
+                using (cts)
                 {
-                    track.Dispose();
-                    return;
-                }
+                    var token = cts.Token;
+                    await Task.Delay(SelectionDelayMilliseconds, token).ConfigureAwait(false);
 
-                lock (SyncRoot)
-                {
-                    if (IsDisposed || SelectedId != mapsetId || Generation != generation)
-                    {
-                        track.Dispose();
+                    if (IsStale(mapsetId, generation, token))
                         return;
-                    }
 
-                    Tracks[mapsetId] = track;
-                    Touch(mapsetId);
-                    Current = track;
-                    track.Play();
-                    while (Tracks.Count > CacheSize)
+                    filePath = await DownloadPreviewFileAsync(mapsetId, token).ConfigureAwait(false);
+                    if (string.IsNullOrEmpty(filePath))
+                        return;
+
+                    lock (SyncRoot)
                     {
-                        var oldest = RecentIds.First.Value;
-                        RecentIds.RemoveFirst();
-                        Tracks[oldest].Dispose();
-                        Tracks.Remove(oldest);
+                        if (IsStaleUnlocked(mapsetId, generation, token) || AudioManager.InitializedDevice < 0)
+                        {
+                            TryDeleteFile(filePath);
+                            filePath = null;
+                            return;
+                        }
+
+                        track = new AudioTrack(filePath, true, false);
+                        if (!track.StreamLoaded)
+                        {
+                            track.Dispose();
+                            track = null;
+                            TryDeleteFile(filePath);
+                            filePath = null;
+                            return;
+                        }
+
+                        track.Play();
+
+                        if (Tracks.ContainsKey(mapsetId))
+                            RemoveCachedTrack(mapsetId);
+
+                        Tracks[mapsetId] = new CachedPreview(track, filePath);
+                        filePath = null;
+                        Touch(mapsetId);
+                        Current = track;
+                        track = null;
+
+                        while (Tracks.Count > CacheSize && RecentIds.First != null)
+                        {
+                            var oldest = RecentIds.First.Value;
+                            RemoveCachedTrack(oldest);
+                        }
                     }
                 }
+            }
+            catch (OperationCanceledException)
+            {
+                TryDeleteFile(filePath);
             }
             catch (Exception exception)
             {
                 lock (SyncRoot)
                 {
-                    if (ReferenceEquals(Current, track))
-                        Current = null;
-                    if (Tracks.TryGetValue(mapsetId, out var cached) &&
-                        ReferenceEquals(cached, track))
+                    if (track != null)
                     {
-                        Tracks.Remove(mapsetId);
-                        RecentIds.Remove(mapsetId);
+                        if (ReferenceEquals(Current, track))
+                            Current = null;
+                        if (!track.IsDisposed)
+                            track.Dispose();
                     }
                 }
-                if (track?.IsDisposed == false)
-                    track.Dispose();
+
+                TryDeleteFile(filePath);
                 Logger.Error(exception, LogType.Network);
             }
+        }
+
+        internal static async Task<string?> DownloadPreviewFileAsync(int mapsetId, CancellationToken token)
+        {
+            using var response = await HttpClient.GetAsync(
+                $"https://cdn.quavergame.com/audio-previews/{mapsetId}.mp3",
+                HttpCompletionOption.ResponseHeadersRead,
+                token).ConfigureAwait(false);
+
+            if (!response.IsSuccessStatusCode)
+                return null;
+
+            var mediaType = response.Content.Headers.ContentType?.MediaType;
+            if (!string.IsNullOrEmpty(mediaType) &&
+                mediaType.StartsWith("text/", StringComparison.OrdinalIgnoreCase))
+                return null;
+
+            var bytes = await response.Content.ReadAsByteArrayAsync(token).ConfigureAwait(false);
+            if (bytes.Length == 0 || token.IsCancellationRequested)
+                return null;
+
+            var directory = GetPreviewCacheDirectory();
+            Directory.CreateDirectory(directory);
+            var path = Path.Combine(directory, $"preview-{mapsetId}-{Guid.NewGuid():N}.mp3");
+            try
+            {
+                await File.WriteAllBytesAsync(path, bytes, token).ConfigureAwait(false);
+                return path;
+            }
+            catch
+            {
+                TryDeleteFile(path);
+                throw;
+            }
+        }
+
+        internal static void TryDeleteFile(string? path)
+        {
+            if (string.IsNullOrEmpty(path))
+                return;
+
+            try
+            {
+                if (File.Exists(path))
+                    File.Delete(path);
+            }
+            catch
+            {
+                // Ignored; temporary files are also cleaned on startup.
+            }
+        }
+
+        private static string GetPreviewCacheDirectory()
+        {
+            var baseDir = !string.IsNullOrEmpty(ConfigManager.DataDirectory?.Value)
+                ? ConfigManager.TempDirectory
+                : Path.GetTempPath();
+            return Path.Combine(baseDir, "AudioPreviews");
+        }
+
+        private bool IsStale(int mapsetId, int generation, CancellationToken token)
+        {
+            lock (SyncRoot)
+                return IsStaleUnlocked(mapsetId, generation, token);
+        }
+
+        private bool IsStaleUnlocked(int mapsetId, int generation, CancellationToken token) =>
+            IsDisposed || token.IsCancellationRequested || SelectedId != mapsetId || Generation != generation;
+
+        private void CancelPendingLoad()
+        {
+            if (LoadCts == null)
+                return;
+
+            try
+            {
+                LoadCts.Cancel();
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+
+            LoadCts = null;
+        }
+
+        private void RemoveCachedTrack(int mapsetId)
+        {
+            RecentIds.Remove(mapsetId);
+            if (!Tracks.Remove(mapsetId, out var entry))
+                return;
+
+            if (ReferenceEquals(Current, entry.Track))
+                Current = null;
+
+            if (!entry.Track.IsDisposed)
+                entry.Track.Dispose();
+
+            TryDeleteFile(entry.FilePath);
         }
 
         private void StopCurrent()
@@ -149,11 +278,13 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
                 IsDisposed = true;
                 ++Generation;
+                CancelPendingLoad();
                 StopCurrent();
-                foreach (var track in Tracks.Values)
+                foreach (var entry in Tracks.Values)
                 {
-                    if (!track.IsDisposed)
-                        track.Dispose();
+                    if (!entry.Track.IsDisposed)
+                        entry.Track.Dispose();
+                    TryDeleteFile(entry.FilePath);
                 }
                 Tracks.Clear();
                 RecentIds.Clear();

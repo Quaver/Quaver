@@ -1196,7 +1196,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void HandleVolumeShortcut()
         {
-            if (!KeyboardManager.IsAltDown() || !HasMusicPlayer)
+            if (!KeyboardManager.IsAltDown())
                 return;
 
             var increase = KeyboardManager.IsUniqueKeyPress(Keys.Up);
@@ -1216,7 +1216,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 return;
             }
 
-            VolumeDialog = new VolumeDialog(MusicPlayer.VolumeDialogAnchor, MusicPlayerConfig, true);
+            VolumeDialog = new VolumeDialog(VolumeDialogAnchor, MusicPlayerConfig, true, Config);
             if (increase || decrease || scrollUp || scrollDown)
                 VolumeDialog.AdjustFocusedSlider(increase || scrollUp ? 5 : -5);
             else

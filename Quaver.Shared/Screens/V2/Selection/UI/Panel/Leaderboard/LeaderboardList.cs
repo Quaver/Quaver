@@ -105,7 +105,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
 
         public override void Update(GameTime gameTime)
         {
-            InputEnabled = IsScrollAreaHovered;
+            InputEnabled = IsScrollAreaHovered && DialogManager.IsInputAllowed(this) && !V2DropdownRegistry.HasActiveDropdown && !KeyboardManager.IsAltDown();
 
             if (MouseManager.IsUniquePress(MouseButton.Left))
             {
