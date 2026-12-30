@@ -155,6 +155,13 @@ namespace Quaver.Shared.Skinning
         internal Dictionary<Judgement, List<TextureRegion>> Judgements { get; } = [];
 
         /// <summary>
+        ///     Judgements whose sprites were loaded from a custom skin directory rather than built-in resources.
+        /// </summary>
+        internal HashSet<Judgement> CustomJudgements { get; } = [];
+
+        internal bool HasCustomJudgement(Judgement judgement) => CustomJudgements.Contains(judgement);
+
+        /// <summary>
         ///     The numbers that display the user's current score.
         /// </summary>
         internal Texture2D[] ScoreDisplayNumbers { get; } = new Texture2D[10];
@@ -537,8 +544,13 @@ namespace Quaver.Shared.Skinning
         /// <param name="columns"></param>
         /// <param name="extension"></param>
         /// <returns></returns>
-        internal List<TextureRegion> LoadSpritesheet(string folder, string element, string resource, int rows, int columns, List<TextureRegion>? fallback = null)
+        internal List<TextureRegion> LoadSpritesheet(string folder, string element, string resource, int rows, int columns, List<TextureRegion>? fallback = null) =>
+            LoadSpritesheet(folder, element, resource, rows, columns, out _, fallback);
+
+        internal List<TextureRegion> LoadSpritesheet(string folder, string element, string resource, int rows, int columns, out bool loadedFromSkin, List<TextureRegion>? fallback = null)
         {
+            loadedFromSkin = false;
+
             try
             {
                 var dir = $"{Dir}/{folder}";
@@ -559,6 +571,7 @@ namespace Quaver.Shared.Skinning
 
                             // Load it up if so.
                             var texture = GetTextureFromCacheOr(file, AssetLoader.LoadTexture2D);
+                            loadedFromSkin = true;
 
                             return AssetLoader.SpritesheetToRegions(texture, int.Parse(match.Groups[1].Value),
                                 int.Parse(match.Groups[2].Value));
@@ -567,7 +580,10 @@ namespace Quaver.Shared.Skinning
                         // Otherwise check to see if that base element (without animations) actually exists.
                         // if so, load it singularly into a list.
                         if (Path.GetFileNameWithoutExtension(f) == element)
+                        {
+                            loadedFromSkin = true;
                             return [AssetLoader.LoadTexture2DFromFile(f)];
+                        }
                     }
                 }
 
@@ -675,7 +691,11 @@ namespace Quaver.Shared.Skinning
                     judgementOverlay = "judgement-overlay";
 
                 Judgements[j] = LoadSpritesheet($"/{folder}/", element,
-                    $"Quaver.Resources/Textures/Skins/Shared/Judgements/{element}", 0, 0);
+                    $"Quaver.Resources/Textures/Skins/Shared/Judgements/{element}", 0, 0, out var loadedFromSkin);
+                if (loadedFromSkin)
+                    CustomJudgements.Add(j);
+                else
+                    CustomJudgements.Remove(j);
                 JudgementOverlay[j] = LoadSingleTexture($"{Dir}/{folder}/{judgementOverlay}",
                     $"Quaver.Resources/Textures/Skins/Shared/Judgements/judgement-overlay.png");
                 JudgementOverlayBackground[j] = LoadSingleTexture($"{Dir}/{folder}/{judgementOverlayBackground}",

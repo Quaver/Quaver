@@ -4,13 +4,25 @@ using System.Linq;
 using Quaver.API.Enums;
 using Quaver.API.Maps.Processors.Scoring;
 using Quaver.Shared.Config;
+using SQLite;
 using Wobble.Bindables;
 using Wobble.Logging;
 
 namespace Quaver.Shared.Database.Judgements
 {
+    [Table("JudgementWindowBadges")]
+    public class JudgementWindowBadge
+    {
+        [PrimaryKey]
+        public int JudgementWindowId { get; set; }
+
+        public string Badge { get; set; } = string.Empty;
+    }
+
     public static class JudgementWindowsDatabaseCache
     {
+        public const int MaxBadgeLength = 4;
+
         /// <summary>
         ///     The list of preset judgement windows
         /// </summary>
@@ -27,6 +39,21 @@ namespace Quaver.Shared.Database.Judgements
         public static JudgementWindows Standard { get; private set; }
 
         /// <summary>
+        ///     Synchronizes access to <see cref="CustomBadges"/> across UI and background persistence threads.
+        /// </summary>
+        private static readonly object CustomBadgesLock = new object();
+
+        /// <summary>
+        ///     Stored short badge labels for custom presets, keyed by <see cref="JudgementWindows.Id"/>.
+        /// </summary>
+        private static Dictionary<int, string> CustomBadges { get; } = new Dictionary<int, string>();
+
+        /// <summary>
+        ///     Fired when presets are created, renamed, deleted, or their badge changes.
+        /// </summary>
+        public static event EventHandler PresetsChanged;
+
+        /// <summary>
         ///     Loads the database of presets & adds Quaver defaults
         /// </summary>
         public static void Load()
@@ -35,6 +62,7 @@ namespace Quaver.Shared.Database.Judgements
             InitializeDefaultPresetWindows();
 
             Presets = Presets.Concat(FetchAllWindows()).ToList();
+            LoadCustomBadges();
 
             Selected = new Bindable<JudgementWindows>(Standard)
             {
@@ -62,6 +90,7 @@ namespace Quaver.Shared.Database.Judgements
             try
             {
                 DatabaseManager.Connection.CreateTable<JudgementWindows>();
+                DatabaseManager.Connection.CreateTable<JudgementWindowBadge>();
                 Logger.Important($"JudgementWindows table has been created", LogType.Runtime);
             }
             catch (Exception e)
@@ -70,6 +99,122 @@ namespace Quaver.Shared.Database.Judgements
                 throw;
             }
         }
+
+        private static void LoadCustomBadges()
+        {
+            try
+            {
+                lock (CustomBadgesLock)
+                {
+                    CustomBadges.Clear();
+                    foreach (var entry in DatabaseManager.Connection.Table<JudgementWindowBadge>())
+                        CustomBadges[entry.JudgementWindowId] = NormalizeBadge(entry.Badge);
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, LogType.Runtime);
+            }
+        }
+
+        public static string NormalizeBadge(string badge)
+        {
+            var normalized = (badge ?? string.Empty).Trim();
+            if (normalized.Length > MaxBadgeLength)
+                normalized = normalized.Substring(0, MaxBadgeLength);
+            return normalized;
+        }
+
+        /// <summary>
+        ///     Returns the editable badge text for a preset (built-in label for defaults, stored value or empty for custom).
+        /// </summary>
+        public static string GetRawBadge(JudgementWindows windows)
+        {
+            if (windows == null)
+                return string.Empty;
+
+            if (windows.IsDefault)
+                return GetBuiltInBadge(windows.Name);
+
+            lock (CustomBadgesLock)
+                return CustomBadges.TryGetValue(windows.Id, out var badge) ? badge : string.Empty;
+        }
+
+        /// <summary>
+        ///     Returns the badge label to display on the pill (falls back to "CUST" for untagged custom presets).
+        /// </summary>
+        public static string GetBadge(JudgementWindows windows)
+        {
+            var raw = GetRawBadge(windows);
+            if (!string.IsNullOrWhiteSpace(raw))
+                return raw;
+
+            return "CUST";
+        }
+
+        public static string GetBuiltInBadge(string name) => name?.TrimEnd('*') switch
+        {
+            "Peaceful" => "PEAC",
+            "Lenient" => "LEN",
+            "Chill" => "CHILL",
+            "Standard" => "STD*",
+            "Strict" => "STR",
+            "Tough" => "TOU",
+            "Extreme" => "EXT",
+            "Impossible" => "IMP",
+            _ => "CUST"
+        };
+
+        public static bool IsNameTaken(string name, JudgementWindows exclude = null)
+        {
+            var candidate = (name ?? string.Empty).Trim();
+            if (string.IsNullOrEmpty(candidate))
+                return false;
+
+            foreach (var preset in Presets)
+            {
+                if (ReferenceEquals(preset, exclude))
+                    continue;
+
+                if (string.Equals((preset.Name ?? string.Empty).Trim(), candidate, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+
+            return false;
+        }
+
+        public static void SetBadge(JudgementWindows windows, string badge, bool persist = true)
+        {
+            if (windows == null || windows.IsDefault || windows.Id <= 0)
+                return;
+
+            var normalized = NormalizeBadge(badge);
+            lock (CustomBadgesLock)
+                CustomBadges[windows.Id] = normalized;
+
+            if (persist)
+                SaveBadge(windows.Id, normalized);
+
+            NotifyPresetsChanged();
+        }
+
+        private static void SaveBadge(int windowId, string badge)
+        {
+            try
+            {
+                DatabaseManager.Connection.InsertOrReplace(new JudgementWindowBadge
+                {
+                    JudgementWindowId = windowId,
+                    Badge = badge
+                });
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, LogType.Runtime);
+            }
+        }
+
+        public static void NotifyPresetsChanged() => PresetsChanged?.Invoke(null, EventArgs.Empty);
 
         /// <summary>
         ///     Sets a few defaults the players to use
@@ -171,35 +316,61 @@ namespace Quaver.Shared.Database.Judgements
         /// <summary>
         /// </summary>
         /// <param name="windows"></param>
-        public static void Delete(JudgementWindows windows)
+        public static void Delete(JudgementWindows windows) => TryDelete(windows);
+
+        /// <summary>
+        ///     Deletes a custom judgement window preset from the database and removes any stored badge.
+        ///     Returns true only if the preset row was deleted.
+        /// </summary>
+        public static bool TryDelete(JudgementWindows windows)
         {
+            if (windows == null)
+                return false;
+
             try
             {
-                DatabaseManager.Connection.Delete(windows);
+                if (DatabaseManager.Connection.Delete(windows) <= 0)
+                    return false;
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, LogType.Runtime);
+                return false;
+            }
+
+            try
+            {
+                DatabaseManager.Connection.Delete<JudgementWindowBadge>(windows.Id);
             }
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Runtime);
             }
+
+            lock (CustomBadgesLock)
+                CustomBadges.Remove(windows.Id);
+
+            return true;
         }
 
         /// <summary>
         /// </summary>
         public static void UpdateAll()
         {
-            try
+            foreach (var preset in Presets.ToList())
             {
-                foreach (var preset in Presets)
-                {
-                    if (preset.IsDefault)
-                        continue;
+                if (preset.IsDefault)
+                    continue;
 
-                    Update(preset);
-                }
-            }
-            catch (Exception e)
-            {
-                Logger.Error(e, LogType.Runtime);
+                Update(preset);
+
+                string badge = null;
+                var hasBadge = false;
+                lock (CustomBadgesLock)
+                    hasBadge = CustomBadges.TryGetValue(preset.Id, out badge);
+
+                if (hasBadge)
+                    SaveBadge(preset.Id, badge);
             }
         }
     }
