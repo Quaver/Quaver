@@ -93,6 +93,11 @@ namespace Quaver.Shared.Config
         internal static string TempDirectory => Path.Join(DataDirectory.Value, "Temp");
 
         /// <summary>
+        ///     Directory for optional user-provided custom UI fonts (loaded on game startup).
+        /// </summary>
+        internal static string CustomFontsDirectory => Path.Join(WobbleGame.WorkingDirectory, "CustomFonts");
+
+        /// <summary>
         ///     The song directory
         /// </summary>
         private static string _songDirectory;
@@ -1098,6 +1103,7 @@ namespace Quaver.Shared.Config
 
             Directory.CreateDirectory($"{WobbleGame.WorkingDirectory}/Plugins");
             Directory.CreateDirectory($"{WobbleGame.WorkingDirectory}/Tournament");
+            Directory.CreateDirectory(CustomFontsDirectory);
 
             // If we already have a config file, we'll just want to read that.
             ReadConfigFile();
