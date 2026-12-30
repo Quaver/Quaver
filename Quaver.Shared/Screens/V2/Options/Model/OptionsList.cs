@@ -8,8 +8,10 @@ using Quaver.API.Enums;
 using Quaver.API.Helpers;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Config;
+using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Form;
 using Quaver.Shared.Graphics.Form.Dropdowns;
+using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Helpers;
 using Quaver.Shared.Input;
 using Quaver.Shared.Input.Global;
@@ -118,6 +120,12 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         {
             if (!ById.ContainsKey(id))
                 return;
+
+            if (id == "misc.installed-games.auto-load" && MapDatabaseCache.NeedsExternalMapReload)
+            {
+                NotificationManager.Show(NotificationLevel.Info, LocalizationManager.Get(
+                    (GameBase.Game as QuaverGame)?.CurrentScreen is Selection.SelectionScreen ? "Screen_Options_ReloadMapsOnClose" : "Screen_Options_ReloadMapsOnSongSelect"));
+            }
 
             OptionEdited?.Invoke();
             if (ConfigManager.RecentlyChangedOptions == null)

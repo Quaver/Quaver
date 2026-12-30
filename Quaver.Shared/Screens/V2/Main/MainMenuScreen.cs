@@ -21,7 +21,6 @@ using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
 using Wobble;
-using Wobble.Bindables;
 using Wobble.Graphics.UI.Dialogs;
 using Wobble.Input;
 using Wobble.Logging;
@@ -38,10 +37,6 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private static bool FirstLoadHandled { get; set; }
 
-        private bool OriginalAutoLoadOsuBeatmapsValue { get; }
-
-        private bool FlaggedForOsuImport { get; set; }
-
         private CheatCodeTheater TheaterCheat { get; }
 
         protected override ISkinV2EditorHost SkinEditorHost => (MainMenuScreenView) View;
@@ -51,8 +46,6 @@ namespace Quaver.Shared.Screens.V2.Main
             SetRichPresence();
             ModManager.RemoveSpeedMods();
 
-            OriginalAutoLoadOsuBeatmapsValue = ConfigManager.AutoLoadOsuBeatmaps.Value;
-            ConfigManager.AutoLoadOsuBeatmaps.ValueChanged += OnAutoLoadOsuBeatmapsChanged;
             TheaterCheat = new CheatCodeTheater();
 
             View = new MainMenuScreenView(this);
@@ -96,7 +89,6 @@ namespace Quaver.Shared.Screens.V2.Main
 
         public override void Destroy()
         {
-            ConfigManager.AutoLoadOsuBeatmaps.ValueChanged -= OnAutoLoadOsuBeatmapsChanged;
             ScreenExiting -= OnScreenExiting;
             TheaterCheat.Destroy();
             base.Destroy();
@@ -104,7 +96,7 @@ namespace Quaver.Shared.Screens.V2.Main
 
         public void ExitToSinglePlayer()
         {
-            if (MapsetImporter.Queue.Count != 0 || FlaggedForOsuImport)
+            if (QuaverScreenFactory.HasPendingImportWork)
             {
                 Exit(() => QuaverScreenFactory.CreateImporting(),
                     transitionMode: ScreenTransitionMode.CapturedBackdrop);
@@ -242,8 +234,5 @@ namespace Quaver.Shared.Screens.V2.Main
         }
 
         private static void OnScreenExiting(object sender, EventArgs e) => SkinManager.StopWatching();
-
-        private void OnAutoLoadOsuBeatmapsChanged(object sender, BindableValueChangedEventArgs<bool> e) =>
-            FlaggedForOsuImport = e.Value != OriginalAutoLoadOsuBeatmapsValue;
     }
 }

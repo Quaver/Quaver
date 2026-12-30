@@ -805,6 +805,12 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Options_CustomFpsSet" xml:space="preserve">
     <value>Custom FPS set to {0}.</value>
   </data>
+  <data name="Screen_Options_ReloadMapsOnClose" xml:space="preserve">
+    <value>Maps will reload when you close Options.</value>
+  </data>
+  <data name="Screen_Options_ReloadMapsOnSongSelect" xml:space="preserve">
+    <value>Maps will reload the next time you open Song Select.</value>
+  </data>
   <data name="Screen_Options_OverwriteSkinConfig" xml:space="preserve">
     <value>Overwrite skin.yml?</value>
   </data>

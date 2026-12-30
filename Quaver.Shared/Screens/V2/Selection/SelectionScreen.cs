@@ -212,6 +212,13 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public override void Update(GameTime gameTime)
         {
+            if (MapDatabaseCache.NeedsExternalMapReload && CanHandleInput)
+            {
+                Exit(() => QuaverScreenFactory.CreateImporting(fromSelect: true),
+                    transitionMode: ScreenTransitionMode.CapturedBackdrop);
+                return;
+            }
+
             if (CanHandleInput && (!IsSkinEditorActive || !((SelectionScreenView)View).IsTextInputFocused))
                 HandleKeyboardInput();
 

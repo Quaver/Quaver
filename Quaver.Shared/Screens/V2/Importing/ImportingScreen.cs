@@ -93,18 +93,23 @@ namespace Quaver.Shared.Screens.V2.Importing
                         QuaverSettingsDatabaseCache.RecalculateDifficultiesForOutdatedMaps(reportProgress);
                     }
 
-                    if (!modifiedMapsOnly || recalculatedOutdatedMaps || MapsetImporter.HasQueuedItems)
+                    if (!modifiedMapsOnly || recalculatedOutdatedMaps || MapDatabaseCache.NeedsExternalMapReload ||
+                        MapsetImporter.HasQueuedItems)
                         MapsetImporter.ImportMapsetsInQueue(SelectMapIdAfterImport, reportProgress);
                 }
                 catch (Exception e)
                 {
                     Logger.Error(e, LogType.Runtime);
                     NotificationManager.Show(NotificationLevel.Error, "An error occurred while importing maps.");
+
+                    if (MapDatabaseCache.NeedsExternalMapReload)
+                    {
+                        Exit(() => QuaverScreenFactory.CreateMainMenu());
+                        return;
+                    }
                 }
-                finally
-                {
-                    OnImportCompletion(shouldSweepRankedStatuses, reportProgress);
-                }
+
+                OnImportCompletion(shouldSweepRankedStatuses, reportProgress);
             });
 
             base.OnFirstUpdate();
