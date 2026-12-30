@@ -27,34 +27,12 @@ namespace Quaver.Shared.Database
 
             try
             {
-                Connection.EnableWriteAheadLogging();
-                Connection.Execute("PRAGMA synchronous = NORMAL;");
+                // Ensure databases previously opened with WAL mode are switched back to SQLite's default DELETE mode.
+                Connection.ExecuteScalar<string>("PRAGMA journal_mode = DELETE;");
             }
             catch (Exception e)
             {
-                Logger.Warning($"Failed to enable SQLite WAL mode; continuing with default journal mode: {e.Message}", LogType.Runtime);
-            }
-        }
-
-        /// <summary>
-        ///     Cleanly closes the SQLite connection so WAL changes are checkpointed on shutdown.
-        /// </summary>
-        public static void Close()
-        {
-            var connection = Connection;
-            if (connection == null)
-                return;
-
-            Connection = null;
-
-            try
-            {
-                connection.Close();
-                connection.Dispose();
-            }
-            catch (Exception e)
-            {
-                Logger.Warning($"Failed to close SQLite connection cleanly: {e.Message}", LogType.Runtime);
+                Logger.Warning($"Failed to reset SQLite journal mode to DELETE: {e.Message}", LogType.Runtime);
             }
         }
     }

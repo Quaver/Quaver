@@ -412,8 +412,6 @@ namespace Quaver.Shared
 
             if (SteamManager.IsInitialized)
                 SteamAPI.Shutdown();
-
-            DatabaseManager.Close();
         }
 
         /// <inheritdoc />
