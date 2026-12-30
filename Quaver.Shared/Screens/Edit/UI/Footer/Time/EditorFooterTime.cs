@@ -33,15 +33,20 @@ namespace Quaver.Shared.Screens.Edit.UI.Footer.Time
         /// <param name="gameTime"></param>
         public override void Update(GameTime gameTime)
         {
+            string hour = "";
+            if (Track.Length >= 1000 * 60 * 60)
+            {
+                hour = @"h\:";
+            }
             // TODO: Optimize this, so it's not creating a new rendertarget each frame
             switch (Type)
             {
                 case EditorFooterTimeType.Current:
                     // @"mm\:ss\.fff")
-                    Text = TimeSpan.FromMilliseconds(Math.Round(Track.Time)).ToString(@"mm\:ss\.fff");
+                    Text = TimeSpan.FromMilliseconds(Math.Round(Track.Time)).ToString(hour + @"mm\:ss\.fff");
                     break;
                 case EditorFooterTimeType.Left:
-                    Text = "-" + TimeSpan.FromMilliseconds(Track.Length - Math.Round(Track.Time)).ToString(@"mm\:ss\.fff");
+                    Text = "-" + TimeSpan.FromMilliseconds(Track.Length - Math.Round(Track.Time)).ToString(hour + @"mm\:ss\.fff");
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();

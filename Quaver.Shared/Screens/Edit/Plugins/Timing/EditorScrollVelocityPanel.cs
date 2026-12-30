@@ -557,7 +557,12 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                         }
                     }
 
-                    if (ImGui.Button($@"{TimeSpan.FromMilliseconds(sv.StartTime):mm\:ss\.fff}"))
+                    string hour = "";
+                    if (Screen.Track.Length >= 1000 * 60 * 60)
+                    {
+                        hour = @"h\:";
+                    }
+                    if (ImGui.Button(TimeSpan.FromMilliseconds(sv.StartTime).ToString(hour + @"mm\:ss\.fff")))
                     {
                         // User holds down control, so add/remove it from the currently list of selected points
                         if (KeyboardManager.IsCtrlDown())
