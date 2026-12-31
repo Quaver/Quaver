@@ -313,6 +313,7 @@ namespace Quaver.Shared.Screens.V2.Main
                 {
                     PlacementPath = "Screens.Main.Logo.Placement",
                     AnchorContainer = SafeArea,
+                    LockLayerToFront = true,
                     PlacementBaseOffset = anchor => anchor == Alignment.MidCenter
                         ? new Vector2(0, -(Config.Layout.RowGap + Logo.Height) / 2f)
                         : Vector2.Zero,
@@ -851,13 +852,18 @@ namespace Quaver.Shared.Screens.V2.Main
             Config.News.Placement.Apply(News);
             var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
             {
-                (Logo, Config.Logo.Placement),
                 (ActionRow, Config.Actions.Placement),
                 (News, Config.News.Placement)
             };
             foreach (var (customConfig, customSprite) in CustomElements)
                 layerItems.Add((customSprite, customConfig.Placement));
             SkinV2PlacementConfig.ApplyLayerOrder(SafeArea, layerItems.ToArray());
+
+            if (Logo.Parent == SafeArea)
+            {
+                SafeArea.Children.Remove(Logo);
+                SafeArea.Children.Add(Logo);
+            }
 
             News.ApplyWidth(Math.Min(Config.News.MaximumWidth, contentWidth - Config.News.HorizontalMargin));
             ActionRow.RefreshLayout();

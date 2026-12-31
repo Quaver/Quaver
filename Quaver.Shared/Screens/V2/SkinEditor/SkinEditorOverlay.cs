@@ -678,6 +678,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 .Where(property => target.IncludesConfigPath(property.Path))
                 .ToArray();
 
+        private static bool IsAnimatedCustomTarget(SkinEditorTarget target) =>
+            target?.CustomElementId != null && target.Drawables?.FirstOrDefault() is SkinV2AnimatedSprite;
+
+        private static bool IsHiddenAnimationProperty(SkinEditorTarget target, SkinEditorProperty property) =>
+            target?.CustomElementId != null &&
+            property.Path.Contains(".Animation.", StringComparison.Ordinal) &&
+            !IsAnimatedCustomTarget(target);
+
+        private static bool IsLockedLayerProperty(SkinEditorTarget target, SkinEditorProperty property) =>
+            target?.LockLayerToFront == true &&
+            !string.IsNullOrWhiteSpace(target.PlacementPath) &&
+            property.Path == target.PlacementPath + ".Layer";
+
         private SkinV2PlacementConfig GetTargetPlacement(SkinEditorTarget target) =>
             target == null ? null : target.PlacementOverride ?? session.GetPlacement(target.PlacementPath);
 
@@ -1552,7 +1565,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void MoveTargetLayer(bool toFront)
         {
-            if (readOnly || selectedTarget == null || string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+            if (readOnly || selectedTarget == null || selectedTarget.LockLayerToFront ||
+                string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
                 return;
 
             var current = GetTargetPlacement(selectedTarget);
@@ -1562,6 +1576,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var layerContainer = selectedTarget.LayerContainer ?? selectedTarget.AnchorContainer;
             var siblings = host.EditorTargets
                 .Where(target => target.Id != selectedTarget.Id &&
+                                 !target.LockLayerToFront &&
                                  !string.IsNullOrWhiteSpace(target.PlacementPath) &&
                                  ReferenceEquals(target.LayerContainer ?? target.AnchorContainer, layerContainer))
                 .Select(target => (Target: target, Placement: GetTargetPlacement(target)))
@@ -1631,9 +1646,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             var extension = Path.GetExtension(sourcePath);
-            if (!string.Equals(extension, ".png", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) &&
-                !string.Equals(extension, ".jpeg", StringComparison.OrdinalIgnoreCase))
+            if (!SkinEditorAssetCatalog.IsSupportedImageExtension(extension))
                 return;
 
             var root = SkinManager.SkinV2.RootDirectory;
@@ -1690,7 +1703,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             var existingElements = customHost.GetCustomElements(session.Working);
             var maxLayer = host.EditorTargets
-                .Where(target => !string.IsNullOrWhiteSpace(target.PlacementPath) &&
+                .Where(target => !target.LockLayerToFront &&
+                                 !string.IsNullOrWhiteSpace(target.PlacementPath) &&
                                  ReferenceEquals(target.LayerContainer ?? target.AnchorContainer, container))
                 .Select(GetTargetPlacement)
                 .Where(placement => placement != null)
@@ -2033,7 +2047,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             AddInspectorText(selectedTarget.Label, y, Color.White, 16);
             y += 28;
-            if (!string.IsNullOrWhiteSpace(selectedTarget.PlacementPath) &&
+            if (!selectedTarget.LockLayerToFront &&
+                !string.IsNullOrWhiteSpace(selectedTarget.PlacementPath) &&
                 GetTargetPlacement(selectedTarget) != null)
             {
                 const float buttonGap = 8;
@@ -2104,7 +2119,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 AddInspectorText("No visible instance is available.", y, MutedColor, 13);
                 y += 24;
             }
-            var properties = GetTargetProperties(selectedTarget).Where(property => property.IsVisible(session.Working)).ToArray();
+            var properties = GetTargetProperties(selectedTarget)
+                .Where(property => property.IsVisible(session.Working))
+                .Where(property => !IsHiddenAnimationProperty(selectedTarget, property))
+                .Where(property => !IsLockedLayerProperty(selectedTarget, property))
+                .ToArray();
             inspectorProperties = properties;
             if (properties.Length == 0)
             {
@@ -2376,6 +2395,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 {
                     SkinV2ImageRepetition.RepeatX => "Repeat-x",
                     SkinV2ImageRepetition.NoRepeat => "No-repeat",
+                    SkinV2AnimationLoopMode.PingPong => "Ping-pong",
                     _ => option.ToString()
                 })).ToList();
                 var selector = new V2Dropdown<object>(InspectorRowWidth - 44, new Bindable<object>(value), entries,
@@ -2798,11 +2818,14 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private void ApplyPreview()
         {
             var selectedId = selectedTarget?.Id;
+            var wasAnimated = IsAnimatedCustomTarget(selectedTarget);
             host.ApplySkinEditorPreview(session.Working);
             var editableTargets = GetEditableTargets();
             selectedTarget = selectedId == null ? null : editableTargets.FirstOrDefault(x => x.Id == selectedId);
             selectedPreviewDrawable = null;
             NotifyTargetSelected(false);
+            if (selectedTarget != null && wasAnimated != IsAnimatedCustomTarget(selectedTarget))
+                BuildInspector();
             hierarchyWindow?.Refresh(host.EditorTargets);
             RefreshSaveState();
         }

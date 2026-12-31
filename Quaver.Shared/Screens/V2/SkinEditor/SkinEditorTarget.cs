@@ -105,6 +105,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public Drawable LayerContainer { get; set; }
 
         /// <summary>
+        ///     When true, this target is always kept above sibling elements and layer controls are hidden.
+        /// </summary>
+        public bool LockLayerToFront { get; set; }
+
+        /// <summary>
         ///     Optional layout-computed base offset added to the placement config for a given anchor.
         /// </summary>
         public Func<Alignment, Microsoft.Xna.Framework.Vector2> PlacementBaseOffset { get; set; }

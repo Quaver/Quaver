@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using Microsoft.Xna.Framework.Graphics;
+using Wobble;
 using Wobble.Assets;
 using Wobble.Configuration;
 using Wobble.Logging;
@@ -21,6 +22,9 @@ namespace Quaver.Shared.Skinning.V2
         private readonly Dictionary<string, Texture2D> textures =
             new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<Texture2D> staleTextures = new HashSet<Texture2D>();
+        private readonly Dictionary<string, SkinV2AnimatedTexture> animatedImages =
+            new Dictionary<string, SkinV2AnimatedTexture>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<SkinV2AnimatedTexture> staleAnimatedImages = new HashSet<SkinV2AnimatedTexture>();
         private readonly HashSet<string> reportedAssetWarnings =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> warnings = new List<string>();
@@ -120,12 +124,80 @@ namespace Quaver.Shared.Skinning.V2
 
             try
             {
-                var texture = AssetLoader.LoadTexture2DFromFile(fullPath);
+                Texture2D texture;
+                if (SkinV2ImageDecoder.IsWebpPath(fullPath))
+                {
+                    if (!SkinV2ImageDecoder.TryDecodeWebpFile(fullPath, firstFrameOnly: true, out var decoded, out var error))
+                        return WarnAndFallback(relativePath, error, fallback);
+
+                    texture = CreateTextureFromDecodedAtlas(decoded.Atlases[0]);
+                }
+                else
+                {
+                    texture = AssetLoader.LoadTexture2DFromFile(fullPath);
+                }
+
                 return CacheTexture(fullPath, texture, fallback);
             }
             catch (Exception e)
             {
                 return WarnAndFallback(relativePath, e.Message, fallback);
+            }
+        }
+
+        internal SkinV2AnimatedTexture LoadAnimatedTexture(string relativePath, Texture2D fallback)
+        {
+            if (string.IsNullOrWhiteSpace(relativePath))
+                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+
+            if (!TryResolveTexturePath(relativePath, out var fullPath, out var reason))
+            {
+                WarnAndFallback(relativePath, reason, fallback);
+                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+            }
+
+            if (!SkinV2ImageDecoder.IsWebpPath(fullPath))
+                return SkinV2AnimatedTexture.FromSingleTexture(LoadTexture(relativePath, fallback));
+
+            lock (sync)
+            {
+                if (disposed)
+                    return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+
+                if (animatedImages.TryGetValue(fullPath, out var cachedAnimated))
+                    return cachedAnimated;
+
+                if (textures.TryGetValue(fullPath, out var cachedStatic) && !cachedStatic.IsDisposed)
+                    return SkinV2AnimatedTexture.FromSingleTexture(cachedStatic);
+            }
+
+            if (!File.Exists(fullPath))
+            {
+                WarnAndFallback(relativePath, "the file does not exist", fallback);
+                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+            }
+
+            try
+            {
+                if (!SkinV2ImageDecoder.TryDecodeWebpFile(fullPath, firstFrameOnly: false, out var decoded, out var error))
+                {
+                    WarnAndFallback(relativePath, error, fallback);
+                    return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                }
+
+                if (!decoded.IsAnimated)
+                {
+                    var texture = CreateTextureFromDecodedAtlas(decoded.Atlases[0]);
+                    return SkinV2AnimatedTexture.FromSingleTexture(CacheTexture(fullPath, texture, fallback));
+                }
+
+                var animated = SkinV2AnimatedTexture.FromDecoded(GameBase.Game.GraphicsDevice, decoded);
+                return CacheAnimatedTexture(fullPath, animated, fallback);
+            }
+            catch (Exception e)
+            {
+                WarnAndFallback(relativePath, e.Message, fallback);
+                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
             }
         }
 
@@ -147,8 +219,20 @@ namespace Quaver.Shared.Skinning.V2
 
             try
             {
-                using var stream = new MemoryStream(bytes);
-                var texture = AssetLoader.LoadTexture2D(stream);
+                Texture2D texture;
+                if (SkinV2ImageDecoder.IsWebpPath(fullPath) || SkinV2ImageDecoder.HasWebpHeader(bytes))
+                {
+                    if (!SkinV2ImageDecoder.TryDecodeWebp(bytes, firstFrameOnly: true, out var decoded, out var error))
+                        return WarnAndFallback(relativePath, error, fallback);
+
+                    texture = CreateTextureFromDecodedAtlas(decoded.Atlases[0]);
+                }
+                else
+                {
+                    using var stream = new MemoryStream(bytes);
+                    texture = AssetLoader.LoadTexture2D(stream);
+                }
+
                 return CacheTexture(fullPath, texture, fallback);
             }
             catch (Exception e)
@@ -167,6 +251,42 @@ namespace Quaver.Shared.Skinning.V2
                 foreach (var texture in textures.Values)
                     RetainStaleTexture(texture);
                 textures.Clear();
+
+                foreach (var animated in animatedImages.Values)
+                {
+                    if (animated != null)
+                        staleAnimatedImages.Add(animated);
+                }
+
+                animatedImages.Clear();
+            }
+        }
+
+        private static Texture2D CreateTextureFromDecodedAtlas(SkinV2DecodedAtlas atlas)
+        {
+            var texture = new Texture2D(GameBase.Game.GraphicsDevice, atlas.Width, atlas.Height, false, SurfaceFormat.Color);
+            texture.SetData(atlas.PixelsRgba);
+            return texture;
+        }
+
+        private SkinV2AnimatedTexture CacheAnimatedTexture(string fullPath, SkinV2AnimatedTexture animated, Texture2D fallback)
+        {
+            lock (sync)
+            {
+                if (disposed)
+                {
+                    animated.Dispose();
+                    return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                }
+
+                if (animatedImages.TryGetValue(fullPath, out var cached))
+                {
+                    animated.Dispose();
+                    return cached;
+                }
+
+                animatedImages[fullPath] = animated;
+                return animated;
             }
         }
 
@@ -292,8 +412,16 @@ namespace Quaver.Shared.Skinning.V2
                     texture.Dispose();
             }
 
+            foreach (var animated in animatedImages.Values)
+                animated?.Dispose();
+
+            foreach (var animated in staleAnimatedImages)
+                animated?.Dispose();
+
             textures.Clear();
             staleTextures.Clear();
+            animatedImages.Clear();
+            staleAnimatedImages.Clear();
         }
     }
 
@@ -329,6 +457,9 @@ namespace Quaver.Shared.Skinning.V2
 
         public Texture2D LoadTexture(string relativePath, Texture2D fallback) =>
             store?.LoadTexture(relativePath, fallback) ?? fallback;
+
+        public SkinV2AnimatedTexture LoadAnimatedTexture(string relativePath, Texture2D fallback) =>
+            store?.LoadAnimatedTexture(relativePath, fallback) ?? SkinV2AnimatedTexture.FromSingleTexture(fallback);
 
         internal Texture2D LoadTextureFromBytes(string relativePath, byte[] bytes, Texture2D fallback) =>
             store?.LoadTextureFromBytes(relativePath, bytes, fallback) ?? fallback;

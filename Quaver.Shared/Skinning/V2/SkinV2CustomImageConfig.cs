@@ -41,6 +41,8 @@ namespace Quaver.Shared.Skinning.V2
 
         [SkinColor]
         public string Tint { get; set; } = "#FFFFFFFF";
+
+        public SkinV2AnimationConfig Animation { get; set; } = new();
     }
 
     [AttributeUsage(AttributeTargets.Property)]
@@ -68,7 +70,8 @@ namespace Quaver.Shared.Skinning.V2
                     !IsFiniteInRange(element.Scale, 0.05f, 10f) ||
                     !IsFiniteInRange(element.Opacity, 0f, 1f) ||
                     !IsFiniteInRange(element.RotationDegrees, -180f, 180f) ||
-                    !ColorValidator.IsValid(element.Tint))
+                    !ColorValidator.IsValid(element.Tint) ||
+                    (element.Animation != null && !element.Animation.IsValid()))
                 {
                     return false;
                 }
@@ -84,7 +87,7 @@ namespace Quaver.Shared.Skinning.V2
             !float.IsNaN(value) && !float.IsInfinity(value) && value >= min && value <= max;
 
         public override string FormatErrorMessage(string name) =>
-            $"{name} entries must have valid images, placements, numeric ranges, #RRGGBB/#RRGGBBAA tints, and unique IDs.";
+            $"{name} entries must have valid images, placements, numeric ranges, #RRGGBB/#RRGGBBAA tints, animation settings, and unique IDs.";
     }
 
     internal static class SkinV2CustomElements
@@ -110,7 +113,11 @@ namespace Quaver.Shared.Skinning.V2
             var nextIndex = 1;
             foreach (var element in elements)
             {
-                if (element == null || !string.IsNullOrWhiteSpace(element.Id))
+                if (element == null)
+                    continue;
+
+                element.Animation ??= new SkinV2AnimationConfig();
+                if (!string.IsNullOrWhiteSpace(element.Id))
                     continue;
 
                 string candidate;
@@ -138,21 +145,31 @@ namespace Quaver.Shared.Skinning.V2
                 if (config == null)
                     continue;
 
-                var texture = skin.LoadTexture(config.Image, UserInterface.NoPreviewImage);
+                var sequence = skin.LoadAnimatedTexture(config.Image, UserInterface.NoPreviewImage);
                 var scale = Math.Clamp(config.Scale, 0.05f, 10f);
-                var width = Math.Max(1f, texture.Width * scale);
-                var height = Math.Max(1f, texture.Height * scale);
+                var width = Math.Max(1f, sequence.FrameWidth * scale);
+                var height = Math.Max(1f, sequence.FrameHeight * scale);
                 var tint = SkinV2Color.Parse(config.Tint);
 
-                var sprite = new Sprite
-                {
-                    Parent = container,
-                    Image = texture,
-                    Size = new ScalableVector2(width, height),
-                    Alpha = Math.Clamp(config.Opacity, 0f, 1f),
-                    Rotation = MathHelper.ToRadians(config.RotationDegrees),
-                    Tint = tint
-                };
+                config.Animation ??= new SkinV2AnimationConfig();
+                Sprite sprite = sequence.IsAnimated
+                    ? new SkinV2AnimatedSprite(sequence, config.Animation)
+                    {
+                        Parent = container,
+                        Size = new ScalableVector2(width, height),
+                        Alpha = Math.Clamp(config.Opacity, 0f, 1f),
+                        Rotation = MathHelper.ToRadians(config.RotationDegrees),
+                        Tint = tint
+                    }
+                    : new Sprite
+                    {
+                        Parent = container,
+                        Image = sequence.FirstAtlas,
+                        Size = new ScalableVector2(width, height),
+                        Alpha = Math.Clamp(config.Opacity, 0f, 1f),
+                        Rotation = MathHelper.ToRadians(config.RotationDegrees),
+                        Tint = tint
+                    };
                 config.Placement ??= new SkinV2PlacementConfig(Alignment.MidCenter);
                 config.Placement.Apply(sprite);
                 result.Add((config, sprite));
@@ -319,8 +336,12 @@ namespace Quaver.Shared.Skinning.V2
                 var id = GetTargetId(config);
                 var placementPath = id + ".Placement";
                 var customProps = SkinEditorConfigDescriptor.DiscoverForInstance(config, id);
-                var baseWidth = Math.Max(1f, sprite.Image?.Width ?? 1f);
-                var baseHeight = Math.Max(1f, sprite.Image?.Height ?? 1f);
+                var baseWidth = sprite is SkinV2AnimatedSprite animated
+                    ? Math.Max(1f, animated.Sequence.FrameWidth)
+                    : Math.Max(1f, sprite.Image?.Width ?? 1f);
+                var baseHeight = sprite is SkinV2AnimatedSprite animatedHeight
+                    ? Math.Max(1f, animatedHeight.Sequence.FrameHeight)
+                    : Math.Max(1f, sprite.Image?.Height ?? 1f);
                 Drawable anchorContainer = safeArea;
                 if (!string.IsNullOrWhiteSpace(config.AnchorTo) &&
                     anchorTargets != null &&
