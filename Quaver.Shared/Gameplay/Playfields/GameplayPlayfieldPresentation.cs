@@ -2,7 +2,7 @@ using Quaver.Shared.Gameplay.Rulesets;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
-internal sealed class PlayfieldPresentation(int noteCount)
+internal sealed class GameplayPlayfieldPresentation(int noteCount)
 {
     private NotePresentation[] Notes { get; } = new NotePresentation[noteCount];
 
@@ -14,10 +14,4 @@ internal sealed class PlayfieldPresentation(int noteCount)
     {
         // Update visual state.
     }
-}
-
-internal struct NotePresentation
-{
-    public HitObjectState State;
-    public double? HeldMsx;
 }

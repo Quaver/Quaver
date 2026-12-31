@@ -10,7 +10,7 @@ internal sealed class HitObjectManager
     public HitObjectManager(GameplayMap map)
     {
         Map = map;
-        var keyCount = map.KeyCount;
+        var keyCount = map.LaneCount;
         HitCursors = new uint[keyCount];
         MineCursors = new uint[keyCount];
         HeldLongNotes = CreateQueues<GameplayHitObjectId>(keyCount);
@@ -23,7 +23,7 @@ internal sealed class HitObjectManager
     {
         get
         {
-            for (var lane = 0; lane < Map.KeyCount; lane++)
+            for (var lane = 0; lane < Map.LaneCount; lane++)
             {
                 if (HitCursors[lane] < Map.GetHits(lane).Length ||
                     MineCursors[lane] < Map.GetMines(lane).Length ||
@@ -92,7 +92,7 @@ internal sealed class HitObjectManager
 
     private void Reset()
     {
-        for (var i = 0; i < Map.KeyCount; i++)
+        for (var i = 0; i < Map.LaneCount; i++)
         {
             HitCursors[i] = 0;
             MineCursors[i] = 0;

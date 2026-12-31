@@ -13,7 +13,7 @@ namespace Quaver.Shared.Screens.V2.Gameplay
     }
     public sealed class SkinV2GameplayHitObjectConfig
     {
-        [Required, SkinAssetPath]
+        [SkinAssetPath]
         public string Path { get; set; } = "";
 
         [Range(0, 1024)]
@@ -28,6 +28,9 @@ namespace Quaver.Shared.Screens.V2.Gameplay
     public sealed class SkinV2GameplayConfig
     {
         [Required]
-        SkinV2GameplayPlayfieldConfig Playfield { get; set; } = new();
+        public SkinV2GameplayPlayfieldConfig Playfield { get; set; } = new();
+
+        [Required]
+        public SkinV2GameplayHitObjectConfig HitObject { get; set; } = new();
     }
 }

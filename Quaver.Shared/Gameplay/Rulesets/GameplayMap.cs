@@ -10,7 +10,9 @@ namespace Quaver.Shared.Gameplay.Rulesets;
 
 internal sealed class GameplayMap
 {
-    public int KeyCount { get; }
+    public int LaneCount { get; }
+    public bool HasScratchKey => Source.HasScratchKey;
+    public int LaneCountWithoutScratch => HasScratchKey ? LaneCount - 1 : LaneCount;
     public Qua Source { get; }
     public ReadOnlySpan<GameplayHitObject> Objects => HitObjects;
     private GameplayHitObject[] HitObjects { get; }
@@ -28,16 +30,16 @@ internal sealed class GameplayMap
     public GameplayMap(Qua qua)
     {
         Source = qua;
-        KeyCount = qua.GetKeyCount();
+        LaneCount = qua.GetKeyCount();
         HitObjects =
         [
             .. qua.HitObjects.Select((hitObject, i) =>
                 new GameplayHitObject(new GameplayHitObjectId((uint)i), hitObject))
         ];
 
-        var hitIndices = new List<GameplayHitObjectId>[KeyCount];
-        var mineIndices = new List<GameplayHitObjectId>[KeyCount];
-        for (var i = 0; i < KeyCount; i++)
+        var hitIndices = new List<GameplayHitObjectId>[LaneCount];
+        var mineIndices = new List<GameplayHitObjectId>[LaneCount];
+        for (var i = 0; i < LaneCount; i++)
         {
             hitIndices[i] = [];
             mineIndices[i] = [];

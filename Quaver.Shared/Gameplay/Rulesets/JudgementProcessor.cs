@@ -25,7 +25,7 @@ internal sealed class JudgementProcessor(
 
     public void AdvanceTo(int time)
     {
-        for (int lane = 0; lane < HitObjectManager.Map.KeyCount; lane++)
+        for (int lane = 0; lane < HitObjectManager.Map.LaneCount; lane++)
         {
             ProcessMissedHits(lane, time);
             ProcessMissedReleases(lane, time);

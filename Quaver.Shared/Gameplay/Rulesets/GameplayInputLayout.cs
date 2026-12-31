@@ -19,7 +19,7 @@ internal sealed class GameplayInputLayout
 
     public GameplayInputLayout(GameplayMap map)
     {
-        var laneCount = map.KeyCount;
+        var laneCount = map.LaneCount;
         var bindingCount = laneCount
                            + (map.Source.HasScratchKey ? 1 : 0);
 
