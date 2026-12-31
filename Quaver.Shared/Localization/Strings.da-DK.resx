@@ -1334,6 +1334,9 @@ Hvis mappet ikke blev fuldført, vil det også vise præstationen hvis alle efte
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>Editor ImGui-skala</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>INDSTILLINGER</value>
   </data>
