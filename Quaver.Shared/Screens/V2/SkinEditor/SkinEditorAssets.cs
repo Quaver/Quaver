@@ -27,7 +27,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
     internal static class SkinEditorAssetCatalog
     {
         private static readonly HashSet<string> Extensions =
-            new HashSet<string>(new[] { ".png", ".jpg", ".jpeg" }, StringComparer.OrdinalIgnoreCase);
+            new HashSet<string>(new[] { ".png", ".jpg", ".jpeg", ".webp" }, StringComparer.OrdinalIgnoreCase);
+
+        public static bool IsSupportedImageExtension(string extension) =>
+            !string.IsNullOrWhiteSpace(extension) && Extensions.Contains(extension);
 
         public static IReadOnlyList<SkinEditorAsset> Scan(string rootDirectory,
             CancellationToken cancellationToken = default)

@@ -81,8 +81,6 @@ namespace Quaver.Shared.Window
             }
         }
 
-        internal static bool UsesV2UiScale(QuaverScreen screen) => screen is SkinV2Screen;
-
         internal static Vector2 GetBaseVirtualScreenSize()
         {
             var width = ConfigManager.WindowWidth.Value;
@@ -94,14 +92,12 @@ namespace Quaver.Shared.Window
                 : new Vector2(WindowManager.BaseResolution.X, WindowManager.BaseResolution.X / ratio);
         }
 
-        internal static float GetUiScaleForScreen(QuaverScreen screen) =>
-            UsesV2UiScale(screen)
-                ? MathHelper.Clamp(ConfigManager.V2UiScalePercentage.Value / 100f, 0.5f, 1.4f)
-                : 1f;
+        internal static Vector2 GetV2VirtualScreenSize() =>
+            GetBaseVirtualScreenSize() / MathHelper.Clamp(ConfigManager.V2UiScalePercentage.Value / 100f, 0.5f, 1.4f);
 
         internal static void ApplyVirtualScreenSize(QuaverScreen screen, bool force = false)
         {
-            var targetSize = GetBaseVirtualScreenSize() / GetUiScaleForScreen(screen);
+            var targetSize = screen is SkinV2Screen ? GetV2VirtualScreenSize() : GetBaseVirtualScreenSize();
 
             if (!force &&
                 Math.Abs(WindowManager.VirtualScreen.X - targetSize.X) <= 0.01f &&

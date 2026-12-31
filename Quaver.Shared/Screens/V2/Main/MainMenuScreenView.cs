@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Overlays.V2Chatting;
@@ -19,6 +20,7 @@ using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.UI.Buttons;
 using Wobble.Graphics.UI.Navigation;
+using Wobble.Input;
 using Wobble.Managers;
 using Wobble.Screens;
 using Wobble.Window;
@@ -29,7 +31,7 @@ namespace Quaver.Shared.Screens.V2.Main
     ///     View for the rewritten main menu.
     /// </summary>
     internal sealed class MainMenuScreenView : ScreenView, ISkinV2MultiSurfaceEditorHost,
-        ISkinV2EditorTargetSelectionHost
+        ISkinV2EditorTargetSelectionHost, ISkinV2CustomElementsHost
     {
         private const string MainEditorSurfaceId = "main";
         private const string HubEditorSurfaceId = "hub";
@@ -49,13 +51,11 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private Sprite BackgroundEffect { get; set; }
 
-        private FlexContainer Content { get; set; }
+        private Container SafeArea { get; set; }
 
         private Sprite Logo { get; set; }
 
         private bool UsesBundledLogo { get; set; }
-
-        private FlexItemOptions LogoOptions { get; set; }
 
         private FlexContainer ActionRow { get; set; }
 
@@ -68,6 +68,57 @@ namespace Quaver.Shared.Screens.V2.Main
         private int ActionColumns { get; set; } = 4;
 
         private MainMenuNewsCard News { get; set; }
+
+        private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
+
+        private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
+
+        private ScreenNavigation Navigation { get; set; }
+
+        public Container CustomElementsContainer => ActiveEditorSurfaceId == MainEditorSurfaceId ? SafeArea : null;
+
+        public IList<SkinV2CustomImageConfig> GetCustomElements(SkinV2Config config) => config.Screens.Main.CustomElements;
+
+        public IReadOnlyList<(string Id, string Label, Drawable Drawable)> GetCustomAnchorTargets()
+        {
+            var targets = new List<(string, string, Drawable)>();
+            if (Logo != null)
+                targets.Add(("main-logo", LocalizationManager.Get("SkinEditor_Component_Logo"), Logo));
+            if (ActionRow != null)
+                targets.Add(("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), ActionRow));
+            if (News != null)
+                targets.Add(("main-news", LocalizationManager.Get("SkinEditor_Component_News"), News));
+            if (Navigation?.TopBarAnchor != null)
+                targets.Add(("nav-top-bar", "Top Bar", Navigation.TopBarAnchor));
+            if (Navigation?.BottomBarAnchor != null)
+                targets.Add(("nav-bottom-bar", "Bottom Bar", Navigation.BottomBarAnchor));
+            if (Navigation?.MusicPlayerAnchor != null)
+                targets.Add(("nav-jukebox", "Jukebox", Navigation.MusicPlayerAnchor));
+            return targets;
+        }
+
+        private Dictionary<string, Drawable> GetCustomAnchorTargetMap() =>
+            GetCustomAnchorTargets().ToDictionary(item => item.Id, item => item.Drawable, StringComparer.Ordinal);
+
+        public void RefreshCustomElementPlacements()
+        {
+            var anchorTargets = GetCustomAnchorTargetMap();
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
+
+        private void RefreshCustomElementPlacementsIfNeeded()
+        {
+            if (CustomElements.Count == 0)
+                return;
+
+            var anchorTargets = GetCustomAnchorTargetMap();
+            if (!SkinV2CustomElements.ShouldRefreshPlacements(SafeArea, CustomElements, anchorTargets, CustomPlacementState))
+                return;
+
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
 
         private Container ContentRoot { get; set; }
 
@@ -159,25 +210,21 @@ namespace Quaver.Shared.Screens.V2.Main
 
             Background = new NavigationBar(WindowManager.Width, WindowManager.Height)
             {
-                Parent = ContentRoot,
-                Background = SkinV2Background.Create(Skin, Config.Background,
-                    TextureManager.Load("Quaver.Resources/Textures/UI/Screens/Main/background.jpg"))
+                Parent = ContentRoot
             };
+            SkinV2Background.Apply(Background, Skin, Config.Background,
+                TextureManager.Load("Quaver.Resources/Textures/UI/Screens/Main/background.jpg"));
 
             BackgroundEffect = CreateBackgroundEffect(Config.BackgroundEffects.Effect);
             if (BackgroundEffect != null)
                 BackgroundEffect.Parent = ContentRoot;
 
-            Content = new FlexContainer
+            SafeArea = new Container
             {
                 Parent = ContentRoot,
-                Position = new ScalableVector2(Config.Layout.HorizontalPadding, NavigationBarHeight),
-                Size = new ScalableVector2(WindowManager.Width - Config.Layout.HorizontalPadding * 2,
-                    WindowManager.Height - NavigationBarHeight * 2),
-                Direction = FlexDirection.Column,
-                JustifyContent = FlexJustifyContent.Center,
-                AlignItems = FlexAlignItems.Center,
-                RowGap = Config.Layout.RowGap
+                Position = new ScalableVector2(0, NavigationBarHeight),
+                Size = new ScalableVector2(WindowManager.Width,
+                    Math.Max(1, WindowManager.Height - NavigationBarHeight * 2))
             };
 
             UsesBundledLogo = string.IsNullOrWhiteSpace(Config.Logo.Image);
@@ -202,33 +249,36 @@ namespace Quaver.Shared.Screens.V2.Main
             }
             else
             {
-                var logoTexture = Skin.LoadTexture(Config.Logo.Image,
+                var logoSequence = Skin.LoadAnimatedTexture(Config.Logo.Image,
                     TextureManager.Load(
                         "Quaver.Resources/Textures/UI/Screens/Main/Logos/logo-colored.png"));
-                Logo = new Sprite
-                {
-                    Image = logoTexture,
-                    Size = new ScalableVector2(logoTexture.Width, logoTexture.Height)
-                };
+                Logo = logoSequence.IsAnimated
+                    ? new SkinV2AnimatedSprite(logoSequence, new SkinV2AnimationConfig())
+                    {
+                        Size = new ScalableVector2(logoSequence.FrameWidth, logoSequence.FrameHeight)
+                    }
+                    : new Sprite
+                    {
+                        Image = logoSequence.FirstAtlas,
+                        Size = new ScalableVector2(logoSequence.FrameWidth, logoSequence.FrameHeight)
+                    };
             }
 
-            Logo.Parent = Content;
-            LogoOptions = new FlexItemOptions { Basis = Logo.ImageHeight, Shrink = 1 };
-            Content.SetItemOptions(Logo, LogoOptions);
+            Logo.Parent = SafeArea;
 
+            var vertical = Config.Actions.Layout == SkinV2MainActionsLayout.Vertical;
             ActionRow = new FlexContainer
             {
-                Parent = Content,
-                Size = new ScalableVector2(Content.Width, Config.Actions.SingleRowHeight),
-                Direction = FlexDirection.Row,
-                Wrap = FlexWrap.Wrap,
+                Parent = SafeArea,
+                Size = new ScalableVector2(SafeArea.Width, Config.Actions.SingleRowHeight),
+                Direction = vertical ? FlexDirection.Column : FlexDirection.Row,
+                Wrap = vertical ? FlexWrap.NoWrap : FlexWrap.Wrap,
                 JustifyContent = FlexJustifyContent.Center,
                 AlignItems = FlexAlignItems.Center,
                 RowGap = Config.Actions.RowGap,
-                ColumnGap = Config.Actions.Gap
+                ColumnGap = Config.Actions.Gap,
+                Rotation = MathHelper.ToRadians(Config.Actions.RotationDegrees)
             };
-            Content.SetItemOptions(ActionRow,
-                new FlexItemOptions { Basis = Config.Actions.SingleRowHeight, Shrink = 0 });
 
             var screen = (MainMenuScreen) Screen;
             CreateAction(GlobalIcons.Get(GlobalIcon.SinglePlayer), "Screen_Main_SinglePlayer",
@@ -240,35 +290,99 @@ namespace Quaver.Shared.Screens.V2.Main
                 screen.ExitToDownload);
             SelectAction(SelectedActionIndex, false);
 
+            if (Math.Abs(Config.News.BottomOffset - SkinV2MainNewsConfig.DefaultBottomOffset) > 0.001f)
+            {
+                if (Config.News.Placement.Anchor == Alignment.BotCenter &&
+                    Config.News.Placement.OffsetX == 0 &&
+                    Math.Abs(Config.News.Placement.OffsetY - SkinV2MainNewsConfig.DefaultOffsetY) < 0.001f)
+                {
+                    Config.News.Placement.OffsetY = Config.News.BottomOffset + NavigationBarHeight;
+                }
+
+                Config.News.BottomOffset = SkinV2MainNewsConfig.DefaultBottomOffset;
+            }
+
             News = new MainMenuNewsCard(Config.News.MaximumWidth, Skin, Config.News)
             {
-                Parent = ContentRoot,
-                Alignment = Alignment.BotCenter,
-                Y = Config.News.BottomOffset
+                Parent = SafeArea
             };
+            Config.News.Placement.Apply(News);
+
+            CustomElements = SkinV2CustomElements.Build(Skin, SafeArea, Config.CustomElements);
 
             editorTargets = new List<SkinEditorTarget>
             {
                 new("main-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Main.Background", Background),
                 new ("main-effects", LocalizationManager.Get("SkinEditor_Component_BackgroundEffects"), "Screens.Main.BackgroundEffects", BackgroundEffect ?? Background) { ParentId = "main-background" },
-                new ("main-logo", LocalizationManager.Get("SkinEditor_Component_Logo"), "Screens.Main.Logo", Logo),
-                new ("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), "Screens.Main.Actions", ActionButtons.ToArray()),
+                new ("main-logo", LocalizationManager.Get("SkinEditor_Component_Logo"), "Screens.Main.Logo", Logo)
+                {
+                    PlacementPath = "Screens.Main.Logo.Placement",
+                    AnchorContainer = SafeArea,
+                    LockLayerToFront = true,
+                    PlacementBaseOffset = anchor => anchor == Alignment.MidCenter
+                        ? new Vector2(0, -(Config.Layout.RowGap + Logo.Height) / 2f)
+                        : Vector2.Zero,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Main.Logo.Scale",
+                        Axis = SkinEditorResizeAxis.Scale,
+                        MinValue = 0.25f,
+                        MaxValue = 2.5f
+                    }
+                },
+                new ("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), "Screens.Main.Actions", ActionButtons.ToArray())
+                {
+                    PlacementPath = "Screens.Main.Actions.Placement",
+                    AnchorContainer = SafeArea,
+                    SelectedSurface = () => ActionRow,
+                    PlacementBaseOffset = anchor => anchor == Alignment.MidCenter
+                        ? new Vector2(0, (Config.Layout.RowGap + ActionRow.Height) / 2f)
+                        : Vector2.Zero
+                },
                 new ("main-news", LocalizationManager.Get("SkinEditor_Component_News"), "Screens.Main.News", News)
+                {
+                    PlacementPath = "Screens.Main.News.Placement",
+                    AnchorContainer = SafeArea,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Main.News.MaximumWidth",
+                        Axis = SkinEditorResizeAxis.Width,
+                        MinValue = 320f,
+                        MaxValue = 1200f,
+                        ApplyLive = (drawable, width) =>
+                        {
+                            if (drawable is MainMenuNewsCard card)
+                                card.ApplyWidth(width);
+                            else
+                                drawable.Width = width;
+                        }
+                    }
+                }
             };
             if (UsesBundledLogo)
             {
                 editorTargets.Insert(3, new SkinEditorTarget("brand-logo-accent", LocalizationManager.Get("SkinEditor_Component_LogoAccent"), "Shared.Brand", Logo) { ParentId = "main-logo" });
             }
+            RebuildCustomEditorTargets();
 
             LastWindowWidth = -1;
             LastWindowHeight = -1;
             UpdateResponsiveLayout(true);
         }
 
+        private void RebuildCustomEditorTargets()
+        {
+            editorTargets.RemoveAll(target =>
+                target.Id == SkinV2CustomElements.GroupId ||
+                !string.IsNullOrWhiteSpace(target.CustomElementId));
+            editorTargets.AddRange(SkinV2CustomElements.CreateEditorTargets(CustomElements, SafeArea, GetCustomAnchorTargetMap()));
+        }
+
         public override void Update(GameTime gameTime)
         {
             UpdateResponsiveLayout();
             Container.Update(gameTime);
+            RefreshCustomElementPlacementsIfNeeded();
         }
 
         public override void Draw(GameTime gameTime)
@@ -287,9 +401,11 @@ namespace Quaver.Shared.Screens.V2.Main
         public void EnsureNavigation()
         {
             var navigation = ScreenNavigation.EnsureAttached(PreviewRoot);
+            Navigation = navigation;
             navigation.ShowMainTopBar();
             navigation.ShowMainFooter();
             AddNavigationTargets(navigation);
+            RefreshCustomElementPlacements();
         }
 
         public void NavigateActionSelection(int deltaX, int deltaY)
@@ -361,10 +477,13 @@ namespace Quaver.Shared.Screens.V2.Main
                     BuildOptionsPreview();
                     break;
                 default:
+                    Navigation = null;
                     BuildContent();
                     var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
+                    Navigation = navigation;
                     navigation.ShowMainFooter();
                     AddNavigationTargets(navigation);
+                    RefreshCustomElementPlacements();
                     break;
             }
 
@@ -394,9 +513,12 @@ namespace Quaver.Shared.Screens.V2.Main
                     break;
                 default:
                     DestroySurfacePreviews();
+                    Navigation = null;
                     BuildContent();
                     var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
+                    Navigation = navigation;
                     AddNavigationTargets(navigation);
+                    RefreshCustomElementPlacements();
                     break;
             }
 
@@ -429,6 +551,7 @@ namespace Quaver.Shared.Screens.V2.Main
             var queue = MusicQueueDialog.CreateSkinEditorTarget(navigation.QueueDialogAnchor);
             queue.ParentId = "jukebox";
             editorTargets.Add(queue);
+            RebuildCustomEditorTargets();
         }
 
         public void OnSkinEditorTargetSelected(string? targetId)
@@ -620,7 +743,13 @@ namespace Quaver.Shared.Screens.V2.Main
                 Config.Actions.FontSize, SkinV2Color.Parse(Config.Actions.TextColor));
             button.Hovered += (sender, args) => SelectAction(index, false);
 
-            var options = new FlexItemOptions { Basis = Config.Actions.ButtonWidth, Grow = 1, Shrink = 1 };
+            var vertical = Config.Actions.Layout == SkinV2MainActionsLayout.Vertical;
+            var options = new FlexItemOptions
+            {
+                Basis = vertical ? Config.Actions.ButtonHeight : Config.Actions.ButtonWidth,
+                Grow = vertical ? 0 : 1,
+                Shrink = 1
+            };
             ActionOptions.Add(options);
             ActionButtons.Add(button);
             ActionRow.SetItemOptions(button, options);
@@ -667,36 +796,83 @@ namespace Quaver.Shared.Screens.V2.Main
                 width - Config.Layout.HorizontalPadding * 2);
             var contentHeight = Math.Max(Config.Layout.MinimumContentHeight,
                 height - NavigationBarHeight * 2);
-            Content.Size = new ScalableVector2(contentWidth, contentHeight);
+            SafeArea.Position = new ScalableVector2(0, NavigationBarHeight);
+            SafeArea.Size = new ScalableVector2(width, Math.Max(1, height - NavigationBarHeight * 2));
 
+            var vertical = Config.Actions.Layout == SkinV2MainActionsLayout.Vertical;
             var fourColumns = contentWidth >= Config.Actions.FourColumnBreakpoint;
-            var columns = fourColumns ? 4 : 2;
+            var columns = vertical ? 1 : fourColumns ? 4 : 2;
             ActionColumns = columns;
-            var actionWidth = Math.Min(contentWidth, fourColumns ? contentWidth :
-                Math.Max(Config.Layout.MinimumContentWidth, contentWidth - Config.Actions.TwoColumnMargin));
-            var basis = (actionWidth - Config.Actions.Gap * (columns - 1)) / columns;
-            var actionRowHeight = fourColumns ? Config.Actions.SingleRowHeight : Config.Actions.WrappedRowHeight;
 
+            float actionWidth;
+            float actionRowHeight;
+            float basis;
+            if (vertical)
+            {
+                actionWidth = Math.Min(contentWidth, Config.Actions.ButtonWidth);
+                actionRowHeight = ActionButtons.Count * Config.Actions.ButtonHeight +
+                                  Math.Max(0, ActionButtons.Count - 1) * Config.Actions.RowGap;
+                basis = Config.Actions.ButtonHeight;
+            }
+            else
+            {
+                actionWidth = Math.Min(contentWidth, fourColumns ? contentWidth :
+                    Math.Max(Config.Layout.MinimumContentWidth, contentWidth - Config.Actions.TwoColumnMargin));
+                basis = (actionWidth - Config.Actions.Gap * (columns - 1)) / columns;
+                actionRowHeight = fourColumns ? Config.Actions.SingleRowHeight : Config.Actions.WrappedRowHeight;
+            }
+
+            ActionRow.Direction = vertical ? FlexDirection.Column : FlexDirection.Row;
+            ActionRow.Wrap = vertical ? FlexWrap.NoWrap : FlexWrap.Wrap;
+            ActionRow.Rotation = MathHelper.ToRadians(Config.Actions.RotationDegrees);
             ActionRow.Size = new ScalableVector2(actionWidth, actionRowHeight);
             foreach (var options in ActionOptions)
+            {
                 options.Basis = basis;
-
-            Content.SetItemOptions(ActionRow, new FlexItemOptions { Basis = actionRowHeight, Shrink = 0 });
+                options.Grow = vertical ? 0 : 1;
+            }
 
             var logoTexture = Logo.Image;
             var logoWidth = Config.Logo.Scale * Math.Min(logoTexture.Width,
                 Math.Max(Config.Logo.MinimumWidth,
                     Math.Min(contentWidth - Config.Logo.HorizontalMargin, width * Config.Logo.ViewportWidthRatio)));
             var logoHeight = logoWidth * logoTexture.Height / logoTexture.Width;
+            var maxLogoHeight = Math.Max(1, contentHeight - Config.Layout.RowGap - actionRowHeight);
+            if (logoHeight > maxLogoHeight)
+            {
+                logoWidth *= maxLogoHeight / logoHeight;
+                logoHeight = maxLogoHeight;
+            }
+
             Logo.Size = new ScalableVector2(logoWidth, logoHeight);
-            LogoOptions.Basis = logoHeight;
-            Content.Position = new ScalableVector2(
-                (width - contentWidth) / 2f,
-                (height - contentHeight - logoHeight + actionRowHeight) / 2f);
+
+            var logoBaseOffsetY = Config.Logo.Placement.Anchor == Alignment.MidCenter
+                ? -(Config.Layout.RowGap + logoHeight) / 2f
+                : 0;
+            var actionBaseOffsetY = Config.Actions.Placement.Anchor == Alignment.MidCenter
+                ? (Config.Layout.RowGap + actionRowHeight) / 2f
+                : 0;
+            Config.Logo.Placement.Apply(Logo, 0, logoBaseOffsetY);
+            Config.Actions.Placement.Apply(ActionRow, 0, actionBaseOffsetY);
+            Config.News.Placement.Apply(News);
+            var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
+            {
+                (ActionRow, Config.Actions.Placement),
+                (News, Config.News.Placement)
+            };
+            foreach (var (customConfig, customSprite) in CustomElements)
+                layerItems.Add((customSprite, customConfig.Placement));
+            SkinV2PlacementConfig.ApplyLayerOrder(SafeArea, layerItems.ToArray());
+
+            if (Logo.Parent == SafeArea)
+            {
+                SafeArea.Children.Remove(Logo);
+                SafeArea.Children.Add(Logo);
+            }
 
             News.ApplyWidth(Math.Min(Config.News.MaximumWidth, contentWidth - Config.News.HorizontalMargin));
-            Content.RefreshLayout();
             ActionRow.RefreshLayout();
+            RefreshCustomElementPlacements();
             UpdateEditorLayout();
         }
 
@@ -779,12 +955,17 @@ namespace Quaver.Shared.Screens.V2.Main
                 Hover = SkinV2FillRenderer.Resolve(skin, config.HoverBackground);
                 Fill = new SkinV2StateFill(this);
                 Fill.Apply(Normal);
+                var vertical = config.Layout == SkinV2MainActionsLayout.Vertical;
                 Indicator = new RoundedButton
                 {
                     Parent = this,
-                    Alignment = Alignment.BotCenter,
-                    Position = new ScalableVector2(0, Config.IndicatorHeight + Config.IndicatorSpacing),
-                    Size = new ScalableVector2(Config.IndicatorWidth, Config.IndicatorHeight),
+                    Alignment = vertical ? Alignment.MidLeft : Alignment.BotCenter,
+                    Position = vertical
+                        ? new ScalableVector2(-(Config.IndicatorHeight + Config.IndicatorSpacing), 0)
+                        : new ScalableVector2(0, Config.IndicatorHeight + Config.IndicatorSpacing),
+                    Size = vertical
+                        ? new ScalableVector2(Config.IndicatorHeight, Math.Min(Config.IndicatorWidth, Config.ButtonHeight))
+                        : new ScalableVector2(Config.IndicatorWidth, Config.IndicatorHeight),
                     Tint = Color.White,
                     Alpha = Config.IndicatorIdleOpacity,
                     PerformHoverFade = false,
@@ -792,6 +973,9 @@ namespace Quaver.Shared.Screens.V2.Main
                     IsInteractionEnabled = false
                 };
             }
+
+            protected override bool IsMouseInClickArea() =>
+                SkinEditorOverlay.ContainsScreenPoint(this, MouseManager.CurrentState.Position);
 
             private void UpdateVisualState()
             {

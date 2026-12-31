@@ -13,6 +13,7 @@ using Quaver.Shared.Graphics;
 using Quaver.Shared.Graphics.Form.Checkboxes;
 using Quaver.Shared.Graphics.Form.Dropdowns.RightClick;
 using Quaver.Shared.Graphics.Menu.Border.Components.Users;
+using Quaver.Shared.Window;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.UI.Buttons;
@@ -68,6 +69,13 @@ namespace Quaver.Shared.Screens
         /// <summary>
         /// </summary>
         public LoggedInUserDropdownBase ActiveLoggedInUserDropdown { get; private set; }
+
+        public override void OnActivated()
+        {
+            // A queued switch still draws and updates the outgoing screen before activation.
+            QuaverWindowManager.ApplyVirtualScreenSize(this);
+            base.OnActivated();
+        }
 
         /// <inheritdoc />
         /// <summary>

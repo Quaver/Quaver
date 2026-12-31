@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.UI;
@@ -60,10 +61,15 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         [Required]
         public SkinV2MultiplayerLobbyMatchInfoConfig MatchInfo { get; set; } =
             new SkinV2MultiplayerLobbyMatchInfoConfig();
+
+        [ConfigEditable]
+        public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 
     public sealed class SkinV2MultiplayerLobbyLayoutConfig
     {
+        public const float MinMatchInfoPanelWidth = 320f;
+
         [Range(0, 2048)]
         public float HorizontalPadding { get; set; } = SkinV2Spacing.SpacingXl;
 
@@ -79,7 +85,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         [Range(0, 2048)]
         public float ListBottomPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
 
-        [Range(1, 8192)]
+        [ConfigEditable, Range(MinMatchInfoPanelWidth, 4096)]
         public float MatchInfoPanelWidth { get; set; } = 600;
 
         [Range(0, 2048)]

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using Wobble.Graphics;
 using Wobble.Graphics.UI.Navigation;
 
 namespace Quaver.Shared.Screens.V2.Selection
@@ -85,6 +86,9 @@ namespace Quaver.Shared.Screens.V2.Selection
         };
         [Required] public SkinV2SelectionSingleDifficultyConfig SingleDifficulty { get; set; } = new();
         [Required] public SkinV2SelectionDetailsConfig Details { get; set; } = new();
+
+        [ConfigEditable]
+        public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 
     public sealed class SkinV2SelectionPlaylistConfig
@@ -111,12 +115,15 @@ namespace Quaver.Shared.Screens.V2.Selection
 
     public sealed class SkinV2SelectionLayoutConfig
     {
+        public const float MinLeftPanelWidth = 320f;
+        public const float MinRightPanelWidth = 658f;
+
         [Range(0, 2048)] public float HorizontalPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
         [Range(0, 2048)] public float VerticalPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
         [Range(0, 2048)] public float FooterGap { get; set; } = SkinV2Spacing.Spacing2Xs;
         [Range(0, 2048)] public float ContentGap { get; set; } = SkinV2Spacing.SpacingXl;
-        [Range(1, 4096)] public float LeftPanelWidth { get; set; } = 665;
-        [Range(1, 4096)] public float RightPanelWidth { get; set; } = 1040;
+        [ConfigEditable, Range(MinLeftPanelWidth, 4096)] public float LeftPanelWidth { get; set; } = 665;
+        [ConfigEditable, Range(MinRightPanelWidth, 4096)] public float RightPanelWidth { get; set; } = 1040;
         [Range(0, 256)] public float FilterListGap { get; set; } = 10;
     }
 

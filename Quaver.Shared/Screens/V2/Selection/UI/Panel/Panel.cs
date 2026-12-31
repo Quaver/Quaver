@@ -83,6 +83,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private bool IsLoadingReplays { get; set; }
         private Container LeaderboardContent { get; }
         private Container ModifiersContent { get; }
+        private Container MapViewContent { get; }
         private Bindable<bool> IsPlayTestingInPreview { get; }
         private HorizontalClippingContainer MapPreviewClip { get; set; }
         private SelectMapPreviewContainer MapPreviewContent { get; set; }
@@ -95,6 +96,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private LeaderboardPanel LeaderboardPanel { get; set; }
         private ModifiersPanel ModifiersPanel { get; set; }
 
+        internal Drawable HeaderAnchor => Header;
+        internal Drawable ContentAnchor => Content;
+        internal Drawable FooterAnchor => Footer;
+        internal Drawable LeaderboardAnchor => LeaderboardContent;
+        internal Drawable PersonalBestAnchor => LeaderboardFooterContent;
+        internal Drawable ModifiersAnchor => ModifiersContent;
+        internal Drawable ModifiersFooterAnchor => ModifiersFooterContent;
+        internal Drawable MapViewAnchor => MapViewContent;
         internal bool IsLeaderboardScrollHovered => LeaderboardPanel?.IsScrollAreaHovered == true;
         internal bool IsMapPreviewSeekBarHovered =>
             ActivePanel.Value == SelectContainerPanel.MapPreview &&
@@ -262,6 +271,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             LeaderboardContent = new Container { Parent = Content };
             ModifiersContent = new Container { Parent = Content };
+            MapViewContent = new Container { Parent = Content };
 
             FooterGap = new Container { Parent = Layout };
             Layout.SetItemOptions(FooterGap, new FlexItemOptions { Basis = 0, Shrink = 0 });
@@ -456,6 +466,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         {
             LeaderboardContent.Size = size;
             ModifiersContent.Size = size;
+            MapViewContent.Size = size;
             if (MapPreviewClip != null)
                 MapPreviewClip.Size = size;
             if (MapPreviewContent != null)
@@ -686,6 +697,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             ModifiersContent.Visible = modifiersSelected;
             ModifiersContent.UpdateWhenInvisible = modifiersSelected;
 
+            MapViewContent.Visible = mapPreviewSelected;
+            MapViewContent.UpdateWhenInvisible = mapPreviewSelected;
+
             ContentBackground.Visible = !mapPreviewSelected;
             ContentBackground.UpdateWhenInvisible = !mapPreviewSelected;
             if (MapPreviewClip != null)
@@ -797,8 +811,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
 
             MapPreviewClip = new HorizontalClippingContainer
             {
-                Parent = Content,
-                Size = Content.Size
+                Parent = MapViewContent,
+                Size = MapViewContent.Size
             };
 
             MapPreviewContent = new SelectMapPreviewContainer(IsPlayTestingInPreview, ActivePanel, (int) Math.Max(1, Content.Height), 

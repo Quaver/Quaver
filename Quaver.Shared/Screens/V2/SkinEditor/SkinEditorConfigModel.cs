@@ -20,6 +20,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             new Regex("(?<!^)([A-Z])", RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
         private readonly PropertyInfo[] chain;
+        private readonly object? instanceRoot;
+        private readonly object? defaultInstance;
 
         public string Path { get; }
 
@@ -43,7 +45,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private object GetParent(SkinV2Config root)
         {
-            object current = root;
+            object current = instanceRoot ?? root;
             for (var i = 0; i < chain.Length - 1; i++)
                 current = chain[i].GetValue(current);
             
@@ -57,10 +59,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public IReadOnlyList<ValidationAttribute> Validators { get; }
 
-        internal SkinEditorProperty(string path, IReadOnlyList<PropertyInfo> properties)
+        internal SkinEditorProperty(string path, IReadOnlyList<PropertyInfo> properties,
+            object? instanceRoot = null, object? defaultInstance = null)
         {
             Path = path;
             chain = properties.ToArray();
+            this.instanceRoot = instanceRoot;
+            this.defaultInstance = defaultInstance;
             var group = Array.FindIndex(chain, p => p.PropertyType == typeof(SkinV2ImageStyle) ||
                 p.PropertyType == typeof(SkinV2BackgroundImageConfig) || p.PropertyType == typeof(SkinV2BackgroundGradientConfig));
             if (group >= 0)
@@ -79,7 +84,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (IsFill)
                 return IsColor || IsAssetPath && GetParent(root) is SkinV2FillConfig { AllowImage: true, Mode: NavigationBarBackgroundType.Image };
 
-            object current = root;
+            object current = instanceRoot ?? root;
             foreach (var property in chain)
             {
                 var condition = property.GetCustomAttribute<SkinVisibleWhenAttribute>();
@@ -93,7 +98,20 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public object GetValue(SkinV2Config root)
         {
-            object current = root;
+            object current = instanceRoot ?? root;
+            foreach (var property in chain)
+            {
+                if (current == null)
+                    return null;
+                current = property.GetValue(current);
+            }
+
+            return current;
+        }
+
+        public object GetDefaultValue(SkinV2Config defaults)
+        {
+            object current = defaultInstance ?? defaults;
             foreach (var property in chain)
             {
                 if (current == null)
@@ -114,7 +132,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public bool TrySetValue(SkinV2Config root, object value, out string error)
         {
-            object parent = root;
+            object parent = instanceRoot ?? root;
             for (var i = 0; i < chain.Length - 1; i++)
             {
                 parent = chain[i].GetValue(parent);
@@ -182,12 +200,25 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public static IReadOnlyList<SkinEditorProperty> Discover()
         {
             var result = new List<SkinEditorProperty>();
-            Walk(typeof(SkinV2Config), string.Empty, false, new List<PropertyInfo>(), result);
+            Walk(typeof(SkinV2Config), string.Empty, false, new List<PropertyInfo>(), result, null, null);
+            return result;
+        }
+
+        public static IReadOnlyList<SkinEditorProperty> DiscoverForInstance(object instance, string prefix)
+        {
+            if (instance == null)
+                return Array.Empty<SkinEditorProperty>();
+
+            var result = new List<SkinEditorProperty>();
+            var type = instance.GetType();
+            var defaultInstance = Activator.CreateInstance(type);
+            Walk(type, prefix ?? string.Empty, true, new List<PropertyInfo>(), result, instance, defaultInstance);
             return result;
         }
 
         private static void Walk(Type type, string parentPath, bool parentEditable,
-            List<PropertyInfo> chain, ICollection<SkinEditorProperty> result)
+            List<PropertyInfo> chain, ICollection<SkinEditorProperty> result,
+            object? instanceRoot, object? defaultInstance)
         {
             foreach (var property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
             {
@@ -207,9 +238,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 chain.Add(property);
 
                 if (IsNested(property.PropertyType))
-                    Walk(property.PropertyType, path, editable, chain, result);
+                    Walk(property.PropertyType, path, editable, chain, result, instanceRoot, defaultInstance);
                 else if (editable)
-                    result.Add(new SkinEditorProperty(path, chain));
+                    result.Add(new SkinEditorProperty(path, chain, instanceRoot, defaultInstance));
 
                 chain.RemoveAt(chain.Count - 1);
             }
@@ -265,6 +296,28 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
 
             return properties;
+        }
+
+        public SkinV2PlacementConfig GetPlacement(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+                return null;
+
+            object current = Working;
+            foreach (var segment in path.Split('.'))
+            {
+                if (current == null)
+                    return null;
+
+                var property = current.GetType().GetProperty(segment,
+                    BindingFlags.Instance | BindingFlags.Public);
+                if (property == null)
+                    return null;
+
+                current = property.GetValue(current);
+            }
+
+            return current as SkinV2PlacementConfig;
         }
 
         public void RefreshDirtyState() =>

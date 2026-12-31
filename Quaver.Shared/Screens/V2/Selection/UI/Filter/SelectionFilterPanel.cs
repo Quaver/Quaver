@@ -204,6 +204,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             UpdateExpandedContentVisibility();
         }
 
+        internal float GetMinimumWidth() =>
+            Config.ExpandButtonRightInset * 2 +
+            Config.ExpandButtonSize * 2 +
+            Config.RowGap * 4 +
+            MinimumSearchWidth +
+            Config.GroupToggleWidth +
+            Config.KeymodeDropdownWidth;
+
         internal void Resize(float width)
         {
             Width = Math.Max(1, width);

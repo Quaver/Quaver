@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
+using MonoGame.Extended;
 using Quaver.Shared.Config;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Database.Playlists;
@@ -19,6 +20,7 @@ using Wobble;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
+using Wobble.Graphics.Sprites;
 using Wobble.Graphics.Sprites.Text;
 using Wobble.Graphics.UI.Navigation;
 using Wobble.Managers;
@@ -30,7 +32,8 @@ namespace Quaver.Shared.Screens.V2.Selection
     /// <summary>
     ///     Builds and sets the Song Select interface and its skin editor preview
     /// </summary>
-    internal sealed partial class SelectionScreenView : ScreenView, ISkinV2EditorHost, ISkinV2EditorTargetSelectionHost
+    internal sealed partial class SelectionScreenView : ScreenView, ISkinV2EditorHost,
+        ISkinV2EditorTargetSelectionHost, ISkinV2CustomElementsHost
     {
         private SelectionScreen SelectionScreen => (SelectionScreen)Screen;
         private SkinStoreV2Lease Skin { get; }
@@ -40,11 +43,139 @@ namespace Quaver.Shared.Screens.V2.Selection
         private Container ContentRoot { get; set; }
         private ScreenNavigation Navigation { get; set; }
         private NavigationBar Background { get; set; }
-        private FlexContainer Columns { get; set; }
+        private Container SafeArea { get; set; }
         private Container DropdownOverlay { get; set; }
         private SelectionRightClickOptions RightClickOptions { get; set; }
         private Panel LeftPanel { get; set; }
         private Container RightPanel { get; set; }
+        private const string LeaderboardTabAnchorId = "selection-tab-leaderboard";
+        private const string PersonalBestTabAnchorId = "selection-tab-personal-best";
+        private const string ModifiersTabAnchorId = "selection-tab-modifiers";
+        private const string ModifiersFooterTabAnchorId = "selection-tab-modifiers-footer";
+        private const string MapViewTabAnchorId = "selection-tab-map-view";
+        private const string MapsetListTabAnchorId = "selection-tab-mapset-list";
+        private const string PlaylistListTabAnchorId = "selection-tab-playlist-list";
+
+        private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
+        private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
+
+        public Container CustomElementsContainer => SafeArea;
+
+        public IList<SkinV2CustomImageConfig> GetCustomElements(SkinV2Config config) => config.Screens.Selection.CustomElements;
+
+        public IReadOnlyList<(string Id, string Label, Drawable Drawable)> GetCustomAnchorTargets()
+        {
+            var targets = new List<(string, string, Drawable)>();
+            if (LeftPanel != null)
+            {
+                targets.Add(("Left Panel", "Left Panel", LeftPanel));
+                if (LeftPanel.HeaderAnchor != null)
+                    targets.Add(("selection-left-panel-header", "Left Panel Header", LeftPanel.HeaderAnchor));
+                if (LeftPanel.ContentAnchor != null)
+                    targets.Add(("selection-left-panel-content", "Left Panel Content", LeftPanel.ContentAnchor));
+                if (LeftPanel.FooterAnchor != null)
+                    targets.Add(("selection-left-panel-footer", "Left Panel Footer", LeftPanel.FooterAnchor));
+                if (LeftPanel.LeaderboardAnchor != null)
+                    targets.Add((LeaderboardTabAnchorId, "Leaderboard", LeftPanel.LeaderboardAnchor));
+                if (LeftPanel.PersonalBestAnchor != null)
+                    targets.Add((PersonalBestTabAnchorId, "Personal Best", LeftPanel.PersonalBestAnchor));
+                if (LeftPanel.ModifiersAnchor != null)
+                    targets.Add((ModifiersTabAnchorId, "Modifiers", LeftPanel.ModifiersAnchor));
+                if (LeftPanel.ModifiersFooterAnchor != null)
+                    targets.Add((ModifiersFooterTabAnchorId, "Modifiers Footer", LeftPanel.ModifiersFooterAnchor));
+                if (LeftPanel.MapViewAnchor != null)
+                    targets.Add((MapViewTabAnchorId, "Map View", LeftPanel.MapViewAnchor));
+            }
+            if (RightPanel != null)
+                targets.Add(("Right Panel", "Right Panel", RightPanel));
+            if (FilterPanel != null)
+                targets.Add(("selection-filters", "Filters", FilterPanel));
+            if (ListRegion != null)
+                targets.Add(("selection-list-region", "Mapset / Playlist List", ListRegion));
+            if (MapsetHost != null)
+                targets.Add((MapsetListTabAnchorId, "Mapset List", MapsetHost));
+            if (PlaylistList != null)
+                targets.Add((PlaylistListTabAnchorId, "Playlist List", PlaylistList));
+            if (Navigation?.TopBarAnchor != null)
+                targets.Add(("nav-top-bar", "Top Bar", Navigation.TopBarAnchor));
+            if (Navigation?.BottomBarAnchor != null)
+                targets.Add(("nav-bottom-bar", "Bottom Bar", Navigation.BottomBarAnchor));
+            if (Navigation?.MusicPlayerAnchor != null)
+                targets.Add(("nav-jukebox", "Jukebox", Navigation.MusicPlayerAnchor));
+            if (Navigation?.SelectionStatsEditorSurface != null)
+                targets.Add(("footer-music-player-selection-stats", "Stat Panel", Navigation.SelectionStatsEditorSurface));
+            return targets;
+        }
+
+        public void RevealCustomAnchorTarget(string anchorId)
+        {
+            switch (anchorId)
+            {
+                case "selection-left-panel-footer":
+                    if (LeftPanel?.FooterAnchor != null &&
+                        !SkinV2CustomElements.IsAnchorTargetVisible(LeftPanel.FooterAnchor))
+                    {
+                        SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers;
+                    }
+                    break;
+                case LeaderboardTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard;
+                    break;
+                case PersonalBestTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard;
+                    if (EditorLayoutActive)
+                        LeftPanel?.SetSkinEditorState(true, BeforeEditor.Theater, "selection-personal-best");
+                    break;
+                case ModifiersTabAnchorId:
+                case ModifiersFooterTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers;
+                    break;
+                case MapViewTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.MapPreview;
+                    break;
+                case MapsetListTabAnchorId:
+                    if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists &&
+                        SelectionScreen.OpenedPlaylist == null)
+                    {
+                        FilterPanel?.SelectGroup(false);
+                        ShowPlaylist(null, animate: false);
+                    }
+                    break;
+                case PlaylistListTabAnchorId:
+                    SelectionScreen.ClosePlaylist();
+                    if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists)
+                        FilterPanel?.SelectGroup(true);
+                    ShowPlaylist(null, animate: false);
+                    break;
+                default:
+                    return;
+            }
+
+            RefreshCustomElementPlacements();
+        }
+
+        private Dictionary<string, Drawable> GetCustomAnchorTargetMap() =>
+            GetCustomAnchorTargets().ToDictionary(item => item.Id, item => item.Drawable, StringComparer.Ordinal);
+
+        public void RefreshCustomElementPlacements()
+        {
+            var anchorTargets = GetCustomAnchorTargetMap();
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
+
+        private void RefreshCustomElementPlacementsIfNeeded()
+        {
+            if (CustomElements.Count == 0)
+                return;
+
+            var anchorTargets = GetCustomAnchorTargetMap();
+            if (!SkinV2CustomElements.ShouldRefreshPlacements(SafeArea, CustomElements, anchorTargets, CustomPlacementState))
+                return;
+
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
         private SelectionFilterPanel FilterPanel { get; set; }
         private Container ListRegion { get; set; }
         private RoundedTextureCache PlaylistCoverCache { get; set; }
@@ -91,6 +222,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             UpdateResponsiveLayout();
             Container.Update(gameTime);
+            RefreshCustomElementPlacementsIfNeeded();
             PlaylistHeader.SetInputEnabled(!MapsetRefreshTransitionActive && SelectionScreen.OpenedPlaylist != null && MapsetHost.Visible &&
                 List.CanInteractWithPointer && List.IsHovered() && PlaylistHeader.ScreenRectangle.Bottom > List.ScreenRectangle.Top && PlaylistHeader.ScreenRectangle.Top < List.ScreenRectangle.Bottom);
 
@@ -132,6 +264,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             Navigation = ScreenNavigation.EnsureAttached(PreviewRoot);
             ConfigureNavigation(Navigation);
             SetEditorTargets(Navigation);
+            RefreshCustomElementPlacements();
         }
 
         private void BuildContent(bool preserveListState = false)
@@ -156,23 +289,16 @@ namespace Quaver.Shared.Screens.V2.Selection
             Background = SelectionScreen.CreateSelectionBackground(Skin, Config);
             Background.Parent = ContentRoot;
             
-            Columns = new FlexContainer
-            {
-                Parent = ContentRoot,
-                Direction = FlexDirection.Row,
-                AlignItems = FlexAlignItems.Stretch,
-                JustifyContent = FlexJustifyContent.SpaceBetween
-            };
+            SafeArea = new Container { Parent = ContentRoot };
             DropdownOverlay = new Container { Parent = ContentRoot };
             RightClickOptions = new SelectionRightClickOptions(SelectionScreen, DropdownOverlay);
             LeftPanel = new Panel(Skin, SelectionScreen.ActiveLeftPanel, SelectionScreen.IsPlayTestingInPreview, Config.LeftPanel, Config.Leaderboard, Config.PersonalBest, Config.Modifiers, RootConfig.Shared.Dropdown, DropdownOverlay, RightClickOptions.ShowScore, SelectionScreen.ToggleMapPreview)
             {
-                Parent = Columns
+                Parent = SafeArea
             };
-            Columns.SetItemOptions(LeftPanel, new FlexItemOptions { Basis = Config.Layout.LeftPanelWidth, Shrink = 1 });
 
-            RightPanel = new Container { Parent = Columns };
-            Columns.SetItemOptions(RightPanel, new FlexItemOptions { Basis = Config.Layout.RightPanelWidth, Shrink = 1 });
+            RightPanel = new Container { Parent = SafeArea };
+            CustomElements = SkinV2CustomElements.Build(Skin, SafeArea, Config.CustomElements);
 
             ListRegion = new Container { Parent = RightPanel };
             PlaylistCoverCache = new RoundedTextureCache(80, 80, 6, true);
@@ -344,16 +470,65 @@ namespace Quaver.Shared.Screens.V2.Selection
             var horizontalPadding = Math.Min(Config.Layout.HorizontalPadding, width / 4f);
             var verticalPadding = Config.Layout.VerticalPadding;
 
-            Columns.Position = new ScalableVector2(horizontalPadding, barHeight + verticalPadding);
-            Columns.Size = new ScalableVector2(
+            SafeArea.Position = new ScalableVector2(horizontalPadding, barHeight + verticalPadding);
+            SafeArea.Size = new ScalableVector2(
                 Math.Max(1, width - horizontalPadding * 2),
                 Math.Max(1, height - barHeight * 2 - verticalPadding - Config.Layout.FooterGap));
-            Columns.ColumnGap = Math.Min(Config.Layout.ContentGap, Columns.Width / 4f);
-            Columns.RefreshLayout();
+
+            var gap = Math.Min(Config.Layout.ContentGap, SafeArea.Width / 4f);
+            var availableWidth = Math.Max(1, SafeArea.Width - gap);
+            var minLeft = SkinV2SelectionLayoutConfig.MinLeftPanelWidth;
+            var minRight = Math.Max(SkinV2SelectionLayoutConfig.MinRightPanelWidth,
+                FilterPanel.GetMinimumWidth() - horizontalPadding);
+            var leftBasis = Math.Max(minLeft, Config.Layout.LeftPanelWidth);
+            var rightBasis = Math.Max(minRight, Config.Layout.RightPanelWidth);
+            var totalBasis = leftBasis + rightBasis;
+            float leftWidth;
+            float rightWidth;
+            if (totalBasis > availableWidth && totalBasis > 0)
+            {
+                var overflow = totalBasis - availableWidth;
+                leftWidth = Math.Max(1, leftBasis - overflow * (leftBasis / totalBasis));
+                rightWidth = Math.Max(1, rightBasis - overflow * (rightBasis / totalBasis));
+                if (availableWidth >= minLeft + minRight)
+                {
+                    if (leftWidth < minLeft)
+                    {
+                        leftWidth = minLeft;
+                        rightWidth = availableWidth - leftWidth;
+                    }
+                    else if (rightWidth < minRight)
+                    {
+                        rightWidth = minRight;
+                        leftWidth = availableWidth - rightWidth;
+                    }
+                }
+            }
+            else
+            {
+                leftWidth = leftBasis;
+                rightWidth = rightBasis;
+            }
+
+            LeftPanel.Size = new ScalableVector2(leftWidth, SafeArea.Height);
+            RightPanel.Size = new ScalableVector2(rightWidth, SafeArea.Height);
+            LeftPanel.Alignment = Alignment.MidLeft;
+            LeftPanel.Position = new ScalableVector2(0, 0);
+            RightPanel.Alignment = Alignment.MidRight;
+            RightPanel.Position = new ScalableVector2(0, 0);
+            var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
+            {
+                (LeftPanel, new SkinV2PlacementConfig(Alignment.MidLeft)),
+                (RightPanel, new SkinV2PlacementConfig(Alignment.MidRight))
+            };
+            foreach (var (customConfig, customSprite) in CustomElements)
+                layerItems.Add((customSprite, customConfig.Placement));
+            SkinV2PlacementConfig.ApplyLayerOrder(SafeArea, layerItems.ToArray());
 
             FilterPanel.Resize(RightPanel.Width + horizontalPadding);
             ListRegion.Position = new ScalableVector2(0, Config.Filter.Height + Config.Layout.FilterListGap);
             ListRegion.Size = new ScalableVector2(RightPanel.Width, Math.Max(1, RightPanel.Height - ListRegion.Y));
+            RefreshCustomElementPlacements();
             MapsetHost.Size = new ScalableVector2(ListRegion.Width + horizontalPadding, ListRegion.Height);
             PlaylistList.Resize(MapsetHost.Size);
             if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && SelectionScreen.OpenedPlaylist == null && !MapsetHost.Visible)
