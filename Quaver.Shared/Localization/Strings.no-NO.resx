@@ -1334,6 +1334,9 @@ Hvis mappen ble ikke fullført, vil det i tillegg vise ytelsen dersom alle påf�
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>Editor ImGui Skala</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>INSTILLINGER MENY</value>
   </data>
