@@ -264,12 +264,30 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
             LinePool = new List<EditorPlayfieldTimelineTick>();
             LastPooledLineIndex = -1;
 
-            for (var i = 0; i < Lines.Count; i++)
+            int l = 0, r = Lines.Count - 1;
+            while (l <= r)
+            {
+                int m = l + ((r - l) / 2);
+                if (Lines[m].StartTime * Playfield.TrackSpeed < Playfield.TrackPositionY - Playfield.Height)
+                {
+                    l = m + 1;
+                }
+                else if (Lines[m].StartTime * Playfield.TrackSpeed > Playfield.TrackPositionY - Playfield.Height)
+                {
+                    r = m - 1;
+                }
+                else
+                {
+                    l = m;
+                    break;
+                }
+            }
+
+            for (var i = l; i < Lines.Count; i++)
             {
                 var line = Lines[i];
-
                 if (!line.IsOnScreen())
-                    continue;
+                    break;
 
                 LinePool.Add(line);
                 LastPooledLineIndex = i;
@@ -521,7 +539,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
             }
         }
 
-       /// <summary>
+        /// <summary>
         /// </summary>
         /// <param name="val"></param>
         /// <param name="i"></param>
@@ -584,27 +602,27 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
             }
         }
 
-       /// <summary>
-       ///     Completely reinitializes the lines
-       /// </summary>
-       private void ReInitialize()
-       {
-           Lines = null;
-           LinePool = null;
-           CachedLines.Clear();
+        /// <summary>
+        ///     Completely reinitializes the lines
+        /// </summary>
+        private void ReInitialize()
+        {
+            Lines = null;
+            LinePool = null;
+            CachedLines.Clear();
 
-           InitializeLines();
-       }
+            InitializeLines();
+        }
 
-       /// <summary>
-       /// </summary>
-       private void RefreshLines()
-       {
-           foreach (var line in Lines)
-               line.SetPosition();
+        /// <summary>
+        /// </summary>
+        private void RefreshLines()
+        {
+            foreach (var line in Lines)
+                line.SetPosition();
 
-           InitializeLinePool();
-       }
+            InitializeLinePool();
+        }
 
         /// <summary>
         /// </summary>
