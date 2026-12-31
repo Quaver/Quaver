@@ -1334,6 +1334,9 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>Editor ImGui Scale</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>OPTIONS MENU</value>
   </data>
