@@ -10,6 +10,7 @@ using Quaver.Shared.Skinning.V2;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Wobble.Managers;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens.V2.Selection
 {
@@ -37,6 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             Navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
             ConfigureNavigation(Navigation);
             SetEditorTargets(Navigation);
+            RefreshCustomElementPlacements();
         }
 
         public void SetSkinEditorLayout(bool active)
@@ -107,23 +109,64 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void SetEditorTargets(ScreenNavigation navigation)
         {
+            var horizontalPadding = Math.Min(Config.Layout.HorizontalPadding, WindowManager.Width / 4f);
+            var minRightPanelWidth = Math.Max(SkinV2SelectionLayoutConfig.MinRightPanelWidth,
+                FilterPanel.GetMinimumWidth() - horizontalPadding);
+
             Targets = new List<SkinEditorTarget>
             {
                 new("selection-background", LocalizationManager.Get("SkinEditor_Component_Background"),
-                    "Screens.Selection.Background", Background)
+                    "Screens.Selection.Background", Background),
+                new("Left Panel", "Left Panel", "Screens.Selection.Layout.LeftPanelWidth", LeftPanel)
+                {
+                    SelectedSurface = () => LeftPanel,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Selection.Layout.LeftPanelWidth",
+                        Axis = SkinEditorResizeAxis.Width,
+                        MinValue = SkinV2SelectionLayoutConfig.MinLeftPanelWidth,
+                        MaxValue = 1400f
+                    }
+                },
+                new("Right Panel", "Right Panel", "Screens.Selection.Layout.RightPanelWidth", RightPanel)
+                {
+                    SelectedSurface = () => RightPanel,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Selection.Layout.RightPanelWidth",
+                        Axis = SkinEditorResizeAxis.Width,
+                        MinValue = minRightPanelWidth,
+                        MaxValue = Math.Max(1600f, minRightPanelWidth)
+                    }
+                }
             };
-            Targets.AddRange(LeftPanel.GetSkinEditorTargets());
-            Targets.AddRange(FilterPanel.GetSkinEditorTargets());
-            Targets.AddRange(List.GetSkinEditorTargets(() =>
+            Targets.AddRange(LeftPanel.GetSkinEditorTargets().Where(target => target.Id != "Left Panel"));
+            foreach (var target in FilterPanel.GetSkinEditorTargets())
+            {
+                if (target.Id == "Filters")
+                    target.ParentId = "Right Panel";
+                Targets.Add(target);
+            }
+            foreach (var target in List.GetSkinEditorTargets(() =>
             {
                 if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists)
                     FilterPanel.SelectGroup(false);
-            }, RevealEditorRowMode));
-            Targets.AddRange(PlaylistList.GetSkinEditorTargets(PlaylistHeader, () =>
+            }, RevealEditorRowMode))
+            {
+                if (target.Id == "Mapset List")
+                    target.ParentId = "Right Panel";
+                Targets.Add(target);
+            }
+            foreach (var target in PlaylistList.GetSkinEditorTargets(PlaylistHeader, () =>
             {
                 SelectionScreen.ClosePlaylist();
                 FilterPanel.SelectGroup(true);
-            }));
+            }))
+            {
+                if (target.Id == "Playlist List")
+                    target.ParentId = "Right Panel";
+                Targets.Add(target);
+            }
             Targets.Add(new SkinEditorTarget("selection-empty-state", "Empty State",
                 "Screens.Selection.Details.SecondaryTextColor", EmptyState) { ParentId = "Mapset List" });
             Targets.Add(new SkinEditorTarget("footer-music-player-selection-stats", "Stat Panel", new[]
@@ -146,6 +189,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             Targets.Add(new SkinEditorTarget("selection-jukebox-time", "Jukebox Time",
                 "Shared.MusicPlayer.SecondaryForegroundColor", navigation.MusicPlayerTimeEditorSurface) { ParentId = "jukebox" });
             Targets.AddRange(navigation.GetSkinEditorTargets().Where(target => target.Id != "footer-music-player"));
+            Targets.AddRange(SkinV2CustomElements.CreateEditorTargets(CustomElements, SafeArea, GetCustomAnchorTargetMap()));
         }
     }
 }

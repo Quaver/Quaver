@@ -46,6 +46,7 @@ namespace Quaver.Shared.Skinning.V2
             ConfigPath = Path.Combine(RootDirectory, "skin.yml");
             Source = YamlConfig<SkinV2Config>.LoadOptional(ConfigPath);
             Config = Source.GetSnapshot();
+            NormalizeCustomElementIds(Config);
 
             foreach (var warning in Source.Warnings)
             {
@@ -76,7 +77,21 @@ namespace Quaver.Shared.Skinning.V2
         /// <summary>
         ///     Returns a detached configuration suitable for an in-game editing session.
         /// </summary>
-        public SkinV2Config CreateEditableSnapshot() => Source.GetSnapshot();
+        public SkinV2Config CreateEditableSnapshot()
+        {
+            var snapshot = Source.GetSnapshot();
+            NormalizeCustomElementIds(snapshot);
+            return snapshot;
+        }
+
+        private static void NormalizeCustomElementIds(SkinV2Config config)
+        {
+            if (config?.Screens == null)
+                return;
+
+            SkinV2CustomElements.EnsureUniqueIds(config.Screens.Main?.CustomElements);
+            SkinV2CustomElements.EnsureUniqueIds(config.Screens.Selection?.CustomElements);
+        }
 
         /// <summary>
         ///     Validates and writes an edited snapshot using the restricted Skin V2 YAML contract.

@@ -44,6 +44,27 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             };
     }
 
+    internal enum SkinEditorResizeAxis
+    {
+        Width,
+        Scale
+    }
+
+    internal sealed class SkinEditorResizeBinding
+    {
+        public string PropertyPath { get; init; }
+
+        public SkinEditorResizeAxis Axis { get; init; }
+
+        public float MinValue { get; init; } = 1f;
+
+        public float MaxValue { get; init; } = 4096f;
+
+        public IReadOnlyList<SkinEditorProperty> Properties { get; init; }
+
+        public Action<Drawable, float> ApplyLive { get; init; }
+    }
+
     internal sealed class SkinEditorTarget
     {
         public string Id { get; }
@@ -79,9 +100,34 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public Drawable AnchorContainer { get; set; }
 
         /// <summary>
+        ///     Optional container used when comparing sibling draw layers (defaults to <see cref="AnchorContainer"/>).
+        /// </summary>
+        public Drawable LayerContainer { get; set; }
+
+        /// <summary>
         ///     Optional layout-computed base offset added to the placement config for a given anchor.
         /// </summary>
         public Func<Alignment, Microsoft.Xna.Framework.Vector2> PlacementBaseOffset { get; set; }
+
+        /// <summary>
+        ///     Optional direct placement reference for dynamic targets (such as custom image elements).
+        /// </summary>
+        public SkinV2PlacementConfig PlacementOverride { get; set; }
+
+        /// <summary>
+        ///     Optional per-target inspector properties for dynamic targets not discovered from <see cref="SkinV2Config"/>.
+        /// </summary>
+        public IReadOnlyList<SkinEditorProperty> CustomProperties { get; set; }
+
+        /// <summary>
+        ///     Optional identifier indicating this target represents a removable custom element.
+        /// </summary>
+        public string CustomElementId { get; set; }
+
+        /// <summary>
+        ///     Optional resize binding enabling drag-to-resize handles when the editor layout is unlocked.
+        /// </summary>
+        public SkinEditorResizeBinding Resize { get; set; }
 
         private Action Selected { get; }
 
@@ -181,5 +227,16 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
     internal interface ISkinV2EditorTargetSelectionHost
     {
         void OnSkinEditorTargetSelected(string? targetId);
+    }
+
+    internal interface ISkinV2CustomElementsHost
+    {
+        Container CustomElementsContainer { get; }
+
+        IList<SkinV2CustomImageConfig> GetCustomElements(SkinV2Config config);
+
+        IReadOnlyList<(string Id, string Label, Drawable Drawable)> GetCustomAnchorTargets();
+
+        void RefreshCustomElementPlacements();
     }
 }

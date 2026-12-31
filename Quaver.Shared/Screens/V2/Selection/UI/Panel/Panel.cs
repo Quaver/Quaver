@@ -95,6 +95,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private LeaderboardPanel LeaderboardPanel { get; set; }
         private ModifiersPanel ModifiersPanel { get; set; }
 
+        internal Drawable HeaderAnchor => Header;
+        internal Drawable ContentAnchor => Content;
+        internal Drawable FooterAnchor => Footer;
         internal bool IsLeaderboardScrollHovered => LeaderboardPanel?.IsScrollAreaHovered == true;
         internal bool IsMapPreviewSeekBarHovered =>
             ActivePanel.Value == SelectContainerPanel.MapPreview &&

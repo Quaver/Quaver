@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Backgrounds;
 using Quaver.Shared.Graphics.Overlays.V2Chatting;
@@ -19,6 +20,7 @@ using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Sprites;
 using Wobble.Graphics.UI.Buttons;
 using Wobble.Graphics.UI.Navigation;
+using Wobble.Input;
 using Wobble.Managers;
 using Wobble.Screens;
 using Wobble.Window;
@@ -29,7 +31,7 @@ namespace Quaver.Shared.Screens.V2.Main
     ///     View for the rewritten main menu.
     /// </summary>
     internal sealed class MainMenuScreenView : ScreenView, ISkinV2MultiSurfaceEditorHost,
-        ISkinV2EditorTargetSelectionHost
+        ISkinV2EditorTargetSelectionHost, ISkinV2CustomElementsHost
     {
         private const string MainEditorSurfaceId = "main";
         private const string HubEditorSurfaceId = "hub";
@@ -66,6 +68,57 @@ namespace Quaver.Shared.Screens.V2.Main
         private int ActionColumns { get; set; } = 4;
 
         private MainMenuNewsCard News { get; set; }
+
+        private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
+
+        private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
+
+        private ScreenNavigation Navigation { get; set; }
+
+        public Container CustomElementsContainer => ActiveEditorSurfaceId == MainEditorSurfaceId ? SafeArea : null;
+
+        public IList<SkinV2CustomImageConfig> GetCustomElements(SkinV2Config config) => config.Screens.Main.CustomElements;
+
+        public IReadOnlyList<(string Id, string Label, Drawable Drawable)> GetCustomAnchorTargets()
+        {
+            var targets = new List<(string, string, Drawable)>();
+            if (Logo != null)
+                targets.Add(("main-logo", LocalizationManager.Get("SkinEditor_Component_Logo"), Logo));
+            if (ActionRow != null)
+                targets.Add(("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), ActionRow));
+            if (News != null)
+                targets.Add(("main-news", LocalizationManager.Get("SkinEditor_Component_News"), News));
+            if (Navigation?.TopBarAnchor != null)
+                targets.Add(("nav-top-bar", "Top Bar", Navigation.TopBarAnchor));
+            if (Navigation?.BottomBarAnchor != null)
+                targets.Add(("nav-bottom-bar", "Bottom Bar", Navigation.BottomBarAnchor));
+            if (Navigation?.MusicPlayerAnchor != null)
+                targets.Add(("nav-jukebox", "Jukebox", Navigation.MusicPlayerAnchor));
+            return targets;
+        }
+
+        private Dictionary<string, Drawable> GetCustomAnchorTargetMap() =>
+            GetCustomAnchorTargets().ToDictionary(item => item.Id, item => item.Drawable, StringComparer.Ordinal);
+
+        public void RefreshCustomElementPlacements()
+        {
+            var anchorTargets = GetCustomAnchorTargetMap();
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
+
+        private void RefreshCustomElementPlacementsIfNeeded()
+        {
+            if (CustomElements.Count == 0)
+                return;
+
+            var anchorTargets = GetCustomAnchorTargetMap();
+            if (!SkinV2CustomElements.ShouldRefreshPlacements(SafeArea, CustomElements, anchorTargets, CustomPlacementState))
+                return;
+
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
 
         private Container ContentRoot { get; set; }
 
@@ -250,6 +303,8 @@ namespace Quaver.Shared.Screens.V2.Main
             };
             Config.News.Placement.Apply(News);
 
+            CustomElements = SkinV2CustomElements.Build(Skin, SafeArea, Config.CustomElements);
+
             editorTargets = new List<SkinEditorTarget>
             {
                 new("main-background", LocalizationManager.Get("SkinEditor_Component_Background"), "Screens.Main.Background", Background),
@@ -260,7 +315,14 @@ namespace Quaver.Shared.Screens.V2.Main
                     AnchorContainer = SafeArea,
                     PlacementBaseOffset = anchor => anchor == Alignment.MidCenter
                         ? new Vector2(0, -(Config.Layout.RowGap + Logo.Height) / 2f)
-                        : Vector2.Zero
+                        : Vector2.Zero,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Main.Logo.Scale",
+                        Axis = SkinEditorResizeAxis.Scale,
+                        MinValue = 0.25f,
+                        MaxValue = 2.5f
+                    }
                 },
                 new ("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), "Screens.Main.Actions", ActionButtons.ToArray())
                 {
@@ -274,23 +336,47 @@ namespace Quaver.Shared.Screens.V2.Main
                 new ("main-news", LocalizationManager.Get("SkinEditor_Component_News"), "Screens.Main.News", News)
                 {
                     PlacementPath = "Screens.Main.News.Placement",
-                    AnchorContainer = SafeArea
+                    AnchorContainer = SafeArea,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Main.News.MaximumWidth",
+                        Axis = SkinEditorResizeAxis.Width,
+                        MinValue = 320f,
+                        MaxValue = 1200f,
+                        ApplyLive = (drawable, width) =>
+                        {
+                            if (drawable is MainMenuNewsCard card)
+                                card.ApplyWidth(width);
+                            else
+                                drawable.Width = width;
+                        }
+                    }
                 }
             };
             if (UsesBundledLogo)
             {
                 editorTargets.Insert(3, new SkinEditorTarget("brand-logo-accent", LocalizationManager.Get("SkinEditor_Component_LogoAccent"), "Shared.Brand", Logo) { ParentId = "main-logo" });
             }
+            RebuildCustomEditorTargets();
 
             LastWindowWidth = -1;
             LastWindowHeight = -1;
             UpdateResponsiveLayout(true);
         }
 
+        private void RebuildCustomEditorTargets()
+        {
+            editorTargets.RemoveAll(target =>
+                target.Id == SkinV2CustomElements.GroupId ||
+                !string.IsNullOrWhiteSpace(target.CustomElementId));
+            editorTargets.AddRange(SkinV2CustomElements.CreateEditorTargets(CustomElements, SafeArea, GetCustomAnchorTargetMap()));
+        }
+
         public override void Update(GameTime gameTime)
         {
             UpdateResponsiveLayout();
             Container.Update(gameTime);
+            RefreshCustomElementPlacementsIfNeeded();
         }
 
         public override void Draw(GameTime gameTime)
@@ -309,9 +395,11 @@ namespace Quaver.Shared.Screens.V2.Main
         public void EnsureNavigation()
         {
             var navigation = ScreenNavigation.EnsureAttached(PreviewRoot);
+            Navigation = navigation;
             navigation.ShowMainTopBar();
             navigation.ShowMainFooter();
             AddNavigationTargets(navigation);
+            RefreshCustomElementPlacements();
         }
 
         public void NavigateActionSelection(int deltaX, int deltaY)
@@ -383,10 +471,13 @@ namespace Quaver.Shared.Screens.V2.Main
                     BuildOptionsPreview();
                     break;
                 default:
+                    Navigation = null;
                     BuildContent();
                     var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
+                    Navigation = navigation;
                     navigation.ShowMainFooter();
                     AddNavigationTargets(navigation);
+                    RefreshCustomElementPlacements();
                     break;
             }
 
@@ -416,9 +507,12 @@ namespace Quaver.Shared.Screens.V2.Main
                     break;
                 default:
                     DestroySurfacePreviews();
+                    Navigation = null;
                     BuildContent();
                     var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
+                    Navigation = navigation;
                     AddNavigationTargets(navigation);
+                    RefreshCustomElementPlacements();
                     break;
             }
 
@@ -451,6 +545,7 @@ namespace Quaver.Shared.Screens.V2.Main
             var queue = MusicQueueDialog.CreateSkinEditorTarget(navigation.QueueDialogAnchor);
             queue.ParentId = "jukebox";
             editorTargets.Add(queue);
+            RebuildCustomEditorTargets();
         }
 
         public void OnSkinEditorTargetSelected(string? targetId)
@@ -754,9 +849,19 @@ namespace Quaver.Shared.Screens.V2.Main
             Config.Logo.Placement.Apply(Logo, 0, logoBaseOffsetY);
             Config.Actions.Placement.Apply(ActionRow, 0, actionBaseOffsetY);
             Config.News.Placement.Apply(News);
+            var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
+            {
+                (Logo, Config.Logo.Placement),
+                (ActionRow, Config.Actions.Placement),
+                (News, Config.News.Placement)
+            };
+            foreach (var (customConfig, customSprite) in CustomElements)
+                layerItems.Add((customSprite, customConfig.Placement));
+            SkinV2PlacementConfig.ApplyLayerOrder(SafeArea, layerItems.ToArray());
 
             News.ApplyWidth(Math.Min(Config.News.MaximumWidth, contentWidth - Config.News.HorizontalMargin));
             ActionRow.RefreshLayout();
+            RefreshCustomElementPlacements();
             UpdateEditorLayout();
         }
 
@@ -857,6 +962,9 @@ namespace Quaver.Shared.Screens.V2.Main
                     IsInteractionEnabled = false
                 };
             }
+
+            protected override bool IsMouseInClickArea() =>
+                SkinEditorOverlay.ContainsScreenPoint(this, MouseManager.CurrentState.Position);
 
             private void UpdateVisualState()
             {

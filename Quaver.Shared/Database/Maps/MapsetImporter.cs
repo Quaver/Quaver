@@ -38,6 +38,7 @@ using Quaver.Shared.Screens.Importing;
 using Quaver.Shared.Screens.Multi;
 using Quaver.Shared.Screens.Results;
 using Quaver.Shared.Screens.Selection;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
 using SharpCompress.Archives;
 using SharpCompress.Common;
@@ -93,6 +94,9 @@ namespace Quaver.Shared.Database.Maps
         /// </summary>
         internal static void OnFileDropped(object sender, string e)
         {
+            if (SkinEditorController.PreviewActive)
+                return;
+
             ImportFile(e);
         }
 

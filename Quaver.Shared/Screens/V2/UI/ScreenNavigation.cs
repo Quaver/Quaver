@@ -90,6 +90,12 @@ namespace Quaver.Shared.Screens.V2.UI
 
         internal MusicPlaybackController MusicPlaybackController => MusicPlayback;
 
+        internal Drawable TopBarAnchor => TopBar;
+
+        internal Drawable BottomBarAnchor => BottomBar;
+
+        internal Drawable MusicPlayerAnchor => HasMusicPlayer ? MusicPlayer : null;
+
         internal Drawable SelectionStatsEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null;
         internal Drawable MusicPlayerBackgroundEditorSurface => HasMusicPlayer ? MusicPlayer.BackgroundEditorSurface : null;
         internal Drawable MusicPlayerControlsEditorSurface => HasMusicPlayer ? MusicPlayer.ControlsEditorSurface : null;

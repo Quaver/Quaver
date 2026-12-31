@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
@@ -37,6 +38,9 @@ namespace Quaver.Shared.Screens.V2.Main
 
         [Required]
         public SkinV2MainNewsConfig News { get; set; } = new SkinV2MainNewsConfig();
+
+        [ConfigEditable, SkinV2CustomImages]
+        public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 
     public enum SkinV2MainBackgroundEffect
@@ -101,7 +105,7 @@ namespace Quaver.Shared.Screens.V2.Main
         [SkinAssetPath]
         public string Image { get; set; } = "";
 
-        [Range(0.8, 1)]
+        [Range(0.25, 2.5)]
         [ConfigEditable]
         public float Scale { get; set; } = 1;
 
@@ -204,7 +208,8 @@ namespace Quaver.Shared.Screens.V2.Main
         public SkinV2PlacementConfig Placement { get; set; } =
             new SkinV2PlacementConfig(Alignment.BotCenter, 0, DefaultOffsetY);
 
-        [Range(1, 8192)]
+        [Range(320, 1200)]
+        [ConfigEditable]
         public float MaximumWidth { get; set; } = 570;
 
         [Range(1, 8192)]

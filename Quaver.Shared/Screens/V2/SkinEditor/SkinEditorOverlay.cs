@@ -14,6 +14,7 @@ using MonoGame.Extended;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Form.Dropdowns;
 using Quaver.Shared.Graphics.Form;
+using Quaver.Shared.Graphics.Notifications;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
@@ -97,9 +98,20 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private float CollapsedHeight => instructions.Y + instructions.Height + 10 + (readOnly ? 68 : 0);
         private Vector2? inspectorDragOffset;
         private PlacementDragState placementDrag;
+        private ResizeDragState resizeDrag;
+        private AssetDragState assetDrag;
+        private Sprite assetDragGhost;
+        private RoundedButton lockButton;
+        private SpriteTextPlus editorTitle;
+        private TooltipOptions lockTooltip;
+        private bool layoutLocked = true;
+        private bool assetBrowserOpen;
+        private bool IsAssetBrowserOpen => assetBrowserOpen || session.FocusedAssetProperty != null;
         private const float DragThreshold = 4f;
         private const float AnchorSnapRadius = 12f;
         private const float AnchorPinHitRadius = 14f;
+        private const float ResizeHandleSize = 10f;
+        private const float ResizeHandleHitRadius = 10f;
         private static readonly Alignment[] AllAnchors = (Alignment[]) Enum.GetValues(typeof(Alignment));
         private Sprite assetPanel;
         private readonly SkinEditorHierarchy hierarchyWindow;
@@ -108,6 +120,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private RoundedButton inspectorInteractionBlocker;
         private RoundedButton assetInteractionBlocker;
         private readonly Sprite[] selectionOutline = new Sprite[4];
+        private readonly Sprite[] resizeHandles = new Sprite[4];
         private Sprite selectionBadge;
         private SpriteTextPlus selectionSize;
         private Point lastSelectionSize;
@@ -172,7 +185,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public bool IsPointerOverControls =>
             (editorPanel.IsHovered() || IsOverInspectorMenu || hierarchyWindow?.IsPointerOverWindow == true ||
              assetPanel.Y < assetPanel.Height && assetPanel.IsHovered() ||
-             session.FocusedAssetProperty != null && folderDropdown?.Opened == true &&
+             IsAssetBrowserOpen && folderDropdown?.Opened == true &&
              folderDropdown.ItemContainer.IsHovered());
 
         public bool IsModalPickerOpen => colorPicker.IsOpen || gradientPicker.IsOpen;
@@ -181,7 +194,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             get
             {
-                if (session.FocusedAssetProperty != null && searchTextbox?.Focused == true)
+                if (IsAssetBrowserOpen && searchTextbox?.Focused == true)
                     return true;
 
                 foreach (var drawable in inspectorDrawables)
@@ -211,8 +224,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             assets = Array.Empty<SkinEditorAsset>();
             BuildChrome();
             BeginAssetRefresh();
+            if (host is ISkinV2CustomElementsHost customHost &&
+                customHost.GetCustomElements(session.Working).Count > 0)
+                host.ApplySkinEditorPreview(session.Working);
             SelectTarget(null);
             RefreshSaveState();
+            if (GameBase.Game?.Window != null)
+                GameBase.Game.Window.FileDropped += OnFileDropped;
         }
 
         public override void Update(GameTime gameTime)
@@ -224,7 +242,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             CompleteAssetRefresh();
             Resize();
             UpdateInspectorDrag();
-            var handledPlacementDrag = UpdatePlacementDrag();
+            var handledAssetDrag = UpdateAssetDrag();
+            var handledResizeDrag = !handledAssetDrag && UpdateResizeDrag();
+            var handledPlacementDrag = !handledAssetDrag && !handledResizeDrag && UpdatePlacementDrag();
             BuildNextAssetButtons();
             UpdateInspectorScrolling();
             if (hierarchyInteractionBlocker != null)
@@ -243,11 +263,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 folderDropdown.ItemContainer.InputEnabled = folderMenuOpen && folderDropdown.ItemContainer.IsHovered() && hierarchyWindow?.IsPointerOverWindow != true;
             }
             if (assetScroll != null)
-                assetScroll.InputEnabled = !folderMenuOpen && session.FocusedAssetProperty != null && assetScroll.IsHovered() &&
+                assetScroll.InputEnabled = !folderMenuOpen && IsAssetBrowserOpen && assetScroll.IsHovered() &&
                     hierarchyWindow?.IsPointerOverWindow != true;
             base.Update(gameTime);
 
-            if (!handledPlacementDrag && DialogManager.Dialogs.Count == 0 && !IsModalPickerOpen &&
+            if (!handledAssetDrag && !handledResizeDrag && !handledPlacementDrag && DialogManager.Dialogs.Count == 0 && !IsModalPickerOpen &&
                 (MouseManager.IsUniqueClick(MouseButton.Left) || MouseManager.IsUniqueClick(MouseButton.Right)))
             {
                 if (session.FocusedAssetProperty != null && !assetPanel.IsHovered() && !folderMenuOpen &&
@@ -302,6 +322,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public override void Destroy()
         {
+            if (GameBase.Game?.Window != null)
+                GameBase.Game.Window.FileDropped -= OnFileDropped;
             assetScanCancellation?.Cancel();
             assetScanCancellation?.Dispose();
             assetScanCancellation = null;
@@ -388,6 +410,16 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     Visible = false
                 };
 
+            for (var i = 0; i < resizeHandles.Length; i++)
+                resizeHandles[i] = new Sprite
+                {
+                    Parent = this,
+                    Image = WobbleAssets.WhiteBox,
+                    Tint = Color.White,
+                    Size = new ScalableVector2(ResizeHandleSize, ResizeHandleSize),
+                    Visible = false
+                };
+
             selectionBadge = CreatePanel(this);
             selectionBadge.Visible = false;
             selectionSize = CreateHeader(selectionBadge, "", 6, 3, AccentColor, 14);
@@ -405,6 +437,12 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 };
 
             assetPanel = CreatePanel(this);
+            assetDragGhost = new Sprite
+            {
+                Parent = this,
+                Alpha = 0.7f,
+                Visible = false
+            };
             inspectorMenus.Parent = this;
             inspectorRoot = new Container { Parent = editorPanel };
             BuildEditorChrome();
@@ -459,10 +497,15 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             };
 
             CreateHeaderIcon(GlobalIcon.SelectAll, "Hierarchy", 10, ToggleHierarchy);
+            CreateHeaderIcon(GlobalIcon.Add, LocalizationManager.Get("SkinEditor_Assets"), 50, ToggleAssetBrowser);
+            lockButton = CreateHeaderIcon(GlobalIcon.Lock, null, 90, ToggleLayoutLock);
+            lockTooltip = new TooltipOptions("Layout Locked — Click to move & resize");
+            lockButton.AddTooltip(lockTooltip);
+            UpdateLockButtonAppearance();
             saveButton = CreateButton(editorPanel, LocalizationManager.Get("SkinEditor_Save"),
                 editorPanel.Width - 172, 10, 78, 34, () => save(), new Color(39, 176, 110));
-            CreateHeader(editorPanel, LocalizationManager.Get("SkinEditor_Title"), 52, 16, size: 16)
-                .TruncateWithEllipsis((int)saveButton.X - 60);
+            editorTitle = CreateHeader(editorPanel, LocalizationManager.Get("SkinEditor_Title"), 92, 16, size: 16);
+            UpdateLockButtonAppearance();
             CreateHeaderIcon(GlobalIcon.Edit, LocalizationManager.Get("SkinEditor_Metadata"), editorPanel.Width - 86, editMetadata, !readOnly);
             CreateHeaderIcon(GlobalIcon.Remove, LocalizationManager.Get("SkinEditor_Close"), editorPanel.Width - 44, close);
 
@@ -480,7 +523,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             };
         }
 
-        private void CreateHeaderIcon(GlobalIcon icon, string tooltip, float x, Action action, bool enabled = true)
+        private RoundedButton CreateHeaderIcon(GlobalIcon icon, string tooltip, float x, Action action, bool enabled = true)
         {
             var button = new RoundedButton((sender, args) => action())
             {
@@ -517,15 +560,52 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 button.SetIcon(region, new Vector2(28, 28));
 
             button.Icon.Tint = Color.White;
-            button.AddTooltip(new TooltipOptions(tooltip));
+            if (!string.IsNullOrEmpty(tooltip))
+                button.AddTooltip(new TooltipOptions(tooltip));
             if (!enabled)
             {
                 button.Icon.Alpha = 0.45f;
-                return;
+                return button;
             }
 
             button.Hovered += (sender, args) => button.Icon.Alpha = 0.75f;
             button.LeftHover += (sender, args) => button.Icon.Alpha = 1;
+            return button;
+        }
+
+        private void ToggleLayoutLock()
+        {
+            layoutLocked = !layoutLocked;
+            if (layoutLocked)
+            {
+                CancelPlacementDrag();
+                CancelResizeDrag();
+            }
+            UpdateLockButtonAppearance();
+        }
+
+        private void UpdateLockButtonAppearance()
+        {
+            if (lockButton == null)
+                return;
+
+            var canTransform = selectedTarget != null &&
+                               (!string.IsNullOrWhiteSpace(selectedTarget.PlacementPath) || selectedTarget.Resize != null);
+            lockButton.Visible = canTransform;
+            lockButton.IsClickable = canTransform;
+            lockButton.Tint = layoutLocked ? new Color(180, 128, 42) : AccentColor;
+            if (lockTooltip != null)
+                lockTooltip.Text = layoutLocked
+                    ? "Layout Locked — Click to move & resize"
+                    : "Layout Unlocked — Click to lock";
+
+            if (editorTitle != null)
+            {
+                var titleX = canTransform ? 132 : 92;
+                editorTitle.X = titleX;
+                editorTitle.Text = LocalizationManager.Get("SkinEditor_Title");
+                editorTitle.TruncateWithEllipsis((int)saveButton.X - titleX - 8);
+            }
         }
 
         private void ToggleHierarchy()
@@ -594,14 +674,18 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             .ToArray();
 
         private IReadOnlyList<SkinEditorProperty> GetTargetProperties(SkinEditorTarget target) =>
-            target.ConfigPaths.SelectMany(session.GetProperties)
+            target.CustomProperties ?? target.ConfigPaths.SelectMany(session.GetProperties)
                 .Where(property => target.IncludesConfigPath(property.Path))
                 .ToArray();
+
+        private SkinV2PlacementConfig GetTargetPlacement(SkinEditorTarget target) =>
+            target == null ? null : target.PlacementOverride ?? session.GetPlacement(target.PlacementPath);
 
         private void SelectTarget(SkinEditorTarget target, bool activate = true)
         {
             inspectorDragOffset = null;
             CancelPlacementDrag();
+            CancelResizeDrag();
             if (target?.Id != pendingRevealTargetId)
             {
                 pendingRevealTargetId = null;
@@ -621,17 +705,45 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             inspectorInteractionBlocker.Size = editorPanel.Size;
             PositionInspector();
             BuildInspector();
+            UpdateLockButtonAppearance();
             if (hierarchyWindow != null)
                 hierarchyWindow.SelectedTargetId = selectedTarget?.Id;
         }
 
+        private void OpenAssetBrowser()
+        {
+            if (IsAssetBrowserOpen)
+                return;
+
+            assetPanel.ClearAnimations(AnimationProperty.Y);
+            assetPanel.MoveToY(0, Easing.InCubic,
+                skin.Config.Screens.Chat.Layout.AnimationDurationMilliseconds);
+        }
+
+        private void ToggleAssetBrowser()
+        {
+            if (IsAssetBrowserOpen)
+            {
+                CloseAssetBrowser();
+                return;
+            }
+
+            OpenAssetBrowser();
+            assetBrowserOpen = true;
+            BuildAssetButtons();
+        }
+
         private void CloseAssetBrowser()
         {
-            if (session.FocusedAssetProperty != null)
+            assetDrag = null;
+            if (assetDragGhost != null)
+                assetDragGhost.Visible = false;
+            if (IsAssetBrowserOpen)
             {
                 assetPanel.ClearAnimations(AnimationProperty.Y);
                 assetPanel.MoveToY((int) assetPanel.Height, Easing.OutCubic, skin.Config.Screens.Chat.Layout.AnimationDurationMilliseconds);
             }
+            assetBrowserOpen = false;
             session.FocusedAssetProperty = null;
             if (focusedAssetTextbox != null && !focusedAssetTextbox.IsDisposed)
             {
@@ -670,7 +782,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     targets[drawable] = target;
 
                     // Pooled rows can draw their visuals in separate layers outside the row hierarchy.
-                    if (target.PreviewHitTest != null && drawable.IsHovered() &&
+                    if (target.PreviewHitTest != null && ContainsScreenPoint(drawable, MouseManager.CurrentState.Position) &&
                         (customHit == null || drawable.ScreenRectangle.Width * drawable.ScreenRectangle.Height <= customHit.ScreenRectangle.Width * customHit.ScreenRectangle.Height))
                         customHit = drawable;
                 }
@@ -705,12 +817,40 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             return false;
         }
 
+        internal static bool ContainsScreenPoint(Drawable drawable, Vector2 point)
+        {
+            if (drawable == null)
+                return false;
+
+            var rect = drawable.ScreenRectangle;
+            var angle = drawable.AbsoluteRotation;
+            if (Math.Abs(angle) <= 0.0001f)
+                return GraphicsHelper.RectangleContains(rect, point);
+
+            var size = new Vector2(rect.Width, rect.Height);
+            var pivotOffset = size * drawable.Pivot;
+            var parentAngle = drawable.Parent?.AbsoluteRotation ?? 0f;
+            var pivotWorld = new Vector2(rect.X, rect.Y) + RotateVector(pivotOffset, parentAngle);
+            var local = RotateVector(point - pivotWorld, -angle) + pivotOffset;
+            return local.X >= 0 && local.X <= size.X && local.Y >= 0 && local.Y <= size.Y;
+        }
+
+        private static Vector2 RotateVector(Vector2 value, float radians)
+        {
+            if (Math.Abs(radians) <= 0.0001f)
+                return value;
+
+            var cos = MathF.Cos(radians);
+            var sin = MathF.Sin(radians);
+            return new Vector2(value.X * cos - value.Y * sin, value.X * sin + value.Y * cos);
+        }
+
         private static Drawable FindPreviewHit(Drawable root, Dictionary<Drawable, SkinEditorTarget> targets)
         {
             if (!root.Visible || root.IsDisposed)
                 return null;
 
-            var hovered = root.IsHovered();
+            var hovered = ContainsScreenPoint(root, MouseManager.CurrentState.Position);
             if (!hovered && root is ScrollContainer or HorizontalClippingContainer)
                 return null;
 
@@ -794,6 +934,40 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             selectionOutline[2].Size = new ScalableVector2(2, bottom - top);
             selectionOutline[3].Position = new ScalableVector2(right - 2, top);
             selectionOutline[3].Size = new ScalableVector2(2, bottom - top);
+
+            UpdateResizeHandles(left, top, right, bottom);
+        }
+
+        private void UpdateResizeHandles(float left, float top, float right, float bottom)
+        {
+            foreach (var handle in resizeHandles)
+                handle.Visible = false;
+
+            if (readOnly || layoutLocked || selectedTarget?.Resize == null)
+                return;
+
+            var half = ResizeHandleSize / 2f;
+            if (selectedTarget.Resize.Axis == SkinEditorResizeAxis.Width)
+            {
+                var midY = (top + bottom) / 2f - half;
+                PositionResizeHandle(0, left - half, midY);
+                PositionResizeHandle(1, right - half, midY);
+            }
+            else
+            {
+                PositionResizeHandle(0, left - half, top - half);
+                PositionResizeHandle(1, right - half, top - half);
+                PositionResizeHandle(2, left - half, bottom - half);
+                PositionResizeHandle(3, right - half, bottom - half);
+            }
+        }
+
+        private void PositionResizeHandle(int index, float x, float y)
+        {
+            var handle = resizeHandles[index];
+            handle.Position = new ScalableVector2(x, y);
+            handle.Tint = resizeDrag?.HandleIndex == index ? AccentColor : Color.White;
+            handle.Visible = true;
         }
 
         private void UpdateAnchorGuide()
@@ -822,7 +996,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void AddTargetAnchorGuide(SkinEditorTarget target, bool isSelected)
         {
-            var placement = session.GetPlacement(target.PlacementPath);
+            var placement = GetTargetPlacement(target);
             if (placement == null)
                 return;
 
@@ -1025,9 +1199,201 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 ? selectedTarget?.Drawables.FirstOrDefault(IsPreviewDrawableVisible) : null;
         }
 
+        private bool UpdateResizeDrag()
+        {
+            if (readOnly || layoutLocked || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 ||
+                inspectorDragOffset.HasValue || placementDrag != null)
+            {
+                CancelResizeDrag();
+                return false;
+            }
+
+            var mouse = MouseManager.CurrentState;
+            var mousePos = mouse.Position;
+
+            if (resizeDrag == null)
+            {
+                if (!MouseManager.IsUniquePress(MouseButton.Left) || IsPointerOverControls ||
+                    selectedTarget?.Resize == null)
+                    return false;
+
+                var binding = selectedTarget.Resize;
+                var property = (binding.Properties ?? session.Properties)
+                    .FirstOrDefault(p => p.Path == binding.PropertyPath);
+                var drawable = ResolveAnchorDrawable(selectedTarget, true);
+                if (property == null || drawable == null || !IsPreviewDrawableVisible(drawable))
+                    return false;
+
+                var rawValue = property.GetValue(session.Working);
+                if (rawValue == null)
+                    return false;
+
+                var startValue = Convert.ToSingle(rawValue, CultureInfo.InvariantCulture);
+                var handleCount = binding.Axis == SkinEditorResizeAxis.Width ? 2 : 4;
+                var hitIndex = -1;
+                for (var i = 0; i < handleCount; i++)
+                {
+                    if (!resizeHandles[i].Visible)
+                        continue;
+
+                    var center = new Vector2(resizeHandles[i].X + ResizeHandleSize / 2f,
+                        resizeHandles[i].Y + ResizeHandleSize / 2f);
+                    if (Vector2.Distance(mousePos, center) <= ResizeHandleHitRadius)
+                    {
+                        hitIndex = i;
+                        break;
+                    }
+                }
+
+                if (hitIndex < 0)
+                    return false;
+
+                var placement = GetTargetPlacement(selectedTarget);
+                resizeDrag = new ResizeDragState(
+                    selectedTarget,
+                    binding,
+                    property,
+                    drawable,
+                    hitIndex,
+                    mousePos,
+                    drawable.ScreenRectangle,
+                    startValue,
+                    placement?.Anchor ?? drawable.Alignment,
+                    new Vector2(drawable.Width, drawable.Height));
+                PointerCaptured = true;
+                return true;
+            }
+
+            if (resizeDrag.Drawable.IsDisposed)
+            {
+                CancelResizeDrag();
+                return false;
+            }
+
+            var delta = mousePos - resizeDrag.StartMouse;
+            if (!resizeDrag.Active && delta.Length() >= DragThreshold)
+                resizeDrag.Active = true;
+
+            if (resizeDrag.Active)
+            {
+                PointerCaptured = true;
+                float newValue;
+                if (resizeDrag.Binding.Axis == SkinEditorResizeAxis.Width)
+                {
+                    var isRight = resizeDrag.HandleIndex == 1;
+                    var centered = resizeDrag.Anchor is Alignment.TopCenter or Alignment.MidCenter or Alignment.BotCenter;
+                    var deltaWidth = isRight ? delta.X : -delta.X;
+                    if (centered)
+                        deltaWidth *= 2f;
+
+                    newValue = MathF.Round(MathHelper.Clamp(
+                        resizeDrag.StartValue + deltaWidth,
+                        resizeDrag.Binding.MinValue, resizeDrag.Binding.MaxValue));
+                }
+                else
+                {
+                    var pivot = resizeDrag.StartElementRect.Center;
+                    var startDistance = Math.Max(8f, Vector2.Distance(resizeDrag.StartMouse, pivot));
+                    var currentDistance = Math.Max(1f, Vector2.Distance(mousePos, pivot));
+                    newValue = MathF.Round(MathHelper.Clamp(
+                        resizeDrag.StartValue * (currentDistance / startDistance),
+                        resizeDrag.Binding.MinValue, resizeDrag.Binding.MaxValue), 2);
+                }
+
+                resizeDrag.CurrentValue = newValue;
+                if (resizeDrag.Binding.ApplyLive != null)
+                    resizeDrag.Binding.ApplyLive(resizeDrag.Drawable, newValue);
+                else if (resizeDrag.Binding.Axis == SkinEditorResizeAxis.Width)
+                    resizeDrag.Drawable.Width = newValue;
+                else
+                {
+                    var ratio = resizeDrag.StartValue > 0.001f ? newValue / resizeDrag.StartValue : 1f;
+                    resizeDrag.Drawable.Size = new ScalableVector2(
+                        Math.Max(1f, resizeDrag.StartSize.X * ratio),
+                        Math.Max(1f, resizeDrag.StartSize.Y * ratio));
+                }
+            }
+
+            if (mouse.LeftButton == ButtonState.Released)
+            {
+                var finished = resizeDrag;
+                resizeDrag = null;
+                if (finished.Active)
+                {
+                    CommitResizeDrag(finished);
+                    return true;
+                }
+            }
+
+            return resizeDrag?.Active == true;
+        }
+
+        private void CancelResizeDrag()
+        {
+            if (resizeDrag == null)
+                return;
+
+            var cancelled = resizeDrag;
+            resizeDrag = null;
+            if (cancelled.Active && !cancelled.Drawable.IsDisposed)
+            {
+                if (cancelled.Binding.ApplyLive != null)
+                    cancelled.Binding.ApplyLive(cancelled.Drawable, cancelled.StartValue);
+                else
+                    cancelled.Drawable.Size = new ScalableVector2(cancelled.StartSize.X, cancelled.StartSize.Y);
+            }
+        }
+
+        private void CommitResizeDrag(ResizeDragState drag)
+        {
+            if (!drag.Property.TrySetValue(session.Working, drag.CurrentValue, out _))
+                return;
+
+            invalidPaths.Remove(drag.Property.Path);
+            invalidText.Remove(drag.Property.Path);
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+            BuildInspector();
+            QueuePreview();
+        }
+
+        private sealed class ResizeDragState
+        {
+            public SkinEditorTarget Target { get; }
+            public SkinEditorResizeBinding Binding { get; }
+            public SkinEditorProperty Property { get; }
+            public Drawable Drawable { get; }
+            public int HandleIndex { get; }
+            public Vector2 StartMouse { get; }
+            public RectangleF StartElementRect { get; }
+            public float StartValue { get; }
+            public Alignment Anchor { get; }
+            public Vector2 StartSize { get; }
+            public float CurrentValue { get; set; }
+            public bool Active { get; set; }
+
+            public ResizeDragState(SkinEditorTarget target, SkinEditorResizeBinding binding,
+                SkinEditorProperty property, Drawable drawable, int handleIndex, Vector2 startMouse,
+                RectangleF startElementRect, float startValue, Alignment anchor, Vector2 startSize)
+            {
+                Target = target;
+                Binding = binding;
+                Property = property;
+                Drawable = drawable;
+                HandleIndex = handleIndex;
+                StartMouse = startMouse;
+                StartElementRect = startElementRect;
+                StartValue = startValue;
+                Anchor = anchor;
+                StartSize = startSize;
+                CurrentValue = startValue;
+            }
+        }
+
         private bool UpdatePlacementDrag()
         {
-            if (readOnly || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 || inspectorDragOffset.HasValue)
+            if (readOnly || layoutLocked || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 || inspectorDragOffset.HasValue)
             {
                 CancelPlacementDrag();
                 return false;
@@ -1042,7 +1408,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     selectedTarget == null || string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
                     return false;
 
-                var placement = session.GetPlacement(selectedTarget.PlacementPath);
+                var placement = GetTargetPlacement(selectedTarget);
                 var drawable = ResolveAnchorDrawable(selectedTarget, true);
                 if (placement == null || drawable == null || !IsPreviewDrawableVisible(drawable))
                     return false;
@@ -1056,7 +1422,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 var elementRect = drawable.ScreenRectangle;
                 var pinPoint = GetAnchorPoint(containerRect, placement.Anchor);
                 var overPin = Vector2.Distance(mousePos, pinPoint) <= AnchorPinHitRadius;
-                var overElement = elementRect.Contains(mousePos);
+                var overElement = ContainsScreenPoint(drawable, mousePos);
                 if (!overPin && !overElement)
                     return false;
 
@@ -1116,8 +1482,25 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 placementDrag.CurrentOffsetX = roundedOffsetX;
                 placementDrag.CurrentOffsetY = roundedOffsetY;
 
-                placementDrag.Drawable.Alignment = targetAnchor;
-                placementDrag.Drawable.Position = new ScalableVector2(baseOffset.X + roundedOffsetX, baseOffset.Y + roundedOffsetY);
+                if (placementDrag.Container != placementDrag.Drawable.Parent &&
+                    host is ISkinV2CustomElementsHost customDragHost &&
+                    customDragHost.CustomElementsContainer != null)
+                {
+                    SkinV2CustomElements.ApplyRelativeToTarget(placementDrag.Drawable,
+                        customDragHost.CustomElementsContainer, placementDrag.Container,
+                        targetAnchor, roundedOffsetX, roundedOffsetY);
+                }
+                else
+                {
+                    placementDrag.Drawable.Alignment = targetAnchor;
+                    placementDrag.Drawable.Position = new ScalableVector2(baseOffset.X + roundedOffsetX, baseOffset.Y + roundedOffsetY);
+                }
+
+                if (string.IsNullOrWhiteSpace(placementDrag.Target.CustomElementId) &&
+                    host is ISkinV2CustomElementsHost hostWithCustom)
+                {
+                    hostWithCustom.RefreshCustomElementPlacements();
+                }
             }
 
             if (mouse.LeftButton == ButtonState.Released)
@@ -1151,12 +1534,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void CommitPlacementDrag(PlacementDragState drag)
         {
-            var path = drag.Target.PlacementPath;
             var changed = false;
 
-            changed |= TrySetPlacementProperty(path + ".Anchor", drag.CurrentAnchor);
-            changed |= TrySetPlacementProperty(path + ".OffsetX", drag.CurrentOffsetX);
-            changed |= TrySetPlacementProperty(path + ".OffsetY", drag.CurrentOffsetY);
+            changed |= TrySetPlacementProperty(drag.Target, "Anchor", drag.CurrentAnchor);
+            changed |= TrySetPlacementProperty(drag.Target, "OffsetX", drag.CurrentOffsetX);
+            changed |= TrySetPlacementProperty(drag.Target, "OffsetY", drag.CurrentOffsetY);
 
             if (!changed)
                 return;
@@ -1168,15 +1550,346 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             QueuePreview();
         }
 
-        private bool TrySetPlacementProperty(string path, object value)
+        private void MoveTargetLayer(bool toFront)
         {
-            var property = session.Properties.FirstOrDefault(p => p.Path == path);
+            if (readOnly || selectedTarget == null || string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+                return;
+
+            var current = GetTargetPlacement(selectedTarget);
+            if (current == null)
+                return;
+
+            var layerContainer = selectedTarget.LayerContainer ?? selectedTarget.AnchorContainer;
+            var siblings = host.EditorTargets
+                .Where(target => target.Id != selectedTarget.Id &&
+                                 !string.IsNullOrWhiteSpace(target.PlacementPath) &&
+                                 ReferenceEquals(target.LayerContainer ?? target.AnchorContainer, layerContainer))
+                .Select(target => (Target: target, Placement: GetTargetPlacement(target)))
+                .Where(item => item.Placement != null)
+                .ToList();
+
+            var targetLayer = toFront
+                ? (siblings.Count > 0 ? siblings.Max(item => item.Placement.Layer) : 0) + 1
+                : (siblings.Count > 0 ? siblings.Min(item => item.Placement.Layer) : 0) - 1;
+
+            var changed = false;
+            if (targetLayer is >= SkinV2PlacementConfig.MinLayer and <= SkinV2PlacementConfig.MaxLayer)
+            {
+                if (current.Layer != targetLayer)
+                    changed = TrySetPlacementProperty(selectedTarget, "Layer", targetLayer);
+            }
+            else
+            {
+                // Compact sibling layers back to 0..N when bumping would exceed the configured range.
+                var ordered = siblings.OrderBy(item => item.Placement.Layer).ToList();
+                var all = toFront
+                    ? ordered.Concat(new[] { (Target: selectedTarget, Placement: current) })
+                    : new[] { (Target: selectedTarget, Placement: current) }.Concat(ordered);
+                var index = 0;
+                foreach (var item in all)
+                {
+                    if (item.Placement.Layer != index)
+                        changed |= TrySetPlacementProperty(item.Target, "Layer", index);
+                    index++;
+                }
+            }
+
+            if (!changed)
+                return;
+
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+            previewPending = false;
+            ApplyPreview();
+            BuildInspector();
+        }
+
+        private bool TrySetPlacementProperty(SkinEditorTarget target, string suffix, object value)
+        {
+            var path = target.PlacementPath + "." + suffix;
+            var property = (target.CustomProperties ?? session.Properties).FirstOrDefault(p => p.Path == path);
             if (property == null || !property.TrySetValue(session.Working, value, out _))
                 return false;
 
             invalidPaths.Remove(path);
             invalidText.Remove(path);
             return true;
+        }
+
+        private void OnFileDropped(object sender, string path) =>
+            AddScheduledUpdate(() => HandleDroppedImage(path));
+
+        private void HandleDroppedImage(string sourcePath)
+        {
+            if (readOnly || DialogManager.Dialogs.Count > 0 || IsModalPickerOpen ||
+                host is not ISkinV2CustomElementsHost customHost ||
+                customHost.CustomElementsContainer == null)
+                return;
+
+            if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
+                return;
+
+            var extension = Path.GetExtension(sourcePath);
+            if (!string.Equals(extension, ".png", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(extension, ".jpg", StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(extension, ".jpeg", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var root = SkinManager.SkinV2.RootDirectory;
+            var fullSource = Path.GetFullPath(sourcePath);
+            var rootWithSeparator = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar) +
+                                    Path.DirectorySeparatorChar;
+
+            string relativePath;
+            if (fullSource.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
+            {
+                relativePath = fullSource.Substring(rootWithSeparator.Length).Replace('\\', '/');
+            }
+            else
+            {
+                relativePath = GetUniqueCustomAssetPath(root, Path.GetFileNameWithoutExtension(fullSource), extension);
+                try
+                {
+                    var destination = Path.GetFullPath(Path.Combine(root, relativePath));
+                    if (!destination.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException($"Invalid custom asset path '{relativePath}'.");
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                    File.Copy(fullSource, destination, false);
+                    BeginAssetRefresh(true);
+                }
+                catch (Exception e)
+                {
+                    NotificationManager.Show(NotificationLevel.Error, "Failed to copy dropped image: " + e.Message);
+                    return;
+                }
+            }
+
+            PlaceCustomImage(relativePath, Path.GetFileNameWithoutExtension(fullSource), MouseManager.CurrentState.Position);
+        }
+
+        private void PlaceCustomImage(string relativePath, string displayName, Vector2 screenPosition)
+        {
+            if (readOnly || host is not ISkinV2CustomElementsHost customHost ||
+                customHost.CustomElementsContainer == null)
+                return;
+
+            var container = customHost.CustomElementsContainer;
+            var containerRect = container.ScreenRectangle;
+            var anchor = containerRect.Width > 0 && containerRect.Height > 0
+                ? FindNearestAnchor(containerRect, screenPosition)
+                : Alignment.MidCenter;
+            var rawOffset = containerRect.Width > 0 && containerRect.Height > 0
+                ? screenPosition - GetAnchorPoint(containerRect, anchor)
+                : Vector2.Zero;
+            if (Math.Abs(rawOffset.X) <= AnchorSnapRadius)
+                rawOffset.X = 0;
+            if (Math.Abs(rawOffset.Y) <= AnchorSnapRadius)
+                rawOffset.Y = 0;
+
+            var existingElements = customHost.GetCustomElements(session.Working);
+            var maxLayer = host.EditorTargets
+                .Where(target => !string.IsNullOrWhiteSpace(target.PlacementPath) &&
+                                 ReferenceEquals(target.LayerContainer ?? target.AnchorContainer, container))
+                .Select(GetTargetPlacement)
+                .Where(placement => placement != null)
+                .Select(placement => placement.Layer)
+                .DefaultIfEmpty(0)
+                .Max();
+
+            var element = new SkinV2CustomImageConfig
+            {
+                Id = Guid.NewGuid().ToString("N").Substring(0, 8),
+                Name = string.IsNullOrWhiteSpace(displayName) ? Path.GetFileNameWithoutExtension(relativePath) : displayName,
+                Image = relativePath,
+                Placement = new SkinV2PlacementConfig(anchor, MathF.Round(rawOffset.X), MathF.Round(rawOffset.Y),
+                    Math.Min(SkinV2PlacementConfig.MaxLayer, maxLayer + 1))
+            };
+            existingElements.Add(element);
+
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+            previewPending = false;
+            ApplyPreview();
+            var newTarget = GetEditableTargets().FirstOrDefault(target =>
+                target.Id == SkinV2CustomElements.GetTargetId(element));
+            var keepBrowserOpen = assetBrowserOpen;
+            SelectTarget(newTarget, false);
+            if (keepBrowserOpen)
+            {
+                assetBrowserOpen = true;
+                assetPanel.ClearAnimations(AnimationProperty.Y);
+                assetPanel.Y = 0;
+            }
+        }
+
+        private bool UpdateAssetDrag()
+        {
+            if (readOnly || !IsAssetBrowserOpen || session.FocusedAssetProperty != null ||
+                DialogManager.Dialogs.Count > 0 || IsModalPickerOpen ||
+                host is not ISkinV2CustomElementsHost)
+            {
+                assetDrag = null;
+                if (assetDragGhost != null)
+                    assetDragGhost.Visible = false;
+                return false;
+            }
+
+            var mouse = MouseManager.CurrentState;
+            var mousePos = mouse.Position;
+
+            if (assetDrag == null)
+            {
+                if (!MouseManager.IsUniquePress(MouseButton.Left) ||
+                    folderDropdown?.Opened == true ||
+                    hierarchyWindow?.IsPointerOverWindow == true ||
+                    assetScroll == null || !assetScroll.IsHovered())
+                    return false;
+
+                var hit = assetButtons.Values.FirstOrDefault(button =>
+                    !button.IsDisposed && button.Visible && button.IsHovered());
+                if (hit == null)
+                    return false;
+
+                assetDrag = new AssetDragState(hit.Asset, mousePos, hit.ThumbnailTexture);
+                PointerCaptured = true;
+                return false;
+            }
+
+            var delta = mousePos - assetDrag.StartMouse;
+            if (!assetDrag.Active && delta.Length() >= DragThreshold)
+                assetDrag.Active = true;
+
+            if (assetDrag.Active)
+            {
+                PointerCaptured = true;
+                var texture = assetDrag.PreviewTexture ?? UserInterface.NoPreviewImage;
+                var scale = Math.Min(1f, Math.Min(160f / Math.Max(1, texture.Width), 120f / Math.Max(1, texture.Height)));
+                var width = Math.Max(1, texture.Width * scale);
+                var height = Math.Max(1, texture.Height * scale);
+                assetDragGhost.Image = texture;
+                assetDragGhost.Size = new ScalableVector2(width, height);
+                assetDragGhost.Position = new ScalableVector2(mousePos.X - width / 2f, mousePos.Y - height / 2f);
+                assetDragGhost.Visible = true;
+            }
+
+            if (mouse.LeftButton == ButtonState.Released)
+            {
+                var finished = assetDrag;
+                assetDrag = null;
+                assetDragGhost.Visible = false;
+
+                if (finished.Active)
+                {
+                    var overAssetPanel = assetPanel.ScreenRectangle.Contains(mousePos);
+                    var overInspector = editorPanel.ScreenRectangle.Contains(mousePos);
+                    var overHierarchy = hierarchyWindow?.IsOpen == true &&
+                                        hierarchyWindow.WindowBounds.Contains(mousePos);
+                    if (!overAssetPanel && !overInspector && !overHierarchy)
+                        PlaceCustomImage(finished.Asset.RelativePath,
+                            Path.GetFileNameWithoutExtension(finished.Asset.Name), mousePos);
+
+                    return true;
+                }
+            }
+
+            return assetDrag?.Active == true;
+        }
+
+        private sealed class AssetDragState
+        {
+            public SkinEditorAsset Asset { get; }
+            public Vector2 StartMouse { get; }
+            public Texture2D PreviewTexture { get; }
+            public bool Active { get; set; }
+
+            public AssetDragState(SkinEditorAsset asset, Vector2 startMouse, Texture2D previewTexture)
+            {
+                Asset = asset;
+                StartMouse = startMouse;
+                PreviewTexture = previewTexture;
+            }
+        }
+
+        private string GetUniqueCustomAssetPath(string skinRoot, string rawName, string extension)
+        {
+            var invalid = Path.GetInvalidFileNameChars();
+            var clean = new string((rawName ?? "image").Where(ch => !invalid.Contains(ch)).ToArray()).Trim();
+            if (string.IsNullOrWhiteSpace(clean))
+                clean = "image";
+
+            var candidate = $"Custom/{clean}{extension.ToLowerInvariant()}";
+            var suffix = 2;
+            while (File.Exists(Path.Combine(skinRoot, candidate)))
+            {
+                candidate = $"Custom/{clean}-{suffix++}{extension.ToLowerInvariant()}";
+            }
+
+            return candidate;
+        }
+
+        private void SetCustomElementAnchorTo(SkinV2CustomImageConfig element, string newAnchorTo,
+            ISkinV2CustomElementsHost anchorHost)
+        {
+            if (readOnly || element == null)
+                return;
+
+            var normalized = string.IsNullOrWhiteSpace(newAnchorTo) ? string.Empty : newAnchorTo;
+            if (string.Equals(element.AnchorTo ?? string.Empty, normalized, StringComparison.Ordinal))
+                return;
+
+            var currentDrawable = ResolveAnchorDrawable(selectedTarget, true);
+            Drawable newContainer = anchorHost.CustomElementsContainer;
+            if (!string.IsNullOrEmpty(normalized))
+            {
+                var match = anchorHost.GetCustomAnchorTargets()
+                    .FirstOrDefault(item => string.Equals(item.Id, normalized, StringComparison.Ordinal));
+                if (match.Drawable != null)
+                    newContainer = match.Drawable;
+            }
+
+            if (currentDrawable != null && newContainer != null &&
+                newContainer.ScreenRectangle.Width > 0 && newContainer.ScreenRectangle.Height > 0)
+            {
+                var elementRect = currentDrawable.ScreenRectangle;
+                var newRect = newContainer.ScreenRectangle;
+                var offset = GetAnchorPoint(elementRect, element.Placement.Anchor) -
+                             GetAnchorPoint(newRect, element.Placement.Anchor);
+                element.Placement.OffsetX = MathF.Round(MathHelper.Clamp(offset.X, -4096f, 4096f));
+                element.Placement.OffsetY = MathF.Round(MathHelper.Clamp(offset.Y, -4096f, 4096f));
+            }
+
+            element.AnchorTo = normalized;
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+            previewPending = false;
+            ApplyPreview();
+            BuildInspector();
+        }
+
+        private void RemoveSelectedCustomElement()
+        {
+            if (readOnly || string.IsNullOrWhiteSpace(selectedTarget?.CustomElementId) ||
+                host is not ISkinV2CustomElementsHost customHost)
+                return;
+
+            var removeId = selectedTarget.CustomElementId;
+            var elements = customHost.GetCustomElements(session.Working);
+            var match = elements.FirstOrDefault(item => SkinV2CustomElements.GetTargetId(item) == removeId);
+            if (match == null)
+                return;
+
+            ClearInvalidPrefix(removeId + ".");
+            elements.Remove(match);
+            SelectTarget(null, false);
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+            previewPending = false;
+            ApplyPreview();
         }
 
         private static Alignment FindNearestAnchor(RectangleF containerRect, Vector2 point)
@@ -1240,7 +1953,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 !hierarchyWindow.IsPointerOverWindow && !assetPanel.IsHovered())
             {
                 var offset = mouse.Position - new Vector2(editorPanel.X, editorPanel.Y);
-                if (offset.Y < 54 && offset.X >= 44 && offset.X < saveButton.X)
+                var minDragX = lockButton?.Visible == true ? 128 : 88;
+                if (offset.Y < 54 && offset.X >= minDragX && offset.X < saveButton.X)
                     inspectorDragOffset = offset;
             }
         }
@@ -1319,6 +2033,67 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             AddInspectorText(selectedTarget.Label, y, Color.White, 16);
             y += 28;
+            if (!string.IsNullOrWhiteSpace(selectedTarget.PlacementPath) &&
+                GetTargetPlacement(selectedTarget) != null)
+            {
+                const float buttonGap = 8;
+                var buttonWidth = (InspectorRowWidth - buttonGap) / 2f;
+                var backButton = CreateInspectorButton("Send to Back", y, () => MoveTargetLayer(false),
+                    buttonWidth, 0);
+                backButton.IsClickable = !readOnly;
+                var frontButton = CreateInspectorButton("Bring to Front", y, () => MoveTargetLayer(true),
+                    buttonWidth, buttonWidth + buttonGap);
+                frontButton.IsClickable = !readOnly;
+                y += 44;
+            }
+            if (!string.IsNullOrWhiteSpace(selectedTarget.CustomElementId))
+            {
+                var removeButton = CreateInspectorButton("Remove Element", y, RemoveSelectedCustomElement,
+                    InspectorRowWidth, 0);
+                removeButton.Tint = new Color(180, 56, 62);
+                removeButton.IsClickable = !readOnly;
+                y += 46;
+
+                if (host is ISkinV2CustomElementsHost anchorHost)
+                {
+                    var element = anchorHost.GetCustomElements(session.Working)
+                        .FirstOrDefault(item => SkinV2CustomElements.GetTargetId(item) == selectedTarget.CustomElementId);
+                    var anchorTargets = anchorHost.GetCustomAnchorTargets();
+                    if (element != null && anchorTargets.Count > 0)
+                    {
+                        AddInspectorText("Anchor To", y, MutedColor, 13);
+                        y += 18;
+                        var options = new List<DropdownOption<string>>
+                        {
+                            new(string.Empty, "Screen")
+                        };
+                        foreach (var (targetId, targetLabel, _) in anchorTargets)
+                            options.Add(new(targetId, targetLabel));
+
+                        var currentAnchorTo = string.IsNullOrWhiteSpace(element.AnchorTo) ? string.Empty : element.AnchorTo;
+                        var anchorDropdown = new V2Dropdown<string>(InspectorRowWidth, new Bindable<string>(currentAnchorTo),
+                            options, FontManager.GetWobbleFont(Fonts.InterSemiBold), new SkinV2DropdownConfig
+                            {
+                                Height = 36,
+                                ItemHeight = 36,
+                                FontSize = 14,
+                                TriggerColor = "#181D25FF",
+                                HoverColor = "#354451FF",
+                                SelectedItemColor = "#6B83B2FF",
+                                CornerRadius = 5
+                            }, inspectorMenus)
+                        {
+                            Parent = inspectorContent,
+                            Group = inspectorDropdowns,
+                            Y = y
+                        };
+                        anchorDropdown.OptionSelected += (_, args) =>
+                            SetCustomElementAnchorTo(element, args.Option.Value, anchorHost);
+                        AddInspectorDrawable(anchorDropdown);
+                        y += 46;
+                    }
+                }
+            }
             if (pendingRevealTargetId == selectedTarget.Id)
             {
                 AddInspectorText("Showing component...", y, MutedColor, 13);
@@ -1487,6 +2262,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     textbox.Button.IsInteractionEnabled = visible && !readOnly;
                 else if (drawable is V2Dropdown<object> dropdown)
                     dropdown.SetInteractionEnabled(visible && !readOnly);
+                else if (drawable is V2Dropdown<string> stringDropdown)
+                    stringDropdown.SetInteractionEnabled(visible && !readOnly);
                 else if (drawable is CheckboxV2 checkbox)
                     checkbox.SetInteractionEnabled(visible && !readOnly);
                 else if (drawable is ToggleV2 toggle)
@@ -1658,12 +2435,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     focusedAssetTextbox = textbox;
                 textbox.Button.Clicked += (sender, args) =>
                 {
-                    if (session.FocusedAssetProperty == null)
-                    {
-                        assetPanel.ClearAnimations(AnimationProperty.Y);
-                        assetPanel.MoveToY(0, Easing.InCubic,
-                            skin.Config.Screens.Chat.Layout.AnimationDurationMilliseconds);
-                    }
+                    OpenAssetBrowser();
+                    assetBrowserOpen = false;
                     session.FocusedAssetProperty = property;
                     focusedAssetTextbox = textbox;
                     textbox.Tint = AccentColor;
@@ -1919,7 +2692,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (readOnly)
                 return;
 
-            var defaultValue = property.GetValue(session.Defaults);
+            var defaultValue = property.GetDefaultValue(session.Defaults);
             if (property.IsGradientStops)
             {
                 defaultValue = CloneStops(
@@ -2202,7 +2975,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void BuildNextAssetButtons()
         {
-            if (session.FocusedAssetProperty == null)
+            if (!IsAssetBrowserOpen)
                 return;
 
             const float cellWidth = 122;
@@ -2268,7 +3041,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void LoadNextAssetThumbnail()
         {
-            if (session.FocusedAssetProperty == null)
+            if (!IsAssetBrowserOpen)
                 return;
 
             if (thumbnailReadyQueue.TryDequeue(out var readyButton))
@@ -2400,6 +3173,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             lastWidth = WindowManager.Width;
             lastHeight = WindowManager.Height;
             CancelPlacementDrag();
+            CancelResizeDrag();
             Size = new ScalableVector2(lastWidth, lastHeight);
             if (anchorGuide != null)
                 anchorGuide.Size = Size;
@@ -2416,7 +3190,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 Math.Max(1, Math.Min(AssetHeight, lastHeight - 24)));
             
             assetPanel.ClearAnimations(AnimationProperty.Y);
-            assetPanel.Y = session.FocusedAssetProperty == null ? assetPanel.Height : 0;
+            assetPanel.Y = IsAssetBrowserOpen ? 0 : assetPanel.Height;
             assetCloseButton.X = Math.Max(0, assetPanel.Width - 94);
             inspectorInteractionBlocker.Size = editorPanel.Size;
             assetInteractionBlocker.Size = assetPanel.Size;
@@ -2539,6 +3313,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             private readonly SkinStoreV2Lease skin;
             private readonly ScrollContainer viewport;
             private readonly SkinEditorAsset asset;
+            public SkinEditorAsset Asset => asset;
+            public Texture2D ThumbnailTexture => thumbnail?.Image;
             private readonly Action<SkinEditorAssetButton> requestThumbnailLoad;
             private readonly Sprite thumbnail;
             private Task<byte[]> thumbnailReadTask;
