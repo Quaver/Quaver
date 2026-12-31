@@ -87,7 +87,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         [Required] public SkinV2SelectionSingleDifficultyConfig SingleDifficulty { get; set; } = new();
         [Required] public SkinV2SelectionDetailsConfig Details { get; set; } = new();
 
-        [ConfigEditable, SkinV2CustomImages]
+        [ConfigEditable]
         public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 

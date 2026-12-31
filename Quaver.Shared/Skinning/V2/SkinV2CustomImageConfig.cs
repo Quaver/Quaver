@@ -95,6 +95,143 @@ namespace Quaver.Shared.Skinning.V2
         public const string GroupId = "Custom Elements";
 
         /// <summary>
+        ///     Validates and repairs individual custom image entries in place so a single bad field
+        ///     (such as an out-of-range animation setting) does not discard valid sibling images.
+        /// </summary>
+        public static void Sanitize(
+            IList<SkinV2CustomImageConfig> elements,
+            string collectionPath = null,
+            ICollection<string> warnings = null)
+        {
+            if (elements == null || elements.Count == 0)
+                return;
+
+            var colorValidator = new SkinColorAttribute();
+            var assetValidator = new SkinAssetPathAttribute();
+            var seenIds = new HashSet<string>(StringComparer.Ordinal);
+            var prefix = string.IsNullOrWhiteSpace(collectionPath) ? "CustomElements" : collectionPath;
+
+            for (var i = elements.Count - 1; i >= 0; i--)
+            {
+                if (elements[i] == null)
+                {
+                    warnings?.Add($"Null entry '{prefix}[{i}]' was ignored.");
+                    elements.RemoveAt(i);
+                }
+            }
+
+            var reservedIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var element in elements)
+            {
+                if (!string.IsNullOrWhiteSpace(element.Id))
+                    reservedIds.Add(element.Id);
+            }
+
+            var nextIndex = 1;
+            for (var i = 0; i < elements.Count; i++)
+            {
+                var element = elements[i];
+                var itemPath = $"{prefix}[{i}]";
+
+                if (!string.IsNullOrWhiteSpace(element.Id) && !seenIds.Add(element.Id))
+                {
+                    var oldId = element.Id;
+                    element.Id = NextAvailableId(reservedIds, ref nextIndex);
+                    seenIds.Add(element.Id);
+                    warnings?.Add($"Duplicate custom element ID '{oldId}' at '{itemPath}' was reassigned to '{element.Id}'.");
+                }
+
+                if (!assetValidator.IsValid(element.Image))
+                {
+                    warnings?.Add($"Invalid image path at '{itemPath}.Image' was reset.");
+                    element.Image = string.Empty;
+                }
+
+                if (element.Placement == null)
+                {
+                    element.Placement = new SkinV2PlacementConfig(Alignment.MidCenter);
+                }
+                else
+                {
+                    if (!Enum.IsDefined(typeof(Alignment), element.Placement.Anchor))
+                    {
+                        warnings?.Add($"Invalid anchor at '{itemPath}.Placement.Anchor' was reset to MidCenter.");
+                        element.Placement.Anchor = Alignment.MidCenter;
+                    }
+
+                    element.Placement.OffsetX = SanitizeFloat(element.Placement.OffsetX, -4096f, 4096f, 0f,
+                        $"{itemPath}.Placement.OffsetX", warnings);
+                    element.Placement.OffsetY = SanitizeFloat(element.Placement.OffsetY, -4096f, 4096f, 0f,
+                        $"{itemPath}.Placement.OffsetY", warnings);
+                    if (element.Placement.Layer < SkinV2PlacementConfig.MinLayer ||
+                        element.Placement.Layer > SkinV2PlacementConfig.MaxLayer)
+                    {
+                        warnings?.Add($"Out-of-range layer at '{itemPath}.Placement.Layer' was clamped.");
+                        element.Placement.Layer = Math.Clamp(element.Placement.Layer,
+                            SkinV2PlacementConfig.MinLayer, SkinV2PlacementConfig.MaxLayer);
+                    }
+                }
+
+                element.Scale = SanitizeFloat(element.Scale, 0.05f, 10f, 1f, $"{itemPath}.Scale", warnings);
+                element.Opacity = SanitizeFloat(element.Opacity, 0f, 1f, 1f, $"{itemPath}.Opacity", warnings);
+                element.RotationDegrees = SanitizeFloat(element.RotationDegrees, -180f, 180f, 0f,
+                    $"{itemPath}.RotationDegrees", warnings);
+
+                if (!colorValidator.IsValid(element.Tint))
+                {
+                    warnings?.Add($"Invalid tint at '{itemPath}.Tint' was reset to #FFFFFFFF.");
+                    element.Tint = "#FFFFFFFF";
+                }
+
+                if (element.Animation == null)
+                {
+                    element.Animation = new SkinV2AnimationConfig();
+                }
+                else
+                {
+                    if (!Enum.IsDefined(typeof(SkinV2AnimationLoopMode), element.Animation.LoopMode))
+                    {
+                        warnings?.Add($"Invalid loop mode at '{itemPath}.Animation.LoopMode' was reset to Auto.");
+                        element.Animation.LoopMode = SkinV2AnimationLoopMode.Auto;
+                    }
+
+                    if (element.Animation.LoopCount < 1 || element.Animation.LoopCount > 1000)
+                    {
+                        warnings?.Add($"Invalid loop count '{element.Animation.LoopCount}' at '{itemPath}.Animation.LoopCount' was reset to 1.");
+                        element.Animation.LoopCount = 1;
+                    }
+
+                    element.Animation.Speed = SanitizeFloat(element.Animation.Speed, 0.1f, 10f, 1f,
+                        $"{itemPath}.Animation.Speed", warnings);
+                }
+                if (string.IsNullOrWhiteSpace(element.Id))
+                    element.Id = NextAvailableId(reservedIds, ref nextIndex);
+            }
+        }
+
+        private static float SanitizeFloat(float value, float min, float max, float fallback,
+            string path, ICollection<string> warnings)
+        {
+            if (!float.IsNaN(value) && !float.IsInfinity(value) && value >= min && value <= max)
+                return value;
+
+            warnings?.Add($"Invalid value '{value}' at '{path}' was reset to {fallback}.");
+            return fallback;
+        }
+
+        private static string NextAvailableId(HashSet<string> usedIds, ref int nextIndex)
+        {
+            string candidate;
+            do
+            {
+                candidate = $"unnamed-{nextIndex++}";
+            }
+            while (!usedIds.Add(candidate));
+
+            return candidate;
+        }
+
+        /// <summary>
         ///     Assigns deterministic unique IDs to any custom image entries with a missing or blank ID,
         ///     avoiding collisions with existing explicit IDs in the list.
         /// </summary>
@@ -120,14 +257,7 @@ namespace Quaver.Shared.Skinning.V2
                 if (!string.IsNullOrWhiteSpace(element.Id))
                     continue;
 
-                string candidate;
-                do
-                {
-                    candidate = $"unnamed-{nextIndex++}";
-                }
-                while (!usedIds.Add(candidate));
-
-                element.Id = candidate;
+                element.Id = NextAvailableId(usedIds, ref nextIndex);
             }
         }
 

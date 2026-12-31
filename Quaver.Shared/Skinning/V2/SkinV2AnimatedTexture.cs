@@ -440,7 +440,11 @@ namespace Quaver.Shared.Skinning.V2
     public sealed class SkinV2AnimatedTexture : IDisposable
     {
         private readonly bool ownsAtlases;
+        private readonly object lifecycleSync = new();
+        private int activeRefCount;
+        private bool retired;
         private bool disposed;
+        private Action<SkinV2AnimatedTexture> onRetiredDisposed;
 
         public IReadOnlyList<Texture2D> Atlases { get; }
 
@@ -529,9 +533,109 @@ namespace Quaver.Shared.Skinning.V2
                 ownsAtlases: false);
         }
 
+        internal int ActiveRefCount
+        {
+            get
+            {
+                lock (lifecycleSync)
+                    return activeRefCount;
+            }
+        }
+
+        internal bool IsDisposed
+        {
+            get
+            {
+                lock (lifecycleSync)
+                    return disposed;
+            }
+        }
+
+        internal bool IsRetired
+        {
+            get
+            {
+                lock (lifecycleSync)
+                    return retired;
+            }
+        }
+
+        internal void AddRef()
+        {
+            if (!ownsAtlases)
+                return;
+
+            lock (lifecycleSync)
+            {
+                if (!disposed)
+                    activeRefCount++;
+            }
+        }
+
+        internal void Release()
+        {
+            if (!ownsAtlases)
+                return;
+
+            Action<SkinV2AnimatedTexture> callback = null;
+            lock (lifecycleSync)
+            {
+                if (activeRefCount > 0)
+                    activeRefCount--;
+
+                if (!disposed && retired && activeRefCount == 0)
+                {
+                    DisposeLocked();
+                    callback = onRetiredDisposed;
+                    onRetiredDisposed = null;
+                }
+            }
+
+            callback?.Invoke(this);
+        }
+
+        /// <summary>
+        ///     Marks this sequence retired. Disposes immediately if no sprites currently reference it;
+        ///     otherwise disposes when the last referencing sprite is destroyed.
+        /// </summary>
+        internal bool Retire(Action<SkinV2AnimatedTexture> onDisposed = null)
+        {
+            if (!ownsAtlases)
+                return true;
+
+            lock (lifecycleSync)
+            {
+                retired = true;
+                if (disposed)
+                    return true;
+
+                if (activeRefCount == 0)
+                {
+                    DisposeLocked();
+                    onRetiredDisposed = null;
+                    return true;
+                }
+
+                onRetiredDisposed = onDisposed;
+                return false;
+            }
+        }
+
         public void Dispose()
         {
-            if (disposed || !ownsAtlases)
+            if (!ownsAtlases)
+                return;
+
+            lock (lifecycleSync)
+            {
+                onRetiredDisposed = null;
+                DisposeLocked();
+            }
+        }
+
+        private void DisposeLocked()
+        {
+            if (disposed)
                 return;
 
             disposed = true;
@@ -548,6 +652,8 @@ namespace Quaver.Shared.Skinning.V2
     /// </summary>
     internal sealed class SkinV2AnimatedSprite : Sprite
     {
+        private bool released;
+
         public SkinV2AnimatedTexture Sequence { get; }
 
         public SkinV2AnimationPlayback Playback { get; } = new();
@@ -555,6 +661,7 @@ namespace Quaver.Shared.Skinning.V2
         public SkinV2AnimatedSprite(SkinV2AnimatedTexture sequence, SkinV2AnimationConfig animationConfig)
         {
             Sequence = sequence ?? throw new ArgumentNullException(nameof(sequence));
+            Sequence.AddRef();
             Playback.Configure(sequence.FrameDurationsMs, sequence.RepetitionCount, animationConfig);
             Region = sequence.Frames[Playback.CurrentFrame];
         }
@@ -568,7 +675,7 @@ namespace Quaver.Shared.Skinning.V2
 
         public override void Update(GameTime gameTime)
         {
-            if (Sequence.IsAnimated && gameTime != null &&
+            if (!Sequence.IsDisposed && Sequence.IsAnimated && gameTime != null &&
                 Playback.Update(gameTime.ElapsedGameTime.TotalMilliseconds))
             {
                 var nextRegion = Sequence.Frames[Playback.CurrentFrame];
@@ -577,6 +684,17 @@ namespace Quaver.Shared.Skinning.V2
             }
 
             base.Update(gameTime);
+        }
+
+        public override void Destroy()
+        {
+            if (!released)
+            {
+                released = true;
+                Sequence.Release();
+            }
+
+            base.Destroy();
         }
     }
 }

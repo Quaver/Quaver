@@ -98,6 +98,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private float CollapsedHeight => instructions.Y + instructions.Height + 10 + (readOnly ? 68 : 0);
         private Vector2? inspectorDragOffset;
         private PlacementDragState placementDrag;
+        private double arrowNudgeRepeatTimer;
+        private bool arrowNudgeWasHeld;
+        private bool arrowNudgeInspectorDirty;
         private ResizeDragState resizeDrag;
         private AssetDragState assetDrag;
         private Sprite assetDragGhost;
@@ -245,6 +248,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var handledAssetDrag = UpdateAssetDrag();
             var handledResizeDrag = !handledAssetDrag && UpdateResizeDrag();
             var handledPlacementDrag = !handledAssetDrag && !handledResizeDrag && UpdatePlacementDrag();
+            if (!handledAssetDrag && !handledResizeDrag && !handledPlacementDrag)
+                UpdateArrowNudge(gameTime);
+            else
+                ResetArrowNudge();
             BuildNextAssetButtons();
             UpdateInspectorScrolling();
             if (hierarchyInteractionBlocker != null)
@@ -1563,6 +1570,120 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             QueuePreview();
         }
 
+        private void ResetArrowNudge()
+        {
+            arrowNudgeWasHeld = false;
+            arrowNudgeRepeatTimer = 0;
+            if (arrowNudgeInspectorDirty)
+            {
+                arrowNudgeInspectorDirty = false;
+                BuildInspector();
+                QueuePreview();
+            }
+        }
+
+        private void UpdateArrowNudge(GameTime gameTime)
+        {
+            if (readOnly || layoutLocked || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 ||
+                IsTextInputFocused || placementDrag != null ||
+                selectedTarget == null || string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+            {
+                ResetArrowNudge();
+                return;
+            }
+
+            var keyboard = KeyboardManager.CurrentState;
+            var left = keyboard.IsKeyDown(Keys.Left);
+            var right = keyboard.IsKeyDown(Keys.Right);
+            var up = keyboard.IsKeyDown(Keys.Up);
+            var down = keyboard.IsKeyDown(Keys.Down);
+            var anyHeld = left || right || up || down;
+
+            if (!anyHeld)
+            {
+                ResetArrowNudge();
+                return;
+            }
+
+            var shouldStep = KeyboardManager.IsUniqueKeyPress(Keys.Left) ||
+                             KeyboardManager.IsUniqueKeyPress(Keys.Right) ||
+                             KeyboardManager.IsUniqueKeyPress(Keys.Up) ||
+                             KeyboardManager.IsUniqueKeyPress(Keys.Down);
+
+            if (!arrowNudgeWasHeld)
+            {
+                arrowNudgeWasHeld = true;
+                arrowNudgeRepeatTimer = 350;
+                shouldStep = true;
+            }
+            else if (!shouldStep)
+            {
+                arrowNudgeRepeatTimer -= gameTime.ElapsedGameTime.TotalMilliseconds;
+                if (arrowNudgeRepeatTimer <= 0)
+                {
+                    arrowNudgeRepeatTimer = 45;
+                    shouldStep = true;
+                }
+            }
+            else
+            {
+                arrowNudgeRepeatTimer = 350;
+            }
+
+            if (!shouldStep)
+                return;
+
+            var dx = (right ? 1f : 0f) - (left ? 1f : 0f);
+            var dy = (down ? 1f : 0f) - (up ? 1f : 0f);
+            if (dx == 0f && dy == 0f)
+                return;
+
+            var placement = GetTargetPlacement(selectedTarget);
+            var drawable = ResolveAnchorDrawable(selectedTarget, true);
+            if (placement == null || drawable == null || !IsPreviewDrawableVisible(drawable))
+                return;
+
+            var newOffsetX = MathF.Round(MathHelper.Clamp(placement.OffsetX + dx, -4096f, 4096f));
+            var newOffsetY = MathF.Round(MathHelper.Clamp(placement.OffsetY + dy, -4096f, 4096f));
+            if (newOffsetX == placement.OffsetX && newOffsetY == placement.OffsetY)
+                return;
+
+            var changed = false;
+            if (newOffsetX != placement.OffsetX)
+                changed |= TrySetPlacementProperty(selectedTarget, "OffsetX", newOffsetX);
+            if (newOffsetY != placement.OffsetY)
+                changed |= TrySetPlacementProperty(selectedTarget, "OffsetY", newOffsetY);
+            if (!changed)
+                return;
+
+            var container = selectedTarget.AnchorContainer ?? drawable.Parent;
+            if (container != null && container != drawable.Parent &&
+                host is ISkinV2CustomElementsHost customNudgeHost &&
+                customNudgeHost.CustomElementsContainer != null)
+            {
+                SkinV2CustomElements.ApplyRelativeToTarget(drawable,
+                    customNudgeHost.CustomElementsContainer, container,
+                    placement.Anchor, newOffsetX, newOffsetY);
+            }
+            else
+            {
+                var baseOffset = selectedTarget.PlacementBaseOffset?.Invoke(placement.Anchor) ?? Vector2.Zero;
+                drawable.Alignment = placement.Anchor;
+                drawable.Position = new ScalableVector2(baseOffset.X + newOffsetX, baseOffset.Y + newOffsetY);
+            }
+
+            if (string.IsNullOrWhiteSpace(selectedTarget.CustomElementId) &&
+                host is ISkinV2CustomElementsHost hostWithCustom)
+            {
+                hostWithCustom.RefreshCustomElementPlacements();
+            }
+
+            arrowNudgeInspectorDirty = true;
+            session.RefreshDirtyState();
+            session.HasInvalidInput = invalidPaths.Count > 0;
+            RefreshSaveState();
+        }
+
         private void MoveTargetLayer(bool toFront)
         {
             if (readOnly || selectedTarget == null || selectedTarget.LockLayerToFront ||
@@ -1670,7 +1791,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                     Directory.CreateDirectory(Path.GetDirectoryName(destination));
                     File.Copy(fullSource, destination, false);
-                    BeginAssetRefresh(true);
+                    BeginAssetRefresh(false);
                 }
                 catch (Exception e)
                 {
@@ -2119,11 +2240,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 AddInspectorText("No visible instance is available.", y, MutedColor, 13);
                 y += 24;
             }
-            var properties = GetTargetProperties(selectedTarget)
+            var allProperties = GetTargetProperties(selectedTarget);
+            var properties = allProperties
                 .Where(property => property.IsVisible(session.Working))
                 .Where(property => !IsHiddenAnimationProperty(selectedTarget, property))
                 .Where(property => !IsLockedLayerProperty(selectedTarget, property))
                 .ToArray();
+            ClearHiddenInvalidInputs(allProperties, properties);
             inspectorProperties = properties;
             if (properties.Length == 0)
             {
@@ -2213,9 +2336,46 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             UpdateInspectorVisibility();
         }
 
+        private void ClearHiddenInvalidInputs(
+            IReadOnlyList<SkinEditorProperty> allProperties,
+            IReadOnlyList<SkinEditorProperty> visibleProperties)
+        {
+            if (invalidPaths.Count == 0 || allProperties == null)
+                return;
+
+            var visibleSet = new HashSet<string>(visibleProperties.Select(x => x.Path), StringComparer.Ordinal);
+            var removed = false;
+            foreach (var property in allProperties)
+            {
+                if (visibleSet.Contains(property.Path))
+                    continue;
+
+                if (property.IsGradientStops)
+                {
+                    var prefix = property.Path + "[";
+                    foreach (var path in invalidPaths.Where(x => x.StartsWith(prefix, StringComparison.Ordinal)).ToArray())
+                    {
+                        removed |= invalidPaths.Remove(path);
+                        invalidText.Remove(path);
+                    }
+                }
+                else if (invalidPaths.Remove(property.Path))
+                {
+                    invalidText.Remove(property.Path);
+                    removed = true;
+                }
+            }
+
+            if (removed)
+            {
+                session.HasInvalidInput = invalidPaths.Count > 0;
+                RefreshSaveState();
+            }
+        }
+
         private IEnumerable<string> GetInspectorErrors()
         {
-            foreach (var property in selectedTarget == null ? inspectorProperties : GetTargetProperties(selectedTarget))
+            foreach (var property in inspectorProperties)
             {
                 var hasError = property.IsGradientStops
                     ? invalidPaths.Any(x => x.StartsWith(property.Path + "[", StringComparison.Ordinal))

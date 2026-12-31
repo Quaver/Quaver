@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using Microsoft.Xna.Framework.Graphics;
 using Wobble;
@@ -18,16 +19,21 @@ namespace Quaver.Shared.Skinning.V2
     {
         private static long nextGeneration;
 
+        private readonly record struct CachedFileStamp(long Length, long LastWriteTicksUtc);
+
         private readonly object sync = new object();
         private readonly Dictionary<string, Texture2D> textures =
             new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<Texture2D> staleTextures = new HashSet<Texture2D>();
-        private readonly Dictionary<string, SkinV2AnimatedTexture> animatedImages =
-            new Dictionary<string, SkinV2AnimatedTexture>(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> knownStaticWebps =
+            new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, (SkinV2AnimatedTexture Sequence, CachedFileStamp Stamp)> animatedImages =
+            new Dictionary<string, (SkinV2AnimatedTexture, CachedFileStamp)>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<SkinV2AnimatedTexture> staleAnimatedImages = new HashSet<SkinV2AnimatedTexture>();
         private readonly HashSet<string> reportedAssetWarnings =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private readonly List<string> warnings = new List<string>();
+        private bool hasCustomElementLoadFailure;
         private int leaseCount;
         private bool retired;
         private bool disposed;
@@ -50,14 +56,17 @@ namespace Quaver.Shared.Skinning.V2
             ConfigPath = Path.Combine(RootDirectory, "skin.yml");
             Source = YamlConfig<SkinV2Config>.LoadOptional(ConfigPath);
             Config = Source.GetSnapshot();
-            NormalizeCustomElementIds(Config);
 
             foreach (var warning in Source.Warnings)
             {
                 var message = $"Skin V2 ({ConfigPath}): {warning}";
                 warnings.Add(message);
                 Logger.Warning(message, LogType.Runtime);
+                if (IsCustomElementsLoadFailure(warning))
+                    hasCustomElementLoadFailure = true;
             }
+
+            SanitizeCustomElements(Config, logWarnings: true);
         }
 
         public SkinStoreV2Lease Acquire()
@@ -76,7 +85,7 @@ namespace Quaver.Shared.Skinning.V2
         ///     Writes the required metadata and every property opted into skin-author editing.
         /// </summary>
         public bool TrySaveEditableConfig(out IReadOnlyList<string> errors) =>
-            Source.TrySaveMain(Config, out errors);
+            TrySaveEditableConfig(Config, out errors);
 
         /// <summary>
         ///     Returns a detached configuration suitable for an in-game editing session.
@@ -84,24 +93,77 @@ namespace Quaver.Shared.Skinning.V2
         public SkinV2Config CreateEditableSnapshot()
         {
             var snapshot = Source.GetSnapshot();
-            NormalizeCustomElementIds(snapshot);
+            SanitizeCustomElements(snapshot, logWarnings: false);
             return snapshot;
         }
 
-        private static void NormalizeCustomElementIds(SkinV2Config config)
+        private static bool IsCustomElementsLoadFailure(string warning) =>
+            !string.IsNullOrWhiteSpace(warning) &&
+            warning.Contains(".CustomElements", StringComparison.OrdinalIgnoreCase) &&
+            warning.Contains("was ignored", StringComparison.OrdinalIgnoreCase);
+
+        private void SanitizeCustomElements(SkinV2Config config, bool logWarnings)
         {
             if (config?.Screens == null)
                 return;
 
-            SkinV2CustomElements.EnsureUniqueIds(config.Screens.Main?.CustomElements);
-            SkinV2CustomElements.EnsureUniqueIds(config.Screens.Selection?.CustomElements);
+            var localWarnings = logWarnings ? new List<string>() : null;
+            SkinV2CustomElements.Sanitize(config.Screens.Main?.CustomElements, "Screens.Main.CustomElements", localWarnings);
+            SkinV2CustomElements.Sanitize(config.Screens.Selection?.CustomElements, "Screens.Selection.CustomElements", localWarnings);
+
+            if (localWarnings == null || localWarnings.Count == 0)
+                return;
+
+            lock (sync)
+            {
+                foreach (var warning in localWarnings)
+                {
+                    var message = $"Skin V2 ({ConfigPath}): {warning}";
+                    warnings.Add(message);
+                    Logger.Warning(message, LogType.Runtime);
+                }
+            }
         }
 
         /// <summary>
         ///     Validates and writes an edited snapshot using the restricted Skin V2 YAML contract.
         /// </summary>
-        public bool TrySaveEditableConfig(SkinV2Config editedConfig, out IReadOnlyList<string> errors) =>
-            Source.TrySaveMain(editedConfig, out errors);
+        public bool TrySaveEditableConfig(SkinV2Config editedConfig, out IReadOnlyList<string> errors)
+        {
+            if (hasCustomElementLoadFailure)
+            {
+                errors = new[]
+                {
+                    "Custom elements could not be loaded from skin.yml. Fix or remove the malformed CustomElements entry before saving to avoid erasing existing images."
+                };
+                return false;
+            }
+
+            if (editedConfig?.Screens != null)
+            {
+                var validationErrors = new List<string>();
+                ValidateCustomElements(editedConfig.Screens.Main?.CustomElements, "Screens.Main.CustomElements", validationErrors);
+                ValidateCustomElements(editedConfig.Screens.Selection?.CustomElements, "Screens.Selection.CustomElements", validationErrors);
+                if (validationErrors.Count > 0)
+                {
+                    errors = validationErrors.AsReadOnly();
+                    return false;
+                }
+            }
+
+            return Source.TrySaveMain(editedConfig, out errors);
+        }
+
+        private static void ValidateCustomElements(
+            IReadOnlyList<SkinV2CustomImageConfig> elements, string path, ICollection<string> errors)
+        {
+            if (elements == null)
+                return;
+
+            var validator = new SkinV2CustomImagesAttribute();
+            if (!validator.IsValid(elements))
+                errors.Add($"Invalid configuration value '{path}': {validator.FormatErrorMessage(path)}");
+        }
 
         internal Texture2D LoadTexture(string relativePath, Texture2D fallback)
         {
@@ -164,11 +226,17 @@ namespace Quaver.Shared.Skinning.V2
                 if (disposed)
                     return SkinV2AnimatedTexture.FromSingleTexture(fallback);
 
-                if (animatedImages.TryGetValue(fullPath, out var cachedAnimated))
-                    return cachedAnimated;
+                if (animatedImages.TryGetValue(fullPath, out var cachedAnimated) && !cachedAnimated.Sequence.IsDisposed)
+                    return cachedAnimated.Sequence;
 
-                if (textures.TryGetValue(fullPath, out var cachedStatic) && !cachedStatic.IsDisposed)
+                // Only reuse the textures cache for WebP files already confirmed to be single-frame;
+                // a frame-0 thumbnail loaded by LoadTexture/LoadTextureFromBytes must not block animation decoding.
+                if (knownStaticWebps.Contains(fullPath) &&
+                    textures.TryGetValue(fullPath, out var cachedStatic) &&
+                    !cachedStatic.IsDisposed)
+                {
                     return SkinV2AnimatedTexture.FromSingleTexture(cachedStatic);
+                }
             }
 
             if (!File.Exists(fullPath))
@@ -179,6 +247,7 @@ namespace Quaver.Shared.Skinning.V2
 
             try
             {
+                TryGetFileStamp(fullPath, out var stamp);
                 if (!SkinV2ImageDecoder.TryDecodeWebpFile(fullPath, firstFrameOnly: false, out var decoded, out var error))
                 {
                     WarnAndFallback(relativePath, error, fallback);
@@ -188,11 +257,18 @@ namespace Quaver.Shared.Skinning.V2
                 if (!decoded.IsAnimated)
                 {
                     var texture = CreateTextureFromDecodedAtlas(decoded.Atlases[0]);
-                    return SkinV2AnimatedTexture.FromSingleTexture(CacheTexture(fullPath, texture, fallback));
+                    var cached = CacheTexture(fullPath, texture, fallback);
+                    lock (sync)
+                    {
+                        if (!disposed)
+                            knownStaticWebps.Add(fullPath);
+                    }
+
+                    return SkinV2AnimatedTexture.FromSingleTexture(cached);
                 }
 
                 var animated = SkinV2AnimatedTexture.FromDecoded(GameBase.Game.GraphicsDevice, decoded);
-                return CacheAnimatedTexture(fullPath, animated, fallback);
+                return CacheAnimatedTexture(fullPath, animated, stamp, fallback);
             }
             catch (Exception e)
             {
@@ -243,6 +319,7 @@ namespace Quaver.Shared.Skinning.V2
 
         internal void InvalidateTextureCache()
         {
+            var retiredNow = new List<SkinV2AnimatedTexture>();
             lock (sync)
             {
                 if (disposed)
@@ -251,14 +328,60 @@ namespace Quaver.Shared.Skinning.V2
                 foreach (var texture in textures.Values)
                     RetainStaleTexture(texture);
                 textures.Clear();
+                knownStaticWebps.Clear();
 
-                foreach (var animated in animatedImages.Values)
+                foreach (var pair in animatedImages.ToArray())
                 {
-                    if (animated != null)
-                        staleAnimatedImages.Add(animated);
+                    // Keep animated sequences whose underlying file has not changed to avoid redundant
+                    // multi-megabyte GPU re-uploads on asset refreshes.
+                    if (TryGetFileStamp(pair.Key, out var currentStamp) && currentStamp == pair.Value.Stamp)
+                        continue;
+
+                    animatedImages.Remove(pair.Key);
+                    if (pair.Value.Sequence != null)
+                        retiredNow.Add(pair.Value.Sequence);
+                }
+            }
+
+            foreach (var sequence in retiredNow)
+            {
+                if (!sequence.Retire(RemoveStaleAnimatedImage))
+                {
+                    lock (sync)
+                    {
+                        if (disposed)
+                            sequence.Dispose();
+                        else if (!sequence.IsDisposed)
+                            staleAnimatedImages.Add(sequence);
+                    }
+                }
+            }
+        }
+
+        private void RemoveStaleAnimatedImage(SkinV2AnimatedTexture sequence)
+        {
+            lock (sync)
+                staleAnimatedImages.Remove(sequence);
+        }
+
+        private static bool TryGetFileStamp(string fullPath, out CachedFileStamp stamp)
+        {
+            try
+            {
+                var info = new FileInfo(fullPath);
+                if (!info.Exists)
+                {
+                    stamp = default;
+                    return false;
                 }
 
-                animatedImages.Clear();
+                stamp = new CachedFileStamp(info.Length, info.LastWriteTimeUtc.Ticks);
+                return true;
+            }
+            catch (Exception)
+            {
+                stamp = default;
+                return false;
             }
         }
 
@@ -269,7 +392,8 @@ namespace Quaver.Shared.Skinning.V2
             return texture;
         }
 
-        private SkinV2AnimatedTexture CacheAnimatedTexture(string fullPath, SkinV2AnimatedTexture animated, Texture2D fallback)
+        private SkinV2AnimatedTexture CacheAnimatedTexture(
+            string fullPath, SkinV2AnimatedTexture animated, CachedFileStamp stamp, Texture2D fallback)
         {
             lock (sync)
             {
@@ -279,13 +403,13 @@ namespace Quaver.Shared.Skinning.V2
                     return SkinV2AnimatedTexture.FromSingleTexture(fallback);
                 }
 
-                if (animatedImages.TryGetValue(fullPath, out var cached))
+                if (animatedImages.TryGetValue(fullPath, out var cached) && !cached.Sequence.IsDisposed)
                 {
                     animated.Dispose();
-                    return cached;
+                    return cached.Sequence;
                 }
 
-                animatedImages[fullPath] = animated;
+                animatedImages[fullPath] = (animated, stamp);
                 return animated;
             }
         }
@@ -412,14 +536,15 @@ namespace Quaver.Shared.Skinning.V2
                     texture.Dispose();
             }
 
-            foreach (var animated in animatedImages.Values)
-                animated?.Dispose();
+            foreach (var entry in animatedImages.Values)
+                entry.Sequence?.Dispose();
 
-            foreach (var animated in staleAnimatedImages)
+            foreach (var animated in staleAnimatedImages.ToArray())
                 animated?.Dispose();
 
             textures.Clear();
             staleTextures.Clear();
+            knownStaticWebps.Clear();
             animatedImages.Clear();
             staleAnimatedImages.Clear();
         }

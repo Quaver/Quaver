@@ -39,7 +39,7 @@ namespace Quaver.Shared.Screens.V2.Main
         [Required]
         public SkinV2MainNewsConfig News { get; set; } = new SkinV2MainNewsConfig();
 
-        [ConfigEditable, SkinV2CustomImages]
+        [ConfigEditable]
         public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 

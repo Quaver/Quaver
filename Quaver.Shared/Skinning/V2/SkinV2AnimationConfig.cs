@@ -40,6 +40,7 @@ namespace Quaver.Shared.Skinning.V2
     /// </summary>
     public sealed class SkinV2AnimationConfig
     {
+        [EnumDataType(typeof(SkinV2AnimationLoopMode))]
         public SkinV2AnimationLoopMode LoopMode { get; set; } = SkinV2AnimationLoopMode.Auto;
 
         [Range(1, 1000)]
