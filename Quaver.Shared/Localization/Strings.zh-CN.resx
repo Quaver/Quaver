@@ -1334,6 +1334,9 @@ you must achieve higher than {0} accuracy.</value>
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>编辑器ImGui缩放</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>选项菜单</value>
   </data>
