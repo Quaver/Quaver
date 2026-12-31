@@ -11,10 +11,23 @@ namespace Quaver.Shared.Screens.V2.Gameplay
         [Range(0, 1024)]
         public int Padding { get; set; } = 0;
     }
+    public sealed class SkinV2GameplayHitObjectConfig
+    {
+        [Required, SkinAssetPath]
+        public string Path { get; set; } = "";
+
+        [Range(0, 1024)]
+        public int Padding { get; set; } = 0;
+    }
+    public sealed class SkinV2GameplayPlayfieldConfig
+    {
+        [Range(0, 1024)]
+        public int Padding { get; set; } = 0;
+    }
 
     public sealed class SkinV2GameplayConfig
     {
         [Required]
-        SkinV2GameplayReceptorConfig Receptor { get; set; } = new();
+        SkinV2GameplayPlayfieldConfig Playfield { get; set; } = new();
     }
 }
