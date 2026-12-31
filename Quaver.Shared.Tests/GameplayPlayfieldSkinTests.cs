@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework;
 using Quaver.API.Enums;
 using Quaver.API.Maps;
 using Quaver.Shared.Config;
@@ -28,6 +29,8 @@ public sealed class GameplayPlayfieldSkinTests
                                       Version: v1
                                     Screens:
                                       Gameplay:
+                                        DefaultLane:
+                                          MissedTint: "#405060"
                                         Playfield:
                                           LaneWidth: 60
                                           Padding: 5
@@ -35,6 +38,7 @@ public sealed class GameplayPlayfieldSkinTests
                                           HitPosition: 110
                                         LanePresets:
                                           Red:
+                                            MissedTint: "#102030A0"
                                             Note:
                                               Head:
                                                 Snaps: [red.png, pink.png]
@@ -79,6 +83,8 @@ public sealed class GameplayPlayfieldSkinTests
             Assert.Contains("red.png", loaded);
             Assert.Contains("pink.png", loaded);
             Assert.Contains("blue.png", loaded);
+            Assert.Equal(new Color(16, 32, 48, 160), skin.Lanes[0].MissedTint);
+            Assert.Equal(new Color(64, 80, 96), skin.Lanes[1].MissedTint);
             Assert.Same(skin.Lanes[0], skin.Lanes[3]);
             Assert.NotSame(skin.Lanes[0], skin.Lanes[1]);
             Assert.Null(skin.Lanes[0].Lighting);
@@ -95,6 +101,18 @@ public sealed class GameplayPlayfieldSkinTests
         {
             File.Delete(path);
         }
+    }
+
+    [Fact]
+    public void InvalidPresetTintFallsBackToDefaultLane()
+    {
+        var config = new SkinV2GameplayConfig();
+        var lane = new SkinV2GameplayLaneConfig { MissedTint = "invalid" };
+        var skin = new GameplayPlayfieldSkin([lane], config, _ => default);
+        Assert.Equal(Color.Gray, skin.Lanes[0].MissedTint);
+        config.DefaultLane.MissedTint = "#FF0000";
+        skin = new GameplayPlayfieldSkin([lane], config, _ => default);
+        Assert.Equal(Color.Red, skin.Lanes[0].MissedTint);
     }
 
     [Fact]

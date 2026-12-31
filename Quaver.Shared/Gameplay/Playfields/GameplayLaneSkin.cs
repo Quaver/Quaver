@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Quaver.API.Enums;
+using Quaver.Shared.Skinning.V2;
 using Quaver.Shared.Screens.V2.Gameplay;
 using static Quaver.Shared.Gameplay.Playfields.GameplayTextureRow;
 
@@ -20,10 +22,12 @@ internal enum HitObjectVisualType
 internal sealed class GameplayLaneSkin
 {
     private const int SnapCount = 9;
+    private static readonly SkinColorAttribute ColorValidator = new();
 
     private readonly GameplayHitObjectOptions[,] options =
         new GameplayHitObjectOptions[4, SnapCount];
 
+    public Color MissedTint { get; }
     public GameplayTexture ReceptorIdle { get; }
     public GameplayTexture ReceptorPressed { get; }
     public GameplayTexture? Lighting { get; }
@@ -32,6 +36,9 @@ internal sealed class GameplayLaneSkin
         Func<GameplayTextureRow, GameplayTexture> load)
     {
         var defaults = config.DefaultLane;
+        // Dictionary entries can bypass individual YAML property validation.
+        MissedTint = ParseTint(lane.MissedTint) ?? ParseTint(defaults.MissedTint) ?? Color.Gray;
+
         var empty = new GameplayTextureRow("");
         var idle = Receptor(lane.Receptor, false) ?? Receptor(defaults.Receptor, false) ?? empty;
         ReceptorIdle = load(idle);
@@ -86,6 +93,9 @@ internal sealed class GameplayLaneSkin
             ? null
             : new GameplayTextureRow(path, config.Frames, Fps: config.Fps);
     }
+
+    private static Color? ParseTint(string? value) =>
+        value != null && ColorValidator.IsValid(value) ? SkinV2Color.Parse(value) : null;
 
     public GameplayHitObjectOptions GetHitObjectOptions(int snap, HitObjectVisualType type) =>
         options[(int)type, snap];

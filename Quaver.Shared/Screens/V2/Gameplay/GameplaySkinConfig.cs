@@ -52,6 +52,9 @@ public sealed class SkinV2GameplayLaneConfig
     [Range(1, QuaverGame.DesignWidth)]
     public int? Width { get; set; }
 
+    [SkinColor]
+    public string? MissedTint { get; set; }
+
     public SkinV2GameplayReceptorConfig Receptor { get; set; } = new();
     public SkinV2GameplayTextureConfig Lighting { get; set; } = new();
     public SkinV2GameplayHitObjectConfig Note { get; set; } = new();
@@ -94,7 +97,7 @@ public sealed class SkinV2GameplayConfig
     public SkinV2GameplayTextureConfig HitObject { get; set; } = new();
 
     [Required, ConfigEditable]
-    public SkinV2GameplayLaneConfig DefaultLane { get; set; } = new();
+    public SkinV2GameplayLaneConfig DefaultLane { get; set; } = new() { MissedTint = "#808080" };
 
     [Required, ConfigEditable]
     public Dictionary<string, SkinV2GameplayLaneConfig> LanePresets { get; set; } = new();

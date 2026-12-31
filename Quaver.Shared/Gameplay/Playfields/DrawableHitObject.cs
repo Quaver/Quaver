@@ -56,8 +56,8 @@ internal class DrawableHitObject : Container
 
         var time = Playfield.VisualTime;
         Head.Sample(options.Head, time);
-        Head.Tint = Body.Tint =
-            Tail.Tint = note.State == HitObjectState.Missed ? Color.Gray : Color.White;
+        var tint = note.State == HitObjectState.Missed ? Lane.Skin.MissedTint : Color.White;
+        Head.Tint = Body.Tint = Tail.Tint = tint;
         if (Bound.Info.IsLongNote)
         {
             Body.Sample(options.Body, time);
