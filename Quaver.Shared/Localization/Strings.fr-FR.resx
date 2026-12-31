@@ -1334,6 +1334,9 @@ Si la map n'a pas été terminée, le graphique affiche également la performanc
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>Echelle ImGui de l'Editeur</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>MENU DES OPTIONS</value>
   </data>
