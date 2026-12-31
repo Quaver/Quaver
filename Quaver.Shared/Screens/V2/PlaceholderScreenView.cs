@@ -97,9 +97,9 @@ namespace Quaver.Shared.Screens.V2
             BackgroundClearColor = SkinV2Color.Parse(Config.Background.SolidColor);
             Background = new NavigationBar(WindowManager.Width, WindowManager.Height)
             {
-                Parent = ContentRoot,
-                Background = SkinV2Background.Create(Skin, Config.Background)
+                Parent = ContentRoot
             };
+            SkinV2Background.Apply(Background, Skin, Config.Background);
 
             Title = new SpriteTextPlus(FontManager.GetWobbleFont(Config.Title.Font),
                 LocalizationManager.Get(TitleLocalizationKey), Config.Title.FontSize)

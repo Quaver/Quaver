@@ -234,10 +234,13 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
             {
-                if (KeyboardManager.IsUniqueKeyPress(Keys.Down) || KeyboardManager.IsUniqueKeyPress(Keys.Right))
-                    ((SelectionScreenView)View).MovePlaylistSelection(1);
-                else if (KeyboardManager.IsUniqueKeyPress(Keys.Up) || KeyboardManager.IsUniqueKeyPress(Keys.Left))
-                    ((SelectionScreenView)View).MovePlaylistSelection(-1);
+                if (!EditorCapturesDirectionalInput)
+                {
+                    if (KeyboardManager.IsUniqueKeyPress(Keys.Down) || KeyboardManager.IsUniqueKeyPress(Keys.Right))
+                        ((SelectionScreenView)View).MovePlaylistSelection(1);
+                    else if (KeyboardManager.IsUniqueKeyPress(Keys.Up) || KeyboardManager.IsUniqueKeyPress(Keys.Left))
+                        ((SelectionScreenView)View).MovePlaylistSelection(-1);
+                }
 
                 if (ActiveLeftPanel.Value == SelectContainerPanel.Leaderboard)
                     HandleKeyPressTab();
@@ -249,7 +252,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 MoveSingleDifficultySelection(1);
             else if (KeyboardManager.IsCtrlDown() && KeyboardManager.IsUniqueKeyPress(Keys.PageUp))
                 MoveSingleDifficultySelection(-1);
-            else if (!KeyboardManager.IsAltDown())
+            else if (!KeyboardManager.IsAltDown() && !EditorCapturesDirectionalInput)
             {
                 if (KeyboardManager.IsUniqueKeyPress(Keys.Down))
                     MoveDifficultyOrMapsetSelection(1);
@@ -310,7 +313,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             SelectionBackground = new NavigationBar(WindowManager.Width, WindowManager.Height);
             if (config.Background.Type != SkinV2SelectionBackgroundType.MapBackground)
             {
-                SelectionBackground.Background = SkinV2Background.Create(skin, config.Background.ToStandardBackground());
+                SkinV2Background.Apply(SelectionBackground, skin, config.Background.ToStandardBackground());
                 return SelectionBackground;
             }
 

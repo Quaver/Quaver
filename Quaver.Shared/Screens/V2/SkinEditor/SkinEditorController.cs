@@ -68,6 +68,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public bool CapturesInput => IsOpen && (BlockPreviewPointer || overlay.IsTextInputFocused);
 
+        public bool CapturesDirectionalInput => IsOpen && overlay.CapturesDirectionalInput;
+
         public static bool ReopenAfterSkinReload { get; set; }
 
         public SkinEditorController(ISkinV2EditorHost host)

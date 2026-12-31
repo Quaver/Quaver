@@ -207,24 +207,24 @@ namespace Quaver.Shared.Skinning.V2
             }
         }
 
-        internal SkinV2AnimatedTexture LoadAnimatedTexture(string relativePath, Texture2D fallback)
+        internal SkinV2AnimatedTexture? LoadAnimatedTexture(string relativePath, Texture2D? fallback)
         {
             if (string.IsNullOrWhiteSpace(relativePath))
-                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                return WrapFallbackTexture(fallback);
 
             if (!TryResolveTexturePath(relativePath, out var fullPath, out var reason))
             {
                 WarnAndFallback(relativePath, reason, fallback);
-                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                return WrapFallbackTexture(fallback);
             }
 
             if (!SkinV2ImageDecoder.IsWebpPath(fullPath))
-                return SkinV2AnimatedTexture.FromSingleTexture(LoadTexture(relativePath, fallback));
+                return WrapFallbackTexture(LoadTexture(relativePath, fallback));
 
             lock (sync)
             {
                 if (disposed)
-                    return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                    return WrapFallbackTexture(fallback);
 
                 if (animatedImages.TryGetValue(fullPath, out var cachedAnimated) && !cachedAnimated.Sequence.IsDisposed)
                     return cachedAnimated.Sequence;
@@ -242,16 +242,23 @@ namespace Quaver.Shared.Skinning.V2
             if (!File.Exists(fullPath))
             {
                 WarnAndFallback(relativePath, "the file does not exist", fallback);
-                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                return WrapFallbackTexture(fallback);
             }
 
             try
             {
                 TryGetFileStamp(fullPath, out var stamp);
-                if (!SkinV2ImageDecoder.TryDecodeWebpFile(fullPath, firstFrameOnly: false, out var decoded, out var error))
+                if (!SkinV2ImageDecoder.TryLoadAnimatedWebpFile(fullPath, out var decoded, out var streamingSource, out var initialFramePixels, out var error))
                 {
                     WarnAndFallback(relativePath, error, fallback);
-                    return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                    return WrapFallbackTexture(fallback);
+                }
+
+                if (streamingSource != null)
+                {
+                    var streamed = SkinV2AnimatedTexture.FromStreaming(
+                        GameBase.Game.GraphicsDevice, streamingSource, initialFramePixels);
+                    return CacheAnimatedTexture(fullPath, streamed, stamp, fallback);
                 }
 
                 if (!decoded.IsAnimated)
@@ -264,7 +271,7 @@ namespace Quaver.Shared.Skinning.V2
                             knownStaticWebps.Add(fullPath);
                     }
 
-                    return SkinV2AnimatedTexture.FromSingleTexture(cached);
+                    return WrapFallbackTexture(cached);
                 }
 
                 var animated = SkinV2AnimatedTexture.FromDecoded(GameBase.Game.GraphicsDevice, decoded);
@@ -273,7 +280,7 @@ namespace Quaver.Shared.Skinning.V2
             catch (Exception e)
             {
                 WarnAndFallback(relativePath, e.Message, fallback);
-                return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                return WrapFallbackTexture(fallback);
             }
         }
 
@@ -392,15 +399,18 @@ namespace Quaver.Shared.Skinning.V2
             return texture;
         }
 
-        private SkinV2AnimatedTexture CacheAnimatedTexture(
-            string fullPath, SkinV2AnimatedTexture animated, CachedFileStamp stamp, Texture2D fallback)
+        private static SkinV2AnimatedTexture? WrapFallbackTexture(Texture2D? fallback) =>
+            fallback != null ? SkinV2AnimatedTexture.FromSingleTexture(fallback) : null;
+
+        private SkinV2AnimatedTexture? CacheAnimatedTexture(
+            string fullPath, SkinV2AnimatedTexture animated, CachedFileStamp stamp, Texture2D? fallback)
         {
             lock (sync)
             {
                 if (disposed)
                 {
                     animated.Dispose();
-                    return SkinV2AnimatedTexture.FromSingleTexture(fallback);
+                    return WrapFallbackTexture(fallback);
                 }
 
                 if (animatedImages.TryGetValue(fullPath, out var cached) && !cached.Sequence.IsDisposed)
@@ -583,8 +593,10 @@ namespace Quaver.Shared.Skinning.V2
         public Texture2D LoadTexture(string relativePath, Texture2D fallback) =>
             store?.LoadTexture(relativePath, fallback) ?? fallback;
 
-        public SkinV2AnimatedTexture LoadAnimatedTexture(string relativePath, Texture2D fallback) =>
-            store?.LoadAnimatedTexture(relativePath, fallback) ?? SkinV2AnimatedTexture.FromSingleTexture(fallback);
+        public SkinV2AnimatedTexture? LoadAnimatedTexture(string relativePath, Texture2D? fallback) =>
+            store != null
+                ? store.LoadAnimatedTexture(relativePath, fallback)
+                : (fallback != null ? SkinV2AnimatedTexture.FromSingleTexture(fallback) : null);
 
         internal Texture2D LoadTextureFromBytes(string relativePath, byte[] bytes, Texture2D fallback) =>
             store?.LoadTextureFromBytes(relativePath, bytes, fallback) ?? fallback;

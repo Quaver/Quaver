@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Wobble.Graphics;
 using Wobble.Graphics.UI.Navigation;
 
 namespace Quaver.Shared.Skinning.V2
@@ -31,6 +32,8 @@ namespace Quaver.Shared.Skinning.V2
 
         [EnumDataType(typeof(NavigationBarImageFit))]
         public NavigationBarImageFit Fit { get; set; } = NavigationBarImageFit.Stretch;
+
+        public SkinV2AnimationConfig Animation { get; set; } = new();
     }
 
     public sealed class SkinV2BackgroundGradientConfig
@@ -117,6 +120,98 @@ namespace Quaver.Shared.Skinning.V2
             $"{name} must contain at least two color stops with unique, increasing positions from 0 to 1.";
     }
 
+    /// <summary>
+    ///     Invisible child drawable that drives animated WebP frame swaps on a <see cref="NavigationBar"/>
+    ///     background while preserving ref-counted sequence cleanup.
+    /// </summary>
+    internal sealed class SkinV2AnimatedBackgroundDriver : Drawable
+    {
+        private readonly NavigationBar target;
+        private SkinV2StreamingPlayback streamingPlayback;
+        private bool released;
+
+        public SkinV2AnimatedTexture Sequence { get; }
+
+        public SkinV2AnimationPlayback Playback { get; } = new();
+
+        internal Texture2D CurrentTexture =>
+            streamingPlayback?.Texture ?? (Sequence.Frames.Count > 0 ? Sequence.Frames[0].Texture : null);
+
+        public SkinV2AnimatedBackgroundDriver(
+            NavigationBar target,
+            SkinV2AnimatedTexture sequence,
+            SkinV2AnimationConfig animationConfig)
+        {
+            this.target = target ?? throw new ArgumentNullException(nameof(target));
+            Sequence = sequence ?? throw new ArgumentNullException(nameof(sequence));
+            Sequence.AddRef();
+            streamingPlayback = Sequence.CreateStreamingPlayback();
+            Playback.Configure(sequence.FrameDurationsMs, sequence.RepetitionCount, animationConfig);
+            Visible = false;
+            UpdateWhenInvisible = true;
+            Size = new ScalableVector2(0, 0);
+            ApplyCurrentFrame();
+        }
+
+        private void ApplyCurrentFrame()
+        {
+            if (target.IsDisposed || Sequence.IsDisposed || Sequence.Frames.Count == 0)
+                return;
+
+            if (streamingPlayback != null)
+            {
+                if (streamingPlayback.TryGetFrame(Playback.CurrentFrame, out var streamedRegion) &&
+                    streamedRegion.Texture != null && !streamedRegion.Texture.IsDisposed)
+                {
+                    target.Region = streamedRegion;
+                }
+                else if (target.Image == null)
+                {
+                    var fallbackRegion = Sequence.Frames[Playback.CurrentFrame];
+                    if (fallbackRegion.Texture != null && !fallbackRegion.Texture.IsDisposed)
+                        target.Region = fallbackRegion;
+                }
+
+                return;
+            }
+
+            var region = Sequence.Frames[Playback.CurrentFrame];
+            if (region.Texture != null && !region.Texture.IsDisposed)
+                target.Region = region;
+        }
+
+        public override void Update(GameTime gameTime)
+        {
+            if (!target.IsDisposed && !Sequence.IsDisposed && Sequence.IsAnimated)
+            {
+                var changed = gameTime != null && Playback.Update(gameTime.ElapsedGameTime.TotalMilliseconds);
+                var expectedTexture = streamingPlayback?.Texture;
+                if (changed || target.SourceRectangle == null ||
+                    (expectedTexture != null && !expectedTexture.IsDisposed && target.Image != expectedTexture))
+                    ApplyCurrentFrame();
+            }
+
+            base.Update(gameTime);
+        }
+
+        public override void DrawToSpriteBatch()
+        {
+        }
+
+        public override void Destroy()
+        {
+            if (!released)
+            {
+                released = true;
+                streamingPlayback?.Dispose();
+                streamingPlayback = null;
+                Sequence.Release();
+            }
+
+            base.Destroy();
+        }
+    }
+
     internal static class SkinV2Background
     {
         public static NavigationBarBackgroundOptions Create(SkinStoreV2Lease skin, SkinV2BackgroundConfig config,
@@ -143,6 +238,66 @@ namespace Quaver.Shared.Skinning.V2
                         Type = NavigationBarBackgroundType.SolidColor,
                         SolidColor = SkinV2Color.Parse(config.SolidColor)
                     };
+            }
+        }
+
+        /// <summary>
+        ///     Applies <paramref name="config"/> to <paramref name="bar"/> and attaches an animation driver
+        ///     when the selected image is an animated WebP.
+        /// </summary>
+        public static void Apply(NavigationBar bar, SkinStoreV2Lease skin, SkinV2BackgroundConfig config,
+            Texture2D fallbackImage = null)
+        {
+            if (bar == null)
+                return;
+
+            for (var i = bar.Children.Count - 1; i >= 0; i--)
+            {
+                if (bar.Children[i] is SkinV2AnimatedBackgroundDriver existing)
+                {
+                    bar.Children.RemoveAt(i);
+                    existing.Destroy();
+                }
+            }
+
+            if (config.Type != NavigationBarBackgroundType.Image)
+            {
+                bar.Background = Create(skin, config, fallbackImage);
+                return;
+            }
+
+            var sequence = string.IsNullOrWhiteSpace(config.Image?.Path)
+                ? (fallbackImage != null ? SkinV2AnimatedTexture.FromSingleTexture(fallbackImage) : null)
+                : skin.LoadAnimatedTexture(config.Image.Path, fallbackImage);
+
+            if (sequence == null)
+            {
+                bar.Background = new NavigationBarBackgroundOptions
+                {
+                    Type = NavigationBarBackgroundType.Image,
+                    Image = null,
+                    ImageFit = config.Image?.Fit ?? NavigationBarImageFit.Stretch
+                };
+                return;
+            }
+
+            bar.Background = new NavigationBarBackgroundOptions
+            {
+                Type = NavigationBarBackgroundType.Image,
+                Image = sequence.FirstAtlas,
+                ImageFit = config.Image.Fit
+            };
+
+            if (sequence.IsAnimated)
+            {
+                config.Image.Animation ??= new SkinV2AnimationConfig();
+                var driver = new SkinV2AnimatedBackgroundDriver(bar, sequence, config.Image.Animation)
+                {
+                    Parent = bar
+                };
+
+                if (driver.CurrentTexture != null && bar.Background.Type == NavigationBarBackgroundType.Image)
+                    bar.Background.Image = driver.CurrentTexture;
             }
         }
     }

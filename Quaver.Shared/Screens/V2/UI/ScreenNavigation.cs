@@ -542,15 +542,18 @@ namespace Quaver.Shared.Screens.V2.UI
             Skin.Dispose();
         }
 
-        private NavigationBar CreateBar(Alignment alignment, SkinV2NavigationBarConfig config) => new NavigationBar(
-            WindowManager.Width, Config.GetBarHeight(), Color.Transparent)
+        private NavigationBar CreateBar(Alignment alignment, SkinV2NavigationBarConfig config)
         {
-            Parent = this,
-            Alignment = alignment,
-            EdgePadding = Config.EdgePadding,
-            ItemSpacing = Config.ItemSpacing,
-            Background = SkinV2Background.Create(Skin, config.Background)
-        };
+            var bar = new NavigationBar(WindowManager.Width, Config.GetBarHeight(), Color.Transparent)
+            {
+                Parent = this,
+                Alignment = alignment,
+                EdgePadding = Config.EdgePadding,
+                ItemSpacing = Config.ItemSpacing
+            };
+            SkinV2Background.Apply(bar, Skin, config.Background);
+            return bar;
+        }
 
         private RoundedButton AddIconButton(NavigationBar bar, NavigationBarRegion region,
             TextureRegion icon, string tooltip, Action action, TooltipAnchor tooltipAnchor,

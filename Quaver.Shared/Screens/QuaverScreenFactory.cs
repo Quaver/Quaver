@@ -24,7 +24,9 @@ using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.Selection.UI.Mapsets;
 using Quaver.Shared.Screens.Theater;
 using Quaver.Shared.Screens.V2;
+using Quaver.Shared.Window;
 using Wobble.Logging;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens
 {
@@ -56,11 +58,11 @@ namespace Quaver.Shared.Screens
         private static readonly ScreenFactorySet NewScreens = NewScreenRegistry.CreateFactorySet();
 
         internal static QuaverScreen CreateMainMenu() =>
-            Resolve(nameof(ScreenFactorySet.MainMenu), Legacy.MainMenu!, NewScreens.MainMenu)();
+            Resolve(nameof(ScreenFactorySet.MainMenu), Legacy.MainMenu!, NewScreens.MainMenu);
 
         internal static QuaverScreen CreateInitialization() =>
             Resolve(nameof(ScreenFactorySet.Initialization), Legacy.Initialization!,
-                NewScreens.Initialization)();
+                NewScreens.Initialization);
 
         internal static bool HasPendingImportWork =>
             MapDatabaseCache.NeedsExternalMapReload ||
@@ -80,40 +82,41 @@ namespace Quaver.Shared.Screens
             if (HasPendingImportWork)
                 return CreateImporting(null, true);
 
-            return Resolve(nameof(ScreenFactorySet.Selection), Legacy.Selection!, NewScreens.Selection)(
-                activeScrollContainer, activeLeftPanel);
+            return Resolve(nameof(ScreenFactorySet.Selection), Legacy.Selection!, NewScreens.Selection,
+                factory => factory(activeScrollContainer, activeLeftPanel));
         }
 
         internal static QuaverScreen CreateDownloading(QuaverScreenType previousScreen = QuaverScreenType.Menu) =>
-            Resolve(nameof(ScreenFactorySet.Downloading), Legacy.Downloading!, NewScreens.Downloading)(previousScreen);
+            Resolve(nameof(ScreenFactorySet.Downloading), Legacy.Downloading!, NewScreens.Downloading,
+                factory => factory(previousScreen));
 
         internal static QuaverScreen CreateMultiplayerLobby() =>
-            Resolve(nameof(ScreenFactorySet.MultiplayerLobby), Legacy.MultiplayerLobby!, NewScreens.MultiplayerLobby)();
+            Resolve(nameof(ScreenFactorySet.MultiplayerLobby), Legacy.MultiplayerLobby!, NewScreens.MultiplayerLobby);
 
         internal static QuaverScreen CreateMusicPlayer() =>
-            Resolve(nameof(ScreenFactorySet.MusicPlayer), Legacy.MusicPlayer!, NewScreens.MusicPlayer)();
+            Resolve(nameof(ScreenFactorySet.MusicPlayer), Legacy.MusicPlayer!, NewScreens.MusicPlayer);
 
         internal static QuaverScreen CreateTheater() =>
-            Resolve(nameof(ScreenFactorySet.Theater), Legacy.Theater!, NewScreens.Theater)();
+            Resolve(nameof(ScreenFactorySet.Theater), Legacy.Theater!, NewScreens.Theater);
 
         internal static QuaverScreen CreateImporting(MultiplayerScreen? multiplayerScreen = null,
             bool fromSelect = false, bool fullSync = false, int? selectMapIdAfterImport = null) =>
-            Resolve(nameof(ScreenFactorySet.Importing), Legacy.Importing!, NewScreens.Importing)(
-                multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport);
+            Resolve(nameof(ScreenFactorySet.Importing), Legacy.Importing!, NewScreens.Importing,
+                factory => factory(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport));
 
         internal static QuaverScreen CreateMapLoading(List<Score> scores, Replay? replay = null,
             SpectatorClient? spectatorClient = null) =>
-            Resolve(nameof(ScreenFactorySet.MapLoading), Legacy.MapLoading!, NewScreens.MapLoading)(
-                scores, replay, spectatorClient);
+            Resolve(nameof(ScreenFactorySet.MapLoading), Legacy.MapLoading!, NewScreens.MapLoading,
+                factory => factory(scores, replay, spectatorClient));
 
         internal static QuaverScreen CreateMultiplayerGame() =>
             Resolve(nameof(ScreenFactorySet.MultiplayerGame), Legacy.MultiplayerGame!,
-                NewScreens.MultiplayerGame)();
+                NewScreens.MultiplayerGame);
 
         internal static QuaverScreen CreateMultiplayer(MultiplayerGame game,
             bool playTrackOnFirstUpdate = false) =>
             Resolve(nameof(ScreenFactorySet.Multiplayer), Legacy.Multiplayer!,
-                NewScreens.Multiplayer)(game, playTrackOnFirstUpdate);
+                NewScreens.Multiplayer, factory => factory(game, playTrackOnFirstUpdate));
 
         internal static QuaverScreen CreateResults(GameplayScreen screen) =>
             CreateResults(ResultsScreenContext.FromGameplay(screen));
@@ -133,7 +136,7 @@ namespace Quaver.Shared.Screens
             CreateResults(ResultsScreenContext.FromReplay(map, replay));
 
         private static QuaverScreen CreateResults(ResultsScreenContext context) =>
-            Resolve(nameof(ScreenFactorySet.Results), Legacy.Results!, NewScreens.Results)(context);
+            Resolve(nameof(ScreenFactorySet.Results), Legacy.Results!, NewScreens.Results, factory => factory(context));
 
         private static QuaverScreen CreateLegacyResults(ResultsScreenContext context)
         {
@@ -156,19 +159,24 @@ namespace Quaver.Shared.Screens
             }
         }
 
-        private static T Resolve<T>(string screen, T legacy, T? replacement) where T : Delegate
+        private static QuaverScreen Resolve(string screen, Func<QuaverScreen> legacy, Func<QuaverScreen>? replacement) =>
+            Resolve(screen, legacy, replacement, factory => factory());
+
+        private static QuaverScreen Resolve<T>(string screen, T legacy, T? replacement,
+            Func<T, QuaverScreen> create) where T : Delegate
         {
             if (!ConfigManager.UseNewScreens.Value)
-                return legacy;
+                return create(legacy);
 
             if (replacement != null)
             {
                 Logger.Debug($"New screens resolved `{screen}` to its replacement implementation.", LogType.Runtime);
-                return replacement;
+                return WindowManager.WithVirtualScreenSize(QuaverWindowManager.GetV2VirtualScreenSize(),
+                    () => create(replacement));
             }
 
             Logger.Debug($"New screens has no `{screen}` implementation; falling back to legacy.", LogType.Runtime);
-            return legacy;
+            return create(legacy);
         }
     }
 }

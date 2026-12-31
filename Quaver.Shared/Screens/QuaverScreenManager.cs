@@ -16,11 +16,13 @@ using Quaver.Shared.Graphics.Transitions;
 using Quaver.Shared.Online;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens.V2;
+using Quaver.Shared.Window;
 using Wobble;
 using Wobble.Graphics.UI.Buttons;
 using Wobble.Logging;
 using Wobble.Scheduling;
 using Wobble.Screens;
+using Wobble.Window;
 
 namespace Quaver.Shared.Screens
 {
@@ -71,7 +73,7 @@ namespace Quaver.Shared.Screens
 
             if (LastScreen == QuaverScreenType.None || switchImmediately)
             {
-                var screen = newScreen();
+                var screen = CreateScreen(newScreen);
                 var retainedElements = GetRetainedElements(game.CurrentScreen, screen);
                 Transitioner.SetForegroundElements(GetTransitionForegroundElements(transitionMode, retainedElements));
                 ChangeScreen(screen, retainedElements, true);
@@ -85,6 +87,11 @@ namespace Quaver.Shared.Screens
 
             ScreenLoadTask.Run(new ScreenChangeRequest(newScreen, transitionMode, version, initialForegroundKeys, deferFadeIn), delay);
         }
+
+        // Views cache dimensions in their constructors. Start with the legacy layout for direct
+        // constructors (including EditScreen) and fallbacks. The factory opts V2 screens in.
+        private static QuaverScreen CreateScreen(Func<QuaverScreen> factory) =>
+            WindowManager.WithVirtualScreenSize(QuaverWindowManager.GetBaseVirtualScreenSize(), factory);
 
         /// <summary>
         ///     Loads the new screen in a task.
@@ -106,7 +113,7 @@ namespace Quaver.Shared.Screens
 
             // Build the next screen while the current one fades out instead of waiting at a fully
             // black screen before starting the potentially expensive screen construction.
-            var screen = request.NewScreen();
+            var screen = CreateScreen(request.NewScreen);
 
             if (token.IsCancellationRequested)
             {
@@ -239,7 +246,6 @@ namespace Quaver.Shared.Screens
                         backdropScreen.SetCapturedBackdrop(backdrop);
                 }
 
-                Window.QuaverWindowManager.ApplyVirtualScreenSize(screen);
                 ScreenManager.ChangeScreen(screen, retainedElements, switchImmediately);
                 game.CurrentScreen = screen;
                 game.RefreshFpsCounterVisibility();

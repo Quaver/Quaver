@@ -208,6 +208,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
         }
 
+        public bool CapturesDirectionalInput => TryGetArrowNudgeTarget(out _, out _);
+
         public SkinEditorOverlay(ISkinV2EditorHost host, SkinEditorSession session,
             Func<bool> save, Action close, Action editMetadata, Action copyWorkshop, bool readOnly)
         {
@@ -686,10 +688,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 .ToArray();
 
         private static bool IsAnimatedCustomTarget(SkinEditorTarget target) =>
-            target?.CustomElementId != null && target.Drawables?.FirstOrDefault() is SkinV2AnimatedSprite;
+            target?.Drawables?.FirstOrDefault() is SkinV2AnimatedSprite ||
+            target?.Drawables?.FirstOrDefault()?.Children?.Any(child => child is SkinV2AnimatedBackgroundDriver) == true;
 
         private static bool IsHiddenAnimationProperty(SkinEditorTarget target, SkinEditorProperty property) =>
-            target?.CustomElementId != null &&
             property.Path.Contains(".Animation.", StringComparison.Ordinal) &&
             !IsAnimatedCustomTarget(target);
 
@@ -1582,11 +1584,24 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
         }
 
+        private bool TryGetArrowNudgeTarget(out SkinV2PlacementConfig placement, out Drawable drawable)
+        {
+            placement = null;
+            drawable = null;
+
+            if (readOnly || layoutLocked || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 ||
+                IsTextInputFocused || selectedTarget == null ||
+                string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+                return false;
+
+            placement = GetTargetPlacement(selectedTarget);
+            drawable = ResolveAnchorDrawable(selectedTarget, true);
+            return placement != null && drawable != null && IsPreviewDrawableVisible(drawable);
+        }
+
         private void UpdateArrowNudge(GameTime gameTime)
         {
-            if (readOnly || layoutLocked || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 ||
-                IsTextInputFocused || placementDrag != null ||
-                selectedTarget == null || string.IsNullOrWhiteSpace(selectedTarget.PlacementPath))
+            if (placementDrag != null || !TryGetArrowNudgeTarget(out var placement, out var drawable))
             {
                 ResetArrowNudge();
                 return;
@@ -1636,11 +1651,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var dx = (right ? 1f : 0f) - (left ? 1f : 0f);
             var dy = (down ? 1f : 0f) - (up ? 1f : 0f);
             if (dx == 0f && dy == 0f)
-                return;
-
-            var placement = GetTargetPlacement(selectedTarget);
-            var drawable = ResolveAnchorDrawable(selectedTarget, true);
-            if (placement == null || drawable == null || !IsPreviewDrawableVisible(drawable))
                 return;
 
             var newOffsetX = MathF.Round(MathHelper.Clamp(placement.OffsetX + dx, -4096f, 4096f));

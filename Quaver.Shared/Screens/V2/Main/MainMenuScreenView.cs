@@ -210,10 +210,10 @@ namespace Quaver.Shared.Screens.V2.Main
 
             Background = new NavigationBar(WindowManager.Width, WindowManager.Height)
             {
-                Parent = ContentRoot,
-                Background = SkinV2Background.Create(Skin, Config.Background,
-                    TextureManager.Load("Quaver.Resources/Textures/UI/Screens/Main/background.jpg"))
+                Parent = ContentRoot
             };
+            SkinV2Background.Apply(Background, Skin, Config.Background,
+                TextureManager.Load("Quaver.Resources/Textures/UI/Screens/Main/background.jpg"));
 
             BackgroundEffect = CreateBackgroundEffect(Config.BackgroundEffects.Effect);
             if (BackgroundEffect != null)
@@ -249,14 +249,19 @@ namespace Quaver.Shared.Screens.V2.Main
             }
             else
             {
-                var logoTexture = Skin.LoadTexture(Config.Logo.Image,
+                var logoSequence = Skin.LoadAnimatedTexture(Config.Logo.Image,
                     TextureManager.Load(
                         "Quaver.Resources/Textures/UI/Screens/Main/Logos/logo-colored.png"));
-                Logo = new Sprite
-                {
-                    Image = logoTexture,
-                    Size = new ScalableVector2(logoTexture.Width, logoTexture.Height)
-                };
+                Logo = logoSequence.IsAnimated
+                    ? new SkinV2AnimatedSprite(logoSequence, new SkinV2AnimationConfig())
+                    {
+                        Size = new ScalableVector2(logoSequence.FrameWidth, logoSequence.FrameHeight)
+                    }
+                    : new Sprite
+                    {
+                        Image = logoSequence.FirstAtlas,
+                        Size = new ScalableVector2(logoSequence.FrameWidth, logoSequence.FrameHeight)
+                    };
             }
 
             Logo.Parent = SafeArea;

@@ -263,9 +263,9 @@ namespace Quaver.Shared.Screens.V2.Importing
             FallbackBackground = new NavigationBar(WindowManager.Width, WindowManager.Height)
             {
                 Parent = ContentRoot,
-                Background = SkinV2Background.Create(Skin, Config.Background),
                 Visible = CapturedBackdrop == null
             };
+            SkinV2Background.Apply(FallbackBackground, Skin, Config.Background);
 
             BackdropSprite = new Sprite
             {

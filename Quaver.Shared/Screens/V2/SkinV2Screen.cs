@@ -26,6 +26,8 @@ namespace Quaver.Shared.Screens.V2
 
         protected bool EditorCapturesInput => skinEditor?.CapturesInput == true;
 
+        protected bool EditorCapturesDirectionalInput => skinEditor?.CapturesDirectionalInput == true;
+
         IReadOnlyCollection<string> IPersistentScreen.PersistentElementKeys =>
             UsesNavigation ? new[] { ScreenNavigation.ElementKey } : new string[0];
 
