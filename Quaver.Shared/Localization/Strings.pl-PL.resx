@@ -1338,6 +1338,9 @@ Marvelous instead.</value>
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>Skala ImGui w Edytorze</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>OPCJE MENU</value>
   </data>
