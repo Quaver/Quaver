@@ -1334,6 +1334,9 @@ Wenn die Map nicht fertig gespielt wurde, dann wird zusätzlich die Genauigkeit 
   <data name="Screen_Options_EditorImGuiScale" xml:space="preserve">
     <value>Editor ImGui Skalierung</value>
   </data>
+  <data name="Screen_Options_V2UiScale" xml:space="preserve">
+    <value>V2 UI Scale</value>
+  </data>
   <data name="Screen_Options_OPTIONSMENU" xml:space="preserve">
     <value>OPTIONEN MENÜ</value>
   </data>
