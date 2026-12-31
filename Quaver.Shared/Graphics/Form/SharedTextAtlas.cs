@@ -102,12 +102,16 @@ namespace Quaver.Shared.Graphics.Form
             }
         }
 
+        private object SyncRoot { get; } = new();
         private List<SharedTextAtlasDefinition> Definitions { get; }
         private Dictionary<string, SharedTextAtlasEntry> Entries { get; } = new();
         private List<LayoutEntry> Layout { get; } = new();
         private float RenderScale { get; set; }
         private int AtlasWidth { get; set; }
         private int AtlasHeight { get; set; }
+        private int LayoutVersion { get; set; }
+        private int TextureVersion { get; set; }
+        private bool BuildScheduled { get; set; }
         private RenderTarget2D? Texture { get; set; }
         private bool IsDisposed { get; set; }
 
@@ -122,36 +126,79 @@ namespace Quaver.Shared.Graphics.Form
                 throw new ArgumentException("A text atlas needs at least one label.", nameof(definitions));
 
             Definitions = new List<SharedTextAtlasDefinition>(definitions);
-            RebuildLayout();
+            lock (SyncRoot)
+                RebuildLayoutLocked(GetRenderScale());
+
             WindowManager.ResolutionChanged += OnResolutionChanged;
-            GameBase.Game.ScheduleRenderTargetDraw(Build);
+            WindowManager.VirtualScreenSizeChanged += OnVirtualScreenSizeChanged;
+            ScheduleBuild();
         }
 
         private static float GetRenderScale()
         {
-            var scale = Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y);
+            var graphics = GameBase.Game?.Graphics;
+            var scale = graphics != null &&
+                        graphics.PreferredBackBufferWidth > 0 &&
+                        graphics.PreferredBackBufferHeight > 0 &&
+                        WindowManager.VirtualScreen.X > 0 &&
+                        WindowManager.VirtualScreen.Y > 0
+                ? Math.Max(
+                    graphics.PreferredBackBufferWidth / WindowManager.VirtualScreen.X,
+                    graphics.PreferredBackBufferHeight / WindowManager.VirtualScreen.Y)
+                : Math.Max(WindowManager.ScreenScale.X, WindowManager.ScreenScale.Y);
             return scale > 0 ? Math.Max(0.25f, scale) : 1f;
         }
 
-        private void OnResolutionChanged(object? sender, WindowResolutionChangedEventArgs e)
+        private void OnResolutionChanged(object? sender, WindowResolutionChangedEventArgs e) =>
+            InvalidateForScaleChange();
+
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e) =>
+            InvalidateForScaleChange();
+
+        private void InvalidateForScaleChange()
         {
-            if (IsDisposed)
-                return;
+            var shouldSchedule = false;
 
-            var newScale = GetRenderScale();
-            if (Math.Abs(newScale - RenderScale) <= 0.001f)
-                return;
+            lock (SyncRoot)
+            {
+                if (IsDisposed)
+                    return;
 
-            RebuildLayout();
+                var newScale = GetRenderScale();
+                if (Math.Abs(newScale - RenderScale) <= 0.001f)
+                    return;
+
+                RebuildLayoutLocked(newScale);
+                if (!BuildScheduled)
+                {
+                    BuildScheduled = true;
+                    shouldSchedule = true;
+                }
+            }
+
+            if (shouldSchedule)
+                GameBase.Game.ScheduleRenderTargetDraw(Build);
+        }
+
+        private void ScheduleBuild()
+        {
+            lock (SyncRoot)
+            {
+                if (IsDisposed || BuildScheduled)
+                    return;
+
+                BuildScheduled = true;
+            }
+
             GameBase.Game.ScheduleRenderTargetDraw(Build);
         }
 
-        private void RebuildLayout()
+        private void RebuildLayoutLocked(float renderScale)
         {
             Entries.Clear();
             Layout.Clear();
 
-            RenderScale = GetRenderScale();
+            RenderScale = renderScale;
             var previousSizes = Definitions.Select(x => x.Font).Distinct().ToDictionary(font => font, font => font.FontSize);
             var measuredEntries = new List<MeasuredEntry>(Definitions.Count);
             var keys = new HashSet<string>();
@@ -223,20 +270,37 @@ namespace Quaver.Shared.Graphics.Form
 
             AtlasWidth = atlasWidth;
             AtlasHeight = Math.Max(1, y + rowHeight);
+            LayoutVersion++;
         }
 
-        internal SharedTextAtlasEntry GetEntry(string key) => Entries.TryGetValue(key, out var entry) ? entry : throw new KeyNotFoundException($"Text atlas key not found: {key}");
+        internal SharedTextAtlasEntry GetEntry(string key)
+        {
+            lock (SyncRoot)
+                return Entries.TryGetValue(key, out var entry)
+                    ? entry
+                    : throw new KeyNotFoundException($"Text atlas key not found: {key}");
+        }
 
         /// <summary>
-        ///     Returns a label's region once the atlas texture is ready
+        ///     Returns a label's region once the atlas texture matches the current layout
         /// </summary>
         internal TextureRegion? GetRegion(string key)
         {
-            var texture = Texture;
-            if (texture is null || texture.IsDisposed)
-                return null;
+            lock (SyncRoot)
+            {
+                var texture = Texture;
+                if (texture is null || texture.IsDisposed || TextureVersion != LayoutVersion)
+                    return null;
 
-            return new TextureRegion(texture, GetEntry(key).Source);
+                var source = Entries.TryGetValue(key, out var entry)
+                    ? entry.Source
+                    : throw new KeyNotFoundException($"Text atlas key not found: {key}");
+
+                if (!texture.Bounds.Contains(source))
+                    return null;
+
+                return new TextureRegion(texture, source);
+            }
         }
 
         /// <summary>
@@ -244,21 +308,41 @@ namespace Quaver.Shared.Graphics.Form
         /// </summary>
         private void Build()
         {
-            if (IsDisposed)
-                return;
+            List<LayoutEntry> layout;
+            float renderScale;
+            int atlasWidth;
+            int atlasHeight;
+            int buildVersion;
+
+            lock (SyncRoot)
+            {
+                BuildScheduled = false;
+                if (IsDisposed)
+                    return;
+
+                var currentScale = GetRenderScale();
+                if (Math.Abs(currentScale - RenderScale) > 0.001f)
+                    RebuildLayoutLocked(currentScale);
+
+                layout = new List<LayoutEntry>(Layout);
+                renderScale = RenderScale;
+                atlasWidth = AtlasWidth;
+                atlasHeight = AtlasHeight;
+                buildVersion = LayoutVersion;
+            }
 
             _ = GameBase.Game.TryEndBatch();
             var graphicsDevice = GameBase.Game.GraphicsDevice;
             var previousTargets = graphicsDevice.GetRenderTargets();
             var previousScissor = graphicsDevice.ScissorRectangle;
 
-            var previousSizes = Layout.Select(x => x.Definition.Font).Distinct().ToDictionary(font => font, font => font.FontSize);
-            var texture = new RenderTarget2D(graphicsDevice, AtlasWidth, AtlasHeight, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
+            var previousSizes = layout.Select(x => x.Definition.Font).Distinct().ToDictionary(font => font, font => font.FontSize);
+            var texture = new RenderTarget2D(graphicsDevice, atlasWidth, atlasHeight, false, SurfaceFormat.Color, DepthFormat.None, 0, RenderTargetUsage.PreserveContents);
 
             try
             {
                 graphicsDevice.SetRenderTarget(texture);
-                graphicsDevice.ScissorRectangle = new Rectangle(0, 0, AtlasWidth, AtlasHeight);
+                graphicsDevice.ScissorRectangle = new Rectangle(0, 0, atlasWidth, atlasHeight);
                 // Clear with transparent white so bilinear filtering against empty texels never introduces dark halos.
                 graphicsDevice.Clear(TransparentWhite);
 
@@ -268,13 +352,18 @@ namespace Quaver.Shared.Graphics.Form
                     BlendState = BlendState.AlphaBlend
                 }.Begin();
 
-                foreach (var item in Layout)
+                foreach (var item in layout)
                 {
-                    item.Definition.Font.FontSize = Math.Max(1f, item.Definition.FontSize * RenderScale);
+                    item.Definition.Font.FontSize = Math.Max(1f, item.Definition.FontSize * renderScale);
                     item.Definition.Font.Store.DrawText(GameBase.Game.SpriteBatch, item.Definition.Text, item.DrawPosition, Color.White);
                 }
 
                 _ = GameBase.Game.TryEndBatch();
+            }
+            catch
+            {
+                texture.Dispose();
+                throw;
             }
             finally
             {
@@ -285,27 +374,70 @@ namespace Quaver.Shared.Graphics.Form
                 graphicsDevice.ScissorRectangle = previousScissor;
             }
 
-            if (IsDisposed)
+            RenderTarget2D? previousTexture = null;
+            EventHandler? textureChanged = null;
+            var reschedule = false;
+
+            lock (SyncRoot)
             {
-                texture.Dispose();
+                if (IsDisposed)
+                {
+                    texture.Dispose();
+                    return;
+                }
+
+                if (buildVersion != LayoutVersion)
+                {
+                    texture.Dispose();
+                    if (!BuildScheduled)
+                    {
+                        BuildScheduled = true;
+                        reschedule = true;
+                    }
+                }
+                else
+                {
+                    previousTexture = Texture;
+                    Texture = texture;
+                    TextureVersion = buildVersion;
+                    textureChanged = TextureChanged;
+                }
+            }
+
+            if (reschedule)
+            {
+                GameBase.Game.ScheduleRenderTargetDraw(Build);
                 return;
             }
 
-            Texture?.Dispose();
-            Texture = texture;
-            TextureChanged?.Invoke(this, EventArgs.Empty);
+            try
+            {
+                textureChanged?.Invoke(this, EventArgs.Empty);
+            }
+            finally
+            {
+                previousTexture?.Dispose();
+            }
         }
 
         public void Dispose()
         {
-            if (IsDisposed)
-                return;
+            RenderTarget2D? texture;
 
-            IsDisposed = true;
+            lock (SyncRoot)
+            {
+                if (IsDisposed)
+                    return;
+
+                IsDisposed = true;
+                TextureChanged = null;
+                texture = Texture;
+                Texture = null;
+            }
+
             WindowManager.ResolutionChanged -= OnResolutionChanged;
-            TextureChanged = null;
-            var texture = Texture;
-            Texture = null;
+            WindowManager.VirtualScreenSizeChanged -= OnVirtualScreenSizeChanged;
+
             if (texture is null || texture.IsDisposed)
                 return;
 
@@ -353,6 +485,9 @@ namespace Quaver.Shared.Graphics.Form
 
         private void OnTextureChanged(object? sender, EventArgs args)
         {
+            if (IsDisposed)
+                return;
+
             Entry = Atlas.GetEntry(Key);
             Size = new ScalableVector2(Entry.DisplaySize.X, Entry.DisplaySize.Y);
             RefreshRegion();

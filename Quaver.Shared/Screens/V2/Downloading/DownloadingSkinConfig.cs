@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.UI;
@@ -88,10 +89,15 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 DisplayStyle = SkinV2SelectionMapsetDisplayStyle.PartialBanner,
                 LeftBorderWidth = 10
             };
+
+        [ConfigEditable]
+        public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 
     public sealed class SkinV2DownloadingLayoutConfig
     {
+        public const float MinLeaderboardPanelWidth = 320f;
+
         [Range(0, 2048)]
         public float HorizontalPadding { get; set; } = SkinV2Spacing.SpacingXl;
 
@@ -107,7 +113,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         [Range(0, 2048)]
         public float MapsetListBottomPadding { get; set; } = SkinV2Spacing.Spacing2Xs;
 
-        [Range(1, 8192)]
+        [ConfigEditable, Range(MinLeaderboardPanelWidth, 4096)]
         public float LeaderboardPanelWidth { get; set; } = 600;
 
         [Range(0, 2048)]

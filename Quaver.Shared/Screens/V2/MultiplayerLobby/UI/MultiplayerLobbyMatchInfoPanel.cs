@@ -80,6 +80,10 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private bool IsActive { get; set; } = true;
         private bool ShowingPreviewEmpty { get; set; }
 
+        internal Drawable HeaderAnchor => Header;
+        internal Drawable ContentAnchor => Content;
+        internal Drawable FooterAnchor => Footer;
+
         internal bool IsScrollAreaHovered =>
             Visible && !ShowingPreviewEmpty && Game != null && DetailsScroll.IsHovered();
 
@@ -529,11 +533,10 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             }
 
             var actionBarY = Header.Height + gap;
+            Footer.Position = new ScalableVector2(0, actionBarY);
+            Footer.Size = new ScalableVector2(Width, Config.FooterHeight);
             if (showFooter)
             {
-                Footer.Position = new ScalableVector2(0, actionBarY);
-                Footer.Size = new ScalableVector2(Width, Config.FooterHeight);
-
                 var buttonY = (Footer.Height - Config.ActionButtonHeight) / 2f;
                 const float buttonGap = 10;
                 HistoryButton.Position = new ScalableVector2(Footer.Width - padding - HistoryButton.Width, buttonY);

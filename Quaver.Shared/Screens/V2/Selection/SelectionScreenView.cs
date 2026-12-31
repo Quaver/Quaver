@@ -48,6 +48,14 @@ namespace Quaver.Shared.Screens.V2.Selection
         private SelectionRightClickOptions RightClickOptions { get; set; }
         private Panel LeftPanel { get; set; }
         private Container RightPanel { get; set; }
+        private const string LeaderboardTabAnchorId = "selection-tab-leaderboard";
+        private const string PersonalBestTabAnchorId = "selection-tab-personal-best";
+        private const string ModifiersTabAnchorId = "selection-tab-modifiers";
+        private const string ModifiersFooterTabAnchorId = "selection-tab-modifiers-footer";
+        private const string MapViewTabAnchorId = "selection-tab-map-view";
+        private const string MapsetListTabAnchorId = "selection-tab-mapset-list";
+        private const string PlaylistListTabAnchorId = "selection-tab-playlist-list";
+
         private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
         private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
 
@@ -67,6 +75,16 @@ namespace Quaver.Shared.Screens.V2.Selection
                     targets.Add(("selection-left-panel-content", "Left Panel Content", LeftPanel.ContentAnchor));
                 if (LeftPanel.FooterAnchor != null)
                     targets.Add(("selection-left-panel-footer", "Left Panel Footer", LeftPanel.FooterAnchor));
+                if (LeftPanel.LeaderboardAnchor != null)
+                    targets.Add((LeaderboardTabAnchorId, "Leaderboard", LeftPanel.LeaderboardAnchor));
+                if (LeftPanel.PersonalBestAnchor != null)
+                    targets.Add((PersonalBestTabAnchorId, "Personal Best", LeftPanel.PersonalBestAnchor));
+                if (LeftPanel.ModifiersAnchor != null)
+                    targets.Add((ModifiersTabAnchorId, "Modifiers", LeftPanel.ModifiersAnchor));
+                if (LeftPanel.ModifiersFooterAnchor != null)
+                    targets.Add((ModifiersFooterTabAnchorId, "Modifiers Footer", LeftPanel.ModifiersFooterAnchor));
+                if (LeftPanel.MapViewAnchor != null)
+                    targets.Add((MapViewTabAnchorId, "Map View", LeftPanel.MapViewAnchor));
             }
             if (RightPanel != null)
                 targets.Add(("Right Panel", "Right Panel", RightPanel));
@@ -74,6 +92,10 @@ namespace Quaver.Shared.Screens.V2.Selection
                 targets.Add(("selection-filters", "Filters", FilterPanel));
             if (ListRegion != null)
                 targets.Add(("selection-list-region", "Mapset / Playlist List", ListRegion));
+            if (MapsetHost != null)
+                targets.Add((MapsetListTabAnchorId, "Mapset List", MapsetHost));
+            if (PlaylistList != null)
+                targets.Add((PlaylistListTabAnchorId, "Playlist List", PlaylistList));
             if (Navigation?.TopBarAnchor != null)
                 targets.Add(("nav-top-bar", "Top Bar", Navigation.TopBarAnchor));
             if (Navigation?.BottomBarAnchor != null)
@@ -83,6 +105,53 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (Navigation?.SelectionStatsEditorSurface != null)
                 targets.Add(("footer-music-player-selection-stats", "Stat Panel", Navigation.SelectionStatsEditorSurface));
             return targets;
+        }
+
+        public void RevealCustomAnchorTarget(string anchorId)
+        {
+            switch (anchorId)
+            {
+                case "selection-left-panel-footer":
+                    if (LeftPanel?.FooterAnchor != null &&
+                        !SkinV2CustomElements.IsAnchorTargetVisible(LeftPanel.FooterAnchor))
+                    {
+                        SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers;
+                    }
+                    break;
+                case LeaderboardTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard;
+                    break;
+                case PersonalBestTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard;
+                    if (EditorLayoutActive)
+                        LeftPanel?.SetSkinEditorState(true, BeforeEditor.Theater, "selection-personal-best");
+                    break;
+                case ModifiersTabAnchorId:
+                case ModifiersFooterTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.Modifiers;
+                    break;
+                case MapViewTabAnchorId:
+                    SelectionScreen.ActiveLeftPanel.Value = SelectContainerPanel.MapPreview;
+                    break;
+                case MapsetListTabAnchorId:
+                    if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists &&
+                        SelectionScreen.OpenedPlaylist == null)
+                    {
+                        FilterPanel?.SelectGroup(false);
+                        ShowPlaylist(null, animate: false);
+                    }
+                    break;
+                case PlaylistListTabAnchorId:
+                    SelectionScreen.ClosePlaylist();
+                    if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists)
+                        FilterPanel?.SelectGroup(true);
+                    ShowPlaylist(null, animate: false);
+                    break;
+                default:
+                    return;
+            }
+
+            RefreshCustomElementPlacements();
         }
 
         private Dictionary<string, Drawable> GetCustomAnchorTargetMap() =>

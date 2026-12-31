@@ -308,6 +308,24 @@ namespace Quaver.Shared.Skinning.V2
             return result;
         }
 
+        public static bool IsAnchorTargetVisible(Drawable target)
+        {
+            if (target == null || target.IsDisposed)
+                return false;
+
+            var rect = target.ScreenRectangle;
+            if (rect.Width <= 0 || rect.Height <= 0)
+                return false;
+
+            for (var current = target; current != null; current = current.Parent)
+            {
+                if (!current.Visible)
+                    return false;
+            }
+
+            return true;
+        }
+
         public static bool ShouldRefreshPlacements(
             Container safeArea,
             IReadOnlyList<(SkinV2CustomImageConfig Config, Sprite Sprite)> entries,
@@ -326,17 +344,21 @@ namespace Quaver.Shared.Skinning.V2
             foreach (var (config, sprite) in entries)
             {
                 var anchorId = config.AnchorTo ?? string.Empty;
+                var targetVisible = true;
                 var targetRect = RectangleF.Empty;
                 if (!string.IsNullOrWhiteSpace(anchorId) &&
                     anchorTargets != null &&
                     anchorTargets.TryGetValue(anchorId, out var target) &&
                     target != null && !target.IsDisposed)
                 {
+                    targetVisible = IsAnchorTargetVisible(target);
                     targetRect = target.ScreenRectangle;
                 }
 
                 var current = (anchorId, targetRect, safeRect, new Vector2(sprite.Width, sprite.Height));
-                if (!state.TryGetValue(sprite, out var previous) || !previous.Equals(current))
+                if (sprite.Visible != targetVisible ||
+                    !state.TryGetValue(sprite, out var previous) ||
+                    !previous.Equals(current))
                 {
                     changed = true;
                     break;
@@ -389,11 +411,17 @@ namespace Quaver.Shared.Skinning.V2
                     anchorTargets.TryGetValue(config.AnchorTo, out var target) &&
                     target != null && !target.IsDisposed)
                 {
-                    ApplyRelativeToTarget(sprite, safeArea, target,
-                        config.Placement.Anchor, config.Placement.OffsetX, config.Placement.OffsetY);
+                    var visible = IsAnchorTargetVisible(target);
+                    sprite.Visible = visible;
+                    if (visible)
+                    {
+                        ApplyRelativeToTarget(sprite, safeArea, target,
+                            config.Placement.Anchor, config.Placement.OffsetX, config.Placement.OffsetY);
+                    }
                 }
                 else
                 {
+                    sprite.Visible = true;
                     config.Placement.Apply(sprite);
                 }
             }
@@ -451,7 +479,8 @@ namespace Quaver.Shared.Skinning.V2
         public static IEnumerable<SkinEditorTarget> CreateEditorTargets(
             IReadOnlyList<(SkinV2CustomImageConfig Config, Sprite Sprite)> entries,
             Container safeArea,
-            IReadOnlyDictionary<string, Drawable> anchorTargets = null)
+            IReadOnlyDictionary<string, Drawable> anchorTargets = null,
+            Action<string>? revealAnchorTarget = null)
         {
             if (entries == null || entries.Count == 0)
                 yield break;
@@ -481,7 +510,12 @@ namespace Quaver.Shared.Skinning.V2
                     anchorContainer = targetDrawable;
                 }
 
-                yield return new SkinEditorTarget(id, label, id, sprite)
+                var anchorId = config.AnchorTo;
+                Action? revealAction = !string.IsNullOrWhiteSpace(anchorId) && revealAnchorTarget != null
+                    ? () => revealAnchorTarget(anchorId)
+                    : null;
+
+                yield return new SkinEditorTarget(id, label, id, revealAction, sprite)
                 {
                     ParentId = GroupId,
                     AnchorContainer = anchorContainer,

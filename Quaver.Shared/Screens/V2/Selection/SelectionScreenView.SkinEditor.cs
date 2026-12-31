@@ -69,6 +69,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                             LeftPanel.TheaterSelection.Toggle(score);
                 }
                 BeforeEditor = default;
+                RefreshCustomElementPlacements();
             }
 
             EditorLayoutActive = active;
@@ -84,6 +85,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             PreviewEmptyStates();
             ApplyLeftPanelSkinEditorState();
+            RefreshCustomElementPlacements();
         }
 
         private void PreviewEmptyStates()
@@ -96,7 +98,23 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void ApplyLeftPanelSkinEditorState()
         {
-            LeftPanel.SetSkinEditorState(true, BeforeEditor.Theater, SelectedEditorTargetId);
+            LeftPanel.SetSkinEditorState(true, BeforeEditor.Theater, ResolveLeftPanelEditorTargetId(SelectedEditorTargetId));
+        }
+
+        private string? ResolveLeftPanelEditorTargetId(string? targetId)
+        {
+            if (string.IsNullOrWhiteSpace(targetId))
+                return targetId;
+
+            var customElement = Config.CustomElements.FirstOrDefault(item =>
+                item != null && string.Equals(SkinV2CustomElements.GetTargetId(item), targetId, StringComparison.Ordinal));
+            if (customElement != null &&
+                string.Equals(customElement.AnchorTo, PersonalBestTabAnchorId, StringComparison.Ordinal))
+            {
+                return "selection-personal-best";
+            }
+
+            return targetId;
         }
 
         private void RevealEditorRowMode(bool single)
@@ -189,7 +207,8 @@ namespace Quaver.Shared.Screens.V2.Selection
             Targets.Add(new SkinEditorTarget("selection-jukebox-time", "Jukebox Time",
                 "Shared.MusicPlayer.SecondaryForegroundColor", navigation.MusicPlayerTimeEditorSurface) { ParentId = "jukebox" });
             Targets.AddRange(navigation.GetSkinEditorTargets().Where(target => target.Id != "footer-music-player"));
-            Targets.AddRange(SkinV2CustomElements.CreateEditorTargets(CustomElements, SafeArea, GetCustomAnchorTargetMap()));
+            Targets.AddRange(SkinV2CustomElements.CreateEditorTargets(CustomElements, SafeArea,
+                GetCustomAnchorTargetMap(), RevealCustomAnchorTarget));
         }
     }
 }

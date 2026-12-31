@@ -110,6 +110,9 @@ namespace Quaver.Shared.Skinning.V2
             var localWarnings = logWarnings ? new List<string>() : null;
             SkinV2CustomElements.Sanitize(config.Screens.Main?.CustomElements, "Screens.Main.CustomElements", localWarnings);
             SkinV2CustomElements.Sanitize(config.Screens.Selection?.CustomElements, "Screens.Selection.CustomElements", localWarnings);
+            SkinV2CustomElements.Sanitize(config.Screens.Downloading?.CustomElements, "Screens.Downloading.CustomElements", localWarnings);
+            SkinV2CustomElements.Sanitize(config.Screens.MultiplayerLobby?.CustomElements, "Screens.MultiplayerLobby.CustomElements", localWarnings);
+            SkinV2CustomElements.Sanitize(config.Screens.Importing?.CustomElements, "Screens.Importing.CustomElements", localWarnings);
 
             if (localWarnings == null || localWarnings.Count == 0)
                 return;
@@ -144,6 +147,9 @@ namespace Quaver.Shared.Skinning.V2
                 var validationErrors = new List<string>();
                 ValidateCustomElements(editedConfig.Screens.Main?.CustomElements, "Screens.Main.CustomElements", validationErrors);
                 ValidateCustomElements(editedConfig.Screens.Selection?.CustomElements, "Screens.Selection.CustomElements", validationErrors);
+                ValidateCustomElements(editedConfig.Screens.Downloading?.CustomElements, "Screens.Downloading.CustomElements", validationErrors);
+                ValidateCustomElements(editedConfig.Screens.MultiplayerLobby?.CustomElements, "Screens.MultiplayerLobby.CustomElements", validationErrors);
+                ValidateCustomElements(editedConfig.Screens.Importing?.CustomElements, "Screens.Importing.CustomElements", validationErrors);
                 if (validationErrors.Count > 0)
                 {
                     errors = validationErrors.AsReadOnly();

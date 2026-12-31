@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using Wobble.Graphics;
 
 namespace Quaver.Shared.Screens.V2.Importing
 {
@@ -25,6 +27,9 @@ namespace Quaver.Shared.Screens.V2.Importing
         [Required]
         public SkinV2ImportingProgressBarConfig ProgressBar { get; set; } =
             new SkinV2ImportingProgressBarConfig();
+
+        [ConfigEditable]
+        public List<SkinV2CustomImageConfig> CustomElements { get; set; } = new();
     }
 
     public sealed class SkinV2ImportingOverlayConfig
@@ -41,7 +46,13 @@ namespace Quaver.Shared.Screens.V2.Importing
 
     public sealed class SkinV2ImportingCardConfig
     {
-        [ConfigEditable, Range(460, 1200)]
+        public const float MinWidth = 460f;
+        public const float MaxWidth = 1200f;
+
+        [Required, ConfigEditable]
+        public SkinV2PlacementConfig Placement { get; set; } = new SkinV2PlacementConfig(Alignment.MidCenter);
+
+        [ConfigEditable, Range(MinWidth, MaxWidth)]
         public float Width { get; set; } = 660;
 
         [Range(1, 256)]

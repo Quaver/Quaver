@@ -243,5 +243,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         IReadOnlyList<(string Id, string Label, Drawable Drawable)> GetCustomAnchorTargets();
 
         void RefreshCustomElementPlacements();
+
+        void RevealCustomAnchorTarget(string anchorId)
+        {
+        }
     }
 }

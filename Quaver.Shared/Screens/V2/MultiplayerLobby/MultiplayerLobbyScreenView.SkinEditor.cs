@@ -66,6 +66,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         {
             GameList?.PreviewEmptyState(SelectedEditorTargetId == "lobby-list-status");
             MatchInfoPanel?.PreviewEmptyState(SelectedEditorTargetId == "lobby-match-empty");
+            RefreshCustomElementPlacements();
         }
 
         private IEnumerable<SkinEditorTarget> GetListTargets()

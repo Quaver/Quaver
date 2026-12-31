@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using MonoGame.Extended;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Maps;
 using Quaver.Shared.Graphics.Backgrounds;
@@ -29,7 +31,7 @@ namespace Quaver.Shared.Screens.V2.Importing
     ///     V2 view for <see cref="ImportingScreen"/> styled after V2 modals, rendered over
     ///     a dimmed snapshot of the outgoing screen with a live banner preview of importing maps.
     /// </summary>
-    internal sealed class ImportingScreenView : ScreenView, ISkinV2EditorHost
+    internal sealed class ImportingScreenView : ScreenView, ISkinV2EditorHost, ISkinV2CustomElementsHost
     {
         private const float DialogSlideInOffset = 14f;
         private const float IndeterminateSweepDurationMs = 1350f;
@@ -50,6 +52,12 @@ namespace Quaver.Shared.Screens.V2.Importing
         private RenderTarget2D CapturedBackdrop { get; set; }
 
         private Container ContentRoot { get; set; }
+
+        private Container SafeArea { get; set; }
+
+        private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
+
+        private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
 
         private NavigationBar FallbackBackground { get; set; }
 
@@ -140,6 +148,50 @@ namespace Quaver.Shared.Screens.V2.Importing
 
         public IReadOnlyList<SkinEditorTarget> EditorTargets => editorTargets;
 
+        public Container CustomElementsContainer => SafeArea;
+
+        public IList<SkinV2CustomImageConfig> GetCustomElements(SkinV2Config config) =>
+            config.Screens.Importing.CustomElements;
+
+        public IReadOnlyList<(string Id, string Label, Drawable Drawable)> GetCustomAnchorTargets()
+        {
+            var targets = new List<(string, string, Drawable)>();
+            if (DialogLayout != null)
+                targets.Add(("importing-card", "Import Dialog", DialogLayout));
+            if (TitlePill != null)
+                targets.Add(("importing-title", "Title Pill", TitlePill));
+            if (BannerContainer != null)
+                targets.Add(("importing-banner", "Banner", BannerContainer));
+            if (Panel != null)
+                targets.Add(("importing-panel", "Panel", Panel));
+            if (ProgressTrack != null)
+                targets.Add(("importing-progress-bar", "Progress Bar", ProgressTrack));
+            return targets;
+        }
+
+        private Dictionary<string, Drawable> GetCustomAnchorTargetMap() =>
+            GetCustomAnchorTargets().ToDictionary(item => item.Id, item => item.Drawable, StringComparer.Ordinal);
+
+        public void RefreshCustomElementPlacements()
+        {
+            var anchorTargets = GetCustomAnchorTargetMap();
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
+
+        private void RefreshCustomElementPlacementsIfNeeded()
+        {
+            if (CustomElements.Count == 0)
+                return;
+
+            var anchorTargets = GetCustomAnchorTargetMap();
+            if (!SkinV2CustomElements.ShouldRefreshPlacements(SafeArea, CustomElements, anchorTargets, CustomPlacementState))
+                return;
+
+            SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
+            SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
+        }
+
         public ImportingScreenView(ImportingScreen screen, string headingText) : base(screen)
         {
             HeadingText = headingText;
@@ -202,6 +254,7 @@ namespace Quaver.Shared.Screens.V2.Importing
             UpdateProgressBarAnimation(gameTime);
             MaybeStartPendingBannerDecode();
             Container.Update(gameTime);
+            RefreshCustomElementPlacementsIfNeeded();
         }
 
         public override void Draw(GameTime gameTime)
@@ -252,6 +305,7 @@ namespace Quaver.Shared.Screens.V2.Importing
                 BackdropSprite.Image = null;
 
             ContentRoot?.Destroy();
+            Skin.ClearGradients();
             ContentRoot = new Container
             {
                 Parent = PreviewRoot,
@@ -284,7 +338,14 @@ namespace Quaver.Shared.Screens.V2.Importing
                 Alpha = Config.Overlay.Opacity
             };
 
+            SafeArea = new Container
+            {
+                Parent = ContentRoot,
+                Size = new ScalableVector2(WindowManager.Width, WindowManager.Height)
+            };
+
             BuildDialog();
+            CustomElements = SkinV2CustomElements.Build(Skin, SafeArea, Config.CustomElements);
 
             editorTargets = new List<SkinEditorTarget>
             {
@@ -296,11 +357,29 @@ namespace Quaver.Shared.Screens.V2.Importing
                     "Screens.Importing.Overlay", OverlayScrim),
                 new SkinEditorTarget("importing-card",
                     "Import Dialog",
-                    "Screens.Importing.Card", Panel, BannerContainer, TitlePill),
+                    "Screens.Importing.Card", Panel, BannerContainer, TitlePill)
+                {
+                    PlacementPath = "Screens.Importing.Card.Placement",
+                    AnchorContainer = SafeArea,
+                    SelectedSurface = () => DialogLayout,
+                    Resize = new SkinEditorResizeBinding
+                    {
+                        PropertyPath = "Screens.Importing.Card.Width",
+                        Axis = SkinEditorResizeAxis.Width,
+                        MinValue = SkinV2ImportingCardConfig.MinWidth,
+                        MaxValue = SkinV2ImportingCardConfig.MaxWidth,
+                        ApplyLive = (_, width) =>
+                        {
+                            ApplyDialogWidth(width);
+                            RefreshCustomElementPlacements();
+                        }
+                    }
+                },
                 new SkinEditorTarget("importing-progress-bar",
                     "Import Progress Bar",
                     "Screens.Importing.ProgressBar", ProgressTrack)
             };
+            editorTargets.AddRange(SkinV2CustomElements.CreateEditorTargets(CustomElements, SafeArea, GetCustomAnchorTargetMap()));
 
             ApplyProgress(LatestProgress, snapBar: true);
 
@@ -320,8 +399,8 @@ namespace Quaver.Shared.Screens.V2.Importing
 
             DialogLayout = new FlexContainer
             {
-                Parent = ContentRoot,
-                Alignment = Alignment.MidCenter,
+                Parent = SafeArea,
+                Alignment = Config.Card.Placement.Anchor,
                 Size = new ScalableVector2(dialogWidth, 1),
                 Direction = FlexDirection.Column,
                 AlignItems = FlexAlignItems.FlexStart,
@@ -516,9 +595,11 @@ namespace Quaver.Shared.Screens.V2.Importing
             OverlayScrim.Alpha = 0;
             OverlayScrim.FadeTo(Config.Overlay.Opacity, Easing.OutQuint, duration);
 
+            var targetY = Config.Card.Placement.OffsetY;
             DialogLayout.ClearAnimations();
-            DialogLayout.Y = DialogSlideInOffset;
-            DialogLayout.MoveToY(0, Easing.OutQuint, duration);
+            DialogLayout.Y = targetY + DialogSlideInOffset;
+            DialogLayout.Animations.Add(new Animation(AnimationProperty.Y, Easing.OutQuint,
+                DialogLayout.Y, targetY, duration));
         }
 
         private void ApplyProgress(ImportProgressEventArgs progress, bool snapBar = false)
@@ -752,6 +833,26 @@ namespace Quaver.Shared.Screens.V2.Importing
                 text.TruncateWithEllipsis(maxWidth);
         }
 
+        private void ApplyDialogWidth(float requestedWidth)
+        {
+            var dialogWidth = Math.Min(requestedWidth, Math.Max(360, WindowManager.Width - 64));
+            if (Math.Abs(DialogLayout.Width - dialogWidth) <= 0.5f)
+                return;
+
+            var contentWidth = Math.Max(160, dialogWidth - Config.Card.Padding * 2);
+            DialogLayout.Width = dialogWidth;
+            TitlePill.Width = Math.Min(dialogWidth, TitleText.Width + Config.Card.TitleHorizontalPadding);
+            BannerContainer.Width = dialogWidth;
+            BannerBack.Width = dialogWidth;
+            BannerFront.Width = dialogWidth;
+            BannerShade.Width = dialogWidth;
+            Panel.Width = dialogWidth;
+            ProgressTrack.Width = contentWidth;
+            DetailsBox.Width = contentWidth;
+            DialogLayout.RefreshLayout();
+            ApplyProgress(LatestProgress, snapBar: true);
+        }
+
         private void UpdateResponsiveLayout(bool force = false)
         {
             var width = WindowManager.Width;
@@ -770,23 +871,21 @@ namespace Quaver.Shared.Screens.V2.Importing
             FallbackBackground.Size = new ScalableVector2(width, height);
             BackdropSprite.Size = new ScalableVector2(width, height);
             OverlayScrim.Size = new ScalableVector2(width, height);
+            SafeArea.Position = new ScalableVector2(0, 0);
+            SafeArea.Size = new ScalableVector2(width, height);
 
-            var dialogWidth = Math.Min(Config.Card.Width, Math.Max(360, width - 64));
-            if (Math.Abs(DialogLayout.Width - dialogWidth) > 0.5f)
+            ApplyDialogWidth(Config.Card.Width);
+            Config.Card.Placement.Apply(DialogLayout);
+
+            var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
             {
-                var contentWidth = Math.Max(160, dialogWidth - Config.Card.Padding * 2);
-                DialogLayout.Width = dialogWidth;
-                BannerContainer.Width = dialogWidth;
-                BannerBack.Width = dialogWidth;
-                BannerFront.Width = dialogWidth;
-                BannerShade.Width = dialogWidth;
-                Panel.Width = dialogWidth;
-                ProgressTrack.Width = contentWidth;
-                DetailsBox.Width = contentWidth;
-                DialogLayout.RefreshLayout();
-                ApplyProgress(LatestProgress, snapBar: true);
-            }
+                (DialogLayout, Config.Card.Placement)
+            };
+            foreach (var (customConfig, customSprite) in CustomElements)
+                layerItems.Add((customSprite, customConfig.Placement));
+            SkinV2PlacementConfig.ApplyLayerOrder(SafeArea, layerItems.ToArray());
 
+            RefreshCustomElementPlacements();
             UpdateEditorLayout();
         }
 

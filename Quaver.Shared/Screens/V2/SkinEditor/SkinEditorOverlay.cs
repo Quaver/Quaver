@@ -137,14 +137,16 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private Container inspectorViewport;
         private Container inspectorContent;
         private readonly DropdownGroup inspectorDropdowns = new();
+        private readonly DropdownGroup assetDropdowns = new();
         private readonly Container inspectorMenus = new();
         private bool IsOverInspectorMenu => inspectorDropdowns.ActiveDropdown?.EditorMenuSurface?.IsHovered() == true;
+        private bool IsOverFolderMenu => assetDropdowns.ActiveDropdown?.EditorMenuSurface?.IsHovered() == true;
         private Sprite inspectorScrollbar;
         private readonly List<Drawable> inspectorDrawables = new List<Drawable>();
         private readonly List<SpriteTextPlus> inspectorErrorTexts = new List<SpriteTextPlus>();
         private IReadOnlyList<SkinEditorProperty> inspectorProperties = Array.Empty<SkinEditorProperty>();
         private ScrollContainer assetScroll;
-        private Dropdown folderDropdown;
+        private V2Dropdown<string> folderDropdown;
         private Textbox searchTextbox;
         private SkinEditorTextbox focusedAssetTextbox;
         private SpriteTextPlus assetBreadcrumb;
@@ -164,7 +166,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private Task<IReadOnlyList<SkinEditorAsset>> assetScanTask;
         private CancellationTokenSource assetScanCancellation;
         private bool reloadTexturesAfterAssetScan;
-        private List<string> folderValues = new List<string>();
         private string selectedFolder = string.Empty;
         private string search = string.Empty;
         private float lastWidth = -1;
@@ -188,8 +189,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public bool IsPointerOverControls =>
             (editorPanel.IsHovered() || IsOverInspectorMenu || hierarchyWindow?.IsPointerOverWindow == true ||
              assetPanel.Y < assetPanel.Height && assetPanel.IsHovered() ||
-             IsAssetBrowserOpen && folderDropdown?.Opened == true &&
-             folderDropdown.ItemContainer.IsHovered());
+             IsAssetBrowserOpen && IsOverFolderMenu);
 
         public bool IsModalPickerOpen => colorPicker.IsOpen || gradientPicker.IsOpen;
 
@@ -267,10 +267,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 }
             }
             var folderMenuOpen = folderDropdown?.Opened == true;
-            if (folderDropdown?.ItemContainer != null)
-            {
-                folderDropdown.ItemContainer.InputEnabled = folderMenuOpen && folderDropdown.ItemContainer.IsHovered() && hierarchyWindow?.IsPointerOverWindow != true;
-            }
             if (assetScroll != null)
                 assetScroll.InputEnabled = !folderMenuOpen && IsAssetBrowserOpen && assetScroll.IsHovered() &&
                     hierarchyWindow?.IsPointerOverWindow != true;
@@ -1986,19 +1982,23 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             var currentDrawable = ResolveAnchorDrawable(selectedTarget, true);
+            var currentRect = currentDrawable != null && IsPreviewDrawableVisible(currentDrawable)
+                ? (RectangleF?)currentDrawable.ScreenRectangle
+                : null;
             Drawable newContainer = anchorHost.CustomElementsContainer;
             if (!string.IsNullOrEmpty(normalized))
             {
+                anchorHost.RevealCustomAnchorTarget(normalized);
                 var match = anchorHost.GetCustomAnchorTargets()
                     .FirstOrDefault(item => string.Equals(item.Id, normalized, StringComparison.Ordinal));
                 if (match.Drawable != null)
                     newContainer = match.Drawable;
             }
 
-            if (currentDrawable != null && newContainer != null &&
+            if (currentRect.HasValue && newContainer != null &&
                 newContainer.ScreenRectangle.Width > 0 && newContainer.ScreenRectangle.Height > 0)
             {
-                var elementRect = currentDrawable.ScreenRectangle;
+                var elementRect = currentRect.Value;
                 var newRect = newContainer.ScreenRectangle;
                 var offset = GetAnchorPoint(elementRect, element.Placement.Anchor) -
                              GetAnchorPoint(newRect, element.Placement.Anchor);
@@ -2095,7 +2095,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
 
             if (MouseManager.IsUniquePress(MouseButton.Left) && editorPanel.IsHovered() && !IsOverInspectorMenu &&
-                !hierarchyWindow.IsPointerOverWindow && !assetPanel.IsHovered())
+                !IsOverFolderMenu && !hierarchyWindow.IsPointerOverWindow && !assetPanel.IsHovered())
             {
                 var offset = mouse.Position - new Vector2(editorPanel.X, editorPanel.Y);
                 var minDragX = lockButton?.Visible == true ? 128 : 88;
@@ -2400,7 +2400,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (inspectorViewport == null || inspectorContent == null)
                 return;
 
-            if (inspectorViewport.IsHovered() && !IsOverInspectorMenu && hierarchyWindow?.IsPointerOverWindow != true)
+            if (inspectorViewport.IsHovered() && !IsOverInspectorMenu && !IsOverFolderMenu && hierarchyWindow?.IsPointerOverWindow != true)
             {
                 if (MouseManager.IsScrollingUp(false))
                     inspectorOffset -= 48;
@@ -3017,27 +3017,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 Tint = FieldColor
             };
 
-            folderValues = new[] { string.Empty }.Concat(assets.Select(x => x.Folder)
-                    .Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
-                .ToList();
-            var folderLabels = folderValues.Select(x => string.IsNullOrEmpty(x)
-                ? LocalizationManager.Get("SkinEditor_AllFolders")
-                : x).ToList();
-            folderDropdown = new Dropdown(folderLabels, new ScalableVector2(260, 34), 13,
-                AccentColor, 0, 230, 180)
-            {
-                Parent = assetPanel,
-                X = 272,
-                Y = 48
-            };
-            V2Scrollbar.Apply(folderDropdown.ItemContainer);
-            folderDropdown.ItemSelected += (sender, args) =>
-            {
-                selectedFolder = folderValues[args.Index];
-                RefreshAssetBreadcrumb();
-                BuildAssetButtons();
-            };
+            RebuildFolderDropdown();
 
             CreateButton(assetPanel, LocalizationManager.Get("SkinEditor_Refresh"), 12, 92, 88, 34, () =>
             {
@@ -3099,14 +3079,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 assetStatus.Visible = true;
             }
 
-            folderValues = new[] { string.Empty }.Concat(assets.Select(x => x.Folder)
-                    .Where(x => !string.IsNullOrEmpty(x)).Distinct(StringComparer.OrdinalIgnoreCase)
-                    .OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
-                .ToList();
-            folderDropdown.SetOptions(folderValues.Select(x => string.IsNullOrEmpty(x)
-                ? LocalizationManager.Get("SkinEditor_AllFolders")
-                : x).ToList());
             selectedFolder = string.Empty;
+            RebuildFolderDropdown();
             RefreshAssetBreadcrumb();
             BuildAssetButtons();
             if (reloadTextures)
@@ -3114,6 +3088,51 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 skin.InvalidateTextureCache();
                 QueuePreview();
             }
+        }
+
+        private void RebuildFolderDropdown()
+        {
+            if (folderDropdown != null)
+            {
+                folderDropdown.CloseImmediately();
+                folderDropdown.Destroy();
+            }
+
+            var folderEntries = new[] { string.Empty }
+                .Concat(assets.Select(x => x.Folder)
+                    .Where(x => !string.IsNullOrEmpty(x))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+                .Select(folder => (DropdownEntry<string>) new DropdownOption<string>(
+                    folder,
+                    string.IsNullOrEmpty(folder)
+                        ? LocalizationManager.Get("SkinEditor_AllFolders")
+                        : folder))
+                .ToList();
+
+            folderDropdown = new V2Dropdown<string>(260, new Bindable<string>(selectedFolder), folderEntries,
+                FontManager.GetWobbleFont(Fonts.InterSemiBold), new SkinV2DropdownConfig
+                {
+                    Height = 34,
+                    ItemHeight = 34,
+                    FontSize = 14,
+                    TriggerColor = SkinV2Color.ToHexAlpha(FieldColor),
+                    HoverColor = "#354451FF",
+                    SelectedItemColor = "#6B83B2FF",
+                    CornerRadius = 5
+                }, inspectorMenus)
+            {
+                Parent = assetPanel,
+                Group = assetDropdowns,
+                X = 272,
+                Y = 48
+            };
+            folderDropdown.OptionSelected += (_, args) =>
+            {
+                selectedFolder = args.Option.Value;
+                RefreshAssetBreadcrumb();
+                BuildAssetButtons();
+            };
         }
 
         private void RefreshAssetBreadcrumb()
@@ -3159,11 +3178,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             assetButtonColumns = Math.Max(1, (int) ((width - 8) / cellWidth));
             var rows = (int) Math.Ceiling(pendingAssetButtons.Length / (double) assetButtonColumns);
             assetScroll.ContentContainer.Height = Math.Max(height, rows * cellHeight);
-
-            // Re-adding the same parent moves the dropdown to the end of Wobble's child list.
-            // Its expanded item container must render and receive input above the asset viewport.
-            if (folderDropdown != null)
-                folderDropdown.Parent = assetPanel;
         }
 
         private void BuildNextAssetButtons()
