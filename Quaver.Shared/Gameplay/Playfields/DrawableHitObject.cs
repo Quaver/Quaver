@@ -16,7 +16,7 @@ internal class DrawableHitObject : Container
         Lane = lane;
         DestroyIfParentIsNull = false;
         UpdateWhenInvisible = false;
-        Head = new AnimatableSprite([TextureRegion.From(WobbleAssets.WhiteBox)]) { Parent = this };
+        Size = new ScalableVector2(lane.Layout.Width, lane.Layout.Width);
         Body = new AnimatableSprite([TextureRegion.From(WobbleAssets.WhiteBox)])
         {
             Parent = this, UpdateWhenInvisible = false,
@@ -25,6 +25,10 @@ internal class DrawableHitObject : Container
         {
             Parent = this, UpdateWhenInvisible = false,
         };
+        Head = new AnimatableSprite([TextureRegion.From(WobbleAssets.WhiteBox)]) { Parent = this };
+        Head.Size = Tail.Size = Size;
+        Head.Y = -Height / 2;
+        Body.Width = Width;
     }
 
     public GameplayPlayfieldLane Lane { get; }
@@ -52,7 +56,20 @@ internal class DrawableHitObject : Container
     private void UpdateTransform()
     {
         Debug.Assert(Bound != null);
-        Y = Lane.MsxToPixel(PositionInTrack.Start);
+        if (!Bound.Info.IsLongNote)
+        {
+            Y = Lane.MsxToPixel(PositionInTrack.Start);
+            return;
+        }
+
+        var from = Presentation.GetNote(Bound.Id).HeldTime ?? Bound.Info.StartTime;
+        var geometry = GetLongNoteGeometry(from);
+        Y = Lane.MsxToPixel(geometry.Start);
+        Tail.Y = Lane.MsxToPixel(geometry.End) - Y - Tail.Height / 2;
+        var a = Lane.MsxToPixel(geometry.Min);
+        var b = Lane.MsxToPixel(geometry.Max);
+        Body.Y = Math.Min(a, b) - Y;
+        Body.Height = Math.Abs(b - a);
     }
 
     private NotePosition PositionInTrack =>
@@ -76,14 +93,14 @@ internal class DrawableHitObject : Container
     private void ApplyOptions()
     {
         Debug.Assert(Bound != null);
-        var options = Playfield.Skin.GetHitObjectOptions(
-            Lane.Index, Playfield.Snaps.GetSnap(Bound.Id), Bound.Info.Type);
-        Head.ReplaceFrames(options.Head.Textures);
+        var type = GameplayLaneSkin.VisualType(Bound.Info.Type, Bound.Info.IsLongNote);
+        var options = Lane.Skin.GetHitObjectOptions(Playfield.Snaps.GetSnap(Bound.Id), type);
+        Head.ReplaceFrames(options.Head);
         Body.Visible = Tail.Visible = Bound.Info.IsLongNote;
         if (Bound.Info.IsLongNote)
         {
-            Body.ReplaceFrames(options.Body.Textures);
-            Tail.ReplaceFrames(options.Tail.Textures);
+            Body.ReplaceFrames(options.Body);
+            Tail.ReplaceFrames(options.Tail);
         }
     }
 

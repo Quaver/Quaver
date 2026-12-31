@@ -43,6 +43,9 @@ internal sealed class PlayfieldVisibilityTracker : IVisibilitySink
         lines = lineIndex.CreateTracker();
     }
 
+    public double GetTimingLinePosition(Point<double> line) =>
+        defaultGroup.GetRelativePosition(line.Position);
+
     public NotePosition GetPosition(GameplayHitObjectId id) =>
         groups[groupIndices[id.Value]].GetPosition(id);
 

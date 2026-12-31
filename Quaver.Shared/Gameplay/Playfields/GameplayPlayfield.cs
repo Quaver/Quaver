@@ -1,6 +1,9 @@
+using Microsoft.Xna.Framework;
+using Quaver.Shared.Config;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
+using Wobble.Window;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
@@ -9,19 +12,26 @@ internal class GameplayPlayfield : Container
     public GameplayMap Map { get; }
     public GameplayHitObjectSnaps Snaps { get; }
     public PlayfieldVisibilityTracker Tracker { get; }
+    public GameplayScrollSettings Scroll { get; }
     public GameplayPlayfieldLayout Layout { get; }
     public GameplayPlayfieldSkin Skin { get; }
     public GameplayPlayfieldPresentation Presentation { get; }
     public GameplayPlayfieldLane[] Lanes { get; }
 
     public GameplayPlayfield(GameplayMap map, PlayfieldVisibilityIndex visibility,
-        SkinStoreV2Lease skin)
+        SkinStoreV2Lease skin, GameplayScrollSettings scroll, ScrollDirection direction)
     {
         Map = map;
         Snaps = new GameplayHitObjectSnaps(map);
         Tracker = visibility.CreateTracker();
-        Layout = new GameplayPlayfieldLayout(skin.Config.Screens.Gameplay.Playfield);
-        Skin = new GameplayPlayfieldSkin(map.LaneCountWithoutScratch, map.HasScratchKey, skin);
+        Scroll = scroll;
+        var config = skin.Config.Screens.Gameplay;
+        var presets = GameplayPlayfieldSkin.ResolvePresets(map, config);
+        Layout = new GameplayPlayfieldLayout(config, presets, direction);
+        Skin = new GameplayPlayfieldSkin(presets, skin);
+        Size = new ScalableVector2(Layout.Width, GameplayPlayfieldLayout.Height);
+        Pivot = Vector2.Zero;
+        Scale = new Vector2(WindowManager.BaseToVirtualRatio);
         Presentation = new GameplayPlayfieldPresentation(map.Objects.Length);
         Lanes = new GameplayPlayfieldLane[map.LaneCount];
         for (var i = 0; i < Lanes.Length; i++)
@@ -31,6 +41,18 @@ internal class GameplayPlayfield : Container
 
         Tracker.Entered += TrackerOnEntered;
         Tracker.Exited += TrackerOnExited;
+    }
+
+    /// <summary>
+    ///     Advance before updating the drawable tree. Each view supplies its own visual time.
+    /// </summary>
+    public void AdvanceTo(double visualTime, double rate)
+    {
+        // ReSharper disable once CompareOfFloatsByEqualityOperator
+        if (rate != Scroll.Rate)
+            Scroll.Update(Scroll.Speed, rate, Scroll.RateNormalization);
+
+        Tracker.AdvanceTo(visualTime, Layout.VisibilityDistance / Scroll.PixelsPerMsx);
     }
 
     /// <inheritdoc />

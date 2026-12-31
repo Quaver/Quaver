@@ -1,64 +1,86 @@
+using System;
 using System.Collections.Generic;
-using Quaver.API.Enums;
+using Quaver.Shared.Gameplay.Rulesets;
+using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Assets;
 using Wobble.Graphics.Sprites;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
-internal delegate GameplayHitObjectOptions HitObjectSkinResolver(int laneCountWithoutScratch,
-    bool hasScratchKey, int lane, int snap, HitObjectType type);
-
 /// <summary>
-///     Caches shared frames for one skin and key count. The screen owns the skin lease.
+///     Resolves the selected mode once. The screen owns the texture lease.
 /// </summary>
-internal sealed class GameplayPlayfieldSkin(
-    int laneCountWithoutScratch,
-    bool hasScratchKey,
-    HitObjectSkinResolver resolve)
+internal sealed class GameplayPlayfieldSkin
 {
-    private readonly
-        Dictionary<(int Lane, int Snap, HitObjectType Type),
-            GameplayHitObjectOptions> cache = new();
+    public GameplayLaneSkin[] Lanes { get; }
 
-    public GameplayPlayfieldSkin(int laneCountWithoutScratch, bool hasScratchKey,
-        SkinStoreV2Lease skin)
-        : this(laneCountWithoutScratch, hasScratchKey, CreateResolver(skin))
+    public static SkinV2GameplayLaneConfig[] ResolvePresets(GameplayMap map,
+        SkinV2GameplayConfig config)
     {
-    }
-
-    public GameplayHitObjectOptions GetHitObjectOptions(int lane, int snap,
-        HitObjectType type)
-    {
-        var key = (lane, snap, type);
-        if (!cache.TryGetValue(key, out var options))
+        var regular = map.LaneCountWithoutScratch;
+        var mode = $"{regular}K";
+        config.Modes.TryGetValue(mode, out var normal);
+        config.Modes.TryGetValue(mode + "+Scratch", out var scratch);
+        // Use scratch iff map is scratch, and there is a scratch config defined
+        var selected = map.HasScratchKey ? scratch ?? normal : normal;
+        var lanes = new SkinV2GameplayLaneConfig[map.LaneCount];
+        for (var i = 0; i < lanes.Length; i++)
         {
-            options = resolve(laneCountWithoutScratch, hasScratchKey, lane, snap, type);
-            cache.Add(key, options);
+            // Scratch name or one of lane
+            var name = i == regular ? selected?.Scratch : null;
+            // Finds in selected one first
+            if (string.IsNullOrEmpty(name) && selected?.Lanes != null && i < selected.Lanes.Count)
+                name = selected.Lanes[i];
+            // Selected one doesn't specify Lanes, so use normal mode
+            if (string.IsNullOrEmpty(name) && i < regular && normal?.Lanes != null &&
+                i < normal.Lanes.Count)
+                name = normal.Lanes[i];
+
+            // If anything we have default lane as fallback
+            lanes[i] = name != null && config.LanePresets.TryGetValue(name, out var preset)
+                ? preset
+                : config.DefaultLane;
         }
 
-        return options;
+        return lanes;
     }
 
-    private static HitObjectSkinResolver CreateResolver(SkinStoreV2Lease skin)
+    public GameplayPlayfieldSkin(SkinV2GameplayLaneConfig[] presets, SkinStoreV2Lease skin)
+        : this(presets, skin.Config.Screens.Gameplay,
+            path => TextureRegion.From(skin.LoadTexture(path, WobbleAssets.WhiteBox)))
     {
-        // The current config provides a single head texture for all lanes and snaps.
-        var path = skin.Config.Screens.Gameplay.HitObject.Path;
-        var head = TextureRegion.From(skin.LoadTexture(path, WobbleAssets.WhiteBox));
-        var placeholder = TextureRegion.From(WobbleAssets.WhiteBox);
-        var options =
-            new GameplayHitObjectOptions(new([head]), new([placeholder]), new([placeholder]));
-        return (_, _, _, _, _) => options;
+    }
+
+    internal GameplayPlayfieldSkin(SkinV2GameplayLaneConfig[] presets, SkinV2GameplayConfig config,
+        Func<string, TextureRegion> load)
+    {
+        var textures = new Dictionary<string, TextureRegion>();
+
+        var resolved = new Dictionary<SkinV2GameplayLaneConfig, GameplayLaneSkin>();
+        Lanes = new GameplayLaneSkin[presets.Length];
+        for (var i = 0; i < presets.Length; i++)
+        {
+            var preset = presets[i];
+            if (!resolved.TryGetValue(preset, out var lane))
+            {
+                lane = new GameplayLaneSkin(preset, config, LoadOnce);
+                resolved.Add(preset, lane);
+            }
+
+            Lanes[i] = lane;
+        }
+
+        return;
+
+        TextureRegion LoadOnce(string path)
+        {
+            if (textures.TryGetValue(path, out var region))
+                return region;
+
+            region = load(path);
+            textures.Add(path, region);
+            return region;
+        }
     }
 }
-
-internal sealed record GameplayHitObjectOptions(
-    GameplayHitObjectHeadOptions Head,
-    GameplayHitObjectBodyOptions Body,
-    GameplayHitObjectTailOptions Tail);
-
-internal sealed record GameplayHitObjectHeadOptions(List<TextureRegion> Textures);
-
-internal sealed record GameplayHitObjectBodyOptions(List<TextureRegion> Textures);
-
-internal sealed record GameplayHitObjectTailOptions(List<TextureRegion> Textures);

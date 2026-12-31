@@ -27,12 +27,13 @@ internal sealed class ScrollGroupTracker : ITimingGroupTracker
         holds = new IntervalSweep<GameplayHitObjectId>(index.Starts, index.Ends, changed);
     }
 
+    public double GetRelativePosition(double position) =>
+        (position - scroll.CurrentTrackPosition) * scroll.CurrentScrollSpeedFactor;
+
     public NotePosition GetPosition(GameplayHitObjectId id)
     {
         ref readonly var note = ref positions[id.Value];
-        var center = scroll.CurrentTrackPosition;
-        var factor = scroll.CurrentScrollSpeedFactor;
-        return new NotePosition((note.Start - center) * factor, (note.End - center) * factor);
+        return new NotePosition(GetRelativePosition(note.Start), GetRelativePosition(note.End));
     }
 
     [SuppressMessage("ReSharper", "CompareOfFloatsByEqualityOperator")]
