@@ -57,6 +57,7 @@ internal sealed class GameplayPlayfieldSkin
     {
         var textures = new Dictionary<string, TextureRegion>();
 
+        var rows = new Dictionary<GameplayTextureRow, GameplayTexture>();
         var resolved = new Dictionary<SkinV2GameplayLaneConfig, GameplayLaneSkin>();
         Lanes = new GameplayLaneSkin[presets.Length];
         for (var i = 0; i < presets.Length; i++)
@@ -73,7 +74,17 @@ internal sealed class GameplayPlayfieldSkin
 
         return;
 
-        TextureRegion LoadOnce(string path)
+        GameplayTexture LoadOnce(GameplayTextureRow row)
+        {
+            if (rows.TryGetValue(row, out var cached))
+                return cached;
+
+            var texture = row.Slice(LoadRegion(row.Path));
+            rows.Add(row, texture);
+            return texture;
+        }
+
+        TextureRegion LoadRegion(string path)
         {
             if (textures.TryGetValue(path, out var region))
                 return region;

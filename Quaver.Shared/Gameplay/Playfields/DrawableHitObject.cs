@@ -3,9 +3,7 @@ using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Gameplay.Playfields.TimingGroups;
 using Quaver.Shared.Gameplay.Rulesets;
-using Wobble.Assets;
 using Wobble.Graphics;
-using Wobble.Graphics.Sprites;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
@@ -17,15 +15,9 @@ internal class DrawableHitObject : Container
         DestroyIfParentIsNull = false;
         UpdateWhenInvisible = false;
         Size = new ScalableVector2(lane.Layout.Width, lane.Layout.Width);
-        Body = new AnimatableSprite([TextureRegion.From(WobbleAssets.WhiteBox)])
-        {
-            Parent = this, UpdateWhenInvisible = false,
-        };
-        Tail = new AnimatableSprite([TextureRegion.From(WobbleAssets.WhiteBox)])
-        {
-            Parent = this, UpdateWhenInvisible = false,
-        };
-        Head = new AnimatableSprite([TextureRegion.From(WobbleAssets.WhiteBox)]) { Parent = this };
+        Body = new GameplaySprite { Parent = this, UpdateWhenInvisible = false, };
+        Tail = new GameplaySprite { Parent = this, UpdateWhenInvisible = false, };
+        Head = new GameplaySprite { Parent = this };
         Head.Size = Tail.Size = Size;
         Head.Y = -Height / 2;
         Body.Width = Width;
@@ -39,9 +31,10 @@ internal class DrawableHitObject : Container
     public GameplayPlayfieldPresentation Presentation => Playfield.Presentation;
     private GameplayHitObject? Bound { get; set; }
 
-    private AnimatableSprite Head { get; }
-    private AnimatableSprite Body { get; }
-    private AnimatableSprite Tail { get; }
+    private GameplayHitObjectOptions? options;
+    private GameplaySprite Head { get; }
+    private GameplaySprite Body { get; }
+    private GameplaySprite Tail { get; }
 
 
     /// <inheritdoc />
@@ -49,11 +42,32 @@ internal class DrawableHitObject : Container
     {
         if (Bound == null)
             return;
-        UpdateTransform();
+        UpdatePresentation();
         base.Update(gameTime);
     }
 
-    private void UpdateTransform()
+    private void UpdatePresentation()
+    {
+        Debug.Assert(Bound != null && options != null);
+        ref readonly var note = ref Presentation.GetNote(Bound.Id);
+        Visible = note.State != HitObjectState.Complete;
+        if (!Visible)
+            return;
+
+        var time = Playfield.VisualTime;
+        Head.Sample(options.Head, time);
+        Head.Tint = Body.Tint =
+            Tail.Tint = note.State == HitObjectState.Missed ? Color.Gray : Color.White;
+        if (Bound.Info.IsLongNote)
+        {
+            Body.Sample(options.Body, time);
+            Tail.Sample(options.Tail, time);
+        }
+
+        UpdateTransform(note.GetBodyStartTime(Bound.Info.StartTime, time));
+    }
+
+    private void UpdateTransform(double from)
     {
         Debug.Assert(Bound != null);
         if (!Bound.Info.IsLongNote)
@@ -62,7 +76,6 @@ internal class DrawableHitObject : Container
             return;
         }
 
-        var from = Presentation.GetNote(Bound.Id).HeldTime ?? Bound.Info.StartTime;
         var geometry = GetLongNoteGeometry(from);
         Y = Lane.MsxToPixel(geometry.Start);
         Tail.Y = Lane.MsxToPixel(geometry.End) - Y - Tail.Height / 2;
@@ -85,28 +98,16 @@ internal class DrawableHitObject : Container
 
         Bound = Map[id];
         Parent = Lane.HitObjectRenderer;
-        Visible = true;
-
-        ApplyOptions();
-    }
-
-    private void ApplyOptions()
-    {
-        Debug.Assert(Bound != null);
         var type = GameplayLaneSkin.VisualType(Bound.Info.Type, Bound.Info.IsLongNote);
-        var options = Lane.Skin.GetHitObjectOptions(Playfield.Snaps.GetSnap(Bound.Id), type);
-        Head.ReplaceFrames(options.Head);
+        options = Lane.Skin.GetHitObjectOptions(Playfield.Snaps.GetSnap(Bound.Id), type);
         Body.Visible = Tail.Visible = Bound.Info.IsLongNote;
-        if (Bound.Info.IsLongNote)
-        {
-            Body.ReplaceFrames(options.Body);
-            Tail.ReplaceFrames(options.Tail);
-        }
+        UpdatePresentation();
     }
 
     public void Unbind()
     {
         Bound = null;
+        options = null;
         Visible = false;
         Parent = null;
     }

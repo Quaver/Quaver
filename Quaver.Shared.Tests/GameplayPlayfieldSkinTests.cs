@@ -21,40 +21,43 @@ public sealed class GameplayPlayfieldSkinTests
         try
         {
             File.WriteAllText(path, """
-                FormatVersion: 2
-                Metadata:
-                  Name: Gameplay test
-                  Author: Quaver
-                  Version: v1
-                Screens:
-                  Gameplay:
-                    Playfield:
-                      LaneWidth: 60
-                      Padding: 5
-                      LaneSpacing: 2
-                      HitPosition: 110
-                    LanePresets:
-                      Red:
-                        Note:
-                          Head:
-                            Snaps: [red.png, pink.png]
-                      Blue:
-                        Note:
-                          Head:
-                            Path: blue.png
-                      Disc:
-                        Lighting: { Path: glow.png }
-                        Width: 96
-                    Modes:
-                      4K:
-                        Lanes: [Red, Blue, Blue, Red]
-                      4K+Scratch:
-                        Scratch: Disc
-                """);
+                                    FormatVersion: 2
+                                    Metadata:
+                                      Name: Gameplay test
+                                      Author: Quaver
+                                      Version: v1
+                                    Screens:
+                                      Gameplay:
+                                        Playfield:
+                                          LaneWidth: 60
+                                          Padding: 5
+                                          LaneSpacing: 2
+                                          HitPosition: 110
+                                        LanePresets:
+                                          Red:
+                                            Note:
+                                              Head:
+                                                Snaps: [red.png, pink.png]
+                                          Blue:
+                                            Note:
+                                              Head:
+                                                Path: blue.png
+                                          Disc:
+                                            Lighting: { Path: glow.png }
+                                            Width: 96
+                                        Modes:
+                                          4K:
+                                            Lanes: [Red, Blue, Blue, Red]
+                                          4K+Scratch:
+                                            Scratch: Disc
+                                    """);
             var source = YamlConfig<SkinV2Config>.LoadOptional(path);
             Assert.Empty(source.Warnings);
             var config = source.GetSnapshot().Screens.Gameplay;
-            var map = new GameplayMap(new Qua { Mode = GameMode.Keys4, HasScratchKey = hasScratchKey });
+            var map = new GameplayMap(new Qua
+            {
+                Mode = GameMode.Keys4, HasScratchKey = hasScratchKey
+            });
             var presets = GameplayPlayfieldSkin.ResolvePresets(map, config);
             Assert.Equal(hasScratchKey ? 5 : 4, presets.Length);
             var layout = new GameplayPlayfieldLayout(config, presets, ScrollDirection.Alternate);
@@ -78,9 +81,9 @@ public sealed class GameplayPlayfieldSkinTests
             Assert.Contains("blue.png", loaded);
             Assert.Same(skin.Lanes[0], skin.Lanes[3]);
             Assert.NotSame(skin.Lanes[0], skin.Lanes[1]);
-            Assert.False(skin.Lanes[0].Lighting.HasValue);
+            Assert.Null(skin.Lanes[0].Lighting);
             if (hasScratchKey)
-                Assert.True(skin.Lanes[4].Lighting.HasValue);
+                Assert.NotNull(skin.Lanes[4].Lighting);
             var lane = skin.Lanes[0];
             var first = lane.GetHitObjectOptions(0, HitObjectVisualType.Note);
             var last = lane.GetHitObjectOptions(1, HitObjectVisualType.Note);
@@ -103,7 +106,9 @@ public sealed class GameplayPlayfieldSkinTests
         config.DefaultLane.LongNote.Head.Path = "hold.png";
         config.DefaultLane.Mine.Head.Path = "mine.png";
         config.DefaultLane.LongMine.Head.Path = "longmine.png";
-        var presets = GameplayPlayfieldSkin.ResolvePresets(new GameplayMap(new Qua { Mode = GameMode.Keys4 }), config);
+        var presets =
+            GameplayPlayfieldSkin.ResolvePresets(new GameplayMap(new Qua { Mode = GameMode.Keys4 }),
+                config);
         Assert.All(presets, lane => Assert.Same(config.DefaultLane, lane));
         var loaded = new HashSet<string>();
         var skin = new GameplayPlayfieldSkin(presets, config, path =>
@@ -113,10 +118,14 @@ public sealed class GameplayPlayfieldSkinTests
         });
 
         Assert.True(loaded.IsSupersetOf(["old.png", "hold.png", "mine.png", "longmine.png"]));
-        var options = Enum.GetValues<HitObjectVisualType>().Select(t => skin.Lanes[0].GetHitObjectOptions(0, t));
+        var options = Enum.GetValues<HitObjectVisualType>()
+            .Select(t => skin.Lanes[0].GetHitObjectOptions(0, t));
         Assert.Equal(4, options.Distinct().Count());
-        Assert.Equal(HitObjectVisualType.LongNote, GameplayLaneSkin.VisualType(HitObjectType.Normal, true));
-        Assert.Equal(HitObjectVisualType.Mine, GameplayLaneSkin.VisualType(HitObjectType.Mine, false));
-        Assert.Equal(HitObjectVisualType.LongMine, GameplayLaneSkin.VisualType(HitObjectType.Mine, true));
+        Assert.Equal(HitObjectVisualType.LongNote,
+            GameplayLaneSkin.VisualType(HitObjectType.Normal, true));
+        Assert.Equal(HitObjectVisualType.Mine,
+            GameplayLaneSkin.VisualType(HitObjectType.Mine, false));
+        Assert.Equal(HitObjectVisualType.LongMine,
+            GameplayLaneSkin.VisualType(HitObjectType.Mine, true));
     }
 }

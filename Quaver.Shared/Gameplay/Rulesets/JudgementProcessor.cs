@@ -14,6 +14,7 @@ internal sealed class JudgementProcessor(
     GameplayInputLayout layout)
 {
     public event Action<JudgementResult>? JudgementApplied;
+    public event Action<GameplayHitObjectId>? MineExpired;
     private HitObjectManager HitObjectManager { get; } = hitObjectManager;
     private ScoreProcessorKeys ScoreProcessor { get; } = scoreProcessor;
     private GameplayInputLayout Layout { get; } = layout;
@@ -160,6 +161,7 @@ internal sealed class JudgementProcessor(
             if (PreviousTime >= endTime + marvWindow)
             {
                 HitObjectManager.CompleteMine(lane);
+                MineExpired?.Invoke(mine.Id);
                 continue;
             }
 
@@ -191,6 +193,7 @@ internal sealed class JudgementProcessor(
                 break;
 
             HitObjectManager.CompleteMine(lane);
+            MineExpired?.Invoke(mine.Id);
         }
     }
 

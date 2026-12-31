@@ -12,12 +12,27 @@ public sealed class SkinV2GameplayReceptorConfig
 
     [SkinAssetPath]
     public string Pressed { get; set; } = "";
+
+    [Range(1, 1024)]
+    public int Frames { get; set; } = 1;
+
+    [Range(1, 1000)]
+    public int Fps { get; set; } = 24;
 }
 
 public sealed class SkinV2GameplayTextureConfig
 {
     [SkinAssetPath]
     public string Path { get; set; } = "";
+
+    [Range(1, 1024)]
+    public int Frames { get; set; } = 1;
+
+    [Range(1, 9)]
+    public int SnapRows { get; set; } = 1;
+
+    [Range(1, 1000)]
+    public int Fps { get; set; } = 24;
 
     /// <summary>
     ///     Optional texture paths in snap index order. Short lists repeat the last entry.

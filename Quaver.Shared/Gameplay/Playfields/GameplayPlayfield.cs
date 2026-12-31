@@ -9,6 +9,8 @@ namespace Quaver.Shared.Gameplay.Playfields;
 
 internal class GameplayPlayfield : Container
 {
+    private GameplayRuleset? Ruleset { get; }
+    public double VisualTime { get; private set; }
     public GameplayMap Map { get; }
     public GameplayHitObjectSnaps Snaps { get; }
     public PlayfieldVisibilityTracker Tracker { get; }
@@ -19,8 +21,14 @@ internal class GameplayPlayfield : Container
     public GameplayPlayfieldLane[] Lanes { get; }
 
     public GameplayPlayfield(GameplayMap map, PlayfieldVisibilityIndex visibility,
-        SkinStoreV2Lease skin, GameplayScrollSettings scroll, ScrollDirection direction)
+        SkinStoreV2Lease skin, GameplayScrollSettings scroll, ScrollDirection direction,
+        GameplayRuleset? ruleset = null)
     {
+        if (ruleset != null && !ReferenceEquals(ruleset.Map, map))
+            throw new System.ArgumentException("Playfield and ruleset must share a map.",
+                nameof(ruleset));
+
+        Ruleset = ruleset;
         Map = map;
         Snaps = new GameplayHitObjectSnaps(map);
         Tracker = visibility.CreateTracker();
@@ -39,6 +47,12 @@ internal class GameplayPlayfield : Container
             Lanes[i] = new GameplayPlayfieldLane(i, this) { Parent = this };
         }
 
+        if (Ruleset != null)
+        {
+            Ruleset.JudgementApplied += Presentation.Apply;
+            Ruleset.MineExpired += Presentation.ExpireMine;
+        }
+
         Tracker.Entered += TrackerOnEntered;
         Tracker.Exited += TrackerOnExited;
     }
@@ -52,12 +66,19 @@ internal class GameplayPlayfield : Container
         if (rate != Scroll.Rate)
             Scroll.Update(Scroll.Speed, rate, Scroll.RateNormalization);
 
+        VisualTime = visualTime;
         Tracker.AdvanceTo(visualTime, Layout.VisibilityDistance / Scroll.PixelsPerMsx);
     }
 
     /// <inheritdoc />
     public override void Dispose()
     {
+        if (Ruleset != null)
+        {
+            Ruleset.JudgementApplied -= Presentation.Apply;
+            Ruleset.MineExpired -= Presentation.ExpireMine;
+        }
+
         base.Dispose();
         Tracker.Entered -= TrackerOnEntered;
         Tracker.Exited -= TrackerOnExited;

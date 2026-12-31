@@ -1,7 +1,11 @@
 namespace Quaver.Shared.Gameplay.Playfields;
 
-internal struct NotePresentation
+internal readonly record struct NotePresentation(HitObjectState State, double? HeldTime = null)
 {
-    public HitObjectState State { get; set; }
-    public double? HeldTime { get; set; }
+    /// <summary>
+    ///     Clip a held LN at visual time. A dropped LN keeps its release position on the track.
+    ///     The timing group clamps the result to the note's lifetime.
+    /// </summary>
+    public double GetBodyStartTime(double startTime, double visualTime) =>
+        State is HitObjectState.Holding ? visualTime : HeldTime ?? startTime;
 }

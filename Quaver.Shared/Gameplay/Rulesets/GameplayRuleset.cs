@@ -1,3 +1,4 @@
+using System;
 using Quaver.API.Maps.Processors.Scoring;
 using Quaver.Shared.Gameplay.Inputs;
 
@@ -20,6 +21,18 @@ internal sealed class GameplayRuleset
     private HitObjectManager HitObjectManager { get; }
     private ScoreProcessorKeys ScoreProcessor { get; }
     private JudgementProcessor JudgementProcessor { get; }
+
+    public event Action<JudgementResult> JudgementApplied
+    {
+        add => JudgementProcessor.JudgementApplied += value;
+        remove => JudgementProcessor.JudgementApplied -= value;
+    }
+
+    public event Action<GameplayHitObjectId> MineExpired
+    {
+        add => JudgementProcessor.MineExpired += value;
+        remove => JudgementProcessor.MineExpired -= value;
+    }
 
     public bool Complete => HitObjectManager.Complete;
 

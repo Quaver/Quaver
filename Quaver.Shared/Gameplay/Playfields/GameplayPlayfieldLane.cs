@@ -1,7 +1,7 @@
 using Quaver.Shared.Config;
 using Quaver.Shared.Gameplay.Rulesets;
 using Wobble.Graphics;
-using Wobble.Graphics.Sprites;
+using Microsoft.Xna.Framework;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
@@ -40,27 +40,39 @@ internal class GameplayPlayfieldLane : Container
             Width = Width,
             Height = down ? y : Height - y,
             Y = down ? 0 : y,
-            Region = Skin.Lighting,
             Visible = false
         };
         Receptor = new GameplayReceptor
         {
-            Parent = this,
-            Region = Skin.ReceptorIdle,
-            Width = Width,
-            Height = Width,
-            Y = y - Width / 2
+            Parent = this, Width = Width, Height = Width, Y = y - Width / 2
         };
+        Receptor.Sample(Skin.ReceptorIdle, Playfield.VisualTime);
         HitObjectRenderer = new HitObjectRenderer(this) { Parent = this, Width = Width, Y = y };
         HitContainer = new Container { Parent = this, Width = Width, Y = y };
     }
 
     public float MsxToPixel(double msx) => Layout.MsxToPixel(msx, Playfield.Scroll.PixelsPerMsx);
 
+    private bool isPressed;
+
     public void SetPressed(bool pressed)
     {
-        Receptor.Region = pressed ? Skin.ReceptorPressed : Skin.ReceptorIdle;
-        ColumnLighting.Visible = pressed && Skin.Lighting.HasValue;
+        isPressed = pressed;
+        ColumnLighting.Visible = pressed && Skin.Lighting != null;
+        UpdateTextures();
+    }
+
+    private void UpdateTextures()
+    {
+        Receptor.Sample(isPressed ? Skin.ReceptorPressed : Skin.ReceptorIdle, Playfield.VisualTime);
+        if (isPressed && Skin.Lighting is { } lighting)
+            ColumnLighting.Sample(lighting, Playfield.VisualTime);
+    }
+
+    public override void Update(GameTime gameTime)
+    {
+        UpdateTextures();
+        base.Update(gameTime);
     }
 
     public void Bind(GameplayHitObjectId id)
@@ -74,7 +86,7 @@ internal class GameplayPlayfieldLane : Container
     }
 }
 
-internal class GameplayReceptor : Sprite
+internal class GameplayReceptor : GameplaySprite
 {
 }
 
@@ -82,6 +94,6 @@ internal class TimingLineRenderer : Container
 {
 }
 
-internal class GameplayColumnLighting : Sprite
+internal class GameplayColumnLighting : GameplaySprite
 {
 }
