@@ -49,7 +49,7 @@ public sealed class SkinV2GameplayHitObjectConfig
 
 public sealed class SkinV2GameplayLaneConfig
 {
-    [Range(1, 1920)]
+    [Range(1, QuaverGame.DesignWidth)]
     public int? Width { get; set; }
 
     public SkinV2GameplayReceptorConfig Receptor { get; set; } = new();
@@ -71,7 +71,7 @@ public sealed class SkinV2GameplayPlayfieldConfig
     [Range(0, 1024)]
     public int Padding { get; set; }
 
-    [Range(1, 1920)]
+    [Range(1, QuaverGame.DesignWidth)]
     public int LaneWidth { get; set; } = 64;
 
     [Range(0, 1024)]
@@ -80,7 +80,7 @@ public sealed class SkinV2GameplayPlayfieldConfig
     /// <summary>
     ///     Distance from the exit edge in 1080p design units.
     /// </summary>
-    [Range(0, 1080)]
+    [Range(0, QuaverGame.DesignHeight)]
     public int HitPosition { get; set; } = 120;
 }
 

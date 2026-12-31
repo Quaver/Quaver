@@ -18,7 +18,7 @@ internal readonly record struct GameplayLaneLayout(
 
 internal sealed class GameplayPlayfieldLayout
 {
-    public const int Height = 1080;
+    public const int Height = QuaverGame.DesignHeight;
     public float Width { get; }
     public float VisibilityDistance { get; }
     public GameplayLaneLayout[] Lanes { get; }
@@ -33,7 +33,7 @@ internal sealed class GameplayPlayfieldLayout
         for (var i = 0; i < lanes.Count; i++)
         {
             var width = lanes[i].Width ?? skin.DefaultLane.Width ?? config.LaneWidth;
-            if (width is < 1 or > 1920)
+            if (width is < 1 or > QuaverGame.DesignWidth)
                 width = config.LaneWidth;
             var hitY = directions[i] == ScrollDirection.Down
                 ? Height - config.HitPosition

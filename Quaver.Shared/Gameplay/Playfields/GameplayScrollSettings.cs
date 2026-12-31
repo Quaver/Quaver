@@ -11,6 +11,10 @@ namespace Quaver.Shared.Gameplay.Playfields;
 /// </summary>
 internal sealed class GameplayScrollSettings
 {
+    // V1 stores speed in tenths. At 1x, displayed speed 20 moves one legacy pixel per msx.
+    private const double StoredUnitsPerSpeed = 10;
+    private const double SpeedPerLegacyPixelPerMsx = 20;
+
     private readonly bool hasSignificantSVs;
 
     public double PixelsPerMsx { get; private set; }
@@ -22,7 +26,8 @@ internal sealed class GameplayScrollSettings
         double rateNormalization = 0, bool noSliderVelocity = false)
     {
         hasSignificantSVs = !noSliderVelocity && map.TimingGroups.Values.OfType<ScrollGroup>()
-            .Any(group => group.ScrollVelocities.Any(sv => sv.Multiplier > 1.01 || sv.Multiplier < 0.99));
+            .Any(group =>
+                group.ScrollVelocities.Any(sv => sv.Multiplier > 1.01 || sv.Multiplier < 0.99));
         Update(speed, rate, rateNormalization);
     }
 
@@ -41,7 +46,9 @@ internal sealed class GameplayScrollSettings
         var adjusted = hasSignificantSVs
             ? Math.Clamp(speed * (1 + (rate - 1) * rateNormalization), 50, 1000)
             : speed;
-        PixelsPerMsx = adjusted / (200 * rate) * QuaverGame.SkinScalingFactor;
+        var displayedSpeed = adjusted / StoredUnitsPerSpeed;
+        PixelsPerMsx = displayedSpeed / (SpeedPerLegacyPixelPerMsx * rate) *
+                       QuaverGame.SkinScalingFactor;
         Speed = speed;
         Rate = rate;
         RateNormalization = rateNormalization;
