@@ -51,7 +51,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         ///     Soft circle texture with glow effect (generated at runtime).
         /// </summary>
         private Texture2D glowTexture;
-        private Rectangle _particleDrawRect;
+        private MonoGame.Extended.RectangleF _particleDrawRect;
 
         /// <summary>
         ///     Number of particles to render.
@@ -377,8 +377,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (!Visible)
                 return;
 
-            var spriteBatch = GameBase.Game.SpriteBatch;
-
             for (int i = 0; i < particles.Length; i++)
             {
                 var p = particles[i];
@@ -402,11 +400,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 _particleDrawRect.Width = particleSize;
                 _particleDrawRect.Height = particleSize;
 
-                spriteBatch.Draw(
-                    glowTexture,
-                    _particleDrawRect,
-                    finalColor
-                );
+                DrawLocalRegion(glowTexture, _particleDrawRect, null, finalColor);
             }
         }
 
