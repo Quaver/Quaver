@@ -590,7 +590,7 @@ namespace Quaver.Shared.Database.Maps
             {
                 Process.Start("notepad.exe", "\"" + $"{ConfigManager.SongDirectory.Value}/{Directory}/{Path}".Replace("/", "\\") + "\"");
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 NotificationManager.Show(NotificationLevel.Error, "An error occurred while opening the file.");
             }

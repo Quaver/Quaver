@@ -252,7 +252,7 @@ namespace Quaver.Shared.Screens.Music.Components
 
                     OnlineManager.UpdateListeningPartyState(ListeningPartyAction.ChangeSong);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     Logger.Error($"Track for map: could not be loaded.", LogType.Runtime);
                 }

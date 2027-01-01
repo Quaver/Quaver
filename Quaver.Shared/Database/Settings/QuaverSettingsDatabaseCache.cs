@@ -94,7 +94,7 @@ namespace Quaver.Shared.Database.Settings
                     map.CalculateDifficulties();
                     MapDatabaseCache.UpdateMap(map);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     DatabaseManager.Connection.Delete(map);
                 }

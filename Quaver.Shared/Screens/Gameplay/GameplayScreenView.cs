@@ -812,7 +812,7 @@ namespace Quaver.Shared.Screens.Gameplay
                         OnlineManager.Client?.FinishMultiplayerGameSession();
                         ResultsScreenLoadInitiated = true;
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
                         // ignored
                     }

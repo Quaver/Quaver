@@ -302,7 +302,7 @@ namespace Quaver.Shared.Modifiers
                 if (AudioEngine.Track != null && !AudioEngine.Track.IsDisposed)
                     AudioEngine.Track.Rate = ModHelper.GetRateFromMods(Mods);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored.
             }

@@ -248,7 +248,7 @@ namespace Quaver.Shared.Screens.Multiplayer
                     AudioEngine.LoadCurrentTrack();
                     AudioEngine.Track?.Play();
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     // ignored
                 }

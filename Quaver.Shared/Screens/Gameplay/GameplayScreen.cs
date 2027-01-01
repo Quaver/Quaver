@@ -1577,7 +1577,7 @@ namespace Quaver.Shared.Screens.Gameplay
                 AudioEngine.Track?.Seek(targetSyncTime);
                 Timing.Time = AudioEngine.Track.Time;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Timing.Time = targetSyncTime;
             }

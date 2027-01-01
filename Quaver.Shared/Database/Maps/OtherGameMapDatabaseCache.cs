@@ -370,7 +370,7 @@ namespace Quaver.Shared.Database.Maps
                         {
                             newMap.Bpm = Math.Round(60000 / map.TimingPoints.Find(x => x.MsPerQuarter > 0).MsPerQuarter, 0);
                         }
-                        catch (Exception e)
+                        catch (Exception)
                         {
                             newMap.Bpm = 0;
                         }
@@ -538,7 +538,7 @@ namespace Quaver.Shared.Database.Maps
                         }
                     }
                     // ReSharper disable once EmptyGeneralCatchClause
-                    catch (Exception e)
+                    catch (Exception)
                     {
                     }
 
@@ -607,7 +607,7 @@ namespace Quaver.Shared.Database.Maps
                         LogType.Runtime);
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Logger.Warning($"Failed to find osu! installation in the registry", LogType.Runtime);
             }
@@ -633,7 +633,7 @@ namespace Quaver.Shared.Database.Maps
                         LogType.Runtime);
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Logger.Warning($"Failed to find Ett installation in the registry", LogType.Runtime);
             }

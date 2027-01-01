@@ -372,7 +372,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
                             : 4 * -users[i].Height / 2f + 60);
 
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
                         // ignored
                     }

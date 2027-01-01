@@ -175,7 +175,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     });
                 }
             }
-            catch (OperationCanceledException e)
+            catch (OperationCanceledException)
             {
                 // ignored
             }

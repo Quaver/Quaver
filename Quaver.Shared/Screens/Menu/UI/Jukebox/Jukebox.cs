@@ -251,7 +251,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
                                 AudioEngine.Track.Play();
                         }
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
                         Logger.Error($"Track for map: could not be loaded.", LogType.Runtime);
                     }
@@ -555,7 +555,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
                 SongTimeProgressBar.Bindable.MinValue = 0;
                 SongTimeProgressBar.Bindable.Value = AudioEngine.Track.Position;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored
             }
