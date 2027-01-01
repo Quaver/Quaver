@@ -17,6 +17,7 @@ using Quaver.Shared.Screens.Importing;
 using Quaver.Shared.Screens.Main.Cheats;
 using Quaver.Shared.Screens.Main.UI;
 using Quaver.Shared.Screens.Selection.UI.Dialogs;
+using Quaver.Shared.Screens.Tests.Playfield;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning;
@@ -198,6 +199,14 @@ namespace Quaver.Shared.Screens.V2.Main
                 HandleActionNavigationInput();
 
             TheaterCheat.Update(gameTime);
+
+#if DEBUG
+            if (KeyboardManager.IsUniqueKeyPress(Keys.F6))
+            {
+                Exit(() => new GameplayPlayfieldTestScreen());
+                return;
+            }
+#endif
         }
 
         private void HandleActionNavigationInput()

@@ -41,7 +41,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private int _aliveCount;
         private float _spawnAccumulator;
         private Texture2D _glowTexture;
-        private Rectangle _drawRect;
+        private MonoGame.Extended.RectangleF _drawRect;
 
         public BackgroundSoftPopParticleSystem(Color primaryColor, Color secondaryColor)
         {
@@ -141,8 +141,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (!Visible)
                 return;
 
-            var sb = GameBase.Game.SpriteBatch;
-
             for (var i = 0; i < _aliveCount; i++)
             {
                 var p = _particles[i];
@@ -172,7 +170,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     _drawRect.Y = (int)p.Position.Y - flashHalf;
                     _drawRect.Width = flashSize;
                     _drawRect.Height = flashSize;
-                    sb.Draw(_glowTexture, _drawRect, p.BaseColor * flashAlpha);
+                    DrawLocalRegion(_glowTexture, _drawRect, null, p.BaseColor * flashAlpha);
                 }
 
                 var size = (int)Math.Ceiling(p.Size);
@@ -182,7 +180,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 _drawRect.Width = size;
                 _drawRect.Height = size;
 
-                sb.Draw(_glowTexture, _drawRect, p.BaseColor * alpha);
+                DrawLocalRegion(_glowTexture, _drawRect, null, p.BaseColor * alpha);
             }
         }
 

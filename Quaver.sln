@@ -21,6 +21,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Wobble.Extended", "Wobble\W
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quaver.Server.Client", "Quaver.Server.Client\Quaver.Server.Client\Quaver.Server.Client.csproj", "{33907E03-34E6-4C21-8F52-83AD1031EC41}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Quaver.Shared.Tests", "Quaver.Shared.Tests\Quaver.Shared.Tests.csproj", "{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -110,6 +112,16 @@ Global
 		{33907E03-34E6-4C21-8F52-83AD1031EC41}.Test Server|Any CPU.Build.0 = Test Server|Any CPU
 		{33907E03-34E6-4C21-8F52-83AD1031EC41}.Visual Tests|Any CPU.ActiveCfg = Debug|Any CPU
 		{33907E03-34E6-4C21-8F52-83AD1031EC41}.Visual Tests|Any CPU.Build.0 = Debug|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Public|Any CPU.ActiveCfg = Release|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Public|Any CPU.Build.0 = Release|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Test Server|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Test Server|Any CPU.Build.0 = Debug|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Visual Tests|Any CPU.ActiveCfg = Debug|Any CPU
+		{ED902321-7C75-4DD9-A07D-5B4E432DC4E6}.Visual Tests|Any CPU.Build.0 = Debug|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

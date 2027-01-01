@@ -75,10 +75,14 @@ namespace Quaver.Shared
     public class QuaverGame : WobbleGame
 #endif
     {
+        internal const int DesignWidth = 1920;
+        internal const int DesignHeight = 1080;
+        private const float LegacyDesignWidth = 1366f;
+
         /// <summary>
         ///     Scaling factor for skin values and scroll speed to convert them to the UI redesign coordinate system.
         /// </summary>
-        public const float SkinScalingFactor = 1920f / 1366;
+        public const float SkinScalingFactor = DesignWidth / LegacyDesignWidth;
 
         /// <inheritdoc />
         /// <summary>
@@ -298,6 +302,7 @@ namespace Quaver.Shared
             {"MultiplayerGameScreen", typeof(MultiplayerGameScreen)},
             {"MultiplayerLobbyScreen", typeof(MultiplayerLobbyScreen)},
             {"CheckboxContainer", typeof(TestCheckboxContainerScreen)},
+            {"Gameplay Playfield", typeof(Screens.Tests.Playfield.GameplayPlayfieldTestScreen)},
             {"ButtonPerformance", typeof(ButtonPerformanceTestScreen)},
         };
 
@@ -327,7 +332,7 @@ namespace Quaver.Shared
         protected override void Initialize()
         {
             QuaverScreenManager.Initialize();
-            WindowManager.ChangeBaseResolution(new Vector2(1920, 1080));
+            WindowManager.ChangeBaseResolution(new Vector2(DesignWidth, DesignHeight));
             QuaverLocalization.Configure(ConfigManager.Language.Value);
             Resources.AddStore(new DllResourceStore("Quaver.Resources.dll"));
 

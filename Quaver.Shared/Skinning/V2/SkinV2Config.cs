@@ -3,6 +3,7 @@ using Quaver.Shared.Assets;
 using Quaver.Shared.Graphics.Overlays.V2Chatting;
 using Quaver.Shared.Graphics.Overlays.V2Hub;
 using Quaver.Shared.Screens.V2.Downloading;
+using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Screens.V2.Importing;
 using Quaver.Shared.Screens.V2.Initialization;
 using Quaver.Shared.Screens.V2.Loading;
@@ -138,6 +139,9 @@ namespace Quaver.Shared.Skinning.V2
 
         [Required]
         public SkinV2MainConfig Main { get; set; } = new SkinV2MainConfig();
+
+        [Required]
+        public SkinV2GameplayConfig Gameplay { get; set; } = new();
 
         [Required]
         public SkinV2OptionsConfig Options { get; set; } = new SkinV2OptionsConfig();

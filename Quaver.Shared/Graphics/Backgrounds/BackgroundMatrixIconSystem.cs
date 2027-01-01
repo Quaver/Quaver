@@ -68,7 +68,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private readonly Rectangle[] _iconSourceRects = new Rectangle[3];
         private bool _atlasReady;
         private readonly float[] _trailAlphas = new float[MaxTrailLength];
-        private Rectangle _drawRect;
+        private MonoGame.Extended.RectangleF _drawRect;
 
         public BackgroundMatrixIconSystem(Texture2D[] icons, Color primaryColor, Color secondaryColor)
         {
@@ -331,7 +331,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (!_atlasReady)
                 return;
 
-            var sb = GameBase.Game.SpriteBatch;
             var screenHeight = WindowManager.VirtualScreen.Y;
             var topCull = -IconDrawSize - WrapMargin;
             var bottomCull = screenHeight + IconDrawSize + WrapMargin;
@@ -380,7 +379,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     _drawRect.Width = IconDrawSize;
                     _drawRect.Height = IconDrawSize;
 
-                    sb.Draw(_iconAtlas, _drawRect, _iconSourceRects[iconIndex], c.Color * alpha);
+                    DrawLocalRegion(_iconAtlas, _drawRect, _iconSourceRects[iconIndex], c.Color * alpha);
                 }
             }
         }

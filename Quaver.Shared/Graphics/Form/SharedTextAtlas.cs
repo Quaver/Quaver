@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using MonoGame.Extended;
 using Wobble;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
@@ -467,6 +466,7 @@ namespace Quaver.Shared.Graphics.Form
 
         internal SharedTextAtlasSprite(SharedTextAtlas atlas, string key)
         {
+            SnapToPixel = true;
             Atlas = atlas ?? throw new ArgumentNullException(nameof(atlas));
             Atlas.TextureChanged += OnTextureChanged;
             SetKey(key);
@@ -491,31 +491,6 @@ namespace Quaver.Shared.Graphics.Form
             Entry = Atlas.GetEntry(Key);
             Size = new ScalableVector2(Entry.DisplaySize.X, Entry.DisplaySize.Y);
             RefreshRegion();
-        }
-
-        /// <summary>
-        ///     Snaps the draw position to integer backbuffer pixels so cached glyphs stay crisp.
-        /// </summary>
-        protected override void OnRectangleRecalculated()
-        {
-            base.OnRectangleRecalculated();
-
-            if (Image == null || Rotation != 0 || (Parent?.AbsoluteRotation ?? 0) != 0)
-                return;
-
-            var scaleX = WindowManager.ScreenScale.X;
-            var scaleY = WindowManager.ScreenScale.Y;
-            if (scaleX <= 0 || scaleY <= 0)
-                return;
-
-            var snappedX = (float) Math.Round(ScreenRectangle.X * scaleX) / scaleX;
-            var snappedY = (float) Math.Round(ScreenRectangle.Y * scaleY) / scaleY;
-
-            RenderRectangle = new RectangleF(
-                snappedX + ScreenRectangle.Width * Pivot.X,
-                snappedY + ScreenRectangle.Height * Pivot.Y,
-                ScreenRectangle.Width,
-                ScreenRectangle.Height);
         }
 
         /// <summary>
