@@ -3,6 +3,7 @@ using Quaver.API.Enums;
 using Quaver.API.Maps;
 using Quaver.Shared.Config;
 using Quaver.Shared.Gameplay.Playfields;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Playfields.TimingLines;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Screens.V2.Gameplay;
@@ -13,22 +14,25 @@ namespace Quaver.Shared.Tests;
 
 public sealed class GameplayLaneLayoutTests
 {
+    private static GameplaySpritePlacement Placement(float x, float y, float originX, float originY) =>
+        new(new GameplayTransform(new Vector2(x, y), new Vector2(originX, originY), Vector2.One, 0), false);
+
     [Fact]
     public void OffsetLimitsAreInclusiveAndFallbackIsPerAxis()
     {
-        const int limit = SkinV2GameplayOffsetConfig.MaxOffset;
+        const int limit = SkinV2GameplayTransformConfig.MaxOffset;
         var defaults = new SkinV2GameplaySpriteConfig { OffsetX = 10, OffsetY = 20, OriginY = 0.25f };
         var local = new SkinV2GameplaySpriteConfig { OffsetX = -limit, OffsetY = limit };
-        Assert.Equal(new GameplaySpritePlacement(-limit, limit, 0.5f, 0.25f),
+        Assert.Equal(Placement(-limit, limit, 0.5f, 0.25f),
             GameplaySpritePlacement.Resolve(local, defaults));
 
         local.OffsetX = -limit - 1;
         local.OffsetY = 0;
-        Assert.Equal(new GameplaySpritePlacement(10, 0, 0.5f, 0.25f),
+        Assert.Equal(Placement(10, 0, 0.5f, 0.25f),
             GameplaySpritePlacement.Resolve(local, defaults));
 
         local.OffsetY = limit + 1;
-        Assert.Equal(new GameplaySpritePlacement(0, 0, 0.5f, 0.5f),
+        Assert.Equal(Placement(0, 0, 0.5f, 0.5f),
             GameplaySpritePlacement.Resolve(local, null));
     }
 
@@ -37,11 +41,11 @@ public sealed class GameplayLaneLayoutTests
     {
         var defaults = new SkinV2GameplaySpriteConfig { OriginX = 0.25f, OriginY = 0.75f };
         var local = new SkinV2GameplaySpriteConfig { OriginX = -1, OriginY = 0 };
-        Assert.Equal(new GameplaySpritePlacement(0, 0, 0.25f, 0),
+        Assert.Equal(Placement(0, 0, 0.25f, 0),
             GameplaySpritePlacement.Resolve(local, defaults));
         local.OriginX = 1;
         local.OriginY = 2;
-        Assert.Equal(new GameplaySpritePlacement(0, 0, 1, 0.75f),
+        Assert.Equal(Placement(0, 0, 1, 0.75f),
             GameplaySpritePlacement.Resolve(local, defaults));
     }
 
@@ -56,7 +60,7 @@ public sealed class GameplayLaneLayoutTests
         try
         {
             var frame = new Rectangle(0, 0, 128, 32);
-            var placement = new GameplaySpritePlacement(2, -3, originX, originY);
+            var placement = Placement(2, -3, originX, originY);
             placement.Apply(sprite, frame, 64, padding: 4, baseX: 10, baseY: 960);
             Assert.Equal(10 + 2 + left, sprite.X);
             Assert.Equal(960 - 3 + top, sprite.Y);
@@ -95,10 +99,10 @@ public sealed class GameplayLaneLayoutTests
         var frame = sheet.FrameBounds(new Rectangle(0, 0, 512, 288), 2);
         Assert.Equal(new GameplaySpriteBounds(6, -10, 56, 14), parts.Head.Fit(frame, lane.Width, lane.NotePadding));
         Assert.Equal(new GameplaySpriteBounds(4, 0, 56, 14), parts.Tail.Fit(frame, lane.Width, lane.NotePadding));
-        Assert.Equal(2, parts.Body.Y);
+        Assert.Equal(2, parts.Body.Transform.Offset.Y);
         Assert.Equal(-11, lane.Receptor.Fit(frame, lane.Width).Y);
         Assert.Equal(-59, lane.Receptor.Fit(new Rectangle(0, 0, 64, 64), lane.Width).Y);
-        Assert.Equal(11, lane.HitLighting.Y);
+        Assert.Equal(11, lane.HitLighting.Offset.Y);
         Assert.Equal(960, lane.HitPositionY);
         Assert.Equal(0, layout.TimingLineOffsetY);
     }

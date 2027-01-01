@@ -6,7 +6,8 @@ namespace Quaver.Shared.Gameplay.Playfields.TimingGroups;
 internal readonly record struct NotePosition(double Start, double End);
 
 /// <summary>Remaining head and tail offsets and the ordered extent of the entire body.</summary>
-internal readonly record struct LongNoteGeometry(double Start, double End, double Min, double Max);
+internal readonly record struct LongNoteGeometry(double Start, double End, double Min, double Max,
+    bool IsEndReversed = false);
 
 internal interface ITimingGroupTracker
 {

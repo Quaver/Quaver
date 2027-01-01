@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Gameplay.Playfields.TimingGroups;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Rulesets;
 using Wobble.Graphics;
 
@@ -32,7 +33,7 @@ internal class DrawableHitObject : Container
 
     private GameplayHitObjectOptions? options;
     private float tailOffsetY;
-    private float bodyOffsetY;
+    private GameplayNoteLayout parts;
     private GameplaySprite Head { get; }
     private GameplaySprite Body { get; }
     private GameplaySprite Tail { get; }
@@ -62,10 +63,11 @@ internal class DrawableHitObject : Container
         if (Bound.Info.IsLongNote)
         {
             Body.Sample(options.Body, time);
-            Tail.Sample(options.Tail, time);
+            if (Tail.Visible)
+                Tail.Sample(options.Tail, time);
         }
 
-        UpdateTransform(note.GetBodyStartTime(Bound.Info.StartTime, time));
+        UpdateTransform(note.GetBodyStartTime(Bound.Info.StartTime, time, parts.ShrinkOnHold));
     }
 
     private void UpdateTransform(double from)
@@ -79,10 +81,16 @@ internal class DrawableHitObject : Container
 
         var geometry = GetLongNoteGeometry(from);
         Y = Lane.MsxToPixel(geometry.Start);
-        Tail.Y = Lane.MsxToPixel(geometry.End) - Y + tailOffsetY;
+        if (Tail.Visible)
+        {
+            Tail.Y = Lane.MsxToPixel(geometry.End) - Y + tailOffsetY;
+            Tail.SpriteEffect =
+                parts.Tail.GetEffects(Lane.Layout.Direction, geometry.IsEndReversed);
+        }
+
         var a = Lane.MsxToPixel(geometry.Min);
         var b = Lane.MsxToPixel(geometry.Max);
-        Body.Y = Math.Min(a, b) - Y + bodyOffsetY;
+        Body.Y = Math.Min(a, b) - Y + parts.Body.Transform.Offset.Y;
         Body.Height = Math.Abs(b - a);
     }
 
@@ -102,16 +110,27 @@ internal class DrawableHitObject : Container
         var type = GameplayLaneSkin.VisualType(Bound.Info.Type, Bound.Info.IsLongNote);
         options = Lane.Skin.GetHitObjectOptions(Playfield.Snaps.GetSnap(Bound.Id), type);
         var layout = Lane.Layout;
-        var parts = layout.GetNoteLayout(type);
-        parts.Head.Apply(Head, options.Head.FrameBounds, layout.Width, layout.NotePadding);
-        Body.Visible = Tail.Visible = Bound.Info.IsLongNote;
+        parts = layout.GetNoteLayout(type);
+        parts.Head.Apply(Head, options.Head.FrameBounds, layout.Width, layout.NotePadding,
+            direction: layout.Direction);
+        Body.Visible = Bound.Info.IsLongNote;
+        Tail.Visible = Body.Visible && parts.DrawLongNoteEnd;
         if (Bound.Info.IsLongNote)
         {
-            parts.Tail.Apply(Tail, options.Tail.FrameBounds, layout.Width, layout.NotePadding);
-            tailOffsetY = Tail.Y;
-            Body.Width = Head.Width;
-            Body.X = layout.NotePadding + parts.Body.X;
-            bodyOffsetY = parts.Body.Y;
+            if (Tail.Visible)
+            {
+                parts.Tail.Apply(Tail, options.Tail.FrameBounds, layout.Width, layout.NotePadding,
+                    direction: layout.Direction);
+                tailOffsetY = Tail.Y;
+            }
+
+            // The track extrema own the vertical span, even through SV reversals.
+            var body = parts.Body.Transform;
+            Body.Width = layout.Width - 2 * layout.NotePadding;
+            Body.X = layout.NotePadding + body.Offset.X;
+            Body.Pivot = body.Origin;
+            Body.Scale = new Vector2(body.Scale.X, 1);
+            Body.SpriteEffect = parts.Body.GetEffects(layout.Direction);
         }
 
         UpdatePresentation();

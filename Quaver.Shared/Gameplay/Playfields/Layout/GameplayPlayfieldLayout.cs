@@ -1,14 +1,16 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
 using Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield;
 using Quaver.Shared.Screens.V2.Gameplay;
 
-namespace Quaver.Shared.Gameplay.Playfields;
+namespace Quaver.Shared.Gameplay.Playfields.Layout;
 
 internal sealed class GameplayPlayfieldLayout
 {
     public const int Height = QuaverGame.DesignHeight;
+    public GameplayTransform Transform { get; }
     public float Width { get; }
     public float TimingLineOffsetY { get; }
     public float TimingLineThickness { get; }
@@ -18,6 +20,7 @@ internal sealed class GameplayPlayfieldLayout
         IReadOnlyList<SkinV2GameplayLaneConfig> lanes, ScrollDirection direction)
     {
         var config = skin.Playfield;
+        Transform = GameplayTransform.Resolve(config, null, in GameplayTransform.Identity);
         TimingLineOffsetY = config.TimingLine.OffsetY;
         TimingLineThickness = config.TimingLine.Thickness;
         var halfGap = config.TimingLine.FillLaneSpacing ? config.LaneSpacing / 2f : 0;
@@ -48,6 +51,30 @@ internal sealed class GameplayPlayfieldLayout
     }
 
     /// <summary>
+    ///     Project the design viewport into the lane before culling. Allow a full screen
+    ///     on either side because the host positions the playfield horizontally.
+    /// </summary>
+    public (float Top, float Bottom) VisibleRange(GameplayLaneLayout lane)
+    {
+        var top = float.PositiveInfinity;
+        var bottom = float.NegativeInfinity;
+        Include(-QuaverGame.DesignWidth, 0);
+        Include(-QuaverGame.DesignWidth, Height);
+        Include(QuaverGame.DesignWidth, 0);
+        Include(QuaverGame.DesignWidth, Height);
+        return (top, bottom);
+
+        void Include(float x, float y)
+        {
+            var point = Transform.ToLocal(new Vector2(x, y), new Vector2(Width, Height));
+            point.X -= lane.X;
+            var local = lane.Transform.ToLocal(point, new Vector2(lane.Width, Height));
+            top = Math.Min(top, local.Y);
+            bottom = Math.Max(bottom, local.Y);
+        }
+    }
+
+    /// <summary>
     ///     All lanes share a symmetric tracker window. Use the farthest viewport
     ///     edge plus the largest sprite or line overhang. The playfield converts
     ///     this distance to track units using the current scroll speed.
@@ -58,11 +85,10 @@ internal sealed class GameplayPlayfieldLayout
         var lineMargin = Math.Abs(TimingLineOffsetY) + TimingLineThickness / 2;
         for (var i = 0; i < Lanes.Length; i++)
         {
-            // HitPosition measures inward from the exit edge. Convert it once to
-            // lane-local Y so later offsets always use the same screen axes.
             var hitY = Lanes[i].HitPositionY;
+            var (top, bottom) = VisibleRange(Lanes[i]);
             var margin = Math.Max(lineMargin, Lanes[i].NoteExtent(skin.Lanes[i]));
-            distance = Math.Max(distance, Math.Max(hitY, Height - hitY) + margin);
+            distance = Math.Max(distance, Math.Max(hitY - top, bottom - hitY) + margin);
         }
         return distance;
     }

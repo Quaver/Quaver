@@ -12,6 +12,28 @@ namespace Quaver.Shared.Tests;
 public sealed class LongNoteGeometryTests
 {
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TailUsesLastNonZeroDirectionIncludingChangesAtEnd(bool legacy)
+    {
+        var map = new Qua { Mode = GameMode.Keys4, InitialScrollVelocity = 1, LegacyLNRendering = legacy };
+        map.SliderVelocities.Add(new() { StartTime = 800, Multiplier = -1 });
+        map.SliderVelocities.Add(new() { StartTime = 900, Multiplier = 0 });
+        map.SliderVelocities.Add(new() { StartTime = 1100, Multiplier = 1 });
+        map.HitObjects.Add(new() { Lane = 1, StartTime = 100, EndTime = 1000 });
+        map.HitObjects.Add(new() { Lane = 2, StartTime = 200, EndTime = 1100 });
+        var tracker = new PlayfieldVisibilityIndex(new GameplayMap(map)).CreateTracker();
+        foreach (var time in new[] { 500, 1050, 0 })
+        {
+            tracker.AdvanceTo(time, 2000);
+            var geometry = tracker.GetLongNoteGeometry(new(0), 100);
+            Assert.True(geometry.End > geometry.Start);
+            Assert.True(geometry.IsEndReversed);
+            Assert.False(tracker.GetLongNoteGeometry(new(1), time).IsEndReversed);
+        }
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void LegacyBodyIgnoresTurnsButCullingKeepsBothExtrema(bool legacySv)

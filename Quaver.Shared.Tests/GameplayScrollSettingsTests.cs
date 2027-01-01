@@ -2,6 +2,7 @@ using Quaver.API.Enums;
 using Quaver.API.Maps;
 using Quaver.Shared.Config;
 using Quaver.Shared.Gameplay.Playfields;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Playfields.TimingGroups.Scroll;
 using Quaver.Shared.Gameplay.Rulesets;
 using Xunit;

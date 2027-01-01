@@ -19,6 +19,7 @@ internal sealed class SvIntegral
     private readonly List<SliderVelocityInfo> scrollVelocityInfos;
     private readonly List<ScrollSpeedFactorInfo> scrollSpeedFactorInfos;
     private readonly float initialVelocity;
+    private readonly bool[] reversed;
     private readonly double[] markers = [];
     private readonly long[]? legacyMarkers;
 
@@ -40,8 +41,13 @@ internal sealed class SvIntegral
         else
             markers = new double[count];
 
+        // Index by the next marker. A stop inherits the last non-zero direction.
+        reversed = new bool[count + 1];
+        reversed[0] = initialVelocity < 0;
         for (var i = 0; i < count; i++)
         {
+            var nextVelocity = Velocity(i + 1);
+            reversed[i + 1] = nextVelocity == 0 ? reversed[i] : nextVelocity < 0;
             var time = scrollVelocityInfos[i].StartTime;
             var start = i == 0 ? 0f : scrollVelocityInfos[i - 1].StartTime;
             var velocity = Velocity(i);
@@ -142,7 +148,10 @@ internal sealed class SvIntegral
             direction = next;
         }
 
-        return new ScrollNote(startTime, endTime, start, end, turns?.ToArray() ?? []);
+        return new ScrollNote(startTime, endTime, start, end, turns?.ToArray() ?? [])
+        {
+            IsEndReversed = reversed[last]
+        };
     }
 
     /// <summary>
@@ -150,31 +159,7 @@ internal sealed class SvIntegral
     /// </summary>
     /// <param name="time"></param>
     /// <returns></returns>
-    public bool IsSVNegative(double time)
-    {
-        // Find the SV index at time.
-        int i;
-        for (i = 0; i < scrollVelocityInfos.Count; i++)
-        {
-            if (time < scrollVelocityInfos[i].StartTime)
-                break;
-        }
-
-        i--;
-
-        // Find index of the last non-zero SV.
-        for (; i >= 0; i--)
-        {
-            // ReSharper disable once CompareOfFloatsByEqualityOperator
-            if (scrollVelocityInfos[i].Multiplier != 0)
-                break;
-        }
-
-        if (i == -1)
-            return initialVelocity < 0;
-
-        return scrollVelocityInfos[i].Multiplier < 0;
-    }
+    public bool IsSVNegative(double time) => reversed[NextIndex(time)];
 
     public Tracker CreateTracker() => new(this);
 

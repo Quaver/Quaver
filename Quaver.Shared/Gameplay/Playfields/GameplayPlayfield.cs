@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Playfields.TimingLines;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Skinning.V2;
@@ -44,11 +45,14 @@ internal class GameplayPlayfield : Container
         Size = new ScalableVector2(Layout.Width, GameplayPlayfieldLayout.Height);
         Pivot = Vector2.Zero;
         Scale = new Vector2(WindowManager.BaseToVirtualRatio);
+        // Keep screen scaling on the outer container, independent of the skin pivot.
+        var content = new Container { Parent = this, Size = Size, DrawIfOffScreen = true };
+        Layout.Transform.ApplyAt(content, 0, 0);
         Presentation = new GameplayPlayfieldPresentation(map.Objects.Length);
         Lanes = new GameplayPlayfieldLane[map.LaneCount];
         for (var i = 0; i < Lanes.Length; i++)
         {
-            Lanes[i] = new GameplayPlayfieldLane(i, this) { Parent = this };
+            Lanes[i] = new GameplayPlayfieldLane(i, this) { Parent = content };
         }
 
         if (Ruleset != null)

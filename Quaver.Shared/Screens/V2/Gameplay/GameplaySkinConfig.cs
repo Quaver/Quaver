@@ -5,11 +5,7 @@ using Wobble.Configuration;
 
 namespace Quaver.Shared.Screens.V2.Gameplay;
 
-/// <summary>
-///     Offsets from a gameplay target in local design units, before lane transforms.
-///     An omitted axis inherits its default lane value. An explicit zero cancels it.
-/// </summary>
-public class SkinV2GameplayOffsetConfig
+public class SkinV2GameplayTransformConfig
 {
     /// <summary>
     ///     Editable displacement limit on either axis, matching Skin V2 placement controls.
@@ -28,10 +24,6 @@ public class SkinV2GameplayOffsetConfig
     /// </summary>
     [Range(-MaxOffset, MaxOffset)]
     public float? OffsetY { get; set; }
-}
-
-public class SkinV2GameplaySpriteConfig : SkinV2GameplayOffsetConfig
-{
     /// <summary>
     ///     Fraction of the fitted width aligned with the lane center plus OffsetX.
     ///     Zero aligns the left edge, 0.5 the center and one the right edge.
@@ -46,6 +38,20 @@ public class SkinV2GameplaySpriteConfig : SkinV2GameplayOffsetConfig
     /// </summary>
     [Range(0, 1)]
     public float? OriginY { get; set; }
+
+    [Range(0, 4096)]
+    public float? ScaleX { get; set; }
+    [Range(0, 4096)]
+    public float? ScaleY { get; set; }
+
+    /// <summary>Clockwise degrees around the origin.</summary>
+    [Range(-360, 360)]
+    public float? RotationDegree { get; set; }
+}
+
+public class SkinV2GameplaySpriteConfig : SkinV2GameplayTransformConfig
+{
+    public bool? FlipOnUpscroll { get; set; }
 }
 
 public sealed class SkinV2GameplayReceptorConfig : SkinV2GameplaySpriteConfig
@@ -85,12 +91,18 @@ public sealed class SkinV2GameplayTextureConfig : SkinV2GameplaySpriteConfig
 
 public sealed class SkinV2GameplayHitObjectConfig
 {
+    /// <summary>
+    ///     Hide the tail independently of the held body's clipping behaviour.
+    /// </summary>
+    public bool? DrawLongNoteEnd { get; set; }
+    public bool? ShrinkOnHold { get; set; }
+
     public SkinV2GameplayTextureConfig Head { get; set; } = new();
     public SkinV2GameplayTextureConfig Body { get; set; } = new();
     public SkinV2GameplayTextureConfig Tail { get; set; } = new();
 }
 
-public sealed class SkinV2GameplayLaneConfig
+public sealed class SkinV2GameplayLaneConfig : SkinV2GameplayTransformConfig
 {
     [Range(1, QuaverGame.DesignWidth)]
     public int? Width { get; set; }
@@ -98,7 +110,7 @@ public sealed class SkinV2GameplayLaneConfig
     [Range(0, 1024)]
     public float? NotePadding { get; set; }
 
-    public SkinV2GameplayOffsetConfig HitLighting { get; set; } = new();
+    public SkinV2GameplayTransformConfig HitLighting { get; set; } = new();
 
     [SkinColor]
     public string? MissedTint { get; set; }
@@ -128,7 +140,7 @@ public sealed class SkinV2GameplayTimingLineConfig
     /// <summary>
     ///     Vertical displacement of the line center from the judgement position.
     /// </summary>
-    [Range(-SkinV2GameplayOffsetConfig.MaxOffset, SkinV2GameplayOffsetConfig.MaxOffset)]
+    [Range(-SkinV2GameplayTransformConfig.MaxOffset, SkinV2GameplayTransformConfig.MaxOffset)]
     public float OffsetY { get; set; }
 
     /// <summary>
@@ -137,7 +149,7 @@ public sealed class SkinV2GameplayTimingLineConfig
     public bool FillLaneSpacing { get; set; } = true;
 }
 
-public sealed class SkinV2GameplayPlayfieldConfig
+public sealed class SkinV2GameplayPlayfieldConfig : SkinV2GameplayTransformConfig
 {
     [Required]
     public SkinV2GameplayTimingLineConfig TimingLine { get; set; } = new();

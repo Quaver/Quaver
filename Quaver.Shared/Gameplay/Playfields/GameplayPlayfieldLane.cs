@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Playfields.TimingLines;
 using Quaver.Shared.Gameplay.Rulesets;
 using Wobble.Graphics;
@@ -29,8 +30,9 @@ internal class GameplayPlayfieldLane : Container
     public GameplayPlayfieldLane(int lane, GameplayPlayfield playfield)
     {
         Index = lane;
+        DrawIfOffScreen = true;
         Playfield = playfield;
-        X = Layout.X;
+        Layout.Transform.ApplyAt(this, Layout.X, 0);
         Size = new ScalableVector2(Layout.Width, GameplayPlayfieldLayout.Height);
         var y = Layout.HitPositionY;
         TimingLineRenderer =
@@ -44,17 +46,18 @@ internal class GameplayPlayfieldLane : Container
             Parent = this,
             Width = Width,
             Height = down ? y : Height - y,
-            X = Layout.Lighting.X,
-            Y = (down ? 0 : y) + Layout.Lighting.Y,
             Visible = false
         };
+        Layout.Lighting.Transform.ApplyAt(ColumnLighting, 0, down ? 0 : y);
+        ColumnLighting.SpriteEffect = Layout.Lighting.GetEffects(Layout.Direction);
         Receptor = new GameplayReceptor { Parent = this };
         UpdateTextures();
         HitObjectRenderer = new HitObjectRenderer(this) { Parent = this, Width = Width, Y = y };
         HitContainer = new Container
         {
-            Parent = this, Width = Width, X = Layout.HitLighting.X, Y = y + Layout.HitLighting.Y
+            Parent = this, Width = Width
         };
+        Layout.HitLighting.ApplyAt(HitContainer, 0, y);
     }
 
     public float MsxToPixel(double msx) => Layout.MsxToPixel(msx, Playfield.Scroll.PixelsPerMsx);
@@ -74,7 +77,7 @@ internal class GameplayPlayfieldLane : Container
         if (Receptor.Sample(texture, Playfield.VisualTime))
         {
             Layout.Receptor.Apply(Receptor, texture.FrameBounds, Layout.Width,
-                baseY: Layout.HitPositionY);
+                baseY: Layout.HitPositionY, direction: Layout.Direction);
         }
 
         if (isPressed && Skin.Lighting is { } lighting)

@@ -35,7 +35,10 @@ internal sealed class ScrollGroupIndex : ITimingGroupIndex
 
                 // Keep the full path for culling. Legacy bodies only span the remaining endpoints.
                 if (map.LegacyLNRendering)
-                    note = new ScrollNote(note.StartTime, note.EndTime, note.Start, note.End, []);
+                    note = new ScrollNote(note.StartTime, note.EndTime, note.Start, note.End, [])
+                    {
+                        IsEndReversed = note.IsEndReversed
+                    };
             }
             else
                 taps.Add(new Point<GameplayHitObjectId>(note.Start, noteId));

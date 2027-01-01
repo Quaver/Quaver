@@ -11,6 +11,7 @@ internal readonly struct ScrollNote
     public readonly double Start;
     public readonly double End;
     private readonly ScrollTurn[] turns;
+    public bool IsEndReversed { get; init; }
 
     public ScrollNote(int startTime, int endTime, double start, double end, ScrollTurn[] turns)
     {

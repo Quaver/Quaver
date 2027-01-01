@@ -3,6 +3,7 @@ using Quaver.API.Enums;
 using Quaver.API.Maps;
 using Quaver.Shared.Config;
 using Quaver.Shared.Gameplay.Playfields;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Skinning.V2;
@@ -45,6 +46,11 @@ public sealed class GameplayPlayfieldSkinTests
                                           Red:
                                             MissedTint: "#102030A0"
                                             NotePadding: 2
+                                            RotationDegree: 15
+                                            LongNote:
+                                              DrawLongNoteEnd: false
+                                              ShrinkOnHold: true
+                                              Tail: { FlipOnUpscroll: true, ScaleX: 0.75 }
                                             Receptor: { OffsetY: 7, OriginX: 0.75, OriginY: 0.25 }
                                             Note:
                                               Head:
@@ -80,9 +86,15 @@ public sealed class GameplayPlayfieldSkinTests
             Assert.Equal(-5, layout.TimingLineOffsetY);
             Assert.False(config.Playfield.TimingLine.FillLaneSpacing);
             Assert.Equal(2, layout.Lanes[0].NotePadding);
-            Assert.Equal(7, layout.Lanes[0].Receptor.Y);
-            Assert.Equal(0.75f, layout.Lanes[0].Receptor.OriginX);
-            Assert.Equal(0.25f, layout.Lanes[0].Receptor.OriginY);
+            Assert.Equal(MathHelper.ToRadians(15), layout.Lanes[0].Transform.Rotation);
+            var hold = layout.Lanes[0].GetNoteLayout(HitObjectVisualType.LongNote);
+            Assert.False(hold.DrawLongNoteEnd);
+            Assert.True(hold.ShrinkOnHold);
+            Assert.True(hold.Tail.FlipOnUpscroll);
+            Assert.Equal(0.75f, hold.Tail.Transform.Scale.X);
+            Assert.Equal(7, layout.Lanes[0].Receptor.Transform.Offset.Y);
+            Assert.Equal(0.75f, layout.Lanes[0].Receptor.Transform.Origin.X);
+            Assert.Equal(0.25f, layout.Lanes[0].Receptor.Transform.Origin.Y);
             Assert.Equal(110, layout.Lanes[1].HitPositionY);
             if (hasScratchKey)
                 Assert.Equal(96, layout.Lanes[4].Width);

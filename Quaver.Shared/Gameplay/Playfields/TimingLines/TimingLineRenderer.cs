@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
+using Quaver.Shared.Gameplay.Playfields.Layout;
 using Wobble.Graphics;
 using Wobble.Graphics.Sprites;
 
@@ -47,11 +48,14 @@ internal sealed class TimingLineRenderer : Container
     private readonly Color color;
     private readonly float thickness;
     private readonly int direction;
+    private readonly float visibleTop;
+    private readonly float visibleBottom;
     private int activeCount;
 
     public TimingLineRenderer(GameplayLaneLayout lane, GameplayPlayfieldLayout layout, Color color)
     {
         DrawIfOffScreen = true;
+        (visibleTop, visibleBottom) = layout.VisibleRange(lane);
         this.color = color;
         thickness = layout.TimingLineThickness;
         direction = lane.Direction == ScrollDirection.Down ? -1 : 1;
@@ -66,7 +70,7 @@ internal sealed class TimingLineRenderer : Container
         foreach (var position in positions)
         {
             var top = direction * position - thickness / 2;
-            if (Y + top + thickness <= 0 || Y + top >= GameplayPlayfieldLayout.Height)
+            if (Y + top + thickness <= visibleTop || Y + top >= visibleBottom)
                 continue;
 
             if (count == Children.Count)

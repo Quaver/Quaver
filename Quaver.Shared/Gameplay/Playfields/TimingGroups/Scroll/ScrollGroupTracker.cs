@@ -52,7 +52,7 @@ internal sealed class ScrollGroupTracker : ITimingGroupTracker
         var a = (min - center) * factor;
         var b = (max - center) * factor;
         return new LongNoteGeometry((start - center) * factor, (note.End - center) * factor,
-            Math.Min(a, b), Math.Max(a, b));
+            Math.Min(a, b), Math.Max(a, b), note.IsEndReversed);
     }
 
     public void AdvanceTo(double visualTime, double baseRadius)
