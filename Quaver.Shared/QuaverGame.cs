@@ -305,6 +305,7 @@ namespace Quaver.Shared
             {"MultiplayerGameScreen", typeof(MultiplayerGameScreen)},
             {"MultiplayerLobbyScreen", typeof(MultiplayerLobbyScreen)},
             {"CheckboxContainer", typeof(TestCheckboxContainerScreen)},
+            {"Gameplay Playfield", typeof(Screens.Tests.Playfield.GameplayPlayfieldTestScreen)},
             {"ButtonPerformance", typeof(ButtonPerformanceTestScreen)},
         };
 

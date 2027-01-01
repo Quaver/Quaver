@@ -1,10 +1,14 @@
+using System;
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
 using Quaver.Shared.Gameplay.Playfields.Layout;
 using Quaver.Shared.Gameplay.Playfields.TimingLines;
 using Quaver.Shared.Gameplay.Rulesets;
+using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Skinning.V2;
+using Wobble.Assets;
 using Wobble.Graphics;
+using Wobble.Graphics.Sprites;
 using Wobble.Window;
 
 namespace Quaver.Shared.Gameplay.Playfields;
@@ -27,6 +31,19 @@ internal class GameplayPlayfield : Container
     public GameplayPlayfield(GameplayMap map, PlayfieldVisibilityIndex visibility,
         SkinStoreV2Lease skin, GameplayScrollSettings scroll, ScrollDirection direction,
         GameplayRuleset? ruleset = null)
+        : this(map, visibility, skin.Config.Screens.Gameplay,
+            path => TextureRegion.From(skin.LoadTexture(path, WobbleAssets.WhiteBox)),
+            scroll, direction, ruleset)
+    {
+    }
+
+    /// <summary>
+    ///     Allow previews to supply isolated layout and texture data without modifying the active skin.
+    ///     The caller owns the textures for the lifetime of the playfield.
+    /// </summary>
+    internal GameplayPlayfield(GameplayMap map, PlayfieldVisibilityIndex visibility,
+        SkinV2GameplayConfig config, Func<string, TextureRegion> load,
+        GameplayScrollSettings scroll, ScrollDirection direction, GameplayRuleset? ruleset = null)
     {
         if (ruleset != null && !ReferenceEquals(ruleset.Map, map))
             throw new System.ArgumentException("Playfield and ruleset must share a map.",
@@ -37,10 +54,9 @@ internal class GameplayPlayfield : Container
         Snaps = new GameplayHitObjectSnaps(map);
         Tracker = visibility.CreateTracker();
         Scroll = scroll;
-        var config = skin.Config.Screens.Gameplay;
         var presets = GameplayPlayfieldSkin.ResolvePresets(map, config);
         Layout = new GameplayPlayfieldLayout(config, presets, direction);
-        Skin = new GameplayPlayfieldSkin(presets, skin);
+        Skin = new GameplayPlayfieldSkin(presets, config, load);
         visibilityDistance = Layout.GetVisibilityDistance(Skin);
         Size = new ScalableVector2(Layout.Width, GameplayPlayfieldLayout.Height);
         Pivot = Vector2.Zero;

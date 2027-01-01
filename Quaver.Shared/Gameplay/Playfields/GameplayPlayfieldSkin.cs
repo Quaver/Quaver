@@ -4,7 +4,6 @@ using Microsoft.Xna.Framework;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Skinning.V2;
-using Wobble.Assets;
 using Wobble.Graphics.Sprites;
 
 namespace Quaver.Shared.Gameplay.Playfields;
@@ -46,12 +45,6 @@ internal sealed class GameplayPlayfieldSkin
         }
 
         return lanes;
-    }
-
-    public GameplayPlayfieldSkin(SkinV2GameplayLaneConfig[] presets, SkinStoreV2Lease skin)
-        : this(presets, skin.Config.Screens.Gameplay,
-            path => TextureRegion.From(skin.LoadTexture(path, WobbleAssets.WhiteBox)))
-    {
     }
 
     internal GameplayPlayfieldSkin(SkinV2GameplayLaneConfig[] presets, SkinV2GameplayConfig config,
