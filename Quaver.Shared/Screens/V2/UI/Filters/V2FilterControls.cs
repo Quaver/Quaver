@@ -157,7 +157,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         private float IconSize { get; }
 
         public V2FilterSearchTextbox(Bindable<string> query, string placeholder, WobbleFontStore font, int fontSize, V2FilterFieldStyle style, 
-            float width, bool showClearButton = false, Action resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10, string resultsActionTooltip = null)
+            float width, bool showClearButton = false, Action? resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10, string? resultsActionTooltip = null)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize, query.Value, placeholder)
         {
             Query = query;
@@ -380,7 +380,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         public V2FilterNumericTextbox(BindableFloat value, string placeholder,
             WobbleFontStore font, int fontSize, V2FilterFieldStyle style, float width,
             string format = "0.##", bool showInitialValue = false,
-            Func<float, float> normalize = null, Func<float, bool> showInfinity = null, Func<float, Color> valueColor = null)
+            Func<float, float> normalize = null!, Func<float, bool> showInfinity = null!, Func<float, Color> valueColor = null!)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize,
                 showInitialValue ? FormatValue(value.Value, format, showInfinity) : string.Empty,
                 placeholder)

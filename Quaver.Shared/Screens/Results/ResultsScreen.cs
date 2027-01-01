@@ -110,7 +110,7 @@ namespace Quaver.Shared.Screens.Results
 
         /// <summary>
         /// </summary>
-        public Bindable<ScoreSubmissionResponse> ScoreSubmissionStats { get; } = new Bindable<ScoreSubmissionResponse>(null);
+        public Bindable<ScoreSubmissionResponse> ScoreSubmissionStats { get; } = new Bindable<ScoreSubmissionResponse>(null!);
 
         /// <summary>
         ///     If the user is in progress of converting their score
@@ -239,7 +239,7 @@ namespace Quaver.Shared.Screens.Results
             ScreenType = ResultsScreenType.Replay;
             Processor = new Bindable<ScoreProcessor>(new ScoreProcessorKeys(replay));
 
-            ConvertScoreToJudgementWindows(null);
+            ConvertScoreToJudgementWindows(null!);
 
             View = new ResultsScreenView(this);
         }

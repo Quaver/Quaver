@@ -108,7 +108,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         Dictionary<ChatChannel, ChatChannelTab> ChatChannels = new Dictionary<ChatChannel, ChatChannelTab>();
         private bool IsClosing { get; set; }
         private bool FocusInputWhenChannelAvailable { get; set; }
-        public ChatV2Dialog() : this(null, null, false)
+        public ChatV2Dialog() : this(null!, null!, false)
         {
         }
 
@@ -580,7 +580,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
             OverflowMenu.OptionSelected -= OnOverflowChannelSelected;
             OverflowMenu.Destroy();
-            OverflowMenu = null;
+            OverflowMenu = null!;
         }
 
         private void ToggleSearchSection()
@@ -1008,7 +1008,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
             EmotePicker.EmoteSelected -= OnEmoteSelected;
             EmotePicker.Destroy();
-            EmotePicker = null;
+            EmotePicker = null!;
 
             if (refocusInput && InputBar != null)
                 InputBar.Focused = true;

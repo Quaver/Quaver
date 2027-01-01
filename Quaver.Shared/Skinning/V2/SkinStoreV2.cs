@@ -459,8 +459,8 @@ namespace Quaver.Shared.Skinning.V2
 
         private bool TryResolveTexturePath(string relativePath, out string fullPath, out string reason)
         {
-            fullPath = null;
-            reason = null;
+            fullPath = null!;
+            reason = null!;
             try
             {
                 if (Path.IsPathRooted(relativePath) || Uri.TryCreate(relativePath, UriKind.Absolute, out _))

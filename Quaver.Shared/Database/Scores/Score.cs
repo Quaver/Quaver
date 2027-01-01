@@ -277,7 +277,7 @@ namespace Quaver.Shared.Database.Scores
         /// <param name="windows"></param>
         /// <returns></returns>
         public static Score FromScoreProcessor(ScoreProcessor processor, string md5, string name, int scrollSpeed, int pauseCount,
-            int seed, JudgementWindows windows = null)
+            int seed, JudgementWindows? windows = null)
         {
             windows = windows ?? new JudgementWindows();
 

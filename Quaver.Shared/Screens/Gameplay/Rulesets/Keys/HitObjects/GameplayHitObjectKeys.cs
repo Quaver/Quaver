@@ -142,7 +142,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// <param name="manager"></param>
         public GameplayHitObjectKeys(int lane, GameplayRulesetKeys ruleset, HitObjectManagerKeys manager)
         {
-            Info = null;
+            Info = null!;
             HitObjectManager = manager;
             Ruleset = ruleset;
 

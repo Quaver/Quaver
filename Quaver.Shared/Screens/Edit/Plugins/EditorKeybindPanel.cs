@@ -105,7 +105,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
 
         if (LastInputConfigVersion != Screen.InputManager.InputConfig.Version)
         {
-            SearchKeybind = null;
+            SearchKeybind = null!;
             _searchQuery = "";
             FindConflictingKeybinds();
         }
@@ -152,7 +152,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
             inputConfigKeybind.Remove(RebindingKeybind);
             inputConfigKeybind.Add(keys.First());
             FlushConfig();
-            RebindingKeybind = null;
+            RebindingKeybind = null!;
         }
     }
 
@@ -265,7 +265,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     {
         if (string.IsNullOrWhiteSpace(_searchQuery) && SearchKeybind == null)
         {
-            ShownInputConfigKeybinds = null;
+            ShownInputConfigKeybinds = null!;
             return;
         }
 
@@ -380,7 +380,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
         ImGui.SameLine();
         if (ImGui.Button(LocalizationManager.Get("Screen_Editor_Clear")))
         {
-            SearchKeybind = null;
+            SearchKeybind = null!;
             ApplyFilter();
         }
 

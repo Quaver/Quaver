@@ -139,7 +139,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
                 ConfigManager.Username.ValueChanged -= OnUsernameChanged;
 
             OnlineManager.Status.ValueChanged -= OnOnlineStatusChanged;
-            Resized = null;
+            Resized = null!;
 
             base.Destroy();
         }

@@ -483,7 +483,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
                         ScreenTransitionMode.CapturedBackdrop);
             }
 
-            CurrentDownload = null;
+            CurrentDownload = null!;
         }
     }
 }

@@ -168,7 +168,7 @@ public abstract class NoteControllerKeys : NoteController
 
         HitObject.Hide();
         var temp = HitObject;
-        HitObject = null;
+        HitObject = null!;
         return temp;
     }
 

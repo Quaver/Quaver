@@ -60,7 +60,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal void SetScores(IReadOnlyList<Score> scores)
         {
             TextAtlasValue?.Dispose();
-            TextAtlasValue = null;
+            TextAtlasValue = null!;
 
             if (scores == null || scores.Count == 0)
                 return;
@@ -151,7 +151,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         public void Dispose()
         {
             TextAtlasValue?.Dispose();
-            TextAtlasValue = null;
+            TextAtlasValue = null!;
         }
 
         private static Container CreateLayer(Container parent) => new()

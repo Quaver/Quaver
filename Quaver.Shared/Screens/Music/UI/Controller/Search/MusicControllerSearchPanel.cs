@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search
         /// </summary>
         private void CreateSearchBox()
         {
-            SearchBox = new FilterPanelSearchBox(CurrentSearchQuery, AvailableSongs, new Bindable<bool>(false), null,
+            SearchBox = new FilterPanelSearchBox(CurrentSearchQuery, AvailableSongs, new Bindable<bool>(false), null!,
                 "Type to search...", 18)
             {
                 Parent = this,

@@ -127,7 +127,7 @@ namespace Quaver.Shared.Screens.Music.UI.Sidebar
 
             for (var i = 0; i < 5; i++)
             {
-                var song = new RecentlyPlayedSong(null)
+                var song = new RecentlyPlayedSong(null!)
                 {
                     Parent = RecentlyPlayedContainer,
                     X = 16,

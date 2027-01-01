@@ -113,7 +113,7 @@ namespace Quaver.Shared.Screens.Music
         /// <summary>
         ///     Initializes the bindable which stores the user's search query <see cref="CurrentSearchQuery"/>
         /// </summary>
-        private void InitializeSearchQueryBindable() => CurrentSearchQuery = new Bindable<string>(null)
+        private void InitializeSearchQueryBindable() => CurrentSearchQuery = new Bindable<string>(null!)
         {
             Value = FilterPanelSearchBox.PreviousSearchTerm
         };
@@ -122,7 +122,7 @@ namespace Quaver.Shared.Screens.Music
         ///     Initializes the bindable which stores the available mapsets for the screen <see cref="AvailableSongs"/>
         /// </summary>
         private void InitializeAvailableSongsBindable()
-            => AvailableSongs = new Bindable<List<Mapset>>(null) { Value = new List<Mapset>() };
+            => AvailableSongs = new Bindable<List<Mapset>>(null!) { Value = new List<Mapset>() };
 
         /// <summary>
         /// </summary>

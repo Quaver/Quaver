@@ -121,7 +121,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         internal void SetGames(IReadOnlyList<MultiplayerGame> games, bool preserveScroll, bool rebuildPool = false)
         {
             if (!preserveScroll)
-                LastClickedId = null;
+                LastClickedId = null!;
 
             if (preserveScroll && !rebuildPool && Pool != null && PoolSize > 0 &&
                 games.Count == AvailableItems.Count && IsSameIds(games))
@@ -196,7 +196,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = restoredY;
         }
 
-        internal bool IsSelected(MultiplayerGame game) =>
+        internal bool IsSelected(MultiplayerGame? game) =>
             game != null && SelectedGame?.Id == game.Id;
 
         internal void MoveSelection(int direction)

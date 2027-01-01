@@ -256,7 +256,7 @@ namespace Quaver.Shared.Database.Maps
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         internal static List<Mapset> OrderMapsetsByConfigValue(List<Mapset> mapsets, bool separateMapsets = true,
-            Bindable<GameMode> gameMode = null, Bindable<OrderMapsetsBy> orderMapsetsBy = null)
+            Bindable<GameMode>? gameMode = null, Bindable<OrderMapsetsBy> orderMapsetsBy = null!)
         {
             // Default to song select filter options
             if (gameMode == null)

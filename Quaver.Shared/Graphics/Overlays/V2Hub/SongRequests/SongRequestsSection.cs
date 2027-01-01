@@ -271,7 +271,7 @@ public class SongRequestsSection : Container
     private void DismissRequestMenu()
     {
         RequestMenu?.Destroy();
-        RequestMenu = null;
+        RequestMenu = null!;
     }
 
     private void DeleteRequest(SongRequest request)
@@ -365,7 +365,7 @@ public class SongRequestsSection : Container
             return;
 
         SubscribedClient.OnSongRequestReceived -= OnSongRequestReceived;
-        SubscribedClient = null;
+        SubscribedClient = null!;
     }
 
     private void OnSongRequestReceived(object sender, SongRequestEventArgs e) => AddScheduledUpdate(RefreshRequests);

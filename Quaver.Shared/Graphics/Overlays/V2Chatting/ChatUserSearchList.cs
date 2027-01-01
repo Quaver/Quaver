@@ -431,7 +431,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
 
     private bool TryGetCachedSearch(string query, out List<User> users)
     {
-        users = null;
+        users = null!;
         var channelKey = GetSearchCacheKey();
         return channelKey != null && SearchCache.TryGetValue(channelKey, out var channelCache) && channelCache.TryGetValue(query, out users);
     }
@@ -494,7 +494,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         ClanMembersTask.Run(clanId);
     }
 
-    private void ApplyClanMembers(IEnumerable<User> members, string query = null, bool resetScroll = true)
+    private void ApplyClanMembers(IEnumerable<User> members, string? query = null, bool resetScroll = true)
     {
         var users = members
             .Where(user => user?.OnlineUser != null && !IsSelf(user))

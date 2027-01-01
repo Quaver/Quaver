@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.Editor.Timing
         /// <param name="track"></param>
         /// <param name="audioOffset"></param>
         /// <param name="playHalfBeats"></param>
-        public Metronome(Qua qua, IAudioTrack track = null, BindableInt audioOffset = null, Bindable<bool> playHalfBeats = null)
+        public Metronome(Qua qua, IAudioTrack? track = null, BindableInt? audioOffset = null, Bindable<bool>? playHalfBeats = null)
         {
             Qua = qua;
             Track = track ?? AudioEngine.Track;

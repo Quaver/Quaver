@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI
         private Texture2D PreviewImage { get; set; }
         private string BannerPath { get; set; }
 
-        internal PlaylistV2Dialog(Playlist playlist = null)
+        internal PlaylistV2Dialog(Playlist? playlist = null)
             : base(playlist == null ? "Create Playlist" : "Edit Playlist", "Drag a PNG or JPG image onto this window to set the playlist cover.")
         {
             Playlist = playlist;

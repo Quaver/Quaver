@@ -1322,7 +1322,7 @@ namespace Quaver.Shared.Config
             EditorLongNoteOpacity = ReadInt(@"EditorLongNoteOpacity", 100, 30, 100, data);
             GameplayNoteScale = ReadInt(@"GameplayNoteScale", 100, 25, 100, data);
             EditorDisplayGameplayPreview = ReadValue(@"EditorDisplayGameplayPreview", false, data);
-            EditorNoteSkin = ReadValue<string>(@"EditorNoteSkin", null, data);
+            EditorNoteSkin = ReadValue<string>(@"EditorNoteSkin", null!, data);
             EditorPlaceObjectsOnNearestTick = ReadValue(@"EditorPlaceObjectsOnNearestTick", true, data);
             EditorInvertBeatSnapScroll = ReadValue(@"EditorInvertBeatSnapScroll", false, data);
             EditorLiveMapping = ReadValue(@"EditorLiveMapping", true, data);

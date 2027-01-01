@@ -190,7 +190,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         {
             var dropdown = SearchPanel.OpenDropdownIndex;
             RootConfig = config;
-            Navigation = null;
+            Navigation = null!;
             BuildContent();
             if (EditorRoot.Visible)
                 ApplyEditorTargetPreviewState();
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             {
                 LiveMatchInfoPanelWidth = null;
                 V2DropdownRegistry.CloseActive();
-                EditorSelectedGame = null;
+                EditorSelectedGame = null!;
                 OnSkinEditorTargetSelected(null);
             }
 

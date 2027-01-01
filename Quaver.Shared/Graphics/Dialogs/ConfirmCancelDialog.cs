@@ -75,7 +75,7 @@ namespace Quaver.Shared.Graphics.Dialogs
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        public ConfirmCancelDialog(string headerText, EventHandler onConfirm, EventHandler onCancel = null) : base(0)
+        public ConfirmCancelDialog(string headerText, EventHandler onConfirm, EventHandler onCancel = null!) : base(0)
         {
             HeaderText = headerText;
             OnConfirm = onConfirm;

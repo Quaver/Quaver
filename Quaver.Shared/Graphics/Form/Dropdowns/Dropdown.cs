@@ -180,7 +180,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         public override void Destroy()
         {
-            ItemSelected = null;
+            ItemSelected = null!;
             base.Destroy();
         }
 

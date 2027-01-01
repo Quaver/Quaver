@@ -286,7 +286,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             GameBase.Game.Window.FileDropped -= OnFileDropped;
             previewTexture?.Dispose();
-            previewTexture = null;
+            previewTexture = null!;
             base.Destroy();
         }
 

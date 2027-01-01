@@ -79,7 +79,7 @@ namespace Quaver.Shared.Screens.V2
         public override void Destroy()
         {
             skinEditor?.Destroy();
-            skinEditor = null;
+            skinEditor = null!;
             base.Destroy();
         }
 

@@ -215,7 +215,7 @@ namespace Quaver.Shared.Screens.Selection
             ActiveScrollContainer?.Dispose();
             IsPlayTestingInPreview?.Dispose();
             GlobalInputToken.Dispose();
-            RandomMapsetSelected = null;
+            RandomMapsetSelected = null!;
             MapManager.MapsetDeleted -= OnMapsetDeleted;
             MapManager.MapDeleted -= OnMapDeleted;
             MapManager.MapUpdated -= OnMapUpdated;
@@ -233,13 +233,13 @@ namespace Quaver.Shared.Screens.Selection
         ///     Initializes the bindable which stores the user's search query <see cref="CurrentSearchQuery"/>
         /// </summary>
         private void InitializeSearchQueryBindable()
-            => CurrentSearchQuery = new Bindable<string>(null) { Value = FilterPanelSearchBox.PreviousSearchTerm };
+            => CurrentSearchQuery = new Bindable<string>(null!) { Value = FilterPanelSearchBox.PreviousSearchTerm };
 
         /// <summary>
         ///     Initializes the bindable which stores the available mapsets for the screen <see cref="AvailableMapsets"/>
         /// </summary>
         private void InitializeAvailableMapsetsBindable()
-            => AvailableMapsets = new Bindable<List<Mapset>>(null) { Value = new List<Mapset>() };
+            => AvailableMapsets = new Bindable<List<Mapset>>(null!) { Value = new List<Mapset>() };
 
         /// <summary>
         ///     Initializes the bindable which keeps track of which panel on the left side of the screen is active

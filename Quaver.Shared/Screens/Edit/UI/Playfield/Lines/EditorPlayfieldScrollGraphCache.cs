@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             if (_renderTarget != null && !_renderTarget.IsDisposed)
                 _renderTarget.Dispose();
 
-            _renderTarget = null;
+            _renderTarget = null!;
         }
 
         private void ObserveCacheInputs()

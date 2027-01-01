@@ -100,8 +100,8 @@ namespace Quaver.Shared.Skinning.V2
         /// </summary>
         public static void Sanitize(
             IList<SkinV2CustomImageConfig> elements,
-            string collectionPath = null,
-            ICollection<string> warnings = null)
+            string? collectionPath = null,
+            ICollection<string>? warnings = null)
         {
             if (elements == null || elements.Count == 0)
                 return;
@@ -479,7 +479,7 @@ namespace Quaver.Shared.Skinning.V2
         public static IEnumerable<SkinEditorTarget> CreateEditorTargets(
             IReadOnlyList<(SkinV2CustomImageConfig Config, Sprite Sprite)> entries,
             Container safeArea,
-            IReadOnlyDictionary<string, Drawable> anchorTargets = null,
+            IReadOnlyDictionary<string, Drawable>? anchorTargets = null,
             Action<string>? revealAnchorTarget = null)
         {
             if (entries == null || entries.Count == 0)

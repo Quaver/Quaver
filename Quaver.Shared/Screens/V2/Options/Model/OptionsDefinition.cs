@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         public Func<List<Bindable<GenericKey>>> PresetKeyLayout { get; private set; }
 
-        public OptionsDefinition(string id, OptionCategory category, string sectionName, string labelName, int? labelKeyCount = null, Func<Container, Drawable> controlFactory = null)
+        public OptionsDefinition(string id, OptionCategory category, string sectionName, string labelName, int? labelKeyCount = null, Func<Container, Drawable> controlFactory = null!)
         {
             Id = id;
             Category = category;

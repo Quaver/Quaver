@@ -43,7 +43,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The currently selected map.
         /// </summary>
-        public static Bindable<Map> Selected { get; set; } = new Bindable<Map>(null);
+        public static Bindable<Map> Selected { get; set; } = new Bindable<Map>(null!);
 
         /// <summary>
         ///     The list of mapsets that are currently loaded.
@@ -283,7 +283,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Views the online listing page on the website
         /// </summary>
-        public static void ViewOnlineListing(Map map = null)
+        public static void ViewOnlineListing(Map? map = null)
         {
             if (map == null)
                 map = Selected.Value;

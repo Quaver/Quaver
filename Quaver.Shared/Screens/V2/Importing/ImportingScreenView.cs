@@ -276,7 +276,7 @@ namespace Quaver.Shared.Screens.V2.Importing
             if (CapturedBackdrop != null && !CapturedBackdrop.IsDisposed)
                 CapturedBackdrop.Dispose();
 
-            CapturedBackdrop = null;
+            CapturedBackdrop = null!;
 
             Container.Destroy();
             Skin.Dispose();
@@ -672,7 +672,7 @@ namespace Quaver.Shared.Screens.V2.Importing
                     return;
 
                 pathToDecode = PendingBackgroundPath;
-                PendingBackgroundPath = null;
+                PendingBackgroundPath = null!;
                 IsDecodingBanner = true;
                 LastBannerDecodeStartedMs = now;
             }
@@ -769,7 +769,7 @@ namespace Quaver.Shared.Screens.V2.Importing
                     BannerTextureCache.Unbind(BannerFront);
 
                 BannerTextureCache.Dispose();
-                BannerTextureCache = null;
+                BannerTextureCache = null!;
             }
         }
 
@@ -779,11 +779,11 @@ namespace Quaver.Shared.Screens.V2.Importing
 
             if (ActiveBannerTexture != null && !ActiveBannerTexture.IsDisposed)
                 ActiveBannerTexture.Dispose();
-            ActiveBannerTexture = null;
+            ActiveBannerTexture = null!;
 
             if (PreviousBannerTexture != null && !PreviousBannerTexture.IsDisposed)
                 PreviousBannerTexture.Dispose();
-            PreviousBannerTexture = null;
+            PreviousBannerTexture = null!;
         }
 
         private void UpdateProgressBarAnimation(GameTime gameTime)

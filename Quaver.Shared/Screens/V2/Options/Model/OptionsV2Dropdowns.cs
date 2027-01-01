@@ -213,7 +213,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         private static bool TryParseCustomSkin(string text, out bool workshop, out string name)
         {
             workshop = false;
-            name = null;
+            name = null!;
             if (text == null)
                 return false;
             if (text == "none")
@@ -242,7 +242,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         private static bool TryGetWorkshopSkinId(string option, out string id)
         {
-            id = null;
+            id = null!;
             if (option == null || !option.EndsWith(">", StringComparison.Ordinal))
                 return false;
 

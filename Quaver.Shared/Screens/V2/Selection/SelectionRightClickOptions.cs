@@ -186,7 +186,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal void Dismiss()
         {
             CurrentMenu?.Destroy();
-            CurrentMenu = null;
+            CurrentMenu = null!;
         }
 
         private void Show<T>(IReadOnlyList<DropdownEntry<T>> options, Action<T> selected)

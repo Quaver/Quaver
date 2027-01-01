@@ -32,7 +32,7 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     The currently selected playlist
         /// </summary>
-        public static Bindable<Playlist> Selected { get; } = new Bindable<Playlist>(null);
+        public static Bindable<Playlist> Selected { get; } = new Bindable<Playlist>(null!);
 
         /// <summary>
         ///     Newly imported playlist queued to be focused and opened on Song Select.
@@ -162,7 +162,7 @@ namespace Quaver.Shared.Database.Playlists
         {
             var tasks = new List<Task>();
             Playlists = new List<Playlist>();
-            Selected.Value = null;
+            Selected.Value = null!;
 
             try
             {
@@ -263,7 +263,7 @@ namespace Quaver.Shared.Database.Playlists
         ///     Adds a playlist to the database
         /// </summary>
         /// <param name="playlist"></param>
-        public static int AddPlaylist(Playlist playlist, string bannerPath = null)
+        public static int AddPlaylist(Playlist playlist, string bannerPath = null!)
         {
             var id = -1;
 
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Database.Playlists
             else
                 Logger.Important($"Failed to upload playlist: {playlist.Name} (#{playlist.Id}) online!", LogType.Runtime);
 
-            EditPlaylist(playlist, null);
+            EditPlaylist(playlist, null!);
             return success;
         }
 
@@ -493,7 +493,7 @@ namespace Quaver.Shared.Database.Playlists
             else
                 Logger.Important($"Failed to upload playlist: {playlist.Name} (#{playlist.Id}) online! {playlist.OnlineMapPoolId}", LogType.Runtime);
 
-            EditPlaylist(playlist, null);
+            EditPlaylist(playlist, null!);
             return success;
         }
 
@@ -631,7 +631,7 @@ namespace Quaver.Shared.Database.Playlists
                 playlist.Description = playlistResponse.PlaylistInformation.Description;
                 playlist.Creator = playlistResponse.PlaylistInformation.OwnerUsername;
 
-                EditPlaylist(playlist, null);
+                EditPlaylist(playlist, null!);
 
                 playlistAlreadyExistsLocally = true;
             }

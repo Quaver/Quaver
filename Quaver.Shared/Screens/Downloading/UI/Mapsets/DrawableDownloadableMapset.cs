@@ -163,7 +163,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
             // ReSharper disable once DelegateSubtraction
             SelectedMapset.ValueChanged -= OnSelectedMapsetChanged;
             MapsetDownloadManager.DownloadAdded -= OnDownloadAdded;
-            BindCurrentDownload(null);
+            BindCurrentDownload(null!);
             base.Destroy();
         }
 
@@ -559,7 +559,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadRemoved(object sender, EventArgs e) => BindCurrentDownload(null);
+        private void OnDownloadRemoved(object sender, EventArgs e) => BindCurrentDownload(null!);
 
         /// <summary>
         /// </summary>

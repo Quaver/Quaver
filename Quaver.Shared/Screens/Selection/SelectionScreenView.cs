@@ -279,7 +279,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         private void CreateUserProfileContainer()
         {
-            ProfileContainer = new LocalProfileContainer(UserProfileDatabaseCache.Selected ?? new Bindable<UserProfile>(null)
+            ProfileContainer = new LocalProfileContainer(UserProfileDatabaseCache.Selected ?? new Bindable<UserProfile>(null!)
             {
                 Value = new UserProfile()
             })

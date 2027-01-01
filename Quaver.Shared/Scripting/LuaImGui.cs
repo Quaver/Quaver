@@ -226,7 +226,7 @@ namespace Quaver.Shared.Scripting
         /// <param name="filePath"></param>
         /// <param name="isResource"></param>
         /// <param name="name"></param>
-        public LuaImGui(string filePath, bool isResource = false, string name = null)
+        public LuaImGui(string filePath, bool isResource = false, string? name = null)
             : base(false, EditorImGuiOptions.GetOptions(), ConfigManager.EditorImGuiScalePercentage.Value / 100f)
         {
             FilePath = filePath;
@@ -700,7 +700,7 @@ namespace Quaver.Shared.Scripting
                .Method
                .GetGenericMethodDefinition()
                .MakeGenericMethod(type)
-               .Invoke(null, new object[] { null })
+               .Invoke(null, new object[] { null! })
                 : DynValue.Nil;
 
         /// <summary>
@@ -904,7 +904,7 @@ namespace Quaver.Shared.Scripting
             }
 
             IsFirstDrawCall = true;
-            LastErrorMessage = null;
+            LastErrorMessage = null!;
             LastException = default;
         }
 
@@ -1145,7 +1145,7 @@ namespace Quaver.Shared.Scripting
                 if (WorkingScript.Globals[otherClosureName] is Closure otherClosure)
                     WorkingScript.Call(otherClosure);
 
-                LastErrorMessage = null;
+                LastErrorMessage = null!;
                 return null;
             }
             catch (Exception e)

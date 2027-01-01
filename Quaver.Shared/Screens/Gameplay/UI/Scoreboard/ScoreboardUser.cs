@@ -142,7 +142,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="processor"></param>
         /// <exception cref="T:System.ComponentModel.InvalidEnumArgumentException"></exception>
         internal ScoreboardUser(GameplayScreen screen, ScoreboardUserType type, string username, List<Judgement> judgements, Texture2D avatar,
-            ModIdentifier mods, Score score = null, RatingProcessorKeys processor = null)
+            ModIdentifier mods, Score score = null!, RatingProcessorKeys processor = null!)
         {
             Screen = screen;
             LocalScore = score;

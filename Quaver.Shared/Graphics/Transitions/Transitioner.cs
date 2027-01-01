@@ -98,7 +98,7 @@ namespace Quaver.Shared.Graphics.Transitions
                 if (Blackness != null)
                 {
                     Blackness.Destroy();
-                    Blackness = null;
+                    Blackness = null!;
                 }
             }
 
@@ -129,7 +129,7 @@ namespace Quaver.Shared.Graphics.Transitions
         /// <summary>
         ///     Fades the transitioner out
         /// </summary>
-        public static void FadeIn(IReadOnlyCollection<string> foregroundElementKeys = null)
+        public static void FadeIn(IReadOnlyCollection<string> foregroundElementKeys = null!)
         {
             SetForegroundElements(foregroundElementKeys);
 

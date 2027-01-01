@@ -153,7 +153,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
         /// </summary>
         private void CreatePlayPauseButton()
         {
-            PlayPauseButton = new JukeboxPlayPauseButton(null)
+            PlayPauseButton = new JukeboxPlayPauseButton(null!)
             {
                 Parent = this,
                 Alignment = Alignment.TopCenter,

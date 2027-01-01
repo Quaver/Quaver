@@ -165,7 +165,7 @@ namespace Quaver.Shared.Database.Judgements
             _ => "CUST"
         };
 
-        public static bool IsNameTaken(string name, JudgementWindows exclude = null)
+        public static bool IsNameTaken(string name, JudgementWindows? exclude = null)
         {
             var candidate = (name ?? string.Empty).Trim();
             if (string.IsNullOrEmpty(candidate))

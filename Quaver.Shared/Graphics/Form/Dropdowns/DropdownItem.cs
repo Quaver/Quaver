@@ -42,7 +42,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// <param name="dropdown"></param>
         /// <param name="index"></param>
         /// <param name="image"></param>
-        public DropdownItem(Dropdown dropdown, int index, Texture2D image = null) : base(image ?? WobbleAssets.WhiteBox)
+        public DropdownItem(Dropdown dropdown, int index, Texture2D? image = null) : base(image ?? WobbleAssets.WhiteBox)
         {
             Dropdown = dropdown;
             Index = index;

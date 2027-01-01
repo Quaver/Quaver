@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings
         /// <param name="createDialog"></param>
         /// <param name="name"></param>
         /// <param name="value"></param>
-        public MultiplayerSettingsText(string name, string value, Func<MenuDialog> createDialog = null)
+        public MultiplayerSettingsText(string name, string value, Func<MenuDialog> createDialog = null!)
         {
             CreateDialog = createDialog;
             Name = name;

@@ -155,7 +155,7 @@ namespace Quaver.Shared.Audio
             StopAll();
             Samples.ForEach(x => x.Dispose());
             Samples.Clear();
-            MapMd5 = null;
+            MapMd5 = null!;
         }
     }
 }

@@ -232,7 +232,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (host is ISkinV2CustomElementsHost customHost &&
                 customHost.GetCustomElements(session.Working).Count > 0)
                 host.ApplySkinEditorPreview(session.Working);
-            SelectTarget(null);
+            SelectTarget(null!);
             RefreshSaveState();
             if (GameBase.Game?.Window != null)
                 GameBase.Game.Window.FileDropped += OnFileDropped;
@@ -299,13 +299,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 selectedTarget?.RevealStep?.Invoke();
                 if (GetSelectedPreviewDrawable() != null)
                 {
-                    pendingRevealTargetId = null;
+                    pendingRevealTargetId = null!;
                     BuildInspector();
                 }
                 else if ((revealWaitRemaining -= gameTime.ElapsedGameTime.TotalMilliseconds) <= 0)
                 {
                     unavailableRevealTargetId = pendingRevealTargetId;
-                    pendingRevealTargetId = null;
+                    pendingRevealTargetId = null!;
                     BuildInspector();
                 }
             }
@@ -331,8 +331,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 GameBase.Game.Window.FileDropped -= OnFileDropped;
             assetScanCancellation?.Cancel();
             assetScanCancellation?.Dispose();
-            assetScanCancellation = null;
-            assetScanTask = null;
+            assetScanCancellation = null!;
+            assetScanTask = null!;
             thumbnailGeneration++;
             Interlocked.Exchange(ref thumbnailReadInFlight, 0);
             thumbnailLoadQueue.Clear();
@@ -503,7 +503,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             CreateHeaderIcon(GlobalIcon.SelectAll, "Hierarchy", 10, ToggleHierarchy);
             CreateHeaderIcon(GlobalIcon.Add, LocalizationManager.Get("SkinEditor_Assets"), 50, ToggleAssetBrowser);
-            lockButton = CreateHeaderIcon(GlobalIcon.Lock, null, 90, ToggleLayoutLock);
+            lockButton = CreateHeaderIcon(GlobalIcon.Lock, null!, 90, ToggleLayoutLock);
             lockTooltip = new TooltipOptions("Layout Locked — Click to move & resize");
             lockButton.AddTooltip(lockTooltip);
             UpdateLockButtonAppearance();
@@ -645,7 +645,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             target.Activate();
 
             pendingRevealTargetId = targetId;
-            unavailableRevealTargetId = null;
+            unavailableRevealTargetId = null!;
             revealWaitRemaining = 3000;
             SelectTarget(GetEditableTargets().FirstOrDefault(candidate => candidate.Id == targetId) ?? target, false);
         }
@@ -669,7 +669,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             multiSurfaceHost.SelectEditorSurface(surface.Id, session.Working);
-            SelectTarget(null, false);
+            SelectTarget(null!, false);
             hierarchyWindow?.Refresh(host.EditorTargets);
             hierarchyWindow?.SetSurfaces(editorSurfaces, multiSurfaceHost.ActiveEditorSurfaceId);
         }
@@ -706,14 +706,14 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             CancelResizeDrag();
             if (target?.Id != pendingRevealTargetId)
             {
-                pendingRevealTargetId = null;
-                unavailableRevealTargetId = null;
+                pendingRevealTargetId = null!;
+                unavailableRevealTargetId = null!;
             }
             if (selectedTarget?.Id != target?.Id)
                 inspectorOffset = 0;
 
             selectedTarget = target;
-            selectedPreviewDrawable = null;
+            selectedPreviewDrawable = null!;
             NotifyTargetSelected(activate);
             if (activate && target != null)
                 selectedTarget = GetEditableTargets().FirstOrDefault(candidate => candidate.Id == target.Id) ?? target;
@@ -753,7 +753,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void CloseAssetBrowser()
         {
-            assetDrag = null;
+            assetDrag = null!;
             if (assetDragGhost != null)
                 assetDragGhost.Visible = false;
             if (IsAssetBrowserOpen)
@@ -762,13 +762,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 assetPanel.MoveToY((int) assetPanel.Height, Easing.OutCubic, skin.Config.Screens.Chat.Layout.AnimationDurationMilliseconds);
             }
             assetBrowserOpen = false;
-            session.FocusedAssetProperty = null;
+            session.FocusedAssetProperty = null!;
             if (focusedAssetTextbox != null && !focusedAssetTextbox.IsDisposed)
             {
                 focusedAssetTextbox.Tint = OptionRowColor;
                 focusedAssetTextbox.Focused = false;
             }
-            focusedAssetTextbox = null;
+            focusedAssetTextbox = null!;
             if (searchTextbox != null)
                 searchTextbox.Focused = false;
             
@@ -1335,7 +1335,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (mouse.LeftButton == ButtonState.Released)
             {
                 var finished = resizeDrag;
-                resizeDrag = null;
+                resizeDrag = null!;
                 if (finished.Active)
                 {
                     CommitResizeDrag(finished);
@@ -1352,7 +1352,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             var cancelled = resizeDrag;
-            resizeDrag = null;
+            resizeDrag = null!;
             if (cancelled.Active && !cancelled.Drawable.IsDisposed)
             {
                 if (cancelled.Binding.ApplyLive != null)
@@ -1524,7 +1524,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (mouse.LeftButton == ButtonState.Released)
             {
                 var finished = placementDrag;
-                placementDrag = null;
+                placementDrag = null!;
 
                 if (finished.Active)
                 {
@@ -1542,7 +1542,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             var cancelled = placementDrag;
-            placementDrag = null;
+            placementDrag = null!;
             if (cancelled.Active && !cancelled.Drawable.IsDisposed)
             {
                 cancelled.Drawable.Alignment = cancelled.StartAlignment;
@@ -1582,8 +1582,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private bool TryGetArrowNudgeTarget(out SkinV2PlacementConfig placement, out Drawable drawable)
         {
-            placement = null;
-            drawable = null;
+            placement = null!;
+            drawable = null!;
 
             if (readOnly || layoutLocked || IsModalPickerOpen || DialogManager.Dialogs.Count > 0 ||
                 IsTextInputFocused || selectedTarget == null ||
@@ -1872,7 +1872,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 DialogManager.Dialogs.Count > 0 || IsModalPickerOpen ||
                 host is not ISkinV2CustomElementsHost)
             {
-                assetDrag = null;
+                assetDrag = null!;
                 if (assetDragGhost != null)
                     assetDragGhost.Visible = false;
                 return false;
@@ -1919,7 +1919,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (mouse.LeftButton == ButtonState.Released)
             {
                 var finished = assetDrag;
-                assetDrag = null;
+                assetDrag = null!;
                 assetDragGhost.Visible = false;
 
                 if (finished.Active)
@@ -2029,7 +2029,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             ClearInvalidPrefix(removeId + ".");
             elements.Remove(match);
-            SelectTarget(null, false);
+            SelectTarget(null!, false);
             session.RefreshDirtyState();
             session.HasInvalidInput = invalidPaths.Count > 0;
             RefreshSaveState();
@@ -2125,7 +2125,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void BuildInspector()
         {
-            focusedAssetTextbox = null;
+            focusedAssetTextbox = null!;
             colorPicker.Close();
             gradientPicker.Close();
             DisposeInspectorTextures();
@@ -2342,7 +2342,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var maximum = Math.Max(0, inspectorContent.Height - inspectorViewportHeight);
             inspectorOffset = MathHelper.Clamp(inspectorOffset, 0, maximum);
             inspectorContent.Y = -inspectorOffset;
-            lastInspectorVisibilityContent = null;
+            lastInspectorVisibilityContent = null!;
             UpdateInspectorVisibility();
         }
 
@@ -2992,7 +2992,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             host.ApplySkinEditorPreview(session.Working);
             var editableTargets = GetEditableTargets();
             selectedTarget = selectedId == null ? null : editableTargets.FirstOrDefault(x => x.Id == selectedId);
-            selectedPreviewDrawable = null;
+            selectedPreviewDrawable = null!;
             NotifyTargetSelected(false);
             if (selectedTarget != null && wasAnimated != IsAnimatedCustomTarget(selectedTarget))
                 BuildInspector();
@@ -3059,7 +3059,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             var completedTask = assetScanTask;
-            assetScanTask = null;
+            assetScanTask = null!;
             var reloadTextures = reloadTexturesAfterAssetScan;
             reloadTexturesAfterAssetScan = false;
             try
@@ -3461,7 +3461,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             private double timeSinceChange;
 
             public SkinEditorTextbox(ScalableVector2 size, WobbleFontStore font, int fontSize,
-                string initialText = "", string placeholderText = "", Action<string> onApply = null)
+                string initialText = "", string placeholderText = "", Action<string> onApply = null!)
                 : base(size, font, fontSize, initialText, placeholderText)
             {
                 apply = onApply;
@@ -3618,7 +3618,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     return;
 
                 var task = thumbnailReadTask;
-                thumbnailReadTask = null;
+                thumbnailReadTask = null!;
                 loaded = true;
 
                 var bytes = task.GetAwaiter().GetResult();

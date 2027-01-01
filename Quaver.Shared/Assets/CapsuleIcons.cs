@@ -116,7 +116,7 @@ namespace Quaver.Shared.Assets
             catch
             {
                 Textures.Clear();
-                Sheet = null;
+                Sheet = null!;
                 throw;
             }
         }
@@ -124,7 +124,7 @@ namespace Quaver.Shared.Assets
         internal static void Dispose()
         {
             Textures.Clear();
-            Sheet = null;
+            Sheet = null!;
         }
     }
 }

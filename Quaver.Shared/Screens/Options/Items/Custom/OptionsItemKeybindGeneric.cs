@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             if (!waitForInputClear)
             {
                 BlockGlobalInputToken?.Dispose();
-                BlockGlobalInputToken = null;
+                BlockGlobalInputToken = null!;
             }
 
             InitializeText();
@@ -256,7 +256,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
                 return;
 
             BlockGlobalInputToken.Dispose();
-            BlockGlobalInputToken = null;
+            BlockGlobalInputToken = null!;
         }
 
         /// <summary>
@@ -302,7 +302,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         public override void Destroy()
         {
             BlockGlobalInputToken?.Dispose();
-            BlockGlobalInputToken = null;
+            BlockGlobalInputToken = null!;
             FreeModifierToggle.BindedValue.ValueChanged -= OnFreeModifierToggleChanged;
             GlobalInputConfig.OnConfigUpdated -= GlobalInputConfigOnOnConfigUpdated;
             base.Destroy();

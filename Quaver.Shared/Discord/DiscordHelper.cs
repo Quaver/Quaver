@@ -34,7 +34,7 @@ namespace Quaver.Shared.Discord
 
             ConfigManager.DiscordRichPresence.ValueChanged += OnRpcToggled;
 
-            DiscordRpc.Initialize(clientId, ref _handlers, true, null);
+            DiscordRpc.Initialize(clientId, ref _handlers, true, null!);
         }
 
         /// <summary>

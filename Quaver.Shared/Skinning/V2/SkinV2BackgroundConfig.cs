@@ -204,7 +204,7 @@ namespace Quaver.Shared.Skinning.V2
             {
                 released = true;
                 streamingPlayback?.Dispose();
-                streamingPlayback = null;
+                streamingPlayback = null!;
                 Sequence.Release();
             }
 
@@ -215,7 +215,7 @@ namespace Quaver.Shared.Skinning.V2
     internal static class SkinV2Background
     {
         public static NavigationBarBackgroundOptions Create(SkinStoreV2Lease skin, SkinV2BackgroundConfig config,
-            Texture2D fallbackImage = null)
+            Texture2D fallbackImage = null!)
         {
             switch (config.Type)
             {
@@ -246,7 +246,7 @@ namespace Quaver.Shared.Skinning.V2
         ///     when the selected image is an animated WebP.
         /// </summary>
         public static void Apply(NavigationBar bar, SkinStoreV2Lease skin, SkinV2BackgroundConfig config,
-            Texture2D fallbackImage = null)
+            Texture2D fallbackImage = null!)
         {
             if (bar == null)
                 return;

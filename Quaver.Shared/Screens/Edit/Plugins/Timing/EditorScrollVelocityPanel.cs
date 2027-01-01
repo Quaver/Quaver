@@ -254,7 +254,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
             if (PendingSelectScrollGroupId != null && PendingSelectScrollGroupId != SelectedScrollGroupId)
             {
                 SelectedScrollGroupId = PendingSelectScrollGroupId;
-                PendingSelectScrollGroupId = null;
+                PendingSelectScrollGroupId = null!;
                 SelectionCooldown = true;
             }
 

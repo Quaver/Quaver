@@ -164,7 +164,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
                 Alpha -= AlphaChangePerFrame(dt);
 
                 if (Alpha <= 0)
-                    FinishedLooping?.Invoke(this, null);
+                    FinishedLooping?.Invoke(this, null!);
             }
             // Animation for LN HitObjects.
             // Pulsate the alpha of it.

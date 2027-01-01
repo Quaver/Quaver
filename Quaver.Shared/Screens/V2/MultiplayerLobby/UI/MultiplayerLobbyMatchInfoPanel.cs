@@ -263,7 +263,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             {
                 HeaderInProgressPill.Visible = false;
                 HeaderLockPill.Visible = false;
-                RequestedBannerKey = null;
+                RequestedBannerKey = null!;
                 CurrentBanner = UserInterface.DefaultBanner;
                 UnbindBanner();
                 LayoutPanel();
@@ -499,7 +499,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         {
             if (BannerCache != null)
                 BannerCache.Unbind(BannerImage);
-            BoundBanner = null;
+            BoundBanner = null!;
             BannerImage.Visible = false;
         }
 

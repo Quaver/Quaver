@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Main.UI.Nagivation
         /// <param name="icon"></param>
         /// <param name="text"></param>
         /// <param name="clickAction"></param>
-        public NavigationButton(Texture2D icon, string text, EventHandler clickAction = null)
+        public NavigationButton(Texture2D icon, string text, EventHandler? clickAction = null)
             : base(DeselectedButton, clickAction)
         {
             Size = OriginalSize;

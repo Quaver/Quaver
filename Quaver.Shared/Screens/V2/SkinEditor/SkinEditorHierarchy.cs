@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             public string TargetId { get; }
             public List<Node> Children { get; } = new List<Node>();
 
-            public Node(string label, string path, string targetId = null)
+            public Node(string label, string path, string targetId = null!)
             {
                 Label = label;
                 Path = path;

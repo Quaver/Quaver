@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
 
             FilterCategory.Dispose();
 
-            IssueClicked = null;
+            IssueClicked = null!;
 
             base.Destroy();
         }

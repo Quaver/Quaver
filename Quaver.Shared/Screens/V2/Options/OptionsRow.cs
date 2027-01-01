@@ -107,7 +107,7 @@ namespace Quaver.Shared.Screens.V2.Options
         public override void Destroy()
         {
             TooltipRegistration?.Dispose();
-            TooltipRegistration = null;
+            TooltipRegistration = null!;
             base.Destroy();
         }
     }

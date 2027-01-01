@@ -92,7 +92,7 @@ namespace Quaver.Shared.Graphics
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        public YesNoDialog(string header, string confirmationText, Action yesAction = null, Action noAction = null) : base(0)
+        public YesNoDialog(string header, string confirmationText, Action yesAction = null!, Action noAction = null!) : base(0)
         {
             HeaderText = header;
             ConfirmationText = confirmationText;

@@ -226,7 +226,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             var leaderboard = LeaderboardPanel.ShowingLeaderboard;
             var leaderboardDropdown = LeaderboardPanel.TypeDropdown.Opened;
             RootConfig = config;
-            Navigation = null;
+            Navigation = null!;
             BuildContent();
             LeaderboardPanel.ShowTab(leaderboard);
             if (leaderboardDropdown)

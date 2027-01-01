@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Func<T> visible;
         private readonly Action reveal;
 
-        public SkinEditorRows(string parent, Func<T> hovered, Func<T> visible, Action reveal = null)
+        public SkinEditorRows(string parent, Func<T> hovered, Func<T> visible, Action reveal = null!)
         {
             this.parent = parent;
             this.hovered = hovered;
@@ -136,7 +136,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private Action Selected { get; }
 
-        public static SkinEditorTarget Group(string id, string label, string parentId = null, Action reveal = null) =>
+        public static SkinEditorTarget Group(string id, string label, string parentId = null!, Action reveal = null!) =>
             new SkinEditorTarget(id, label, parentId, reveal);
 
         private SkinEditorTarget(string id, string label, string parentId, Action reveal)
@@ -173,7 +173,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, params Drawable[] drawables) 
-            : this(id, label, configPaths, Array.Empty<string>(), null, drawables)
+            : this(id, label, configPaths, Array.Empty<string>(), null!, drawables)
         {
         }
 
@@ -183,7 +183,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, IReadOnlyList<string> excludedConfigPaths, params Drawable[] drawables)
-            : this(id, label, configPaths, excludedConfigPaths, null, drawables)
+            : this(id, label, configPaths, excludedConfigPaths, null!, drawables)
         {
         }
 

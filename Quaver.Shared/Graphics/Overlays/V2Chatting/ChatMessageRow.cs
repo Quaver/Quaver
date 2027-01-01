@@ -274,7 +274,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         public override void Destroy()
         {
-            SenderMenuRequested = null;
+            SenderMenuRequested = null!;
             TimestampTooltipRegistration.Dispose();
             base.Destroy();
         }

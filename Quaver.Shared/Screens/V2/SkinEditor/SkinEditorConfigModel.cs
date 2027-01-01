@@ -153,7 +153,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
 
             property.SetValue(parent, value);
-            error = null;
+            error = null!;
             return true;
         }
 
@@ -178,19 +178,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     value = long.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
                 else
                 {
-                    value = null;
+                    value = null!;
                     error = $"Values of type {type.Name} require a specialized editor.";
                     return false;
                 }
             }
             catch (Exception)
             {
-                value = null;
+                value = null!;
                 error = $"'{text}' is not a valid {Name.ToLowerInvariant()} value.";
                 return false;
             }
 
-            error = null;
+            error = null!;
             return true;
         }
     }
@@ -329,8 +329,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 .WithNamingConvention(new PascalCaseNamingConvention())
                 .Build();
             Working = deserializer.Deserialize<SkinV2Config>(initialSerialized);
-            FocusedAssetProperty = null;
-            StagedWorkshopPreviewPath = null;
+            FocusedAssetProperty = null!;
+            StagedWorkshopPreviewPath = null!;
             HasInvalidInput = false;
             workingDirty = false;
         }
@@ -342,7 +342,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 .WithNamingConvention(new PascalCaseNamingConvention())
                 .Build();
             Initial = deserializer.Deserialize<SkinV2Config>(initialSerialized);
-            StagedWorkshopPreviewPath = null;
+            StagedWorkshopPreviewPath = null!;
             workingDirty = false;
         }
     }

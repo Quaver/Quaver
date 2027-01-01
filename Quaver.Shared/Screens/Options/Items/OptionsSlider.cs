@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Options.Items
         /// <param name="name"></param>
         /// <param name="bindedValue"></param>
         /// <param name="valueModifier"></param>
-        public OptionsSlider(RectangleF containerRect, string name, BindableInt bindedValue, Func<int, string> valueModifier = null)
+        public OptionsSlider(RectangleF containerRect, string name, BindableInt bindedValue, Func<int, string>? valueModifier = null)
             : base(containerRect, name)
         {
             if (bindedValue == null)

@@ -60,7 +60,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Management.Maps
                 ThreadScheduler.Run(() =>
                 {
                     PlaylistManager.AddMapToPlaylist(Playlist, Map);
-                    PlaylistManager.EditPlaylist(Playlist, null, false);
+                    PlaylistManager.EditPlaylist(Playlist, null!, false);
                 });
             }
             // Remove from playlist
@@ -71,7 +71,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Management.Maps
                 ThreadScheduler.Run(() =>
                 {
                     PlaylistManager.RemoveMapFromPlaylist(Playlist, Map);
-                    PlaylistManager.EditPlaylist(Playlist, null, false);
+                    PlaylistManager.EditPlaylist(Playlist, null!, false);
                 });
             }
 

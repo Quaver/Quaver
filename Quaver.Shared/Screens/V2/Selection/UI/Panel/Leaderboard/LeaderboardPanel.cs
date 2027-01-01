@@ -585,7 +585,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (Footer.Parent != null)
                 Footer.Parent.SizeChanged -= OnFooterSizeChanged;
 
-            PersonalBestAvailabilityChanged = null;
+            PersonalBestAvailabilityChanged = null!;
             base.Destroy();
         }
     }

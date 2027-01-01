@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// <param name="availableMapsets"></param>
         /// <param name="activeScrollContainer"></param>
         public FilterDropdownSorting(Bindable<List<Mapset>> availableMapsets,
-            Bindable<SelectScrollContainerType> activeScrollContainer = null) : base(SelectionLocalization.Get("Sort By:"), 20, new Dropdown(GetInitialDropdownItems(activeScrollContainer),
+            Bindable<SelectScrollContainerType> activeScrollContainer = null!) : base(SelectionLocalization.Get("Sort By:"), 20, new Dropdown(GetInitialDropdownItems(activeScrollContainer),
             new ScalableVector2(192, 38), 18, ColorHelper.HexToColor($"#ffe76b"), GetInitialSelectedIndex(activeScrollContainer)))
         {
             AvailableMapsets = availableMapsets;

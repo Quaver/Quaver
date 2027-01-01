@@ -10,8 +10,8 @@ namespace Quaver.Shared.Screens.V2.Loading
     {
         public override QuaverScreenType Type { get; } = QuaverScreenType.Loading;
 
-        public MapLoadingScreen(List<Score> scores, Replay replay = null,
-            SpectatorClient spectatorClient = null) =>
+        public MapLoadingScreen(List<Score> scores, Replay? replay = null,
+            SpectatorClient? spectatorClient = null) =>
             View = new MapLoadingScreenView(this);
 
         public override UserClientStatus GetClientStatus() => null;

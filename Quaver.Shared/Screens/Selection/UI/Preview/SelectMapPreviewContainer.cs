@@ -126,7 +126,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
         /// <summary>
         /// </summary>
-        public SelectMapPreviewContainer(Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel, int height, IAudioTrack track = null, Qua qua = null, float playfieldOffsetY = 0, float seekBarOffsetX = 0)
+        public SelectMapPreviewContainer(Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel, int height, IAudioTrack track = null!, Qua qua = null!, float playfieldOffsetY = 0, float seekBarOffsetX = 0)
         {
             IsPlayTesting = isPlayTesting;
             ActiveLeftPanel = activeLeftPanel;
@@ -176,7 +176,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
             ModManager.ModsChanged -= OnModsChanged;
 
-            SetTrack(null);
+            SetTrack(null!);
 
             LoadGameplayScreenTask?.Dispose();
             DestroyLoadedGameplayScreen();
@@ -229,7 +229,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                 var autoplay = Replay.GeneratePerfectReplayKeys(new Replay(qua.Mode, "Autoplay", 0, map.Md5Checksum), qua);
 
                 var gameplay = new GameplayScreen(qua, map.Md5Checksum, new List<Score>(), autoplay, true, 0,
-                    false, null, null, true);
+                    false, null!, null!, true);
 
                 gameplay.HandleReplaySeeking();
 
@@ -357,7 +357,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             if (LoadedGameplayScreen != null)
             {
                 if (e.OldValue != null)
-                    e.OldValue.Qua = null;
+                    e.OldValue.Qua = null!;
 
                 DestroyLoadedGameplayScreen();
 
@@ -373,7 +373,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         {
             if (IsCurrentScreenExiting)
             {
-                SetTrack(null);
+                SetTrack(null!);
                 return;
             }
 
@@ -615,7 +615,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             if (screen == null)
                 return;
 
-            LoadedGameplayScreen = null;
+            LoadedGameplayScreen = null!;
             TestPlayPrompt.Parent = null;
 
             if (screen.Ruleset?.Playfield?.Container != null)

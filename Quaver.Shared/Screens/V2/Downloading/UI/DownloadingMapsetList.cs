@@ -218,7 +218,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = restoredY;
         }
 
-        internal bool IsSelected(DownloadableMapset mapset) => mapset?.Id == SelectedId;
+        internal bool IsSelected(DownloadableMapset? mapset) => mapset?.Id == SelectedId;
 
         internal void Select(DownloadableMapset mapset)
         {
@@ -398,7 +398,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (AvailableItems.Count > 0 && AvailableItems.All(mapset => mapset.Id != SelectedId))
                 Select(AvailableItems[0]);
             else if (AvailableItems.Count == 0)
-                Select(null);
+                Select(null!);
         }
 
         private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(Skin, RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);

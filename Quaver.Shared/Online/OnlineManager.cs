@@ -72,12 +72,12 @@ namespace Quaver.Shared.Online
             get => _client;
             private set
             {
-                Self = null;
-                SelfAccentColor = null;
+                Self = null!;
+                SelfAccentColor = null!;
                 HasReceivedOnlineUsers = false;
                 OnlineUsers = new Dictionary<int, User>();
                 MultiplayerGames = new Dictionary<string, MultiplayerGame>();
-                ListeningParty = null;
+                ListeningParty = null!;
                 FriendsList = new List<int>();
                 SpectatorClients = new Dictionary<int, SpectatorClient>();
                 Spectators = new Dictionary<int, User>();
@@ -424,7 +424,7 @@ namespace Quaver.Shared.Online
         {
             Self = e.Self;
 
-            ListeningParty = null;
+            ListeningParty = null!;
 
             lock (OnlineUsers)
             {
@@ -433,7 +433,7 @@ namespace Quaver.Shared.Online
                 Spectators.Clear();
                 SpectatorClients.Clear();
                 MultiplayerGames.Clear();
-                ListeningParty = null;
+                ListeningParty = null!;
                 FriendsList.Clear();
                 SpectatorClients = new Dictionary<int, SpectatorClient>();
                 Spectators = new Dictionary<int, User>();
@@ -1059,7 +1059,7 @@ namespace Quaver.Shared.Online
                         case QuaverScreenType.Select:
                         case QuaverScreenType.Download:
                         case QuaverScreenType.Lobby:
-                            DialogManager.Show(new JoinGameDialog(null, null, true));
+                            DialogManager.Show(new JoinGameDialog(null!, null!, true));
                             Client?.AcceptGameInvite(e.MatchId);
                             break;
                         default:
@@ -1581,7 +1581,7 @@ namespace Quaver.Shared.Online
         /// <param name="e"></param>
         private static void OnLeftListeningParty(object sender, ListeningPartyLeftEventArgs e)
         {
-            ListeningParty = null;
+            ListeningParty = null!;
 
             Logger.Important($"Server informed us that we've left the current listening party.", LogType.Runtime);
 
@@ -1895,7 +1895,7 @@ namespace Quaver.Shared.Online
                 Client.LeaveGame();
 
             MultiplayerGames.Clear();
-            CurrentGame = null;
+            CurrentGame = null!;
         }
 
         public static void SendGameDifficultyRatings(string md5, string alternativeMd5)
@@ -1933,7 +1933,7 @@ namespace Quaver.Shared.Online
         /// <param name="userId"></param>
         /// <param name="game"></param>
         /// <returns></returns>
-        public static ModIdentifier GetUserActivatedMods(int userId, MultiplayerGame game = null)
+        public static ModIdentifier GetUserActivatedMods(int userId, MultiplayerGame? game = null)
         {
             game = game ?? CurrentGame;
 
@@ -1970,7 +1970,7 @@ namespace Quaver.Shared.Online
         /// <param name="userId"></param>
         /// <param name="game"></param>
         /// <returns></returns>
-        public static MultiplayerTeam GetTeam(int userId, MultiplayerGame game = null)
+        public static MultiplayerTeam GetTeam(int userId, MultiplayerGame? game = null)
         {
             game = game ?? CurrentGame;
 
@@ -2082,18 +2082,18 @@ namespace Quaver.Shared.Online
 
         private static void ClearOnlineData()
         {
-            SelfAccentColor = null;
+            SelfAccentColor = null!;
             HasReceivedOnlineUsers = false;
             OnlineUsers.Clear();
             Spectators.Clear();
             SpectatorClients.Clear();
             MultiplayerGames.Clear();
-            ListeningParty = null;
+            ListeningParty = null!;
             FriendsList.Clear();
             SpectatorClients = new Dictionary<int, SpectatorClient>();
             Spectators = new Dictionary<int, User>();
-            CurrentGame = null;
-            ListeningParty = null;
+            CurrentGame = null!;
+            ListeningParty = null!;
         }
     }
 }

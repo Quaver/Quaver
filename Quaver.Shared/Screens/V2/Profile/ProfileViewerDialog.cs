@@ -116,7 +116,7 @@ namespace Quaver.Shared.Screens.V2.Profile
         {
             if (!IsClosing && !IsContentCreated && DataTask.IsCompleted)
             {
-                Data = DataTask.Status == TaskStatus.RanToCompletion ? DataTask.Result : new ProfileViewerData(null, null);
+                Data = DataTask.Status == TaskStatus.RanToCompletion ? DataTask.Result : new ProfileViewerData(null!, null!);
                 CreateContent();
             }
 

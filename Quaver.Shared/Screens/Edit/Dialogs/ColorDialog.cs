@@ -16,7 +16,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        protected ColorDialog(string header = null)
+        protected ColorDialog(string? header = null)
             : base(0.65f)
         {
             this.header = header ?? LocalizationManager.Get("Screen_Editor_SelectColor");

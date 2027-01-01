@@ -44,8 +44,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         public TextureRegion? Icon { get; }
         public string Tooltip { get; }
 
-        public DropdownOption(T value, string label, Color? textColor = null, string shortLabel = null,
-            TextureRegion? icon = null, string tooltip = null)
+        public DropdownOption(T value, string label, Color? textColor = null, string shortLabel = null!,
+            TextureRegion? icon = null, string tooltip = null!)
         {
             Value = value;
             TextColor = textColor;
@@ -55,7 +55,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             Tooltip = tooltip;
         }
         
-        public DropdownOption(T value, string label, Texture2D icon, string shortLabel = null)
+        public DropdownOption(T value, string label, Texture2D icon, string shortLabel = null!)
             : this(value, label, null, shortLabel, icon == null ? (TextureRegion?) null : new TextureRegion(icon, icon.Bounds))
         {
         }
@@ -130,7 +130,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         public void Deactivate(V2DropdownBase dropdown)
         {
             if (ActiveDropdown == dropdown)
-                ActiveDropdown = null;
+                ActiveDropdown = null!;
         }
     }
 
@@ -250,7 +250,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             WobbleFontStore font, SkinV2DropdownConfig config, Container overlayHost,
             TextureRegion? selectedIcon = null)
             : this(width, entries, font, config, overlayHost, DropdownSelectionMode.Single,
-                selectedIcon, null)
+                selectedIcon, null!)
         {
             Value = value ?? throw new ArgumentNullException(nameof(value));
             Value.ValueChanged += OnValueChanged;
@@ -269,7 +269,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         protected V2Dropdown(float width, IReadOnlyList<DropdownEntry<T>> entries,
             WobbleFontStore font, SkinV2DropdownConfig config, Container overlayHost)
             : this(width, entries, font, config, overlayHost, DropdownSelectionMode.Action,
-                null, null)
+                null, null!)
         {
         }
 
@@ -301,7 +301,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             Size = new ScalableVector2(width, selectionMode == DropdownSelectionMode.Action ? 0 : config.Height);
             if (selectionMode != DropdownSelectionMode.Action)
             {
-                Trigger = new DropdownTrigger(null)
+                Trigger = new DropdownTrigger(null!)
                 {
                     Parent = this,
                     Size = Size,
@@ -767,8 +767,8 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         private void ClearTriggerTooltip()
         {
             TriggerTooltipRegistration?.Dispose();
-            TriggerTooltipRegistration = null;
-            TriggerTooltipText = null;
+            TriggerTooltipRegistration = null!;
+            TriggerTooltipText = null!;
         }
 
         private void RefreshOptionButtons()
@@ -1117,7 +1117,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 return;
 
             OpenTooltip.Destroy();
-            OpenTooltip = null;
+            OpenTooltip = null!;
         }
 
         private void DestroyMenu()
@@ -1127,9 +1127,9 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             if (Menu != null)
                 Menu.Destroy();
 
-            Menu = null;
-            MenuClip = null;
-            MenuScroll = null;
+            Menu = null!;
+            MenuClip = null!;
+            MenuScroll = null!;
             OptionButtons.Clear();
             EntryDividers.Clear();
             IsOpening = false;
@@ -1401,7 +1401,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             public override void Destroy()
             {
                 TooltipRegistration?.Dispose();
-                TooltipRegistration = null;
+                TooltipRegistration = null!;
                 base.Destroy();
             }
 

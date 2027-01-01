@@ -96,7 +96,7 @@ namespace Quaver.Shared.Discord
         public static void Shutdown()
         {
             _client?.Dispose();
-            _client = null;
+            _client = null!;
         }
 
         private static DiscordRPC.RichPresence ToManagedPresence(RichPresence presence)

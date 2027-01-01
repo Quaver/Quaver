@@ -58,8 +58,8 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// <param name="onClick"></param>
         /// <param name="baseColor"></param>
         /// <param name="hoveredColor"></param>
-        public IconTextButton(Texture2D icon, WobbleFontStore font, string text, EventHandler onClick = null, Color? baseColor = null, Color? hoveredColor = null,
-            string localizationKey = null)
+        public IconTextButton(Texture2D icon, WobbleFontStore font, string text, EventHandler? onClick = null, Color? baseColor = null, Color? hoveredColor = null,
+            string localizationKey = null!)
             : base(WobbleAssets.WhiteBox, onClick)
         {
             LocalizationKey = localizationKey;

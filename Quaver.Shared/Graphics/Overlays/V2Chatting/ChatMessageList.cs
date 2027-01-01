@@ -336,7 +336,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             ActiveChannel.ValueChanged -= OnActiveChannelChanged;
             ConfigManager.ChatCensorEnabled.ValueChanged -= OnChatCensorToggled;
             ClearDisplayedMessages();
-            SenderMenuRequested = null;
+            SenderMenuRequested = null!;
             base.Destroy();
         }
     }

@@ -199,7 +199,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return new ViewState(ExpandedMapset, ContentContainer.Y, banners, bannerLastUsed, BannerUseCounter);
         }
 
-        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState viewState = null)
+        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState? viewState = null)
         {
             if (IsInitialized)
                 throw new InvalidOperationException("The mapset list has already been initialized.");
@@ -209,7 +209,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             IsInitialized = true;
         }
 
-        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState viewState = null)
+        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState? viewState = null)
         {
             if (viewState != null)
             {
@@ -230,7 +230,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SelectedMap = selected;
             SelectedMapset = FindMapset(selected);
             ClearExpansions();
-            ExpandedMapset = null;
+            ExpandedMapset = null!;
             MapsetIndices.Clear();
             AvailableItems = new List<SelectionListEntry>(mapsets.Count);
             for (var i = 0; i < mapsets.Count; i++)
@@ -769,7 +769,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (expansion.Animation.Done)
             {
                 expansion.Height = expansion.Animation.End;
-                expansion.Animation = null;
+                expansion.Animation = null!;
             }
 
             RecalculateContainerHeight();
@@ -929,7 +929,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             ActiveRows.Clear();
             for (var i = 0; i < VisibleEntries.Count; i++)
-                ActiveRows.Add(null);
+                ActiveRows.Add(null!);
 
             // Preserve rows already bound to the same entry so width and selection animations keep running
             for (var i = 0; i < VisibleEntries.Count; i++)

@@ -382,14 +382,14 @@ namespace Quaver.Shared.Screens.Edit
                     if (MapPreview != null)
                     {
                         MapPreview.Destroy();
-                        MapPreview = null;
+                        MapPreview = null!;
                     }
 
                     EditScreen.DisplayGameplayPreview.Value = false;
                 }
 
                 UnEditablePlayfield?.Destroy();
-                UnEditablePlayfield = null;
+                UnEditablePlayfield = null!;
 
                 if (e.Value == null)
                 {
@@ -522,7 +522,7 @@ namespace Quaver.Shared.Screens.Edit
             if (e.Value)
             {
                 UnEditablePlayfield?.Destroy();
-                UnEditablePlayfield = null;
+                UnEditablePlayfield = null!;
 
                 if (MapPreview == null)
                     CreateGameplayPreview();
@@ -531,7 +531,7 @@ namespace Quaver.Shared.Screens.Edit
             }
 
             MapPreview?.Destroy();
-            MapPreview = null;
+            MapPreview = null!;
             Playfield.X = 0;
         }
 

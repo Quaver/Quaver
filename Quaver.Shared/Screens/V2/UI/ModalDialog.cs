@@ -76,7 +76,7 @@ namespace Quaver.Shared.Screens.V2.UI
             LoadCurrentMapBanner(MapManager.Selected?.Value);
         }
 
-        public ModalDialog(string title, string description, Action onClosed = null) : base(0)
+        public ModalDialog(string title, string description, Action onClosed = null!) : base(0)
         {
             if (title == null)
                 throw new ArgumentNullException(nameof(title));
@@ -181,7 +181,7 @@ namespace Quaver.Shared.Screens.V2.UI
             RefreshLayout();
         }
 
-        public Textbox AddTextInput(string label = "", string initialText = "", string placeholder = "", int maxCharacters = 64, bool initiallyFocused = false, Action<string> onSubmit = null)
+        public Textbox AddTextInput(string label = "", string initialText = "", string placeholder = "", int maxCharacters = 64, bool initiallyFocused = false, Action<string>? onSubmit = null)
         {
             if (maxCharacters <= 0)
                 throw new ArgumentOutOfRangeException(nameof(maxCharacters));
@@ -312,7 +312,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     PendingInitialFocus.ReadjustCursor();
                 }
 
-                PendingInitialFocus = null;
+                PendingInitialFocus = null!;
             }
 
             if (Container.Width != Width || Container.Height != Height)
@@ -351,7 +351,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void ReleaseControls()
         {
-            PendingInitialFocus = null;
+            PendingInitialFocus = null!;
 
             foreach (var input in TextInputs)
             {
@@ -385,7 +385,7 @@ namespace Quaver.Shared.Screens.V2.UI
             InvokeClosedCallback();
             base.Destroy();
             DisposeOwnedBanner(OwnedBannerTexture);
-            OwnedBannerTexture = null;
+            OwnedBannerTexture = null!;
             Skin.Dispose();
         }
 

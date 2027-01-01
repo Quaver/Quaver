@@ -65,14 +65,14 @@ namespace Quaver.Shared.Screens.Tests.DrawablePlaylists
             };
 
             // ReSharper disable once ObjectCreationAsStatement
-            new DrawablePlaylist(null, playlist, 0)
+            new DrawablePlaylist(null!, playlist, 0)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter
             };
 
             // ReSharper disable once ObjectCreationAsStatement
-            new DrawablePlaylist(null, new Playlist()
+            new DrawablePlaylist(null!, new Playlist()
             {
                 Name = "Maps To Clear",
                 Creator = "Player",
@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Tests.DrawablePlaylists
             };
 
             // ReSharper disable once ObjectCreationAsStatement
-            new DrawablePlaylist(null, new Playlist()
+            new DrawablePlaylist(null!, new Playlist()
             {
                 Name = "Empty Playlist",
                 Creator = "Player",

@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// <summary>
         ///     The currently selected mapset
         /// </summary>
-        public Bindable<DownloadableMapset> SelectedMapset { get; } = new Bindable<DownloadableMapset>(null);
+        public Bindable<DownloadableMapset> SelectedMapset { get; } = new Bindable<DownloadableMapset>(null!);
 
         /// <summary>
         ///     The currently selected mapset

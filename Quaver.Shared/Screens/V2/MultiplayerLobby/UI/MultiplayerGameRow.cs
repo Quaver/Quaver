@@ -183,9 +183,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             if (bannerChanged)
             {
                 Banner = UserInterface.DefaultBanner;
-                RequestedBannerKey = null;
+                RequestedBannerKey = null!;
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
             }
 
             if (item == null)
@@ -200,7 +200,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             UpdatePills();
             ResizeToList();
-            Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
             UpdatePartialBanner();
         }
 
@@ -218,7 +218,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 Y <= -List.ContentContainer.Y + List.Height)
                 RequestBanner(Item, bannerKey);
 
-            Surface.Set(null, RowButton.IsHovered && canInteract, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered && canInteract, List.IsSelected(Item));
             UpdatePartialBanner();
             base.Update(gameTime);
         }
@@ -361,7 +361,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             if (!HasBannerSpace && BoundPartialBanner != null)
             {
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
             }
             if (!HasBannerSpace)
                 PartialBanner.Visible = false;
@@ -467,7 +467,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 if (BoundPartialBanner != null)
                 {
                     List.PartialBannerCache.Unbind(PartialBanner);
-                    BoundPartialBanner = null;
+                    BoundPartialBanner = null!;
                 }
                 return;
             }

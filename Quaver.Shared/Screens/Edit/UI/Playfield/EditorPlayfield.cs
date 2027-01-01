@@ -562,17 +562,17 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
             Button.Destroy();
 
             WaveformLoadTask?.Dispose();
-            WaveformLoadTask = null;
+            WaveformLoadTask = null!;
             SpectrogramLoadTask?.Dispose();
-            SpectrogramLoadTask = null;
+            SpectrogramLoadTask = null!;
             Waveform?.Destroy();
-            Waveform = null;
+            Waveform = null!;
             Spectrogram?.Destroy();
-            Spectrogram = null;
+            Spectrogram = null!;
             LoadingWaveform?.Destroy();
-            LoadingWaveform = null;
+            LoadingWaveform = null!;
             LoadingSpectrogram?.Destroy();
-            LoadingSpectrogram = null;
+            LoadingSpectrogram = null!;
 
             Track.Seeked -= OnTrackSeeked;
             Track.RateChanged -= OnTrackRateChanged;
@@ -617,19 +617,19 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
             ConfigManager.EditorPlayfieldAlpha.ValueChanged -= OnPlayfieldAlphaChanged;
 
             Timeline?.Destroy();
-            Timeline = null;
+            Timeline = null!;
             LineContainer?.Destroy();
-            LineContainer = null;
+            LineContainer = null!;
 
             // Hit objects only reference managed drawables and shared skin textures. Dropping the collection roots
             // avoids walking and disposing every object while still allowing the GC to reclaim the complete graph.
-            HitObjects = null;
-            HitObjectMap = null;
-            HitObjectPool = null;
-            LongNoteInDrag = null;
+            HitObjects = null!;
+            HitObjectMap = null!;
+            HitObjectPool = null!;
+            LongNoteInDrag = null!;
 
             base.Destroy();
-            ActionManager = null;
+            ActionManager = null!;
         }
 
         /// <summary>
@@ -1356,7 +1356,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                         LongNoteInDrag.Info.EndTime, LongNoteInDrag.Info.EndTime));
                 }
 
-                LongNoteInDrag = null;
+                LongNoteInDrag = null!;
                 LongNoteResizeOriginalEndTime = -1;
                 IsDraggingLongNoteBackwards = false;
 
@@ -1371,7 +1371,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                 }
 
                 NoteMoveInitialMousePosition = null;
-                HitObjectInDrag = null;
+                HitObjectInDrag = null!;
                 TimeDragStart = 0;
                 PreviousDragOffset = 0;
                 PreviousLaneDragOffset = 0;
@@ -1494,7 +1494,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                     }
                     else
                     {
-                        LongNoteInDrag = null;
+                        LongNoteInDrag = null!;
                     }
                     break;
                 }
@@ -1824,11 +1824,11 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         private void ReloadWaveform()
         {
             WaveformLoadTask?.Dispose();
-            WaveformLoadTask = null;
+            WaveformLoadTask = null!;
             Waveform?.Destroy();
-            Waveform = null;
+            Waveform = null!;
             LoadingWaveform?.Destroy();
-            LoadingWaveform = null;
+            LoadingWaveform = null!;
 
             if (ShowWaveform.Value)
                 CreateWaveform();
@@ -1837,11 +1837,11 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         private void ReloadSpectrogram()
         {
             SpectrogramLoadTask?.Dispose();
-            SpectrogramLoadTask = null;
+            SpectrogramLoadTask = null!;
             Spectrogram?.Destroy();
-            Spectrogram = null;
+            Spectrogram = null!;
             LoadingSpectrogram?.Destroy();
-            LoadingSpectrogram = null;
+            LoadingSpectrogram = null!;
 
             if (ShowSpectrogram.Value)
                 CreateSpectrogram();

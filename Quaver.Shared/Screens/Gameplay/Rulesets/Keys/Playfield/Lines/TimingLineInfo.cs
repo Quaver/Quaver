@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
         {
             Line.Visible = false;
             var temp = Line;
-            Line = null;
+            Line = null!;
             return temp;
         }
     }

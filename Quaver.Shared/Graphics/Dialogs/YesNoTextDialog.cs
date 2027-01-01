@@ -23,7 +23,7 @@ namespace Quaver.Shared.Graphics.Dialogs
         /// <summary>
         /// </summary>
         public YesNoTextDialog(string header, string confirmationText, string initialText, string placeHolderText,
-            Action<string> submitAction = null, Action cancelAction = null) : base(header, confirmationText, null, cancelAction)
+            Action<string> submitAction = null!, Action cancelAction = null!) : base(header, confirmationText, null!, cancelAction)
         {
             SubmitAction = submitAction;
             YesAction += () =>

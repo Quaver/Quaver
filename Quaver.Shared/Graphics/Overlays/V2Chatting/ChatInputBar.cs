@@ -245,7 +245,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             EmoteButton.Clicked -= OnEmoteButtonClicked;
 
             EmoteButtonTooltipRegistration.Dispose();
-            EmotePickerRequested = null;
+            EmotePickerRequested = null!;
             base.Destroy();
         }
     }

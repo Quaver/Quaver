@@ -13,7 +13,7 @@ namespace Quaver.Shared.Graphics
         /// </summary>
         private Drawable Container { get; }
 
-        public ContainedIconButton(Drawable container, Texture2D image, EventHandler clickAction = null) : base(image, clickAction)
+        public ContainedIconButton(Drawable container, Texture2D image, EventHandler? clickAction = null) : base(image, clickAction)
         {
             Container = container;
         }

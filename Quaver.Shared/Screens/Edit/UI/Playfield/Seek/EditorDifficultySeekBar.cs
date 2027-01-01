@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Seek
         private EditorActionManager ActionManager { get; set; }
 
         public EditorDifficultySeekBar(EditorActionManager actionManager, Qua map, ModIdentifier mods, ScalableVector2 size,
-            int maxBars = 120, int barSize = 3, IAudioTrack track = null, bool alignRightToLeft = false, float barWidthScale = 1)
+            int maxBars = 120, int barSize = 3, IAudioTrack? track = null, bool alignRightToLeft = false, float barWidthScale = 1)
             : base(map, mods, size, maxBars, barSize, track, alignRightToLeft, barWidthScale, cacheBars: true)
         {
             ActionManager = actionManager;
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Seek
             ActionManager.HitObjectBatchRemoved -= OnHitObjectBatchRemoved;
             ActionManager.LongNoteResized -= OnLongNoteResized;
             base.Destroy();
-            ActionManager = null;
+            ActionManager = null!;
         }
 
         public void Refresh() => ScheduleCreateBars();

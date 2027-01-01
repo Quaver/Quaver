@@ -109,7 +109,7 @@ namespace Quaver.Shared.Screens.V2.Options
         private ScrollContainer OptionsScroll { get; set; }
         private FlexContainer OptionsRows { get; set; }
 
-        public OptionsV2Dialog() : this(null, null, false)
+        public OptionsV2Dialog() : this(null!, null!, false)
         {
         }
 
@@ -708,7 +708,7 @@ namespace Quaver.Shared.Screens.V2.Options
             return sprite1.Width + sprite2.Width;
         }
 
-        private SpriteTextPlus CreateSpriteText(Sprite sprite, string text, int size, Color color, Alignment alignment = Alignment.MidCenter, float alpha = 1f, ScalableVector2? position = null, WobbleFontStore fontUsed = null)
+        private SpriteTextPlus CreateSpriteText(Sprite sprite, string text, int size, Color color, Alignment alignment = Alignment.MidCenter, float alpha = 1f, ScalableVector2? position = null, WobbleFontStore? fontUsed = null)
         {
             return new SpriteTextPlus(fontUsed ?? FontManager.GetWobbleFont(Config.Header.Font), text, size)
             {

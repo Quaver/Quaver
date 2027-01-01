@@ -418,7 +418,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             internal string DisplayName { get; }
             internal Color Color { get; }
 
-            internal ModifierDefinition(IGameplayModifier modifier, string displayName = null)
+            internal ModifierDefinition(IGameplayModifier modifier, string? displayName = null)
             {
                 Modifier = modifier;
                 DisplayName = displayName ?? modifier.Name;

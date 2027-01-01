@@ -309,7 +309,7 @@ namespace Quaver.Shared.Screens.Gameplay
             if (!Screen.IsSongSelectPreview && MapManager.Selected.Value.LocalOffset != 0)
             {
                 NotificationManager.Show(NotificationLevel.Info, $"The local audio offset for this map is: {MapManager.Selected.Value.LocalOffset} ms",
-                    null, true);
+                    null!, true);
             }
 
             if (Screen.IsCalibratingOffset)
@@ -530,8 +530,8 @@ namespace Quaver.Shared.Screens.Gameplay
             var selfAvatar = ConfigManager.Username.Value == scoreboardName ? SteamManager.GetAvatarOrUnknown(SteamUser.GetSteamID().m_SteamID)
                 : UserInterface.UnknownAvatar;
 
-            SelfScoreboard = new ScoreboardUser(Screen, ScoreboardUserType.Self, scoreboardName, null, selfAvatar,
-                ModManager.Mods, null, RatingProcessor)
+            SelfScoreboard = new ScoreboardUser(Screen, ScoreboardUserType.Self, scoreboardName, null!, selfAvatar,
+                ModManager.Mods, null!, RatingProcessor)
             {
                 Parent = Container,
                 Alignment = Alignment.MidLeft

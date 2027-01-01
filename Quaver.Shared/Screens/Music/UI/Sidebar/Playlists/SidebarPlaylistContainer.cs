@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Music.UI.Sidebar.Playlists
             var playlists = new List<Playlist>();
 
             // Add a null playlist to represent "all songs"
-            playlists.Add(null);
+            playlists.Add(null!);
             playlists = playlists.Concat(PlaylistManager.Playlists).ToList();
 
             return playlists;

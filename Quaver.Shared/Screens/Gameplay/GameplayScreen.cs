@@ -445,8 +445,8 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <param name="isTestPlayingInNewEditor"></param>
         /// <param name="useExistingAudioTime"></param>
         /// <param name="shouldShowEpilepsyWarning"></param>
-        public GameplayScreen(Qua map, string md5, List<Score> scores, Replay replay = null, bool isPlayTesting = false, double playTestTime = 0,
-            bool isCalibratingOffset = false, SpectatorClient spectatorClient = null, TournamentPlayerOptions options = null, bool isSongSelectPreview = false,
+        public GameplayScreen(Qua map, string md5, List<Score> scores, Replay replay = null!, bool isPlayTesting = false, double playTestTime = 0,
+            bool isCalibratingOffset = false, SpectatorClient spectatorClient = null!, TournamentPlayerOptions options = null!, bool isSongSelectPreview = false,
             bool isTestPlayingInNewEditor = false, bool useExistingAudioTime = false, bool shouldShowEpilepsyWarning = true)
         {
             if (isPlayTesting && !isSongSelectPreview)
@@ -941,7 +941,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     Pauses the game.
         /// </summary>
-        public void Pause(GameTime gameTime = null, bool removeMods = true)
+        public void Pause(GameTime? gameTime = null, bool removeMods = true)
         {
             // Don't allow pausing if the play is already finished.
             if (IsPlayComplete)
@@ -1005,7 +1005,7 @@ namespace Quaver.Shared.Screens.Gameplay
                 {
                     if (ConfigManager.DisplayPauseWarning.Value)
                         NotificationManager.Show(NotificationLevel.Warning, "WARNING! Your score will not be submitted due to pausing " +
-                                                                            "during gameplay!", null, true);
+                                                                            "during gameplay!", null!, true);
 
                     ModManager.AddMod(ModIdentifier.Paused);
                     ReplayCapturer.Replay.Mods |= ModIdentifier.Paused;
@@ -1094,7 +1094,7 @@ namespace Quaver.Shared.Screens.Gameplay
             switch (TimesRequestedToPause)
             {
                 case 1:
-                    NotificationManager.Show(NotificationLevel.Warning, "Press the exit button once more to quit.", null, true);
+                    NotificationManager.Show(NotificationLevel.Warning, "Press the exit button once more to quit.", null!, true);
                     break;
                 default:
                     var game = GameBase.Game as QuaverGame;
@@ -1195,7 +1195,7 @@ namespace Quaver.Shared.Screens.Gameplay
             {
                 if (ConfigManager.DisplayFailWarning.Value)
                     NotificationManager.Show(NotificationLevel.Warning,
-                        "WARNING! Your score will not be submitted due to failing during gameplay!", null, true);
+                        "WARNING! Your score will not be submitted due to failing during gameplay!", null!, true);
                 FailedDuringGameplay = true;
             }
             if (!Failed || FailureHandled)
@@ -1295,12 +1295,12 @@ namespace Quaver.Shared.Screens.Gameplay
                     () => new GameplayScreen(OriginalEditorMap,
                         MapHash,
                         LocalScores,
-                        replay: null,
+                        replay: null!,
                         isPlayTesting: true,
                         playTestTime: PlayTestAudioTime,
                         isCalibratingOffset: false,
-                        spectatorClient: null,
-                        options: null,
+                        spectatorClient: null!,
+                        options: null!,
                         isSongSelectPreview: false,
                         isTestPlayingInNewEditor: IsTestPlayingInNewEditor,
                         shouldShowEpilepsyWarning: false), true);
@@ -1335,7 +1335,7 @@ namespace Quaver.Shared.Screens.Gameplay
                 OnlineManager.Client?.RequestToSkipSong();
                 RequestedToSkipSong = true;
 
-                NotificationManager.Show(NotificationLevel.Info, "Requested to skip song. Waiting for all other players to skip!", null, true);
+                NotificationManager.Show(NotificationLevel.Info, "Requested to skip song. Waiting for all other players to skip!", null!, true);
 
                 return;
             }
@@ -1503,7 +1503,7 @@ namespace Quaver.Shared.Screens.Gameplay
             if (Exiting)
                 return;
 
-            NotificationManager.Show(NotificationLevel.Error, "A global audio offset could not be suggested. Please try again!", null, true);
+            NotificationManager.Show(NotificationLevel.Error, "A global audio offset could not be suggested. Please try again!", null!, true);
             OffsetConfirmDialog.Exit(this);
         }
 
@@ -1831,7 +1831,7 @@ namespace Quaver.Shared.Screens.Gameplay
 
             if (!InReplayMode)
             {
-                inputManager.ReplayInputManager = null;
+                inputManager.ReplayInputManager = null!;
                 Ruleset.ScoreProcessor = new ScoreProcessorKeys(Map, ScoringMods, JudgementWindowsDatabaseCache.Selected.Value);
 
                 for (var i = 0; i < Map.GetKeyCount(); i++)
@@ -1847,7 +1847,7 @@ namespace Quaver.Shared.Screens.Gameplay
                 inputManager.HandleInput(LastElapsedMilliseconds);
             }
 
-            NotificationManager.Show(NotificationLevel.Info, $"Autoplay has been turned {(InReplayMode ? "on" : "off")}.", null, true);
+            NotificationManager.Show(NotificationLevel.Info, $"Autoplay has been turned {(InReplayMode ? "on" : "off")}.", null!, true);
         }
 
         private void HandleOverlayToggleInput(GameTime gameTime)
@@ -1862,7 +1862,7 @@ namespace Quaver.Shared.Screens.Gameplay
             var on = ConfigManager.DisplayGameplayOverlay.Value ? "on" : "off";
 
             NotificationManager.Show(NotificationLevel.Info,
-                $"Gameplay overlay is now {on}. Press Shift+F6 to toggle the display.", null, true);
+                $"Gameplay overlay is now {on}. Press Shift+F6 to toggle the display.", null!, true);
         }
     }
 }

@@ -151,8 +151,8 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
         /// </summary>
         public override void Destroy()
         {
-            Lines = null;
-            LinePool = null;
+            Lines = null!;
+            LinePool = null!;
             CachedLines.Clear();
 
             // ReSharper disable twice DelegateSubtraction
@@ -607,8 +607,8 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
         /// </summary>
         private void ReInitialize()
         {
-            Lines = null;
-            LinePool = null;
+            Lines = null!;
+            LinePool = null!;
             CachedLines.Clear();
 
             InitializeLines();

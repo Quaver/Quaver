@@ -138,14 +138,14 @@ namespace Quaver.Shared.Screens.V2.Selection
                         SelectionScreen.OpenedPlaylist == null)
                     {
                         FilterPanel?.SelectGroup(false);
-                        ShowPlaylist(null, animate: false);
+                        ShowPlaylist(null!, animate: false);
                     }
                     break;
                 case PlaylistListTabAnchorId:
                     SelectionScreen.ClosePlaylist();
                     if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists)
                         FilterPanel?.SelectGroup(true);
-                    ShowPlaylist(null, animate: false);
+                    ShowPlaylist(null!, animate: false);
                     break;
                 default:
                     return;
@@ -393,7 +393,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void OpenMapset(Map map)
         {
-            CollapsedSelectionTarget = null;
+            CollapsedSelectionTarget = null!;
             List.SetSelectedMap(map, false);
         }
 
@@ -565,7 +565,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void ApplyLibraryChanges()
         {
-            CollapsedSelectionTarget = null;
+            CollapsedSelectionTarget = null!;
             RightClickOptions.Dismiss();
             List.TopContentInset = SelectionScreen.OpenedPlaylist != null || PlaylistHeader.Visible
                 ? PlaylistHeader.Height + Config.List.Gap : 0;
@@ -596,7 +596,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
             }
 
-            ShowPlaylist(null, true);
+            ShowPlaylist(null!, true);
         }
 
         private void BeginMapsetRefreshTransition()
@@ -626,7 +626,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 var selected = MapManager.Selected.Value;
                 var expand = CollapsedSelectionTarget == null || selected == null ||
                              !CollapsedSelectionTarget.Maps.Contains(selected);
-                CollapsedSelectionTarget = null;
+                CollapsedSelectionTarget = null!;
 
                 if (!changedByDifficultyFilter)
                     FilterPanel.Collapse();

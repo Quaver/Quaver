@@ -40,7 +40,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
         internal Bindable<string> SearchQuery { get; } = new Bindable<string>(string.Empty) { Value = string.Empty };
 
-        internal Bindable<MultiplayerGame> SelectedGame { get; } = new Bindable<MultiplayerGame>(null);
+        internal Bindable<MultiplayerGame> SelectedGame { get; } = new Bindable<MultiplayerGame>(null!);
 
         internal IReadOnlyList<MultiplayerGame> VisibleGames => FilteredGames;
 
@@ -104,14 +104,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                         if (AllGames.Count > 0 || SelectedGame.Value != null)
                         {
                             AllGames.Clear();
-                            SelectedGame.Value = null;
+                            SelectedGame.Value = null!;
                             changed = true;
                             preserveScroll = false;
                         }
                         break;
                     case LobbyEventKind.RejoinLobby:
                         AllGames.Clear();
-                        SelectedGame.Value = null;
+                        SelectedGame.Value = null!;
                         OnlineManager.MultiplayerGames?.Clear();
                         OnlineManager.Client?.JoinLobby();
                         changed = true;
@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             if (game.HasPassword)
                 DialogManager.Show(new JoinPasswordGameV2Dialog(game, spectating));
             else
-                DialogManager.Show(new JoinGameDialog(game, null, false, spectating));
+                DialogManager.Show(new JoinGameDialog(game, null!, false, spectating));
         }
 
         internal void QuickMatch()
@@ -200,7 +200,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
             SubscribedClient.OnMultiplayerGameInfoReceived -= OnMultiplayerGameInfoReceived;
             SubscribedClient.OnGameDisbanded -= OnGameDisbanded;
-            SubscribedClient = null;
+            SubscribedClient = null!;
         }
 
         private void ApplyGameUpdate(MultiplayerGame game)
@@ -221,7 +221,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 return false;
 
             if (SelectedGame.Value?.Id == gameId)
-                SelectedGame.Value = null;
+                SelectedGame.Value = null!;
 
             return AllGames.RemoveAll(x => x.Id == gameId) > 0;
         }
@@ -419,10 +419,10 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 GameId = gameId;
             }
 
-            public static LobbyEvent Updated(MultiplayerGame game) => new LobbyEvent(LobbyEventKind.GameUpdated, game, null);
-            public static LobbyEvent Disbanded(string gameId) => new LobbyEvent(LobbyEventKind.GameDisbanded, null, gameId);
-            public static LobbyEvent Clear() => new LobbyEvent(LobbyEventKind.ClearAll, null, null);
-            public static LobbyEvent Rejoin() => new LobbyEvent(LobbyEventKind.RejoinLobby, null, null);
+            public static LobbyEvent Updated(MultiplayerGame game) => new LobbyEvent(LobbyEventKind.GameUpdated, game, null!);
+            public static LobbyEvent Disbanded(string gameId) => new LobbyEvent(LobbyEventKind.GameDisbanded, null!, gameId);
+            public static LobbyEvent Clear() => new LobbyEvent(LobbyEventKind.ClearAll, null!, null!);
+            public static LobbyEvent Rejoin() => new LobbyEvent(LobbyEventKind.RejoinLobby, null!, null!);
         }
     }
 }

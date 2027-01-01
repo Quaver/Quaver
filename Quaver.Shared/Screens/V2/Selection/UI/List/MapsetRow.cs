@@ -599,7 +599,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             List.PartialBannerCache.Unbind(PartialBanner);
-            BoundPartialBannerSource = null;
+            BoundPartialBannerSource = null!;
         }
 
         private void UpdatePartialBannerLayout(float rowWidth)
@@ -819,7 +819,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BannerEnabled = ShowsBanner;
             if (!BannerEnabled)
             {
-                BannerSource = null;
+                BannerSource = null!;
                 return;
             }
 

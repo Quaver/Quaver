@@ -131,7 +131,7 @@ namespace Quaver.Shared.Graphics.Graphs
         /// <param name="alignRightToLeft"></param>
         /// <param name="barWidthScale"></param>
         /// <param name="cacheBars"></param>
-        public DifficultySeekBar(Qua map, ModIdentifier mods, ScalableVector2 size, int maxBars = 120, int barSize = 3, IAudioTrack track = null,
+        public DifficultySeekBar(Qua map, ModIdentifier mods, ScalableVector2 size, int maxBars = 120, int barSize = 3, IAudioTrack? track = null,
             bool alignRightToLeft = false, float barWidthScale = 1, bool cacheBars = false)
             : base(UserInterface.BlankBox)
         {
@@ -216,7 +216,7 @@ namespace Quaver.Shared.Graphics.Graphs
         /// </summary>
         public override void Destroy()
         {
-            AudioSeeked = null;
+            AudioSeeked = null!;
             BarCacheScheduled = false;
             SizeChanged -= OnSizeChanged;
 

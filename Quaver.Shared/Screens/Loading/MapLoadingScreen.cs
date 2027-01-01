@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.Loading
 
         /// <summary>
         /// </summary>
-        public MapLoadingScreen(List<Score> scores, Replay replay = null, SpectatorClient spectatorClient = null)
+        public MapLoadingScreen(List<Score> scores, Replay replay = null!, SpectatorClient spectatorClient = null!)
         {
             Scores = scores;
             Replay = replay;

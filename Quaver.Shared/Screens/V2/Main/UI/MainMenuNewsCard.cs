@@ -144,7 +144,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
             {
                 FullTitle = LocalizationManager.Get("Screen_Main_NewsUnavailable");
                 Banner.Content.Image = FallbackImage;
-                PostUrl = null;
+                PostUrl = null!;
                 Card.IsClickable = false;
                 ApplyWidth(Width);
                 ApplyTitle();

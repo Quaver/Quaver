@@ -26,7 +26,7 @@ namespace Quaver.Shared.Database.Profiles
             CreateTable();
             Profiles.Value = DatabaseManager.Connection.Table<UserProfile>().ToList();
 
-            Selected = new Bindable<UserProfile>(null)
+            Selected = new Bindable<UserProfile>(null!)
             {
                 Value = new UserProfile()
             };

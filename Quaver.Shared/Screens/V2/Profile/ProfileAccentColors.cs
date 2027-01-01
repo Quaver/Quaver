@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         public static bool TryCreate(bool customizable, string accentHex, out ProfileAccentPalette palette)
         {
-            palette = null;
+            palette = null!;
             if (!customizable || !TryParseHex(accentHex, out var accent))
                 return false;
 

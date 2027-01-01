@@ -8,7 +8,7 @@ namespace Quaver.Shared.Screens.V2.Options.Modal
 {
     internal sealed class OptionsCustomFpsDialog : ModalDialog
     {
-        public OptionsCustomFpsDialog(Action onChanged = null, Action onClosed = null) : base(LocalizationManager.Get("Screen_Options_SetCustomFPS"), LocalizationManager.Get("Screen_Options_CustomFpsDescription"), onClosed)
+        public OptionsCustomFpsDialog(Action? onChanged = null, Action onClosed = null!) : base(LocalizationManager.Get("Screen_Options_SetCustomFPS"), LocalizationManager.Get("Screen_Options_CustomFpsDescription"), onClosed)
         {
             void Apply(string text)
             {
@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.V2.Options.Modal
                 Close();
             }
 
-            var textbox = AddTextInput(null, ConfigManager.CustomFpsLimit.Value.ToString(), maxCharacters: 16, initiallyFocused: true, onSubmit: Apply);
+            var textbox = AddTextInput(null!, ConfigManager.CustomFpsLimit.Value.ToString(), maxCharacters: 16, initiallyFocused: true, onSubmit: Apply);
             AddButton(LocalizationManager.Get("SkinEditor_Save"), V2ModalButtonStyle.Confirm, modal => Apply(textbox.RawText));
             AddButton(LocalizationManager.Get("SkinEditor_Cancel"), V2ModalButtonStyle.Cancel, modal => modal.Close());
         }

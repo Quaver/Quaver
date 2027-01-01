@@ -302,7 +302,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                 Screen.ActionManager.PerformBatch(SelectedTimingGroups.Select(
                         IEditorAction (id) =>
                             new EditorActionRemoveTimingGroup(Screen.ActionManager, Screen.WorkingMap, id,
-                                Screen.WorkingMap.TimingGroups[id], null))
+                                Screen.WorkingMap.TimingGroups[id], null!))
                     .ToList());
 
                 SelectedTimingGroups.Clear();
@@ -543,7 +543,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                     Screen.ActionManager.PerformBatch(SelectedTimingGroups.Select(
                             IEditorAction (id) =>
                                 new EditorActionRemoveTimingGroup(Screen.ActionManager, Screen.WorkingMap, id,
-                                    Screen.WorkingMap.TimingGroups[id], null))
+                                    Screen.WorkingMap.TimingGroups[id], null!))
                         .ToList());
                     SelectedTimingGroups.Clear();
                 }

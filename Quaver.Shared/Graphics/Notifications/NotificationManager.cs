@@ -115,8 +115,8 @@ namespace Quaver.Shared.Graphics.Notifications
         /// <param name="text"></param>
         /// <param name="onClick"></param>
         /// <param name="forceShow"></param>
-        internal static void Show(NotificationLevel level, string text, EventHandler onClick = null, bool forceShow = false,
-            NotificationType type = NotificationType.General, string senderName = null, long senderSteamId = 0, string detailText = null)
+        internal static void Show(NotificationLevel level, string text, EventHandler onClick = null!, bool forceShow = false,
+            NotificationType type = NotificationType.General, string senderName = null!, long senderSteamId = 0, string detailText = null!)
         {
             var info = new NotificationInfo(level, text, true, onClick, forceShow, type: type, senderName: senderName, senderSteamId: senderSteamId, detailText: detailText);
             PendingNotifications.Enqueue(info);
@@ -129,7 +129,7 @@ namespace Quaver.Shared.Graphics.Notifications
         {
             while (PendingNotifications.TryDequeue(out var info))
             {
-                var notification = new DrawableNotification(null, info, -1) { Alignment = Alignment.TopRight };
+                var notification = new DrawableNotification(null!, info, -1) { Alignment = Alignment.TopRight };
 
                 lock (QueuedNotifications)
                     QueuedNotifications.Add(notification);
@@ -171,7 +171,7 @@ namespace Quaver.Shared.Graphics.Notifications
         /// <param name="text"></param>
         /// <param name="onClick"></param>
         /// <param name="forceShow"></param>
-        internal static void ShowOrUpdate(string key, NotificationLevel level, string text, EventHandler onClick = null, bool forceShow = false)
+        internal static void ShowOrUpdate(string key, NotificationLevel level, string text, EventHandler onClick = null!, bool forceShow = false)
         {
             if (string.IsNullOrEmpty(key))
             {
@@ -200,7 +200,7 @@ namespace Quaver.Shared.Graphics.Notifications
                     KeyedNotifications.Remove(key);
                 }
 
-                var notification = new DrawableNotification(null, info, -1) { Alignment = Alignment.TopRight };
+                var notification = new DrawableNotification(null!, info, -1) { Alignment = Alignment.TopRight };
 
                 QueuedNotifications.Add(notification);
                 KeyedNotifications.Add(key, notification);

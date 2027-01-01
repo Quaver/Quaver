@@ -158,7 +158,7 @@ namespace Quaver.Shared.Graphics.Form
             if (!waitForInputClear)
             {
                 BlockGlobalInputToken?.Dispose();
-                BlockGlobalInputToken = null;
+                BlockGlobalInputToken = null!;
             }
 
             ShowBoundKeys();
@@ -170,7 +170,7 @@ namespace Quaver.Shared.Graphics.Form
                 return;
 
             BlockGlobalInputToken.Dispose();
-            BlockGlobalInputToken = null;
+            BlockGlobalInputToken = null!;
         }
 
         private void HandleKeySelect()
@@ -316,7 +316,7 @@ namespace Quaver.Shared.Graphics.Form
             IsSyncingFreeModToggle = false;
         }
 
-        private void SaveGlobalKeybind(GenericKey key, bool includeFree, IEnumerable<KeyModifiers> existingModifiers = null)
+        private void SaveGlobalKeybind(GenericKey key, bool includeFree, IEnumerable<KeyModifiers>? existingModifiers = null)
         {
             var modifiers = existingModifiers?.ToHashSet() ?? new HashSet<KeyModifiers>();
 

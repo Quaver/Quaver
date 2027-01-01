@@ -677,7 +677,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             (factory, option => option.SetPresetValueAccessors(read, isValid, tryApply));
 
         private static (Func<Container, Drawable>, Action<OptionsDefinition>) EnumDropdown<T>(
-            Func<Container, Drawable> factory, Func<Bindable<T>> value, Func<T, bool> isAvailable = null, bool allowDefaultValue = false) where T : struct, Enum =>
+            Func<Container, Drawable> factory, Func<Bindable<T>> value, Func<T, bool> isAvailable = null!, bool allowDefaultValue = false) where T : struct, Enum =>
             PresetDropdown(factory,
                 () => value().Value.ToString(),
                 text => TryParseDropdownEnum(text, isAvailable, allowDefaultValue, out T _),

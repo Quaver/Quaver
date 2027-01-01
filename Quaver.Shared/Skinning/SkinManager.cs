@@ -218,7 +218,7 @@ namespace Quaver.Shared.Skinning
             Logger.Important("Skin manager stopped watching skin configuration files", LogType.Runtime);
             // Dispose of the watcher
             Watcher.Dispose();
-            Watcher = null;
+            Watcher = null!;
         }
 
         /// <summary>

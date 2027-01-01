@@ -69,7 +69,7 @@ namespace Quaver.Shared.Screens.Importing
 
         /// <summary>
         /// </summary>
-        public ImportingScreen(MultiplayerScreen multiplayerScreen = null, bool fromSelect = false,
+        public ImportingScreen(MultiplayerScreen multiplayerScreen = null!, bool fromSelect = false,
             bool fullSync = false, int? selectMapIdAfterImport = null)
         {
             ComingFromSelect = fromSelect;

@@ -7,7 +7,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
 {
     public class FadeableButton : IconButton
     {
-        public FadeableButton(Texture2D image, EventHandler clickAction = null) : base(image, clickAction)
+        public FadeableButton(Texture2D image, EventHandler? clickAction = null) : base(image, clickAction)
         {
             IsPerformingFadeAnimations = false;
         }

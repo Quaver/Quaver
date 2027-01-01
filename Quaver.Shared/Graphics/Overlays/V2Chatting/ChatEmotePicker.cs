@@ -147,7 +147,7 @@ internal sealed class ChatEmotePicker : Sprite
             registration.Dispose();
 
         TooltipRegistrations.Clear();
-        EmoteSelected = null;
+        EmoteSelected = null!;
 
         base.Destroy();
         SearchQuery.Dispose();

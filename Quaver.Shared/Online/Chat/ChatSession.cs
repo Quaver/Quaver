@@ -14,7 +14,7 @@ namespace Quaver.Shared.Online.Chat
 {
     public static class ChatSession
     {
-        public static Bindable<ChatChannel> ActiveChannel { get; } = new Bindable<ChatChannel>(null);
+        public static Bindable<ChatChannel> ActiveChannel { get; } = new Bindable<ChatChannel>(null!);
 
         public static BindableList<ChatChannel> AvailableChannels { get; } = new BindableList<ChatChannel>(new List<ChatChannel>());
 
@@ -94,7 +94,7 @@ namespace Quaver.Shared.Online.Chat
             SubscribedClient.OnJoinedChatChannel -= OnJoinedChatChannel;
             SubscribedClient.OnLeftChatChannel -= OnLeftChatChannel;
             SubscribedClient.OnChatMessageReceived -= OnChatMessageReceived;
-            SubscribedClient = null;
+            SubscribedClient = null!;
         }
 
         private static void OnAvailableChatChannel(object sender, AvailableChatChannelEventArgs e)

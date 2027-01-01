@@ -34,7 +34,7 @@ namespace Quaver.Shared.Screens.Tests.FilterPanel
 
         private void Setup()
         {
-            CurrentSearchQuery = new Bindable<string>(null)
+            CurrentSearchQuery = new Bindable<string>(null!)
             {
                 Value = FilterPanelSearchBox.PreviousSearchTerm
             };
@@ -68,7 +68,7 @@ namespace Quaver.Shared.Screens.Tests.FilterPanel
                 MapManager.Selected.Value = MapManager.Mapsets.First().Maps.First();
             }
 
-            AvailableMapsets = new Bindable<List<Mapset>>(null)
+            AvailableMapsets = new Bindable<List<Mapset>>(null!)
             {
                 Value = MapsetHelper.OrderMapsetsByConfigValue(MapsetHelper.SearchMapsets(MapManager.Mapsets, CurrentSearchQuery.Value))
             };

@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
                 // Default layer, so reset it back to null
                 if (Item == Container.AvailableItems.First())
                 {
-                    SelectedLayer.Value = null;
+                    SelectedLayer.Value = null!;
                     return;
                 }
 

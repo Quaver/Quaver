@@ -229,7 +229,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs.Create
         /// </summary>
         private void CreateGame()
         {
-            DialogManager.Show(new JoinGameDialog(null, null, true));
+            DialogManager.Show(new JoinGameDialog(null!, null!, true));
 
             ThreadScheduler.Run(() =>
             {

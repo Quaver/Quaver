@@ -55,7 +55,7 @@ namespace Quaver.Shared.Screens.Music.Components
 
         /// <summary>
         /// </summary>
-        public MusicPlayerJukebox(Bindable<List<Mapset>> availableSongs, Func<bool> isActive = null, Func<bool> canAutoAdvance = null)
+        public MusicPlayerJukebox(Bindable<List<Mapset>> availableSongs, Func<bool>? isActive = null, Func<bool>? canAutoAdvance = null)
         {
             AvailableSongs = availableSongs;
             IsActive = isActive ?? (() => true);

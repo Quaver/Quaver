@@ -86,8 +86,8 @@ namespace Quaver.Shared.Screens.Multi
                 if (DontLeaveGameUponScreenSwitch)
                     return;
 
-                SteamManager.SetRichPresence("steam_player_group", null);
-                SteamManager.SetRichPresence("steam_player_group_size", null);
+                SteamManager.SetRichPresence("steam_player_group", null!);
+                SteamManager.SetRichPresence("steam_player_group_size", null!);
 
                 OnlineManager.LeaveGame();
             };
@@ -207,7 +207,7 @@ namespace Quaver.Shared.Screens.Multi
                 if (AudioEngine.Track.IsPlaying)
                     AudioEngine.Track.Pause();
 
-                MapManager.Selected.Value = null;
+                MapManager.Selected.Value = null!;
                 OnlineManager.Client?.DontHaveMultiplayerGameMap();
                 return;
             }

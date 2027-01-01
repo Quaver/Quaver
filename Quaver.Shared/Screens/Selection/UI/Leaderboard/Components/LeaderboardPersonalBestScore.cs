@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
                 if (e.Result.PersonalBest == null)
                     return;
 
-                Score = new DrawableLeaderboardScore(null, e.Result.PersonalBest, 1, true)
+                Score = new DrawableLeaderboardScore(null!, e.Result.PersonalBest, 1, true)
                 {
                     Parent = this,
                     Alignment = Alignment.MidCenter

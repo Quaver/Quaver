@@ -97,7 +97,7 @@ public static class MapsetInfoRetriever
     private static void StopWorkers()
     {
         TokenSource?.Cancel();
-        TokenSource = null;
+        TokenSource = null!;
     }
 
     /// <summary>

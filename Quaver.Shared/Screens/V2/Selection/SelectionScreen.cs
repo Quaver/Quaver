@@ -130,13 +130,13 @@ namespace Quaver.Shared.Screens.V2.Selection
                 }
                 else
                 {
-                    SetOpenedPlaylist(null);
+                    SetOpenedPlaylist(null!);
                 }
             }
             else if (activeScrollContainer == SelectScrollContainerType.Playlists)
             {
                 ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
-                SetOpenedPlaylist(null);
+                SetOpenedPlaylist(null!);
             }
             else if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists &&
                      PreviousOpenedPlaylist != null &&
@@ -148,7 +148,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             }
             else
             {
-                PreviousOpenedPlaylist = null;
+                PreviousOpenedPlaylist = null!;
             }
             
             ActiveLeftPanel.Value = activeLeftPanel;
@@ -340,9 +340,9 @@ namespace Quaver.Shared.Screens.V2.Selection
                 BackgroundHelper.Loaded -= OnBackgroundLoaded;
             }
 
-            SelectionBackground = null;
-            BackgroundConfig = null;
-            RequestedBackgroundMap = null;
+            SelectionBackground = null!;
+            BackgroundConfig = null!;
+            RequestedBackgroundMap = null!;
         }
 
         private void OnBackgroundMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
@@ -404,7 +404,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             if (!CanHandleInput || map == null || !AvailableMapsets.Any(set => set.Maps.Contains(map)))
                 return;
 
-            ((SelectionScreenView)View).SetNextSelectionExpanded(true, null);
+            ((SelectionScreenView)View).SetNextSelectionExpanded(true, null!);
             MapManager.Selected.Value = map;
         }
 
@@ -505,7 +505,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             ((SelectionScreenView)View).ShowPlaylist(playlist);
         }
 
-        internal void ClosePlaylist() => ShowPlaylist(null);
+        internal void ClosePlaylist() => ShowPlaylist(null!);
 
         internal void ShowPlaylist(Playlist playlist, bool animate = true)
         {
@@ -539,11 +539,11 @@ namespace Quaver.Shared.Screens.V2.Selection
 
                 if (playlist.Maps.Count == 0)
                 {
-                    SetOpenedPlaylist(null);
+                    SetOpenedPlaylist(null!);
                     RefreshLibrary();
                     LibraryRefreshScheduled = false;
                     LibraryChanged?.Invoke(false);
-                    ((SelectionScreenView)View).ShowPlaylist(null);
+                    ((SelectionScreenView)View).ShowPlaylist(null!);
                     return;
                 }
 
@@ -732,7 +732,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void RefreshLibrary()
         {
             if (OpenedPlaylist != null && !PlaylistManager.Playlists.Contains(OpenedPlaylist))
-                SetOpenedPlaylist(null);
+                SetOpenedPlaylist(null!);
 
             AvailablePlaylists = OrderPlaylists(FilterPlaylists(PlaylistManager.Playlists, PlaylistSearchQuery.Value));
             var browsingPlaylists = ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null;
@@ -803,7 +803,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             else if (AvailableMapsets.Count > 0)
                 MapManager.SelectMapFromMapset(AvailableMapsets[0]);
             else if (selected != null)
-                MapManager.Selected.Value = null;
+                MapManager.Selected.Value = null!;
         }
 
         private void OnLibraryChanged(object sender, EventArgs args) => ScheduleLibraryRefresh();
@@ -839,7 +839,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
                 if (target != null)
                 {
-                    ((SelectionScreenView)View).SetNextSelectionExpanded(true, null);
+                    ((SelectionScreenView)View).SetNextSelectionExpanded(true, null!);
                     if (ReferenceEquals(MapManager.Selected.Value, target))
                         ((SelectionScreenView)View).OpenMapset(target);
                     else
@@ -864,8 +864,8 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (OpenedPlaylist == args.Playlist)
             {
-                SetOpenedPlaylist(null);
-                ((SelectionScreenView)View).ShowPlaylist(null, false);
+                SetOpenedPlaylist(null!);
+                ((SelectionScreenView)View).ShowPlaylist(null!, false);
             }
 
             ScheduleLibraryRefresh();
@@ -889,7 +889,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
         {
             if (args.Value != GroupMapsetsBy.Playlists)
-                SetOpenedPlaylist(null);
+                SetOpenedPlaylist(null!);
 
             ScheduleLibraryRefresh();
         }
@@ -1274,7 +1274,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             ScreenExiting -= OnScreenExiting;
 
-            LibraryChanged = null;
+            LibraryChanged = null!;
             InputToken.Dispose();
             Jukebox.Destroy();
             ActiveLeftPanel.ValueChanged -= OnActiveLeftPanelChanged;

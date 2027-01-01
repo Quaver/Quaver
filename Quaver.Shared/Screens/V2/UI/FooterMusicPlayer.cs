@@ -319,7 +319,7 @@ namespace Quaver.Shared.Screens.V2.UI
             }
             if (Config.SelectionStats.ShowKeymode)
             {
-                ModeValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, null);
+                ModeValue = CreateSelectionStat(SelectionStatsTopRow ?? SelectionStatsLayout, null!);
                 ModeValue.X = 24;
                 new Sprite
                 {

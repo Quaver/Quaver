@@ -68,7 +68,7 @@ internal sealed class ChatEmoteAtlas
 
     public static bool TryGetName(string alias, out string name)
     {
-        name = null;
+        name = null!;
         if (!TryGetIndex(alias, out var index))
             return false;
 

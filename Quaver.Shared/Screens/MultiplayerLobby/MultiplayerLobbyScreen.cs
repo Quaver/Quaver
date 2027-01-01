@@ -103,7 +103,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
 
         /// <summary>
         /// </summary>
-        private void CreateBindableSelectedGame() => SelectedGame = new Bindable<MultiplayerGame>(null);
+        private void CreateBindableSelectedGame() => SelectedGame = new Bindable<MultiplayerGame>(null!);
 
         /// <summary>
         /// </summary>

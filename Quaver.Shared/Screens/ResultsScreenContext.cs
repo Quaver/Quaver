@@ -38,9 +38,9 @@ namespace Quaver.Shared.Screens
 
         internal List<ScoreProcessor> Team2 { get; }
 
-        private ResultsScreenContext(ResultsScreenContextType type, GameplayScreen gameplay = null,
-            Map map = null, MultiplayerGame multiplayerGame = null, Score score = null,
-            Replay replay = null, List<ScoreProcessor> team1 = null, List<ScoreProcessor> team2 = null)
+        private ResultsScreenContext(ResultsScreenContextType type, GameplayScreen gameplay = null!,
+            Map map = null!, MultiplayerGame multiplayerGame = null!, Score score = null!,
+            Replay replay = null!, List<ScoreProcessor> team1 = null!, List<ScoreProcessor> team2 = null!)
         {
             Type = type;
             Gameplay = gameplay;

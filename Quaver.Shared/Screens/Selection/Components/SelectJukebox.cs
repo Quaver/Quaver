@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Selection.Components
 
         /// <summary>
         /// </summary>
-        public SelectJukebox(QuaverScreen screen = null, bool playFromBeginning = false)
+        public SelectJukebox(QuaverScreen screen = null!, bool playFromBeginning = false)
         {
             Screen = screen;
             PlayFromBeginning = playFromBeginning;

@@ -147,7 +147,7 @@ namespace Quaver.Shared.Screens.V2
             if (!UsesNavigation)
             {
                 ScreenManager.RemoveElement(ScreenNavigation.ElementKey);
-                Navigation = null;
+                Navigation = null!;
                 return;
             }
 
@@ -169,7 +169,7 @@ namespace Quaver.Shared.Screens.V2
             else
             {
                 ScreenManager.RemoveElement(ScreenNavigation.ElementKey);
-                Navigation = null;
+                Navigation = null!;
             }
 
             UpdateEditorLayout();

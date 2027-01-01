@@ -14,7 +14,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Footer
     {
         public IconTextButtonAddBookmark(EditScreen screen) : base(FontAwesome.Get(FontAwesomeIcon.fa_plus_black_symbol), 
             FontManager.GetWobbleFont(Fonts.InterSemiBold), LocalizationManager.Get("Screen_Editor_AddBookmark"),
-            (o, e) => DialogManager.Show(new EditorBookmarkDialog(screen.ActionManager, screen.Track, null)))
+            (o, e) => DialogManager.Show(new EditorBookmarkDialog(screen.ActionManager, screen.Track, null!)))
         {
             Hovered += (sender, args) => screen?.ActivateTooltip(new Tooltip(
                 LocalizationManager.Get("Screen_Editor_AddBookmarkTooltip",

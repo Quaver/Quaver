@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Navigation.User
         /// <param name="text"></param>
         /// <param name="color"></param>
         /// <param name="clickAction"></param>
-        public BorderedTextButton(string text, Color color, EventHandler clickAction = null,
+        public BorderedTextButton(string text, Color color, EventHandler? clickAction = null,
                 float borderThickness = 2)
             : base(UserInterface.BlankBox, Fonts.InterMedium, text, 13, clickAction)
         {

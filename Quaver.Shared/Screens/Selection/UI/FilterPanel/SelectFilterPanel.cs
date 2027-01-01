@@ -107,7 +107,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         public SelectFilterPanel(Bindable<List<Mapset>> availableMapsets, Bindable<string> currentSearchQuery,
             Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel,
-            Bindable<SelectScrollContainerType> activeScrollContainer = null)
+            Bindable<SelectScrollContainerType> activeScrollContainer = null!)
         {
             AvailableMapsets = availableMapsets;
             CurrentSearchQuery = currentSearchQuery;

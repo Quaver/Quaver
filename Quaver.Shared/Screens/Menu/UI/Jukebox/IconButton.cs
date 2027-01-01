@@ -21,7 +21,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
         /// </summary>
         public bool IsPerformingFadeAnimations { get; set; } = true;
 
-        public IconButton(Texture2D image, EventHandler clickAction = null) : base(image, clickAction)
+        public IconButton(Texture2D image, EventHandler? clickAction = null) : base(image, clickAction)
         {
         }
 

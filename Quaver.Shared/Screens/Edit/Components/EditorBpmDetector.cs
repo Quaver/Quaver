@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.Edit.Components
         /// <param name="track"></param>
         /// <param name="onComplete"></param>
         [MoonSharpVisible(false)]
-        public EditorBpmDetector(IAudioTrack track, Action<Dictionary<int, int>, int> onComplete = null)
+        public EditorBpmDetector(IAudioTrack track, Action<Dictionary<int, int>, int> onComplete = null!)
         {
             Track = track;
             OnComplete = onComplete;

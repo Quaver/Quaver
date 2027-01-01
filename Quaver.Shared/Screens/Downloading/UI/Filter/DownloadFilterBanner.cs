@@ -253,7 +253,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
         /// </summary>
         private void CreateBpm()
         {
-            Bpm = new FilterMetadataBpm(new Bindable<Map>(null))
+            Bpm = new FilterMetadataBpm(new Bindable<Map>(null!))
             {
                 Parent = this,
                 Alignment = Alignment.TopLeft,
@@ -267,7 +267,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
         /// </summary>
         private void CreateLength()
         {
-            Length = new FilterMetadataLength(new Bindable<Map>(null))
+            Length = new FilterMetadataLength(new Bindable<Map>(null!))
             {
                 Parent = this,
                 Alignment = Alignment.TopLeft,

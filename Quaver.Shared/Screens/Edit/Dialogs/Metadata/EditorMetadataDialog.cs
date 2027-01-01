@@ -454,7 +454,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs.Metadata
             if (CurrentToolTip is null)
                 return;
 
-            CurrentToolTip = null;
+            CurrentToolTip = null!;
             Screen.DeactivateTooltip();
         }
 

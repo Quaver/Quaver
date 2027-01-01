@@ -82,7 +82,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         internal void Dismiss()
         {
             CurrentMenu?.Destroy();
-            CurrentMenu = null;
+            CurrentMenu = null!;
         }
 
         internal void Dispose() => Dismiss();

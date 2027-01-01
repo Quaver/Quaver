@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 initialColor.B / 255f,
                 allowAlpha ? initialColor.A / 255f : 1);
             changed = onChanged;
-            pendingHex = null;
+            pendingHex = null!;
             positionWindow = true;
             IsOpen = true;
         }
@@ -52,7 +52,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             CommitPendingColor();
             IsOpen = false;
-            changed = null;
+            changed = null!;
         }
 
         protected override void RenderImguiLayout()
@@ -102,7 +102,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             changed?.Invoke(pendingHex);
-            pendingHex = null;
+            pendingHex = null!;
         }
 
         private static string ToHex(NumericsVector4 value, bool includeAlpha)

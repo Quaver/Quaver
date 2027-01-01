@@ -208,7 +208,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Banner = UserInterface.DefaultBanner;
                 RequestedBannerId = 0;
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
                 RowButton.ResetInteractionState();
                 ProgressFill.Visible = false;
                 BannerStatsHost.Visible = false;
@@ -222,7 +222,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             UpdatePills();
             ResizeToList();
-            Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
             UpdatePartialBanner();
         }
 
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Y <= -List.ContentContainer.Y + List.Height)
                 RequestBanner(Item.Id);
 
-            Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
             UpdatePartialBanner();
             BannerStatsHost.Visible = HasMetadata && HasBannerSpace && PartialBanner.Visible &&
                                      PartialBanner.Width >= BannerPills.Width + Config.BannerStatInset * 2 &&
@@ -406,7 +406,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 if (BoundPartialBanner != null)
                 {
                     List.PartialBannerCache.Unbind(PartialBanner);
-                    BoundPartialBanner = null;
+                    BoundPartialBanner = null!;
                 }
                 return;
             }
@@ -479,7 +479,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!HasBannerSpace && BoundPartialBanner != null)
             {
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
             }
             if (!HasBannerSpace)
             {
@@ -534,7 +534,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                         return;
 
                     Banner = task.Result ?? UserInterface.DefaultBanner;
-                    Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+                    Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
                     UpdatePartialBanner();
                 });
             });

@@ -64,7 +64,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Management.Mapsets
                 {
                     Mapset.Maps.ForEach(x => PlaylistManager.AddMapToPlaylist(Playlist, x));
 
-                    PlaylistManager.EditPlaylist(Playlist, null,
+                    PlaylistManager.EditPlaylist(Playlist, null!,
                         ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists);
                 });
             }
@@ -77,7 +77,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Management.Mapsets
                 {
                     Mapset.Maps.ForEach(x => PlaylistManager.RemoveMapFromPlaylist(Playlist, x));
 
-                    PlaylistManager.EditPlaylist(Playlist, null,
+                    PlaylistManager.EditPlaylist(Playlist, null!,
                         ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists);
                 });
             }

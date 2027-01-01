@@ -114,7 +114,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         public override void Destroy()
         {
-            ContainerInitialized = null;
+            ContainerInitialized = null!;
             SelectedIndex?.Dispose();
             base.Destroy();
         }

@@ -515,7 +515,7 @@ namespace Quaver.Shared.Skinning
         /// <param name="store"></param>
         /// <param name="mode"></param>
         /// <param name="defaultSkin"></param>
-        internal SkinKeys(SkinStore store, GameMode mode, SkinKeys? fallback, string defaultSkin = null)
+        internal SkinKeys(SkinStore store, GameMode mode, SkinKeys? fallback, string? defaultSkin = null)
         {
             Store = store;
             Mode = mode;

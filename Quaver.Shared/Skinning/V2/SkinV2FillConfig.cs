@@ -101,7 +101,7 @@ namespace Quaver.Shared.Skinning.V2
         {
             var texture = fill.Mode switch
             {
-                NavigationBarBackgroundType.Image when fill.AllowImage => skin.LoadTexture(fill.Image, null),
+                NavigationBarBackgroundType.Image when fill.AllowImage => skin.LoadTexture(fill.Image, null!),
                 NavigationBarBackgroundType.Gradient when fill.AllowImage => skin.GetGradient(fill.Gradient),
                 _ => null
             };

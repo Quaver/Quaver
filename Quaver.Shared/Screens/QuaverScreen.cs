@@ -124,7 +124,7 @@ namespace Quaver.Shared.Screens
             else
                 QuaverScreenManager.ScheduleScreenChange(screen, false, delay, transitionMode);
 
-            ScreenExiting = null;
+            ScreenExiting = null!;
         }
 
         /// <summary>
@@ -217,7 +217,7 @@ namespace Quaver.Shared.Screens
                 return;
 
             ActiveTooltip.Hide();
-            ActiveTooltip = null;
+            ActiveTooltip = null!;
         }
 
         /// <summary>

@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Tests.MapsetScrollContainers
         {
             new SelectJukebox() { Parent = Container };
 
-            ScrollContainer = new MapsetScrollContainer(screen.AvailableMapsets, null)
+            ScrollContainer = new MapsetScrollContainer(screen.AvailableMapsets, null!)
             {
                 Parent = Container,
                 Alignment = Alignment.TopRight,

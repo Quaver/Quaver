@@ -329,7 +329,7 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     Ctor - Loads up a skin from a given directory.
         /// </summary>
-        internal SkinStore(string skin = null, bool editor = false, UniversalSkinElementsLoadFlags loadFlags = UniversalSkinElementsLoadFlags.All)
+        internal SkinStore(string? skin = null, bool editor = false, UniversalSkinElementsLoadFlags loadFlags = UniversalSkinElementsLoadFlags.All)
         {
             Stopwatch totalSW = new();
             Dictionary<GameMode, (Stopwatch sw, int cacheHits)> keyTimingInfo = new();
@@ -699,7 +699,7 @@ namespace Quaver.Shared.Skinning
                 JudgementOverlay[j] = LoadSingleTexture($"{Dir}/{folder}/{judgementOverlay}",
                     $"Quaver.Resources/Textures/Skins/Shared/Judgements/judgement-overlay.png");
                 JudgementOverlayBackground[j] = LoadSingleTexture($"{Dir}/{folder}/{judgementOverlayBackground}",
-                    null);
+                    null!);
             }
         }
 

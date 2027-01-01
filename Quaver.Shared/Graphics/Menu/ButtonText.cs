@@ -22,7 +22,7 @@ namespace Quaver.Shared.Graphics.Menu
         /// <param name="text"></param>
         /// <param name="fontSize"></param>
         /// <param name="onClicked"></param>
-        public ButtonText(WobbleFontStore font, string text, int fontSize, EventHandler onClicked = null)
+        public ButtonText(WobbleFontStore font, string text, int fontSize, EventHandler? onClicked = null)
         {
             Text = new SpriteTextPlus(font, text.ToUpper())
             {

@@ -29,7 +29,7 @@ namespace Quaver.Shared.Screens.Options.Sections
         /// <param name="name"></param>
         /// <param name="items"></param>
         /// <param name="tooltip"></param>
-        public OptionsSubcategory(string name, List<OptionsItem> items = null, string tooltip = null)
+        public OptionsSubcategory(string name, List<OptionsItem> items = null!, string tooltip = null!)
         {
             Name = OptionsLocalization.Get(name);
             Items = items;

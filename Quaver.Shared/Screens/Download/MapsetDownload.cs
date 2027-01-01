@@ -48,15 +48,15 @@ namespace Quaver.Shared.Screens.Download
 
         /// <summary>
         /// </summary>
-        public Bindable<FileDownloader> FileDownloader { get; } = new(null);
+        public Bindable<FileDownloader> FileDownloader { get; } = new(null!);
 
         /// <summary>
         /// </summary>
-        public Bindable<DownloadProgressEventArgs> Progress { get; } = new(null);
+        public Bindable<DownloadProgressEventArgs> Progress { get; } = new(null!);
 
         /// <summary>
         /// </summary>
-        public Bindable<DownloadStatusChangedEventArgs> Status { get; } = new(null);
+        public Bindable<DownloadStatusChangedEventArgs> Status { get; } = new(null!);
 
         /// <summary>
         ///     This is used to signal to <see cref="Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling.DownloadScrollContainer"/>

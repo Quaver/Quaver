@@ -66,7 +66,7 @@ public class NotificationCard : Container
 
     public bool IsCardHovered => Row.IsHovered;
 
-    public NotificationCard(NotificationInfo item, float width, bool showTimestamp, ScrollContainer viewport = null, bool allowInputWhenDialogOpen = false, float titleRightPadding = ContentPadding)
+    public NotificationCard(NotificationInfo item, float width, bool showTimestamp, ScrollContainer viewport = null!, bool allowInputWhenDialogOpen = false, float titleRightPadding = ContentPadding)
     {
         ShowTimestamp = showTimestamp;
         TitleRightPadding = Math.Max(ContentPadding, titleRightPadding);

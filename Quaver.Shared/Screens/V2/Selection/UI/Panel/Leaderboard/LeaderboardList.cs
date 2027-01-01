@@ -135,7 +135,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                         ViewScoreAction(score);
                 }
 
-                LeftPressedScore = null;
+                LeftPressedScore = null!;
                 LeftPressStartedWithDropdownOpen = false;
             }
 
@@ -145,7 +145,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 if (!RightPressStartedWithDropdownOpen && ReferenceEquals(score, RightPressedScore) && score != null)
                     ShowContextMenu(score);
 
-                RightPressedScore = null;
+                RightPressedScore = null!;
                 RightPressStartedWithDropdownOpen = false;
             }
         }
@@ -173,9 +173,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             Visible = active;
             if (!active)
             {
-                LeftPressedScore = null;
+                LeftPressedScore = null!;
                 LeftPressStartedWithDropdownOpen = false;
-                RightPressedScore = null;
+                RightPressedScore = null!;
                 RightPressStartedWithDropdownOpen = false;
             }
             foreach (var row in Pool.OfType<LeaderboardRow>())

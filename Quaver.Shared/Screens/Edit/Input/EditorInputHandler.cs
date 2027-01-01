@@ -332,7 +332,7 @@ public class EditorInputHandler : IInputHandler<EditorKeybindActions>
                 break;
             case EditorKeybindActions.ToggleReferenceDifficulty:
                 if (Screen.UneditableMap.Value != null)
-                    Screen.UneditableMap.Value = null;
+                    Screen.UneditableMap.Value = null!;
                 else
                     Screen.ShowReferenceDifficulty();
                 break;
@@ -444,7 +444,7 @@ public class EditorInputHandler : IInputHandler<EditorKeybindActions>
                 break;
             case EditorKeybindActions.AddBookmark:
                 DialogManager.Show(new EditorBookmarkDialog(Screen.ActionManager, Screen.Track,
-                    null));
+                    null!));
                 break;
             case EditorKeybindActions.SeekToLastBookmark:
                 Screen.SeekToNearestBookmark(Direction.Backward);
@@ -603,7 +603,7 @@ public class EditorInputHandler : IInputHandler<EditorKeybindActions>
 
     public void Destroy()
     {
-        Screen = null;
-        View = null;
+        Screen = null!;
+        View = null!;
     }
 }

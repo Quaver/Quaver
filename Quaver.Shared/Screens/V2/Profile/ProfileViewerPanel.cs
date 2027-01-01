@@ -709,7 +709,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             if (MoreMenu != null)
                 MoreMenu.OptionSelected -= OnMoreOptionSelected;
             MoreMenu?.Destroy();
-            MoreMenu = null;
+            MoreMenu = null!;
         }
 
         private void UpdateStats()
@@ -932,7 +932,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             public override void Destroy()
             {
                 CroppedTexture?.Dispose();
-                CroppedTexture = null;
+                CroppedTexture = null!;
                 base.Destroy();
             }
 

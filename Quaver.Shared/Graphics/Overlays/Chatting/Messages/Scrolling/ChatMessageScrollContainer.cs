@@ -599,7 +599,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
             ActiveRightClickOptions.Visible = false;
             ActiveRightClickOptions.Parent = null;
             ActiveRightClickOptions.Destroy();
-            ActiveRightClickOptions = null;
+            ActiveRightClickOptions = null!;
         }
 
     }

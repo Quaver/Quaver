@@ -290,7 +290,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         {
             // Reset the selected game in the event of disbandment
             if (SelectedGame != null && (SelectedGame.Value?.Id == e.GameId || SelectedGame.Value == null))
-                SelectedGame.Value = null;
+                SelectedGame.Value = null!;
 
             var existing = Pool.Find(x => x.Item.Id == e.GameId);
 

@@ -44,7 +44,7 @@ namespace Quaver.Shared.Graphics.Menu.Border
 
         /// <summary>
         /// </summary>
-        public MenuBorder(MenuBorderType type, List<Drawable> leftAligned = null, List<Drawable> rightAligned = null)
+        public MenuBorder(MenuBorderType type, List<Drawable> leftAligned = null!, List<Drawable> rightAligned = null!)
         {
             Type = type;
 

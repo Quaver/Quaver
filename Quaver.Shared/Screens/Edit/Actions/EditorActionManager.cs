@@ -744,7 +744,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
         {
             if (id is Qua.GlobalScrollGroupId or Qua.DefaultScrollGroupId
                 || !WorkingMap.TimingGroups.TryGetValue(id, out var timingGroup)) return;
-            Perform(new EditorActionRemoveTimingGroup(this, WorkingMap, id, timingGroup, null), fromLua);
+            Perform(new EditorActionRemoveTimingGroup(this, WorkingMap, id, timingGroup, null!), fromLua);
         }
 
         /// <summary>
@@ -762,7 +762,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
                 || !Regex.IsMatch(newId, "^[a-zA-Z0-9_]+$"))
                 return false;
 
-            Perform(new EditorActionRenameTimingGroup(this, WorkingMap, oldId, newId, null), fromLua);
+            Perform(new EditorActionRenameTimingGroup(this, WorkingMap, oldId, newId, null!), fromLua);
             return true;
 
         }
@@ -1088,53 +1088,53 @@ namespace Quaver.Shared.Screens.Edit.Actions
         /// </summary>
         public void Dispose()
         {
-            HitObjectPlaced = null;
-            HitObjectRemoved = null;
-            LongNoteResized = null;
-            HitObjectBatchRemoved = null;
-            HitObjectBatchPlaced = null;
-            HitObjectsFlipped = null;
-            LanesSwapped = null;
-            HitObjectsMoved = null;
-            HitsoundAdded = null;
-            HitsoundRemoved = null;
-            LayerCreated = null;
-            LayerDeleted = null;
-            LayerRenamed = null;
-            LayerMoved = null;
-            LayerColorChanged = null;
-            ScrollVelocityAdded = null;
-            ScrollVelocityRemoved = null;
-            ScrollVelocityBatchAdded = null;
-            ScrollVelocityBatchRemoved = null;
-            ScrollSpeedFactorAdded = null;
-            ScrollSpeedFactorRemoved = null;
-            ScrollSpeedFactorBatchAdded = null;
-            ScrollSpeedFactorBatchRemoved = null;
-            TimingPointAdded = null;
-            TimingPointRemoved = null;
-            TimingPointBatchAdded = null;
-            TimingPointBatchRemoved = null;
-            PreviewTimeChanged = null;
-            TimingPointOffsetChanged = null;
-            TimingPointBpmChanged = null;
-            TimingPointSignatureChanged = null;
-            TimingPointHiddenChanged = null;
-            TimingPointBpmBatchChanged = null;
-            TimingPointSignatureBatchChanged = null;
-            TimingPointOffsetBatchChanged = null;
-            ScrollVelocityOffsetBatchChanged = null;
-            ScrollVelocityMultiplierBatchChanged = null;
-            ScrollSpeedFactorOffsetBatchChanged = null;
-            ScrollSpeedFactorMultiplierBatchChanged = null;
-            HitObjectsResnapped = null;
-            HitObjectsReversed = null;
-            BookmarkAdded = null;
-            BookmarkRemoved = null;
-            BookmarkEdited = null;
-            BookmarkBatchAdded = null;
-            BookmarkBatchRemoved = null;
-            BookmarkBatchOffsetChanged = null;
+            HitObjectPlaced = null!;
+            HitObjectRemoved = null!;
+            LongNoteResized = null!;
+            HitObjectBatchRemoved = null!;
+            HitObjectBatchPlaced = null!;
+            HitObjectsFlipped = null!;
+            LanesSwapped = null!;
+            HitObjectsMoved = null!;
+            HitsoundAdded = null!;
+            HitsoundRemoved = null!;
+            LayerCreated = null!;
+            LayerDeleted = null!;
+            LayerRenamed = null!;
+            LayerMoved = null!;
+            LayerColorChanged = null!;
+            ScrollVelocityAdded = null!;
+            ScrollVelocityRemoved = null!;
+            ScrollVelocityBatchAdded = null!;
+            ScrollVelocityBatchRemoved = null!;
+            ScrollSpeedFactorAdded = null!;
+            ScrollSpeedFactorRemoved = null!;
+            ScrollSpeedFactorBatchAdded = null!;
+            ScrollSpeedFactorBatchRemoved = null!;
+            TimingPointAdded = null!;
+            TimingPointRemoved = null!;
+            TimingPointBatchAdded = null!;
+            TimingPointBatchRemoved = null!;
+            PreviewTimeChanged = null!;
+            TimingPointOffsetChanged = null!;
+            TimingPointBpmChanged = null!;
+            TimingPointSignatureChanged = null!;
+            TimingPointHiddenChanged = null!;
+            TimingPointBpmBatchChanged = null!;
+            TimingPointSignatureBatchChanged = null!;
+            TimingPointOffsetBatchChanged = null!;
+            ScrollVelocityOffsetBatchChanged = null!;
+            ScrollVelocityMultiplierBatchChanged = null!;
+            ScrollSpeedFactorOffsetBatchChanged = null!;
+            ScrollSpeedFactorMultiplierBatchChanged = null!;
+            HitObjectsResnapped = null!;
+            HitObjectsReversed = null!;
+            BookmarkAdded = null!;
+            BookmarkRemoved = null!;
+            BookmarkEdited = null!;
+            BookmarkBatchAdded = null!;
+            BookmarkBatchRemoved = null!;
+            BookmarkBatchOffsetChanged = null!;
             PluginActionManager.Destroy();
         }
     }

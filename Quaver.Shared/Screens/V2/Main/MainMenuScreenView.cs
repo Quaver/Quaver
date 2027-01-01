@@ -477,7 +477,7 @@ namespace Quaver.Shared.Screens.V2.Main
                     BuildOptionsPreview();
                     break;
                 default:
-                    Navigation = null;
+                    Navigation = null!;
                     BuildContent();
                     var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
                     Navigation = navigation;
@@ -513,7 +513,7 @@ namespace Quaver.Shared.Screens.V2.Main
                     break;
                 default:
                     DestroySurfacePreviews();
-                    Navigation = null;
+                    Navigation = null!;
                     BuildContent();
                     var navigation = ScreenNavigation.ReplaceAttached(PreviewRoot, RootConfig);
                     Navigation = navigation;
@@ -605,13 +605,13 @@ namespace Quaver.Shared.Screens.V2.Main
         private void DestroyVolumePreview()
         {
             VolumePreview?.Destroy();
-            VolumePreview = null;
+            VolumePreview = null!;
         }
 
         private void DestroyMusicQueuePreview()
         {
             MusicQueuePreview?.Destroy();
-            MusicQueuePreview = null;
+            MusicQueuePreview = null!;
         }
 
         private void DestroyMusicDialogPreviews()
@@ -694,9 +694,9 @@ namespace Quaver.Shared.Screens.V2.Main
         {
             DestroyHubPreview();
             ChatPreview?.Destroy();
-            ChatPreview = null;
+            ChatPreview = null!;
             OptionsPreview?.Destroy();
-            OptionsPreview = null;
+            OptionsPreview = null!;
             DestroyMusicDialogPreviews();
         }
 
@@ -706,9 +706,9 @@ namespace Quaver.Shared.Screens.V2.Main
                 ScreenNavigation.SetHubOverlayState(false);
 
             HubPreview?.Destroy();
-            HubPreview = null;
+            HubPreview = null!;
             HubNavigationHeaderLayout?.Destroy();
-            HubNavigationHeaderLayout = null;
+            HubNavigationHeaderLayout = null!;
         }
 
         private void UpdateEditorLayout()

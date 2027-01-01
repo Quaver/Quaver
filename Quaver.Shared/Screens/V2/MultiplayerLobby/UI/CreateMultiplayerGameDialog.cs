@@ -197,7 +197,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var ruleset = SelectedRuleset.Value;
 
             Close();
-            DialogManager.Show(new JoinGameDialog(null, null, true));
+            DialogManager.Show(new JoinGameDialog(null!, null!, true));
 
             ThreadScheduler.Run(() =>
             {

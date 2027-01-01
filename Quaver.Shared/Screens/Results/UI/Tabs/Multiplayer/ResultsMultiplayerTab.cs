@@ -66,7 +66,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer
         public ResultsMultiplayerTab(Map map, Bindable<ScoreProcessor> processor,
             Bindable<ResultsScreenTabType> activeTab,
             MultiplayerGame game, List<ScoreProcessor> team1, List<ScoreProcessor> team2, bool skipApiResultFetch = false) : base(map, processor, activeTab,
-            null, null)
+            null!, null!)
         {
             Game = game;
             Team1Players = team1;

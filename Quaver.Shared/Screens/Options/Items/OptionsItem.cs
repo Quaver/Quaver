@@ -145,12 +145,12 @@ namespace Quaver.Shared.Screens.Options.Items
         private void UpdateTooltip()
         {
             TooltipRegistration?.Dispose();
-            TooltipRegistration = null;
+            TooltipRegistration = null!;
 
             if (string.IsNullOrWhiteSpace(_tooltip))
             {
                 TooltipIcon?.Destroy();
-                TooltipIcon = null;
+                TooltipIcon = null!;
                 return;
             }
 
@@ -180,7 +180,7 @@ namespace Quaver.Shared.Screens.Options.Items
         public override void Destroy()
         {
             TooltipRegistration?.Dispose();
-            TooltipRegistration = null;
+            TooltipRegistration = null!;
             base.Destroy();
         }
     }

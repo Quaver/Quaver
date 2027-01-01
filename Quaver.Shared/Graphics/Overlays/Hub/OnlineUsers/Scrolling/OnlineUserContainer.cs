@@ -575,7 +575,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
             ActiveRightClickOptions.Visible = false;
             ActiveRightClickOptions.Parent = null;
             ActiveRightClickOptions.Destroy();
-            ActiveRightClickOptions = null;
+            ActiveRightClickOptions = null!;
         }
 
         /// <summary>

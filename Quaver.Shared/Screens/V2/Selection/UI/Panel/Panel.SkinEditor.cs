@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 ModifiersPanel?.OpenEditorDropdown();
         }
 
-        internal void SetSkinEditorState(bool active, bool theater, string target = null)
+        internal void SetSkinEditorState(bool active, bool theater, string? target = null)
         {
             IsSkinEditorOpen = active;
             Preview = target switch

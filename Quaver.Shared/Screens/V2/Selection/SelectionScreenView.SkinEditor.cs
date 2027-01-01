@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             var leaderboardDropdownOpen = LeftPanel.IsLeaderboardDropdownOpen;
             var judgementDropdownOpen = LeftPanel.IsJudgementDropdownOpen;
             RootConfig = config;
-            Navigation = null;
+            Navigation = null!;
             BuildContent(preserveListState: true);
             if (EditorLayoutActive)
             {
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             }
             else if (!active && EditorLayoutActive)
             {
-                SelectedEditorTargetId = null;
+                SelectedEditorTargetId = null!;
                 if (ConfigManager.SelectOrderMapsetsBy.Value != BeforeEditor.Sort)
                     ConfigManager.SelectOrderMapsetsBy.Value = BeforeEditor.Sort;
                 if (ConfigManager.SelectGroupMapsetsBy.Value != BeforeEditor.Group)

@@ -299,7 +299,7 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        public Bindable<EditorLayerInfo> SelectedLayer { get; } = new Bindable<EditorLayerInfo>(null);
+        public Bindable<EditorLayerInfo> SelectedLayer { get; } = new Bindable<EditorLayerInfo>(null!);
 
         /// <summary>
         ///     The fraction scaling of ImGui Windows.
@@ -379,11 +379,11 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        public EditScreen(Map map, IAudioTrack track = null, EditorVisualTestBackground visualTestBackground = null, string initialSelection = null) : this(map, track, visualTestBackground, false, initialSelection)
+        public EditScreen(Map map, IAudioTrack track = null!, EditorVisualTestBackground visualTestBackground = null!, string initialSelection = null!) : this(map, track, visualTestBackground, false, initialSelection)
         {
         }
 
-        private EditScreen(Map map, bool loadAudioTrackFromMapFile) : this(map, null, null, loadAudioTrackFromMapFile, null)
+        private EditScreen(Map map, bool loadAudioTrackFromMapFile) : this(map, null!, null!, loadAudioTrackFromMapFile, null!)
         {
         }
 
@@ -420,7 +420,7 @@ namespace Quaver.Shared.Screens.Edit
             SetAudioTrack(track);
 
             ActionManager = new EditorActionManager(this, WorkingMap);
-            UneditableMap = new Bindable<Qua>(null);
+            UneditableMap = new Bindable<Qua>(null!);
             Metronome = new Metronome(WorkingMap, Track,
                 ConfigManager.GlobalAudioOffset ?? new BindableInt(0, -500, 500), MetronomePlayHalfBeats);
 
@@ -606,11 +606,11 @@ namespace Quaver.Shared.Screens.Edit
             Plugins.Clear();
             BuiltInPlugins.Clear();
 
-            View = null;
-            ActionManager = null;
-            BackupScheduler = null;
+            View = null!;
+            ActionManager = null!;
+            BackupScheduler = null!;
             if (EditorPluginUtils.EditScreen == this)
-                EditorPluginUtils.EditScreen = null;
+                EditorPluginUtils.EditScreen = null!;
 
             // The editor can release a very large, long-lived managed graph. Request collection after the screen
             // transition has finished, without blocking the game thread or retaining this screen in the callback.
@@ -1268,7 +1268,7 @@ namespace Quaver.Shared.Screens.Edit
                 {
                     StartTime = (float)Track.Time,
                     Multiplier = WorkingMap.GetScrollVelocityAt(Track.Time)?.Multiplier ?? 1.0f
-                }, null);
+                }, null!);
             }
             else
             {
@@ -1325,7 +1325,7 @@ namespace Quaver.Shared.Screens.Edit
                             heldLivemapHitObjectInfos[lane].EndTime, time);
                     }
                 }
-                heldLivemapHitObjectInfos[lane] = null;
+                heldLivemapHitObjectInfos[lane] = null!;
                 return;
             }
 
@@ -1652,7 +1652,7 @@ namespace Quaver.Shared.Screens.Edit
 
                 var startTime = fromStart ? 0 : Track.Time;
 
-                return new GameplayScreen(map, "", new List<Score>(), null, true, startTime, false, null, null, false,
+                return new GameplayScreen(map, "", new List<Score>(), null!, true, startTime, false, null!, null!, false,
                     true);
             });
         }

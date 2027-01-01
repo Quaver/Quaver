@@ -148,7 +148,7 @@ namespace Quaver.Shared.Online.API.MapsetSearch
             int maxPlayCount, string startUploadDate, string endUploadDate, string startUpdateDate,
             string endUpdateDate,
             int minCombo, int maxCombo, bool reverseSort, DownloadSortBy sortBy, int page, bool showExplicit,
-            bool useAdvancedSearch = false, IReadOnlyList<RankedStatus> selectedStatuses = null,
+            bool useAdvancedSearch = false, IReadOnlyList<RankedStatus> selectedStatuses = null!,
             bool clanRankedOnly = false)
         {
             Query = query;

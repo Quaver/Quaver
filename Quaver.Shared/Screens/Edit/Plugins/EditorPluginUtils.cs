@@ -159,7 +159,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="hidden"></param>
         /// <param name="colorRgb"></param>
         /// <returns></returns>
-        public static EditorLayerInfo CreateEditorLayer(string name, bool hidden = false, string colorRgb = null)
+        public static EditorLayerInfo CreateEditorLayer(string name, bool hidden = false, string? colorRgb = null)
         {
             var layer = new EditorLayerInfo
             {
@@ -177,7 +177,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="note"></param>
         /// <param name="colorRgb"></param>
         /// <returns></returns>
-        public static BookmarkInfo CreateBookmark(int startTime, string note, string colorRgb = null)
+        public static BookmarkInfo CreateBookmark(int startTime, string note, string? colorRgb = null)
         {
             var bookmark = new BookmarkInfo
             {
@@ -195,7 +195,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="initialSv"></param>
         /// <param name="colorRgb"></param>
         /// <returns></returns>
-        public static ScrollGroup CreateScrollGroup(List<SliderVelocityInfo> svs, float initialSv = 1.0f, string colorRgb = default)
+        public static ScrollGroup CreateScrollGroup(List<SliderVelocityInfo> svs, float initialSv = 1.0f, string? colorRgb = default)
         {
             return new ScrollGroup
             {
@@ -530,15 +530,15 @@ namespace Quaver.Shared.Screens.Edit.Plugins
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<string>(),
-                    null,
-                    null
+                    null!,
+                    null!
                 ),
                 EditorActionType.RenameTimingGroup => new EditorActionRenameTimingGroup(
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<string>(),
                     args[1].ToObject<string>(),
-                    null
+                    null!
                 ),
                 EditorActionType.MoveObjectsToTimingGroup => new EditorActionMoveObjectsToTimingGroup(
                     EditScreen.ActionManager,

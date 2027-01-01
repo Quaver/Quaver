@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.Tests.DrawableMapsetsMultiple
         private DrawableMapset GetMapset()
         {
             var num = Rng.Next(0, MapManager.Mapsets.Count - 1);
-            return new DrawableMapset(null, MapManager.Mapsets[num], num);
+            return new DrawableMapset(null!, MapManager.Mapsets[num], num);
         }
     }
 }

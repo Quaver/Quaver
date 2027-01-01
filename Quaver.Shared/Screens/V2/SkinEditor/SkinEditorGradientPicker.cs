@@ -90,7 +90,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             CommitPendingChanges();
             IsOpen = false;
             draggingIndex = -1;
-            changed = null;
+            changed = null!;
             copy = null;
             paste = null;
         }

@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             Textboxes.Clear();
             TopRowItemBases.Clear();
             ExtraRowItemBases.Clear();
-            SearchItemOptions = null;
+            SearchItemOptions = null!;
             LayoutRoot = new Container
             {
                 Parent = this,
@@ -167,7 +167,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             else
             {
                 BuildPlaylistTopRow();
-                ExtraRow = null;
+                ExtraRow = null!;
             }
 
             TopRow.DrawOrder = 10;
@@ -321,7 +321,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         }
 
         private void AddSearchBox(FlexContainer parent, Bindable<string> query, string placeholderKey,
-            Action searchHelp = null, float? preferredWidth = null)
+            Action searchHelp = null!, float? preferredWidth = null)
         {
             var searchWidth = preferredWidth ?? Config.Field.SearchWidth;
             SearchBox = new V2FilterSearchTextbox(query, LocalizationManager.Get(placeholderKey), FieldFont,

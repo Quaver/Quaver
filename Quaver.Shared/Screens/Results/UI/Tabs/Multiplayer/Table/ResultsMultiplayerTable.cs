@@ -335,7 +335,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
                 if (recentMatch == null)
                 {
                     Logger.Error("The match is not yet updated on server", LogType.Runtime);
-                    matchInfoResponse = null;
+                    matchInfoResponse = null!;
                     return false;
                 }
 
@@ -345,7 +345,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
             catch (JsonException jsonException)
             {
                 Logger.Error($"Could not fetch players' result: {jsonException}", LogType.Runtime);
-                matchInfoResponse = null;
+                matchInfoResponse = null!;
                 return false;
             }
 

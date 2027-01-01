@@ -208,7 +208,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
             CloseOpenedDropdowns(this);
 
             ActiveJoinChatChannelContainer?.Destroy();
-            ActiveJoinChatChannelContainer = null;
+            ActiveJoinChatChannelContainer = null!;
 
             ChannelList.ChannelContainer.DismissActiveRightClickOptions();
             MessageContainer.DismissActiveRightClickOptions();

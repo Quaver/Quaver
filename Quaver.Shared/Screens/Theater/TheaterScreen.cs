@@ -59,7 +59,7 @@ namespace Quaver.Shared.Screens.Theater
         public override void Destroy()
         {
             GameBase.Game.Window.FileDropped -= OnFileDropped;
-            ReplayLoaded = null;
+            ReplayLoaded = null!;
 
             base.Destroy();
         }
