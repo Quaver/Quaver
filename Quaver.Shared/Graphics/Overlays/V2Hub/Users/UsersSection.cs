@@ -173,7 +173,7 @@ public class UsersSection : Container
         UpdateConnectionState();
     }
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
         {
             Scroll.RefreshUsers();
             UpdateConnectionState();

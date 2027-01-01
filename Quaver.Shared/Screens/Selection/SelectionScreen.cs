@@ -908,7 +908,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapsetDeleted(object sender, MapsetDeletedEventArgs e)
+        private void OnMapsetDeleted(object? sender, MapsetDeletedEventArgs e)
         {
             ThreadScheduler.Run(() =>
             {
@@ -948,7 +948,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapDeleted(object sender, MapDeletedEventArgs e)
+        private void OnMapDeleted(object? sender, MapDeletedEventArgs e)
         {
             ThreadScheduler.Run(() =>
             {
@@ -1000,13 +1000,13 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapUpdated(object sender, MapUpdatedEventArgs e) => AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+        private void OnMapUpdated(object? sender, MapUpdatedEventArgs e) => AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSongRequestPlayed(object sender, SongRequestPlayedEventArgs e)
+        private void OnSongRequestPlayed(object? sender, SongRequestPlayedEventArgs e)
         {
             ThreadScheduler.Run(() =>
             {
@@ -1022,7 +1022,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapChangedForStreamerFiles(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnSelectedMapChangedForStreamerFiles(object? sender, BindableValueChangedEventArgs<Map> e)
             => MapLoadingScreen.QueueStreamerFilesWrite(250);
 
         /// <summary>
@@ -1030,7 +1030,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnAutoLoadOsuBeatmapsChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnAutoLoadOsuBeatmapsChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => Exit(() => QuaverScreenFactory.CreateImporting(null, true),
                 transitionMode: ScreenTransitionMode.CapturedBackdrop);
 

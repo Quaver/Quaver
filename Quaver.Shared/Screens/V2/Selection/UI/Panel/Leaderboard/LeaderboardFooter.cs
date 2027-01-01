@@ -199,7 +199,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             AheadGroup.Size = new ScalableVector2(AheadLabel.Width + AheadStatsSurface.Width, Config.HeaderHeight);
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             PersonalBestRow.ApplySize(new ScalableVector2(
                 Math.Max(1, Width - Config.Padding * 2), 

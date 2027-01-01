@@ -485,7 +485,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
             if (IsSelected)
                 Select();
@@ -549,7 +549,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadAdded(object sender, MapsetDownloadAddedEventArgs e)
+        private void OnDownloadAdded(object? sender, MapsetDownloadAddedEventArgs e)
         {
             if (e.Download.MapsetId == Item.Id)
                 BindCurrentDownload(e.Download);
@@ -559,13 +559,13 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadRemoved(object sender, EventArgs e) => BindCurrentDownload(null!);
+        private void OnDownloadRemoved(object? sender, EventArgs e) => BindCurrentDownload(null!);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadProgressChanged(object sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
+        private void OnDownloadProgressChanged(object? sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
             => SetDownloadProgress(e.Value?.ProgressPercentage ?? 0);
 
         /// <summary>

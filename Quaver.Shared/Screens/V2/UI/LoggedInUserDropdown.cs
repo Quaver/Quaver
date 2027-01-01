@@ -336,7 +336,7 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args)
         {
             StateDirty = true;
             AddScheduledUpdate(() =>

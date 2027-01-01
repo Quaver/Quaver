@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnAllowedModesChanged(object sender, AllowedModesChangedEventArgs e)
+        private void OnAllowedModesChanged(object? sender, AllowedModesChangedEventArgs e)
             => Value.Text = AllowedModesToString(e.Modes);
 
         public static string AllowedModesToString(List<byte> modes)

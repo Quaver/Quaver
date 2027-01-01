@@ -603,7 +603,7 @@ namespace Quaver.Shared.Screens.Options
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearchChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchChanged(object? sender, BindableValueChangedEventArgs<string> e)
         {
             ScheduleUpdate(() =>
             {
@@ -667,7 +667,7 @@ namespace Quaver.Shared.Screens.Options
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSectionChanged(object sender, BindableValueChangedEventArgs<OptionsSection> e)
+        private void OnSectionChanged(object? sender, BindableValueChangedEventArgs<OptionsSection> e)
         {
             ScheduleUpdate(() =>
             {

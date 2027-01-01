@@ -249,7 +249,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLoadedGameplayScreen(object sender, TaskCompleteEventArgs<Map, GameplayScreen> e)
+        private void OnLoadedGameplayScreen(object? sender, TaskCompleteEventArgs<Map, GameplayScreen> e)
         {
             if (e.Result == null)
                 return;
@@ -352,7 +352,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (LoadedGameplayScreen != null)
             {
@@ -416,7 +416,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
+        private void OnLeftPanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
         {
             if (LoadedGameplayScreen != null)
                 LoadedGameplayScreen.IsSongSelectPreviewDisplayed = e.Value == SelectContainerPanel.MapPreview;
@@ -446,7 +446,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSkinLoaded(object sender, SkinReloadedEventArgs e) => RunLoadTask();
+        private void OnSkinLoaded(object? sender, SkinReloadedEventArgs e) => RunLoadTask();
 
         /// <summary>
         /// </summary>
@@ -465,7 +465,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             var changedModsIsNone = e.ChangedMods.HasFlag(ModIdentifier.None);
 
@@ -645,7 +645,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e)
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e)
         {
             if (IsDisposed || IsCurrentScreenExiting || !ReferenceEquals(sender, Track))
                 return;

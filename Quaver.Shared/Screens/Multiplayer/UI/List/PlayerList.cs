@@ -133,7 +133,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameMapChanged(object sender, GameMapChangedEventArgs e)
+        private void OnGameMapChanged(object? sender, GameMapChangedEventArgs e)
         {
             OnlineManager.CurrentGame.PlayersReady.Clear();
 
@@ -148,7 +148,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerTeamChanged(object sender, PlayerTeamChangedEventArgs e)
+        private void OnGamePlayerTeamChanged(object? sender, PlayerTeamChangedEventArgs e)
         {
             lock (Pool)
             {
@@ -192,7 +192,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameRulesetChanged(object sender, RulesetChangedEventArgs e)
+        private void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e)
         {
             switch (e.Ruleset)
             {
@@ -207,7 +207,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
             }
         }
 
-        private void OnGameSetReferee(object sender, GameSetRefereeEventArgs e)
+        private void OnGameSetReferee(object? sender, GameSetRefereeEventArgs e)
         {
             if (OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team)
                 OrderByTeam(false);

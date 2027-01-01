@@ -330,7 +330,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     text.ResetPosition();
             }
 
-            private void OnClicked(object sender, EventArgs args) => List.Select(Item);
+            private void OnClicked(object? sender, EventArgs args) => List.Select(Item);
 
             public override void DrawToSpriteBatch()
             {

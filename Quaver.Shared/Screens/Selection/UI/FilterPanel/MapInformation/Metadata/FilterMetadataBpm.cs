@@ -35,9 +35,9 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             base.Destroy();
         }
 
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => ScheduleUpdate(SetText);
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => ScheduleUpdate(SetText);
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => ScheduleUpdate(SetText);
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => ScheduleUpdate(SetText);
 
         private int GetBpm()
         {

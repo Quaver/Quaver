@@ -567,7 +567,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             OverflowMenu.Open();
         }
 
-        private void OnOverflowChannelSelected(object sender, DropdownOptionEventArgs<ChatChannel> e)
+        private void OnOverflowChannelSelected(object? sender, DropdownOptionEventArgs<ChatChannel> e)
         {
             ChatSession.ActiveChannel.Value = e.Option.Value;
             AddScheduledUpdate(DismissOverflowMenu);
@@ -757,7 +757,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             }
         }
 
-        private void OnChannelAdded(object sender, BindableListItemAddedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() =>
+        private void OnChannelAdded(object? sender, BindableListItemAddedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -786,7 +786,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             ChatSession.ActiveChannel.Value = channel;
         }
 
-        private void OnChannelRemoved(object sender, BindableListItemRemovedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() => RemoveTabButton(channel.Item));
+        private void OnChannelRemoved(object? sender, BindableListItemRemovedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() => RemoveTabButton(channel.Item));
 
         private void RemoveTabButton(ChatChannel channel)
         {
@@ -797,7 +797,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             RefreshTabOverflow();
         }
 
-        private void OnActiveChannelValueChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e) => AddScheduledUpdate(() =>
+        private void OnActiveChannelValueChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -925,7 +925,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         private float GetMaximumPanelHeight(float windowHeight) =>
             Math.Max(1, windowHeight - ScreenNavigation.TopSafetyGap + SectionPadding);
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs e) => AddScheduledUpdate(() =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -960,7 +960,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             };
         }
 
-        private void OnEmotePickerRequested(object sender, EventArgs args)
+        private void OnEmotePickerRequested(object? sender, EventArgs args)
         {
             if (EmotePicker != null)
             {

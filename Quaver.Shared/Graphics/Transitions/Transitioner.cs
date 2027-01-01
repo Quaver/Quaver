@@ -111,10 +111,10 @@ namespace Quaver.Shared.Graphics.Transitions
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnResolutionChanged(object sender, EventArgs e) =>
+        private static void OnResolutionChanged(object? sender, EventArgs e) =>
             ResizeBlackness();
 
-        private static void OnVirtualScreenSizeChanged(object sender, EventArgs e) =>
+        private static void OnVirtualScreenSizeChanged(object? sender, EventArgs e) =>
             ResizeBlackness();
 
         private static void ResizeBlackness()

@@ -21,7 +21,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameLivesChanged(object sender, LivesChangedEventArgs e)
+        private void OnGameLivesChanged(object? sender, LivesChangedEventArgs e)
             => Value.Text = e.Lives.ToString();
 
         /// <summary>

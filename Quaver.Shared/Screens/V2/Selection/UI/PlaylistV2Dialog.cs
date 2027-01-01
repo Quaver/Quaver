@@ -101,7 +101,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI
             GameBase.Game.Window.FileDropped += OnFileDropped;
         }
 
-        private void OnFileDropped(object sender, string path)
+        private void OnFileDropped(object? sender, string path)
         {
             if (DialogManager.Dialogs.FirstOrDefault() != this)
                 return;

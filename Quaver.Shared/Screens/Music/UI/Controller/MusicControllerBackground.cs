@@ -104,7 +104,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             Darkness.ClearAnimations();
             Darkness.FadeTo(1, Easing.Linear, 150);
@@ -117,7 +117,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             Background.Image = e.Texture;
 

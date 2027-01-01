@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDevicePeriodChanged(object sender, BindableValueChangedEventArgs<int> e) =>
+        private void OnDevicePeriodChanged(object? sender, BindableValueChangedEventArgs<int> e) =>
             ScheduleUpdate(() => Value.Text = Display(Slider.BindedValue.Value, e.Value));
     }
 }

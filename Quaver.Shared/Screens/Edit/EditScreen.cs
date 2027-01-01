@@ -453,7 +453,7 @@ namespace Quaver.Shared.Screens.Edit
             InputManager = new EditorInputManager(this);
         }
 
-        private void ActionManagerOnTimingGroupDeleted(object sender, EditorTimingGroupRemovedEventArgs e)
+        private void ActionManagerOnTimingGroupDeleted(object? sender, EditorTimingGroupRemovedEventArgs e)
         {
             foreach (var hitObjectInfo in Clipboard)
             {
@@ -465,7 +465,7 @@ namespace Quaver.Shared.Screens.Edit
                 SelectedScrollGroupId = Qua.DefaultScrollGroupId;
         }
 
-        private void ActionManagerOnTimingGroupRenamed(object sender, EditorTimingGroupRenamedEventArgs e)
+        private void ActionManagerOnTimingGroupRenamed(object? sender, EditorTimingGroupRenamedEventArgs e)
         {
             foreach (var hitObjectInfo in Clipboard)
             {
@@ -1932,13 +1932,13 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e) => SetHitSoundObjectIndex();
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e) => SetHitSoundObjectIndex();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPitchedChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnPitchedChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (Track == AudioEngine.Track)
                 return;
@@ -1951,7 +1951,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnSkinLoaded(object sender, SkinReloadedEventArgs e)
+        private void OnSkinLoaded(object? sender, SkinReloadedEventArgs e)
         {
             if (EditorSkin.Value != SkinManager.EditorSkin)
                 EditorSkin.Value = SkinManager.EditorSkin;
@@ -1962,7 +1962,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnEditorSkinLoaded(object sender, SkinReloadedEventArgs e)
+        private void OnEditorSkinLoaded(object? sender, SkinReloadedEventArgs e)
         {
             if (EditorSkin.Value != SkinManager.EditorSkin)
                 EditorSkin.Value = SkinManager.EditorSkin;
@@ -1973,7 +1973,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFileDropped(object sender, string e)
+        private void OnFileDropped(object? sender, string e)
         {
             var file = e.ToLower();
 
@@ -2102,7 +2102,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void LoadReferenceDifficulty(object sender, BindableValueChangedEventArgs<int> e)
+        private void LoadReferenceDifficulty(object? sender, BindableValueChangedEventArgs<int> e)
         {
             ShowReferenceDifficulty();
         }
@@ -2125,7 +2125,7 @@ namespace Quaver.Shared.Screens.Edit
             });
         }
 
-        void MakeScheduledMapBackup(object _)
+        void MakeScheduledMapBackup(object? _)
         {
             // We likely need to clone this because we are in a different thread,
             // which could cause mutation during enumeration, and an exception thrown.

@@ -289,7 +289,7 @@ namespace Quaver.Shared.Screens.Main
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// </summary>
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs e)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs e)
         {
             NavigationButtonContainer.Exit();
 

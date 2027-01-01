@@ -271,7 +271,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUsernameChanged(object sender, BindableValueChangedEventArgs<string> e) => UpdateText();
+        private void OnUsernameChanged(object? sender, BindableValueChangedEventArgs<string> e) => UpdateText();
 
         /// <summary>
         /// </summary>
@@ -287,7 +287,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
             => UpdateText();
 
         /// <summary>

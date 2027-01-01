@@ -441,7 +441,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             return panelBackground;
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             Layout.Size = size;
             LayoutHeaderControls();
@@ -462,7 +462,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             LayoutModifierIcons();
         }
 
-        private void OnContentSizeChanged(object sender, ScalableVector2 size)
+        private void OnContentSizeChanged(object? sender, ScalableVector2 size)
         {
             LeaderboardContent.Size = size;
             ModifiersContent.Size = size;
@@ -477,13 +477,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 ModifiersPanel.Size = size;
         }
 
-        private void OnFooterSizeChanged(object sender, ScalableVector2 size)
+        private void OnFooterSizeChanged(object? sender, ScalableVector2 size)
         {
             LeaderboardFooterContent.Size = size;
             ModifiersFooterContent.Size = size;
         }
 
-        private void OnActivePanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args)
+        private void OnActivePanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> args)
         {
             if (args.Value != SelectContainerPanel.Modifiers)
             {
@@ -500,23 +500,23 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             RefreshSelectedPanel();
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args) => RefreshModifierIcons();
+        private void OnModsChanged(object? sender, ModsChangedEventArgs args) => RefreshModifierIcons();
 
-        private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) => RefreshModifierIcons();
+        private void OnJudgementWindowChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> args) => RefreshModifierIcons();
 
-        private void OnJudgementPresetsChanged(object sender, EventArgs args) => AddScheduledUpdate(() =>
+        private void OnJudgementPresetsChanged(object? sender, EventArgs args) => AddScheduledUpdate(() =>
         {
             if (!IsDisposed)
                 RefreshModifierIcons();
         });
 
-        private void OnTheaterToggleClicked(object sender, EventArgs args)
+        private void OnTheaterToggleClicked(object? sender, EventArgs args)
         {
             if (!IsSkinEditorOpen)
                 TheaterSelection.SetEnabled(!TheaterSelection.Enabled);
         }
 
-        private void OnTheaterWatchClicked(object sender, EventArgs args)
+        private void OnTheaterWatchClicked(object? sender, EventArgs args)
         {
             if (IsSkinEditorOpen || !TheaterSelection.Enabled || IsLoadingReplays)
                 return;
@@ -637,7 +637,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             LayoutHeaderControls();
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => TheaterSelection.Clear();
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) => TheaterSelection.Clear();
 
         private void RefreshHeaderButtonTints()
         {

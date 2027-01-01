@@ -417,7 +417,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 MatchInfoPanel?.SetGame(EditorSelectedGame);
         }
 
-        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> args)
+        private void OnSelectedGameChanged(object? sender, BindableValueChangedEventArgs<MultiplayerGame> args)
         {
             if (!EditorRoot.Visible)
                 MatchInfoPanel?.SetGame(args.Value);

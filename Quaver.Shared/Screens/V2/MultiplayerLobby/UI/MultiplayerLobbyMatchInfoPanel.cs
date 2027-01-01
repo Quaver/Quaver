@@ -449,7 +449,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             });
         }
 
-        private void OnLocalBannerLoaded(object sender, BannerLoadedEventArgs args)
+        private void OnLocalBannerLoaded(object? sender, BannerLoadedEventArgs args)
         {
             if (IsDisposed || Game == null || args?.Mapset == null)
                 return;
@@ -503,7 +503,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             BannerImage.Visible = false;
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size) => LayoutPanel();
+        private void OnSizeChanged(object? sender, ScalableVector2 size) => LayoutPanel();
 
         private void LayoutPanel()
         {

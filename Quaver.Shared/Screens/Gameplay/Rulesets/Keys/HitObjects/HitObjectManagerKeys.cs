@@ -815,8 +815,8 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
             Update(new GameTime());
         }
 
-        private void OnRateChanged(object sender, TrackRateChangedEventArgs e) => ForceUpdateLNSize();
+        private void OnRateChanged(object? sender, TrackRateChangedEventArgs e) => ForceUpdateLNSize();
 
-        private void OnScrollSpeedChanged(object sender, BindableValueChangedEventArgs<int> e) => ForceUpdateLNSize();
+        private void OnScrollSpeedChanged(object? sender, BindableValueChangedEventArgs<int> e) => ForceUpdateLNSize();
     }
 }

@@ -393,7 +393,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplaySongSelectBannersChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplaySongSelectBannersChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => UpdateBannerLayout();
 
         /// <summary>

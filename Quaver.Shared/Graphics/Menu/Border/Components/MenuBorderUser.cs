@@ -133,7 +133,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHover(object sender, EventArgs e)
+        private void OnHover(object? sender, EventArgs e)
         {
             SkinManager.Skin?.SoundHover.CreateChannel().Play();
 
@@ -145,7 +145,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHoverLeft(object sender, EventArgs e)
+        private void OnHoverLeft(object? sender, EventArgs e)
         {
             ClearAnimations();
             FadeTo(0.50f, Easing.OutQuint, 300);

@@ -82,7 +82,7 @@ namespace Quaver.Shared.Screens.Theater
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFileDropped(object sender, string e)
+        private void OnFileDropped(object? sender, string e)
         {
             if (Replays.Count >= 16)
             {

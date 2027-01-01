@@ -1759,7 +1759,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             return true;
         }
 
-        private void OnFileDropped(object sender, string path) =>
+        private void OnFileDropped(object? sender, string path) =>
             AddScheduledUpdate(() => HandleDroppedImage(path));
 
         private void HandleDroppedImage(string sourcePath)

@@ -336,7 +336,7 @@ public class NotificationCard : Container
         });
     }
 
-    private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+    private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
     {
         AddScheduledUpdate(() =>
         {

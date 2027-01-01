@@ -156,6 +156,6 @@ namespace Quaver.Shared.Screens.Edit.UI.Footer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBeatSnapChanged(object sender, BindableValueChangedEventArgs<int> e) => SetVisibleCheck();
+        private void OnBeatSnapChanged(object? sender, BindableValueChangedEventArgs<int> e) => SetVisibleCheck();
     }
 }

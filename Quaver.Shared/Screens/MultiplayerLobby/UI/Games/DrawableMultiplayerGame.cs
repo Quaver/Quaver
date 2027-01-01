@@ -370,7 +370,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (SelectedGame.Value != Item)
             {
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> e)
+        private void OnSelectedGameChanged(object? sender, BindableValueChangedEventArgs<MultiplayerGame> e)
             => UpdateContent(Item, Index);
 
         /// <summary>
@@ -499,7 +499,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBannerLoaded(object sender, BannerLoadedEventArgs e)
+        private void OnBannerLoaded(object? sender, BannerLoadedEventArgs e)
         {
             var map = MapManager.FindMapFromMd5(Item.MapMd5);
 

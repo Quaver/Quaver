@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Dialogs
             base.Destroy();
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value != ConnectionStatus.Connected)
                 DialogManager.Dismiss(this);

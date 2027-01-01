@@ -196,7 +196,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProcessorValueChanged(object sender, BindableValueChangedEventArgs<ScoreProcessor> e) =>
+        private void OnProcessorValueChanged(object? sender, BindableValueChangedEventArgs<ScoreProcessor> e) =>
             UpdateGradeTextureAndSize();
     }
 }

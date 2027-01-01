@@ -433,7 +433,7 @@ public class UserRow : PoolableSprite<User>
 
         return null;
     }
-    private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+    private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
     {
         AddScheduledUpdate(() =>
         {

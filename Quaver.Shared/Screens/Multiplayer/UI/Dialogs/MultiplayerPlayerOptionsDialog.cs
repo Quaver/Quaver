@@ -76,7 +76,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Dialogs
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (!RectangleF.Contains(Options.ScreenRectangle, MouseManager.CurrentState.Position))
                 DialogManager.Dismiss(this);

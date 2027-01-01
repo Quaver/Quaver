@@ -185,7 +185,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => UpdateText(e.Value);
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => UpdateText(e.Value);
 
         /// <summary>
         ///     Called when the player's activated mods change.
@@ -193,14 +193,14 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => UpdateText(MapManager.Selected.Value);
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => UpdateText(MapManager.Selected.Value);
 
         /// <summary>
         ///     Called when the user changed their judgement windows
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e)
+        private void OnSelectedWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e)
             => UpdateText(MapManager.Selected.Value);
     }
 }

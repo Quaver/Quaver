@@ -341,7 +341,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             DialogManager.Dismiss(this);
         }
 
-        private void OnFileDropped(object sender, string path)
+        private void OnFileDropped(object? sender, string path)
         {
             if (!IsOnTop || string.IsNullOrWhiteSpace(path) ||
                 !(path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||

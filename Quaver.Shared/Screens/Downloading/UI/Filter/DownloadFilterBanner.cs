@@ -322,7 +322,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
             var mapset = e.Value;
 

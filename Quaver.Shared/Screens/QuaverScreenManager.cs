@@ -174,7 +174,7 @@ namespace Quaver.Shared.Screens
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="screen"></param>
-        private static void OnCompleted(object sender, TaskCompleteEventArgs<ScreenChangeRequest, QuaverScreen> e)
+        private static void OnCompleted(object? sender, TaskCompleteEventArgs<ScreenChangeRequest, QuaverScreen> e)
         {
             var game = (QuaverGame)GameBase.Game;
 

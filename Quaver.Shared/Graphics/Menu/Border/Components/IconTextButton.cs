@@ -126,13 +126,13 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnHoverEnter(object sender, EventArgs e) => SkinManager.Skin?.SoundHover.CreateChannel().Play();
+        private static void OnHoverEnter(object? sender, EventArgs e) => SkinManager.Skin?.SoundHover.CreateChannel().Play();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnClicked(object sender, EventArgs e) => SkinManager.Skin?.SoundClick.CreateChannel().Play();
+        private static void OnClicked(object? sender, EventArgs e) => SkinManager.Skin?.SoundClick.CreateChannel().Play();
 
         /// <summary>
         /// </summary>

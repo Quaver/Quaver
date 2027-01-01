@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnItemSelected(object sender, DropdownClickedEventArgs e)
+        private void OnItemSelected(object? sender, DropdownClickedEventArgs e)
         {
             if (ShouldShowPlaylistSortOptions())
             {
@@ -163,7 +163,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayModeChanged<T>(object sender, BindableValueChangedEventArgs<T> e) => RefreshDropdownItems();
+        private void OnDisplayModeChanged<T>(object? sender, BindableValueChangedEventArgs<T> e) => RefreshDropdownItems();
 
         /// <summary>
         ///     Refreshes the dropdown items for the active display mode.

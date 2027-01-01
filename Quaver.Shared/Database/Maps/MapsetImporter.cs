@@ -92,7 +92,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Allows files to be dropped into the window.
         /// </summary>
-        internal static void OnFileDropped(object sender, string e)
+        internal static void OnFileDropped(object? sender, string e)
         {
             if (SkinEditorController.PreviewActive)
                 return;

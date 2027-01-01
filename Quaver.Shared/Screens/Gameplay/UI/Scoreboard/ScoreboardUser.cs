@@ -371,7 +371,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong)LocalScore.SteamId)
                 return;

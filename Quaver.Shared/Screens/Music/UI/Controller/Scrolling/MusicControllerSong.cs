@@ -267,7 +267,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => UpdateContent(Item, Index);
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => UpdateContent(Item, Index);
 
         /// <summary>
         /// </summary>

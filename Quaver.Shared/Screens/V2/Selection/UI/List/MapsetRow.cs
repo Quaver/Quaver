@@ -841,7 +841,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal bool UsesBanner(Texture2D banner) => ReferenceEquals(BannerSource, banner);
 
-        private void OnMapsetSizeChanged(object sender, ScalableVector2 size)
+        private void OnMapsetSizeChanged(object? sender, ScalableVector2 size)
         {
             Surface.Size = size;
             UpdatePartialBannerLayout(Width);

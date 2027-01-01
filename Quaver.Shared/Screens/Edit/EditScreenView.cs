@@ -370,7 +370,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUneditableMapChanged(object sender, BindableValueChangedEventArgs<Qua> e)
+        private void OnUneditableMapChanged(object? sender, BindableValueChangedEventArgs<Qua> e)
         {
             Container.AddScheduledUpdate(() =>
             {
@@ -407,7 +407,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundBrightnessChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnBackgroundBrightnessChanged(object? sender, BindableValueChangedEventArgs<int> e)
         {
             if (Background.Image == UserInterface.Triangles)
             {
@@ -464,7 +464,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             Background.BrightnessSprite.ClearAnimations();
 
@@ -517,7 +517,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayGameplayPreviewChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplayGameplayPreviewChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (e.Value)
             {

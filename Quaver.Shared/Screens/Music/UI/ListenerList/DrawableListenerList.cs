@@ -137,21 +137,21 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyFellowJoined(object sender, ListeningPartyFellowJoinedEventArgs e)
+        private void OnListeningPartyFellowJoined(object? sender, ListeningPartyFellowJoinedEventArgs e)
             => ScheduleUpdate(() => ListenerCount.Text = $"{OnlineManager.ListeningParty.Listeners.Count}/16");
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyFellowLeft(object sender, ListeningPartyFellowLeftEventArgs e)
+        private void OnListeningPartyFellowLeft(object? sender, ListeningPartyFellowLeftEventArgs e)
             => ScheduleUpdate(() => ListenerCount.Text = $"{OnlineManager.ListeningParty.Listeners.Count}/16");
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             // Reset the count
             ScheduleUpdate(() => ListenerCount.Text = $"0/16");

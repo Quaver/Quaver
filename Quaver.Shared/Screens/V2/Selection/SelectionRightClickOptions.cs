@@ -83,11 +83,11 @@ namespace Quaver.Shared.Screens.V2.Selection
             Screen.ActiveLeftPanel.ValueChanged -= OnActivePanelChanged;
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => Dismiss();
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) => Dismiss();
 
-        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> args) => Dismiss();
+        private void OnLeaderboardSectionChanged(object? sender, BindableValueChangedEventArgs<LeaderboardType> args) => Dismiss();
 
-        private void OnActivePanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args) => Dismiss();
+        private void OnActivePanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> args) => Dismiss();
 
         internal void ShowMap(SelectionListEntry entry)
         {
@@ -426,7 +426,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 OptionSelected += OnOptionSelected;
             }
 
-            private void OnOptionSelected(object sender, DropdownOptionEventArgs<T> args) => Selected(args.Option.Value);
+            private void OnOptionSelected(object? sender, DropdownOptionEventArgs<T> args) => Selected(args.Option.Value);
 
             public override void Destroy()
             {

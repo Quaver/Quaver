@@ -408,40 +408,40 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OpenRightClickOptions(object sender, EventArgs e)
+        private void OpenRightClickOptions(object? sender, EventArgs e)
         {
             var game = GameBase.Game as QuaverGame;
             game?.CurrentScreen?.ActivateRightClickOptions(new DrawableOnlineUserRightClickOptions(User));
         }
 
-        private void OnGameSetReferee(object sender, GameSetRefereeEventArgs e) => UpdateContent();
+        private void OnGameSetReferee(object? sender, GameSetRefereeEventArgs e) => UpdateContent();
 
-        private void OnGameChangedModifiers(object sender, ChangeModifiersEventArgs e) => UpdateContent();
+        private void OnGameChangedModifiers(object? sender, ChangeModifiersEventArgs e) => UpdateContent();
 
-        private void OnPlayerChangedModifiers(object sender, PlayerChangedModifiersEventArgs e) => UpdateContent();
+        private void OnPlayerChangedModifiers(object? sender, PlayerChangedModifiersEventArgs e) => UpdateContent();
 
-        private void OnGameTeamWinCount(object sender, TeamWinCountEventArgs e) => UpdateContent();
+        private void OnGameTeamWinCount(object? sender, TeamWinCountEventArgs e) => UpdateContent();
 
-        private void OnGamePlayerWinCount(object sender, PlayerWinCountEventArgs e) => UpdateContent();
+        private void OnGamePlayerWinCount(object? sender, PlayerWinCountEventArgs e) => UpdateContent();
 
-        private void OnGamePlayerNotReady(object sender, PlayerNotReadyEventArgs e) => UpdateContent();
+        private void OnGamePlayerNotReady(object? sender, PlayerNotReadyEventArgs e) => UpdateContent();
 
-        private void OnUserStats(object sender, UserStatsEventArgs e) => UpdateContent();
+        private void OnUserStats(object? sender, UserStatsEventArgs e) => UpdateContent();
 
-        private void OnGamePlayerReady(object sender, PlayerReadyEventArgs e) => UpdateContent();
+        private void OnGamePlayerReady(object? sender, PlayerReadyEventArgs e) => UpdateContent();
 
-        private void OnGamePlayerHasMap(object sender, GamePlayerHasMapEventArgs e) => UpdateContent();
+        private void OnGamePlayerHasMap(object? sender, GamePlayerHasMapEventArgs e) => UpdateContent();
 
-        private void OnGamePlayerNoMap(object sender, PlayerGameNoMapEventArgs e) => UpdateContent();
+        private void OnGamePlayerNoMap(object? sender, PlayerGameNoMapEventArgs e) => UpdateContent();
 
-        private void OnGameMapChanged(object sender, GameMapChangedEventArgs e) => UpdateContent();
+        private void OnGameMapChanged(object? sender, GameMapChangedEventArgs e) => UpdateContent();
 
-        private void OnGameHostChanged(object sender, GameHostChangedEventArgs e) => UpdateContent();
+        private void OnGameHostChanged(object? sender, GameHostChangedEventArgs e) => UpdateContent();
 
-        private void OnUserInfoReceived(object sender, UserInfoEventArgs e) => UpdateContent();
+        private void OnUserInfoReceived(object? sender, UserInfoEventArgs e) => UpdateContent();
 
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e) => UpdateContent();
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e) => UpdateContent();
 
-        private void OnTeamChanged(object sender, PlayerTeamChangedEventArgs e) => UpdateContent();
+        private void OnTeamChanged(object? sender, PlayerTeamChangedEventArgs e) => UpdateContent();
     }
 }

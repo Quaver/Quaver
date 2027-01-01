@@ -171,7 +171,7 @@ public class NotificationsSection : Container
         EmptyMessage.Visible = Scroll.AvailableItems.Count == 0;
     }
 
-    private void OnNotificationMissed(object sender, NotificationMissedEventArgs e)
+    private void OnNotificationMissed(object? sender, NotificationMissedEventArgs e)
     {
         if (!PreviewMode && Visible && GameBase.Game is QuaverGame game)
             game.OnlineHub?.MarkSectionAsRead(OnlineHubSectionType.Notifications);

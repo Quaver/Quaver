@@ -280,7 +280,7 @@ namespace Quaver.Shared.Screens.Music.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (!IsActive())
                 return;
@@ -322,7 +322,7 @@ namespace Quaver.Shared.Screens.Music.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyStateUpdate(object sender, ListeningPartyStateUpdateEventArgs e)
+        private void OnListeningPartyStateUpdate(object? sender, ListeningPartyStateUpdateEventArgs e)
         {
             SetRichPresence();
 
@@ -418,12 +418,12 @@ namespace Quaver.Shared.Screens.Music.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnlisteningPartyFellowJoined(object sender, ListeningPartyFellowJoinedEventArgs e) => SetRichPresence();
+        private void OnlisteningPartyFellowJoined(object? sender, ListeningPartyFellowJoinedEventArgs e) => SetRichPresence();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyFellowLeft(object sender, ListeningPartyFellowLeftEventArgs e) => SetRichPresence();
+        private void OnListeningPartyFellowLeft(object? sender, ListeningPartyFellowLeftEventArgs e) => SetRichPresence();
     }
 }

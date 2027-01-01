@@ -389,7 +389,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Skin.Dispose();
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) =>
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) =>
             LoadCurrentMapBanner(args.Value);
 
         private void LoadCurrentMapBanner(Map map)

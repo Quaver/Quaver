@@ -47,7 +47,7 @@ namespace Quaver.Shared.Graphics.Form
             Clicked += OnClicked;
         }
 
-        private void OnClicked(object sender, EventArgs args)
+        private void OnClicked(object? sender, EventArgs args)
         {
             if (!AutoToggle)
                 return;

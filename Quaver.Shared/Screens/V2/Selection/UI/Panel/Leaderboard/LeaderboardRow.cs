@@ -396,7 +396,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             BeatabilityTooltip.Text = LocalizationManager.Get("Screen_Selection_RequiredAccuracyToBeatScore", StringHelper.AccuracyToString((float) requiredAccuracy));
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args) => ScheduleUpdate(() =>
+        private void OnModsChanged(object? sender, ModsChangedEventArgs args) => ScheduleUpdate(() =>
         {
             if (!IsDisposed)
                 UpdateScoreSummary();
@@ -430,7 +430,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             return null;
         }
 
-        private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+        private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
         {
             if (args.SteamId != GetSteamId())
                 return;

@@ -69,6 +69,6 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Components
             base.Destroy();
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => ScheduleUpdate(() => OnOffButton.Image = Texture);
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => ScheduleUpdate(() => OnOffButton.Image = Texture);
     }
 }

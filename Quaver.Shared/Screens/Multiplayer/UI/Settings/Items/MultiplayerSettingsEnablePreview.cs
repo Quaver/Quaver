@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameEnablePreviewChanged(object sender, EnablePreviewChangedEventArgs e)
+        private void OnGameEnablePreviewChanged(object? sender, EnablePreviewChangedEventArgs e)
         {
             Value.Text = BooleanToYesOrNo(e.EnablePreview);
         }

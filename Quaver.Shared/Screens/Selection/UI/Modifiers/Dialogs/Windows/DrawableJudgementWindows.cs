@@ -111,7 +111,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
             Button.FadeToColor(color, gameTime.ElapsedGameTime.TotalMilliseconds, 30);
         }
 
-        private void OnSelectedJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e)
+        private void OnSelectedJudgementWindowChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e)
             => UpdateContent(Item, Index);
     }
 }

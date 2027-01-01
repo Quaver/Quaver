@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
             base.Destroy();
         }
 
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
             => SetText();
 
         private void SetText() => ScheduleUpdate(() =>

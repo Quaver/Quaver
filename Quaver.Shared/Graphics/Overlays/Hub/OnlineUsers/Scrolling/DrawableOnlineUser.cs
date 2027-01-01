@@ -312,7 +312,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong) OnlineUser.SteamId)
                 return;
@@ -326,7 +326,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserInfoReceived(object sender, UserInfoEventArgs e)
+        private void OnUserInfoReceived(object? sender, UserInfoEventArgs e)
         {
             var user = e.Users.Find(x => x.Id == OnlineUser.Id);
 
@@ -340,7 +340,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserStatusReceived(object sender, UserStatusEventArgs e)
+        private void OnUserStatusReceived(object? sender, UserStatusEventArgs e)
         {
             if (!e.Statuses.ContainsKey(OnlineUser.Id))
                 return;

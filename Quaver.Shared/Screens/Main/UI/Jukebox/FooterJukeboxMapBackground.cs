@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Main.UI.Jukebox
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             Background.ClearAnimations();
             Background.FadeTo(0, Easing.Linear, 200);
@@ -105,7 +105,7 @@ namespace Quaver.Shared.Screens.Main.UI.Jukebox
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoadded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoadded(object? sender, BackgroundLoadedEventArgs e)
         {
             if (e.Map != MapManager.Selected.Value)
                 return;

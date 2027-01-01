@@ -231,13 +231,13 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
                 OnlineManager.Client.RequestUserStats(new List<int> { item.Id});
         }
 
-        private void OnGameSetReferee(object sender, GameSetRefereeEventArgs e)
+        private void OnGameSetReferee(object? sender, GameSetRefereeEventArgs e)
             => UpdateContent(Item, Index);
 
-        private void OnGameTeamWinCount(object sender, TeamWinCountEventArgs e)
+        private void OnGameTeamWinCount(object? sender, TeamWinCountEventArgs e)
             => UpdateContent(Item, Index);
 
-        private void OnGameChangedModifiers(object sender, ChangeModifiersEventArgs e)
+        private void OnGameChangedModifiers(object? sender, ChangeModifiersEventArgs e)
             => UpdateContent(Item, Index);
 
         public override void Update(GameTime gameTime)
@@ -379,7 +379,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserInfoReceived(object sender, UserInfoEventArgs e)
+        private void OnUserInfoReceived(object? sender, UserInfoEventArgs e)
         {
             var user = e.Users.Find(x => x.Id == Item.Id);
 
@@ -397,7 +397,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong) Item.SteamId)
                 return;
@@ -406,7 +406,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
             Avatar.FadeTo(1, Easing.Linear, 400);
         }
 
-        private void OnUserStats(object sender, UserStatsEventArgs e)
+        private void OnUserStats(object? sender, UserStatsEventArgs e)
             => UpdateContent(Item, Index);
 
         /// <summary>
@@ -415,7 +415,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameMapChanged(object sender, GameMapChangedEventArgs e)
+        private void OnGameMapChanged(object? sender, GameMapChangedEventArgs e)
         {
             NoMapIcon.Visible = false;
             UpdateContent(Item, Index);
@@ -425,14 +425,14 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameHostChanged(object sender, GameHostChangedEventArgs e)
+        private void OnGameHostChanged(object? sender, GameHostChangedEventArgs e)
             => HostCrown.Visible = e.UserId == Item.Id;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerNoMap(object sender, PlayerGameNoMapEventArgs e)
+        private void OnGamePlayerNoMap(object? sender, PlayerGameNoMapEventArgs e)
         {
             if (e.UserId != Item.Id)
                 return;
@@ -444,7 +444,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerHasMap(object sender, GamePlayerHasMapEventArgs e)
+        private void OnGamePlayerHasMap(object? sender, GamePlayerHasMapEventArgs e)
         {
             if (e.UserId != Item.Id)
                 return;
@@ -456,7 +456,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerReady(object sender, PlayerReadyEventArgs e)
+        private void OnGamePlayerReady(object? sender, PlayerReadyEventArgs e)
         {
             if (e.UserId != Item.Id)
                 return;
@@ -471,7 +471,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerNotReady(object sender, PlayerNotReadyEventArgs e)
+        private void OnGamePlayerNotReady(object? sender, PlayerNotReadyEventArgs e)
         {
             if (e.UserId != Item.Id)
                 return;
@@ -482,14 +482,14 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
             Ready.Alpha = 0.35f;
         }
 
-        private void OnGamePlayerWinCount(object sender, PlayerWinCountEventArgs e)
+        private void OnGamePlayerWinCount(object? sender, PlayerWinCountEventArgs e)
             => UpdateContent(Item, Index);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlayerChangedModifiers(object sender, PlayerChangedModifiersEventArgs e)
+        private void OnPlayerChangedModifiers(object? sender, PlayerChangedModifiersEventArgs e)
             => UpdateContent(Item, Index);
 
         public Color GetPlayerColor()

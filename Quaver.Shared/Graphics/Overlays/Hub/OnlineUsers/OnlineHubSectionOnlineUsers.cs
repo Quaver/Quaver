@@ -168,7 +168,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value == ConnectionStatus.Connected)
                 SubscribeToEvents();
@@ -182,18 +182,18 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e) => SetUserCount();
+        private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e) => SetUserCount();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserConnected(object sender, UserConnectedEventArgs e) => SetUserCount();
+        private void OnUserConnected(object? sender, UserConnectedEventArgs e) => SetUserCount();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUsersOnline(object sender, UsersOnlineEventArgs e) => SetUserCount();
+        private void OnUsersOnline(object? sender, UsersOnlineEventArgs e) => SetUserCount();
     }
 }

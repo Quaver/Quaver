@@ -138,7 +138,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (!Item.Maps.Contains(e.Value))
                 Deselect();
@@ -146,20 +146,20 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
                 Select();
         }
 
-        private void OnMapsetInfoRetrieved(object sender, EventArgs args) => UpdateContent(Item, Index);
+        private void OnMapsetInfoRetrieved(object? sender, EventArgs args) => UpdateContent(Item, Index);
 
-        private void OnOnlineRankedStatusUpdated(object sender, EventArgs args) => UpdateContent(Item, Index);
-
-        /// <summary>
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnRetrievedOnlineScores(object sender, RetrievedOnlineScoresEventArgs e) => UpdateContent(Item, Index);
+        private void OnOnlineRankedStatusUpdated(object? sender, EventArgs args) => UpdateContent(Item, Index);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => UpdateContent(Item, Index);
+        private void OnRetrievedOnlineScores(object? sender, RetrievedOnlineScoresEventArgs e) => UpdateContent(Item, Index);
+
+        /// <summary>
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => UpdateContent(Item, Index);
     }
 }

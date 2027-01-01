@@ -87,7 +87,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Footer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSubmittingScoreChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnSubmittingScoreChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (e.Value)
                 return;
@@ -99,7 +99,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Footer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoreSubmissionStatsChanged(object sender, BindableValueChangedEventArgs<ScoreSubmissionResponse> e)
+        private void OnScoreSubmissionStatsChanged(object? sender, BindableValueChangedEventArgs<ScoreSubmissionResponse> e)
         {
             if (e.Value == null || e.Value.Status != 200 || e.Value.Stats == null)
                 return;

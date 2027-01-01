@@ -246,21 +246,21 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameModeChanged(object sender, BindableValueChangedEventArgs<GameMode> e)
+        private void OnSelectedGameModeChanged(object? sender, BindableValueChangedEventArgs<GameMode> e)
             => StartProfileLoadTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProfileChanged(object sender, BindableValueChangedEventArgs<UserProfile> e)
+        private void OnProfileChanged(object? sender, BindableValueChangedEventArgs<UserProfile> e)
             => StartProfileLoadTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (!Profile.Value.IsOnline)
                 return;
@@ -275,13 +275,13 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProfileRemoved(object sender, BindableListItemRemovedEventArgs<UserProfile> e) => RecreateDropdown();
+        private void OnProfileRemoved(object? sender, BindableListItemRemovedEventArgs<UserProfile> e) => RecreateDropdown();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProfileAdded(object sender, BindableListItemAddedEventArgs<UserProfile> e) => RecreateDropdown();
+        private void OnProfileAdded(object? sender, BindableListItemAddedEventArgs<UserProfile> e) => RecreateDropdown();
 
         /// <summary>
         /// </summary>

@@ -368,9 +368,9 @@ public class SongRequestsSection : Container
         SubscribedClient = null!;
     }
 
-    private void OnSongRequestReceived(object sender, SongRequestEventArgs e) => AddScheduledUpdate(RefreshRequests);
+    private void OnSongRequestReceived(object? sender, SongRequestEventArgs e) => AddScheduledUpdate(RefreshRequests);
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
     {
         if (e.Value == ConnectionStatus.Connected)
             SubscribeToRequests();

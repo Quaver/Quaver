@@ -342,7 +342,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
+        private void OnActiveLeftPanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
         {
             LeaderboardContainer.ClearAnimations();
             MapPreviewContainer.ClearAnimations();
@@ -390,7 +390,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> e)
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> e)
         {
             if (SelectScreen.ActiveScrollContainer.Value == SelectScrollContainerType.Playlists)
                 return;
@@ -409,7 +409,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        private void OnActiveScrollContainerChanged(object sender, BindableValueChangedEventArgs<SelectScrollContainerType> e)
+        private void OnActiveScrollContainerChanged(object? sender, BindableValueChangedEventArgs<SelectScrollContainerType> e)
         {
             var inactivePosition = MapsetContainer.Width + ScreenPaddingX;
             const int activePosition = -ScreenPaddingX;
@@ -459,7 +459,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnExiting(object sender, ScreenExitingEventArgs e)
+        private void OnExiting(object? sender, ScreenExitingEventArgs e)
         {
             LeaderboardContainer.ClearAnimations();
             ModifierSelector.ClearAnimations();
@@ -486,7 +486,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapsetContainerInitialized(object sender, SelectContainerInitializedEventArgs e)
+        private void OnMapsetContainerInitialized(object? sender, SelectContainerInitializedEventArgs e)
         {
             if (SelectScreen.ActiveScrollContainer.Value != SelectScrollContainerType.Mapsets)
                 return;
@@ -501,7 +501,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        private void OnGroupingChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> e)
+        private void OnGroupingChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> e)
         {
             switch (e.Value)
             {
@@ -529,21 +529,21 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistCreated(object sender, PlaylistCreatedEventArgs e) => ReInitializePlaylists();
+        private void OnPlaylistCreated(object? sender, PlaylistCreatedEventArgs e) => ReInitializePlaylists();
 
         /// <summary>
         ///     Called when a playlist has been deleted
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistDeleted(object sender, PlaylistDeletedEventArgs e) => ReInitializePlaylists();
+        private void OnPlaylistDeleted(object? sender, PlaylistDeletedEventArgs e) => ReInitializePlaylists();
 
         /// <summary>
         ///     Called when a playlist has been synced to an online map pool
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistSynced(object sender, PlaylistSyncedEventArgs e)
+        private void OnPlaylistSynced(object? sender, PlaylistSyncedEventArgs e)
         {
             PlaylistManager.Selected.Value = e.Playlist;
             ReInitializePlaylists();
@@ -554,7 +554,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectOrderPlaylistsChanged(object sender, BindableValueChangedEventArgs<OrderPlaylistsBy> e)
+        private void OnSelectOrderPlaylistsChanged(object? sender, BindableValueChangedEventArgs<OrderPlaylistsBy> e)
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists ||
                 SelectScreen.ActiveScrollContainer.Value != SelectScrollContainerType.Playlists)
@@ -596,7 +596,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistContainerInitialized(object sender, SelectContainerInitializedEventArgs e)
+        private void OnPlaylistContainerInitialized(object? sender, SelectContainerInitializedEventArgs e)
         {
             if (SelectScreen.ActiveScrollContainer.Value != SelectScrollContainerType.Playlists)
                 return;

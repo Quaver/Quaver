@@ -125,7 +125,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             if (MapManager.Selected?.Value != e.Map)
                 return;

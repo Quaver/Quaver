@@ -224,7 +224,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         }
     }
 
-    private void OnSearchChanged(object sender, BindableValueChangedEventArgs<string> e)
+    private void OnSearchChanged(object? sender, BindableValueChangedEventArgs<string> e)
     {
         var query = e.Value?.Trim();
 
@@ -277,7 +277,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         UpdateLoadingWheelVisibility();
     }
 
-    private void OnSearchCompleted(object sender, TaskCompleteEventArgs<string, List<User>> e) => AddScheduledUpdate(() =>
+    private void OnSearchCompleted(object? sender, TaskCompleteEventArgs<string, List<User>> e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed || !string.Equals(e.Input, SearchQuery.Value?.Trim(), StringComparison.Ordinal))
             return;
@@ -290,7 +290,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         ApplySearchResults(users);
     });
 
-    private void OnClanMembersCompleted(object sender, TaskCompleteEventArgs<int, List<User>> e) => AddScheduledUpdate(() =>
+    private void OnClanMembersCompleted(object? sender, TaskCompleteEventArgs<int, List<User>> e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed)
             return;
@@ -315,7 +315,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         ApplyClanMembers(e.Result, SearchQuery.Value?.Trim());
     });
 
-    private void OnFriendsCompleted(object sender, TaskCompleteEventArgs<bool, List<User>> e) => AddScheduledUpdate(() =>
+    private void OnFriendsCompleted(object? sender, TaskCompleteEventArgs<bool, List<User>> e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed)
             return;
@@ -348,17 +348,17 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         StartSearch(SearchQuery.Value.Trim(), 0);
     }
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserConnected(object sender, UserConnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUserConnected(object? sender, UserConnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUsersOnline(object sender, UsersOnlineEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUsersOnline(object? sender, UsersOnlineEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserInfoReceived(object sender, UserInfoEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUserInfoReceived(object? sender, UserInfoEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserStatusReceived(object sender, UserStatusEventArgs e) => AddScheduledUpdate(() =>
+    private void OnUserStatusReceived(object? sender, UserStatusEventArgs e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed || Pool == null)
             return;

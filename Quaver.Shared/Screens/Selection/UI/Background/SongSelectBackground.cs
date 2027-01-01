@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Background
             base.Destroy();
         }
 
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (SkinManager.Skin == null || !SkinManager.Skin.SongSelect.DisplayMapBackground)
             {
@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Background
             BrightnessSprite.FadeTo(1, Easing.Linear, 250);
         }
 
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             if (SkinManager.Skin == null || !SkinManager.Skin.SongSelect.DisplayMapBackground)
                 return;

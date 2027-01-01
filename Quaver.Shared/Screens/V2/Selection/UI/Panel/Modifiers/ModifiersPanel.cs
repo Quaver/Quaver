@@ -264,10 +264,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             ScrollbarTrackColor = Config.DropdownScrollbarTrackColor
         };
 
-        private void OnJudgementWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
+        private void OnJudgementWindowChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
             JudgementBadge?.SetWindows(args.Value);
 
-        private void OnJudgementPresetsChanged(object sender, EventArgs args) => AddScheduledUpdate(() =>
+        private void OnJudgementPresetsChanged(object? sender, EventArgs args) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -276,7 +276,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             RebuildJudgementDropdown();
         });
 
-        private void OnPanelModsChanged(object sender, ModsChangedEventArgs args) => SpeedRow.SetBadge(GlobalGameplayAssets.GetRate(ModHelper.GetRateFromMods(ModManager.Mods)));
+        private void OnPanelModsChanged(object? sender, ModsChangedEventArgs args) => SpeedRow.SetBadge(GlobalGameplayAssets.GetRate(ModHelper.GetRateFromMods(ModManager.Mods)));
 
         internal static TextureRegion GetJudgementTexture(JudgementWindows windows)
         {
@@ -315,7 +315,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             _ => Color.White
         };
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             RowsView.Resize(size);
 
@@ -390,7 +390,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 SizeChanged += OnSizeChanged;
             }
 
-            private void OnSizeChanged(object sender, ScalableVector2 size)
+            private void OnSizeChanged(object? sender, ScalableVector2 size)
             {
                 var controlWidth = Math.Max(1, Width - LabelWidth - Config.RowGap);
                 LabelPanel.Size = new ScalableVector2(LabelWidth, Height);
@@ -564,7 +564,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                     y + (height - Toggle.Height) / 2f));
             }
 
-            private void OnRowClicked(object sender, EventArgs args)
+            private void OnRowClicked(object? sender, EventArgs args)
             {
                 Enabled.Value = !Enabled.Value;
                 ApplyModifierChange();
@@ -587,7 +587,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                     ModManager.RemoveMod(Modifier.ModIdentifier, true);
             }
 
-            private void OnModsChanged(object sender, ModsChangedEventArgs args) => Synchronize();
+            private void OnModsChanged(object? sender, ModsChangedEventArgs args) => Synchronize();
 
             private void Synchronize()
             {
@@ -720,7 +720,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 ModManager.ModsChanged += OnModsChanged;
             }
 
-            private void OnRateChanged(object sender, BindableValueChangedEventArgs<float> args)
+            private void OnRateChanged(object? sender, BindableValueChangedEventArgs<float> args)
             {
                 if (Synchronizing)
                     return;
@@ -739,7 +739,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                     ModManager.AddSpeedMods(rate);
             }
 
-            private void OnModsChanged(object sender, ModsChangedEventArgs args) => Synchronize();
+            private void OnModsChanged(object? sender, ModsChangedEventArgs args) => Synchronize();
 
             private void Synchronize()
             {

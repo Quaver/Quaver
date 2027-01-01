@@ -137,7 +137,7 @@ internal sealed class ChatEmotePicker : Sprite
         Grid.RefreshLayout();
     }
 
-    private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => RebuildGrid();
+    private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) => RebuildGrid();
 
     public override void Destroy()
     {

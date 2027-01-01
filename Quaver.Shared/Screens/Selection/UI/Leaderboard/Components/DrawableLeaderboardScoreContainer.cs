@@ -805,7 +805,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong) Score.Item.SteamId)
                 return;
@@ -824,7 +824,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             AddScheduledUpdate(() =>
             {
@@ -843,7 +843,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAccuracyDisplayChanged(object sender, BindableValueChangedEventArgs<bool> e) =>
+        private void OnAccuracyDisplayChanged(object? sender, BindableValueChangedEventArgs<bool> e) =>
             AddScheduledUpdate(() => UpdateAccuracyMode(Score));
 
         /// <summary>

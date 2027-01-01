@@ -114,7 +114,7 @@ namespace Quaver.Shared.Screens.Importing
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnImportingMapset(object sender, ImportingMapsetEventArgs e)
+        private void OnImportingMapset(object? sender, ImportingMapsetEventArgs e)
             => SetProgress(new ImportProgressEventArgs("Importing Queued Mapsets", $"Importing: {e.FileName}", e.Index + 1, e.Queue.Count));
 
         /// <summary>

@@ -836,7 +836,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 action();
         };
 
-        private void OnProfileClicked(object sender, EventArgs args)
+        private void OnProfileClicked(object? sender, EventArgs args)
         {
             if (SkinEditorController.PreviewActive)
                 return;
@@ -1035,7 +1035,7 @@ namespace Quaver.Shared.Screens.V2.UI
             UpdateHubIcon();
         }
 
-        private void OnHubUnreadStateChanged(object sender, EventArgs args) => UpdateHubIcon();
+        private void OnHubUnreadStateChanged(object? sender, EventArgs args) => UpdateHubIcon();
 
         private void UpdateHubIcon()
         {

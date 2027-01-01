@@ -69,7 +69,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             base.Destroy();
         }
 
-        private void OnBattleRoyaleRoyalePlayersLeftChanged(object sender, BindableValueChangedEventArgs<int> e) =>
+        private void OnBattleRoyaleRoyalePlayersLeftChanged(object? sender, BindableValueChangedEventArgs<int> e) =>
             PlayersLeft.Text = e.Value + " Left";
 
         /// <summary>

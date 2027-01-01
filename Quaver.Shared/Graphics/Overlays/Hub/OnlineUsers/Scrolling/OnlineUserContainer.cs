@@ -329,7 +329,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value == ConnectionStatus.Connected)
                 SubscribeToEvents();
@@ -364,7 +364,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearched(object sender, BindableValueChangedEventArgs<string> e) => ResetPool();
+        private void OnSearched(object? sender, BindableValueChangedEventArgs<string> e) => ResetPool();
 
         /// <inheritdoc />
         /// <summary>
@@ -432,7 +432,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUsersOnline(object sender, UsersOnlineEventArgs e)
+        private void OnUsersOnline(object? sender, UsersOnlineEventArgs e)
         {
             ResetPool();
         }
@@ -441,7 +441,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserConnected(object sender, UserConnectedEventArgs e)
+        private void OnUserConnected(object? sender, UserConnectedEventArgs e)
         {
             if (e.User.OnlineUser.Id == OnlineManager.Self.OnlineUser.Id)
                 return;
@@ -455,14 +455,14 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e)
+        private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e)
         {
             RemoveUser(e.UserId);
         }
 
         private static bool IsUser(User user, int userId) => user?.OnlineUser?.Id == userId;
 
-        private void OnFriendsListReceived(object sender, UserFriendsListEventArgs e) => ResetPool();
+        private void OnFriendsListReceived(object? sender, UserFriendsListEventArgs e) => ResetPool();
 
         /// <summary>
         ///     Returns a list of filtered users
@@ -582,14 +582,14 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFilterChanged(object sender, BindableValueChangedEventArgs<OnlineUserListFilter> e) => ResetPool();
+        private void OnFilterChanged(object? sender, BindableValueChangedEventArgs<OnlineUserListFilter> e) => ResetPool();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnFriendsListUserChanged(object sender, FriendsListUserChangedEventArgs e)
+        private void OnFriendsListUserChanged(object? sender, FriendsListUserChangedEventArgs e)
         {
             var user = Pool.Find(x => x.Item.OnlineUser.Id == e.UserId);
 

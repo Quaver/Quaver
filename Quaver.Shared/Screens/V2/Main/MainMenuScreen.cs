@@ -233,6 +233,6 @@ namespace Quaver.Shared.Screens.V2.Main
             Helpers.RichPresenceHelper.UpdateRichPresence("In the menus", "Main Menu");
         }
 
-        private static void OnScreenExiting(object sender, EventArgs e) => SkinManager.StopWatching();
+        private static void OnScreenExiting(object? sender, EventArgs e) => SkinManager.StopWatching();
     }
 }

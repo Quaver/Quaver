@@ -376,7 +376,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 LayoutContent();
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             Surface.Size = size;
             RowButton.Size = size;
@@ -454,7 +454,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 (DifficultyPill.Height - MaximumDifficulty.Height) / 2f);
         }
 
-        private void OnRowClicked(object sender, EventArgs args) => List.HandleRowClick(Item);
+        private void OnRowClicked(object? sender, EventArgs args) => List.HandleRowClick(Item);
 
         private void LayoutContent()
         {

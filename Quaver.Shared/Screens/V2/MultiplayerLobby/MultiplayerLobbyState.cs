@@ -344,19 +344,19 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             ResetScrollPending = true;
         }
 
-        private void OnMultiplayerGameInfoReceived(object sender, MultiplayerGameInfoEventArgs args)
+        private void OnMultiplayerGameInfoReceived(object? sender, MultiplayerGameInfoEventArgs args)
         {
             if (args?.Game != null)
                 PendingEvents.Enqueue(LobbyEvent.Updated(args.Game));
         }
 
-        private void OnGameDisbanded(object sender, GameDisbandedEventArgs args)
+        private void OnGameDisbanded(object? sender, GameDisbandedEventArgs args)
         {
             if (!string.IsNullOrEmpty(args?.GameId))
                 PendingEvents.Enqueue(LobbyEvent.Disbanded(args.GameId));
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args)
         {
             if (!Started)
                 return;
@@ -367,15 +367,15 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 PendingEvents.Enqueue(LobbyEvent.Clear());
         }
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => MarkFilterDirty();
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) => MarkFilterDirty();
 
-        private void OnRulesetChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyRuleset> args) => MarkFilterDirty();
+        private void OnRulesetChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyRuleset> args) => MarkFilterDirty();
 
-        private void OnGameModeChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyGameMode> args) => MarkFilterDirty();
+        private void OnGameModeChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyGameMode> args) => MarkFilterDirty();
 
-        private void OnMapStatusChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyMapStatus> args) => MarkFilterDirty();
+        private void OnMapStatusChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyMapStatus> args) => MarkFilterDirty();
 
-        private void OnVisibilityChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyRoomVisibility> args) => MarkFilterDirty();
+        private void OnVisibilityChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyRoomVisibility> args) => MarkFilterDirty();
 
         public void Dispose()
         {

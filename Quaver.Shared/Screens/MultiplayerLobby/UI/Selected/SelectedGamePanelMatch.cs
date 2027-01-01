@@ -85,7 +85,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> e)
+        private void OnSelectedGameChanged(object? sender, BindableValueChangedEventArgs<MultiplayerGame> e)
             => UpdateState();
     }
 }

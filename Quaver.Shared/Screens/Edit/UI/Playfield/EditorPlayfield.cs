@@ -1075,32 +1075,32 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e) => InitializeHitObjectPool();
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e) => InitializeHitObjectPool();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScrollSpeedChanged(object sender, BindableValueChangedEventArgs<int> e) => RefreshHitObjects();
+        private void OnScrollSpeedChanged(object? sender, BindableValueChangedEventArgs<int> e) => RefreshHitObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScaleScrollSpeedWithRateChanged(object sender, BindableValueChangedEventArgs<bool> e) => RefreshHitObjects();
+        private void OnScaleScrollSpeedWithRateChanged(object? sender, BindableValueChangedEventArgs<bool> e) => RefreshHitObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackRateChanged(object sender, TrackRateChangedEventArgs e) => RefreshHitObjects();
+        private void OnTrackRateChanged(object? sender, TrackRateChangedEventArgs e) => RefreshHitObjects();
 
         /// <summary>
         ///     Called when the user placed down a HitObject
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectPlaced(object sender, EditorHitObjectPlacedEventArgs e)
+        private void OnHitObjectPlaced(object? sender, EditorHitObjectPlacedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1114,7 +1114,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnHitObjectRemoved(object sender, EditorHitObjectRemovedEventArgs e)
+        private void OnHitObjectRemoved(object? sender, EditorHitObjectRemovedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1133,7 +1133,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectBatchRemoved(object sender, EditorHitObjectBatchRemovedEventArgs e)
+        private void OnHitObjectBatchRemoved(object? sender, EditorHitObjectBatchRemovedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1156,7 +1156,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnHitObjectBatchPlaced(object sender, EditorHitObjectBatchPlacedEventArgs e)
+        private void OnHitObjectBatchPlaced(object? sender, EditorHitObjectBatchPlacedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1175,7 +1175,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectsFlipped(object sender, EditorHitObjectsFlippedEventArgs e)
+        private void OnHitObjectsFlipped(object? sender, EditorHitObjectsFlippedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1188,7 +1188,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnLanesSwapped(object sender, EditorLanesSwappedEventArgs e)
+        private void OnLanesSwapped(object? sender, EditorLanesSwappedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1200,7 +1200,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectsReversed(object sender, EditorHitObjectsReversedEventArgs e)
+        private void OnHitObjectsReversed(object? sender, EditorHitObjectsReversedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1214,7 +1214,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectsMoved(object sender, EditorHitObjectsMovedEventArgs e)
+        private void OnHitObjectsMoved(object? sender, EditorHitObjectsMovedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1226,7 +1226,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectsResnapped(object sender, EditorActionHitObjectsResnappedEventArgs e)
+        private void OnHitObjectsResnapped(object? sender, EditorActionHitObjectsResnappedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1239,7 +1239,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointOffsetBatchChanged(object sender, EditorChangedTimingPointOffsetBatchEventArgs e)
+        private void OnTimingPointOffsetBatchChanged(object? sender, EditorChangedTimingPointOffsetBatchEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1251,7 +1251,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointOffsetChanged(object sender, EditorTimingPointOffsetChangedEventArgs e)
+        private void OnTimingPointOffsetChanged(object? sender, EditorTimingPointOffsetChangedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1263,7 +1263,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBpmBatchChanged(object sender, EditorChangedTimingPointBpmBatchEventArgs e)
+        private void OnTimingPointBpmBatchChanged(object? sender, EditorChangedTimingPointBpmBatchEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1275,7 +1275,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBpmChanged(object sender, EditorTimingPointBpmChangedEventArgs e)
+        private void OnTimingPointBpmChanged(object? sender, EditorTimingPointBpmChangedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1287,7 +1287,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBatchRemoved(object sender, EditorTimingPointBatchRemovedEventArgs e)
+        private void OnTimingPointBatchRemoved(object? sender, EditorTimingPointBatchRemovedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1299,7 +1299,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBatchAdded(object sender, EditorTimingPointBatchAddedEventArgs e)
+        private void OnTimingPointBatchAdded(object? sender, EditorTimingPointBatchAddedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1311,7 +1311,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointRemoved(object sender, EditorTimingPointAddedEventArgs e)
+        private void OnTimingPointRemoved(object? sender, EditorTimingPointAddedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1323,7 +1323,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointAdded(object sender, EditorTimingPointAddedEventArgs e)
+        private void OnTimingPointAdded(object? sender, EditorTimingPointAddedEventArgs e)
         {
             if (IsUneditable)
                 return;
@@ -1730,7 +1730,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnViewLayersChanged(object sender, BindableValueChangedEventArgs<HitObjectColoring> e)
+        private void OnViewLayersChanged(object? sender, BindableValueChangedEventArgs<HitObjectColoring> e)
         {
             for (var i = 0; i < HitObjects.Count; i++)
                 HitObjects[i].OnViewLayersChanged(sender, e);
@@ -1740,7 +1740,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedHitObject(object sender, BindableListItemAddedEventArgs<HitObjectInfo> e)
+        private void OnSelectedHitObject(object? sender, BindableListItemAddedEventArgs<HitObjectInfo> e)
         {
             if (HitObjectMap.TryGetValue(e.Item, out var ho))
                 ho.OnSelectedHitObject(sender, e);
@@ -1750,7 +1750,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDeselectedHitObject(object sender, BindableListItemRemovedEventArgs<HitObjectInfo> e)
+        private void OnDeselectedHitObject(object? sender, BindableListItemRemovedEventArgs<HitObjectInfo> e)
         {
             if (HitObjectMap.TryGetValue(e.Item, out var ho))
                 ho.OnDeselectedHitObject(sender, e);
@@ -1760,7 +1760,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAllObjectsDeselected(object sender, BindableListClearedEventArgs e)
+        private void OnAllObjectsDeselected(object? sender, BindableListClearedEventArgs e)
         {
             for (var i = 0; i < HitObjects.Count; i++)
                 HitObjects[i].OnAllObjectsDeselected(sender, e);
@@ -1770,7 +1770,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultipleItemsAdded(object sender, BindableListMultipleItemsAddedEventArgs<HitObjectInfo> e)
+        private void OnMultipleItemsAdded(object? sender, BindableListMultipleItemsAddedEventArgs<HitObjectInfo> e)
         {
             for (var i = 0; i < e.Items.Count; i++)
             {
@@ -1783,40 +1783,40 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSkinChanged(object sender, BindableValueChangedEventArgs<SkinStore> e)
+        private void OnSkinChanged(object? sender, BindableValueChangedEventArgs<SkinStore> e)
         {
             foreach (var ho in HitObjects)
                 ho.Refresh();
         }
 
-        private void OnWaveformFilterChanged(object sender, BindableValueChangedEventArgs<EditorPlayfieldWaveformFilter> e)
+        private void OnWaveformFilterChanged(object? sender, BindableValueChangedEventArgs<EditorPlayfieldWaveformFilter> e)
             => ReloadWaveform();
 
-        private void OnWaveFormAudioDirectionChanged(object sender,
+        private void OnWaveFormAudioDirectionChanged(object? sender,
             BindableValueChangedEventArgs<EditorPlayfieldWaveformAudioDirection> e) => ReloadWaveform();
 
-        private void OnSpectrogramFftSizeChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnSpectrogramFftSizeChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => ReloadSpectrogram();
 
-        private void OnSpectrogramFrequencyWindowSizeChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnSpectrogramFrequencyWindowSizeChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => ReloadSpectrogram();
 
-        private void OnSpectrogramMinimumFrequencyChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnSpectrogramMinimumFrequencyChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => ReloadSpectrogram();
 
-        private void OnSpectrogramCutoffFactorChanged(object sender, BindableValueChangedEventArgs<float> e)
+        private void OnSpectrogramCutoffFactorChanged(object? sender, BindableValueChangedEventArgs<float> e)
             => ReloadSpectrogram();
 
-        private void OnSpectrogramIntensityFactorChanged(object sender, BindableValueChangedEventArgs<float> e)
+        private void OnSpectrogramIntensityFactorChanged(object? sender, BindableValueChangedEventArgs<float> e)
             => ReloadSpectrogram();
 
-        private void OnSpectrogramFrequencyScaleChanged(object sender, BindableValueChangedEventArgs<EditorPlayfieldSpectrogramFrequencyScale> e)
+        private void OnSpectrogramFrequencyScaleChanged(object? sender, BindableValueChangedEventArgs<EditorPlayfieldSpectrogramFrequencyScale> e)
             => ReloadSpectrogram();
 
-        private void OnSpectrogramInterleaveCountChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnSpectrogramInterleaveCountChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => ReloadSpectrogram();
 
-        private void OnPlayfieldAlphaChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnPlayfieldAlphaChanged(object? sender, BindableValueChangedEventArgs<int> e)
         {
             Alpha = e.Value / 100f;
         }

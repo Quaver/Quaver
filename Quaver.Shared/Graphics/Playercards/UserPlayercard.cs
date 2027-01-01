@@ -139,7 +139,7 @@ namespace Quaver.Shared.Graphics.Playercards
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value == ConnectionStatus.Connected)
             {
@@ -470,7 +470,7 @@ namespace Quaver.Shared.Graphics.Playercards
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLoginSuccess(object sender, LoginReplyEventArgs e)
+        private void OnLoginSuccess(object? sender, LoginReplyEventArgs e)
         {
             User = e.Self;
             UpdateState();
@@ -502,6 +502,6 @@ namespace Quaver.Shared.Graphics.Playercards
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserStatusReceived(object sender, UserStatusEventArgs e) => UpdateState();
+        private void OnUserStatusReceived(object? sender, UserStatusEventArgs e) => UpdateState();
     }
 }

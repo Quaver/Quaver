@@ -477,7 +477,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             });
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args) => AddScheduledUpdate(() =>
+        private void OnModsChanged(object? sender, ModsChangedEventArgs args) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -835,7 +835,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = y;
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             if (IsInitialized && !IsDisposed && ContentContainer.Parent == ContentViewport)
                 RefreshPool();

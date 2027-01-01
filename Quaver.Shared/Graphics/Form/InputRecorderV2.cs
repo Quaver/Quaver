@@ -274,7 +274,7 @@ namespace Quaver.Shared.Graphics.Form
             Layout.RefreshLayout();
         }
 
-        private void OnRecorderClicked(object sender, EventArgs e)
+        private void OnRecorderClicked(object? sender, EventArgs e)
         {
             QueuedKeys.Clear();
             Focused = true;
@@ -288,14 +288,14 @@ namespace Quaver.Shared.Graphics.Form
             else
                 ShowText(LocalizationManager.Get("Screen_Options_PressKeys", BindedKeys.Count), Color.Crimson);
         }
-        private void OnRecorderClickedOutside(object sender, EventArgs e)
+        private void OnRecorderClickedOutside(object? sender, EventArgs e)
         {
             if (!Focused)
                 return;
 
             ClearFocusedState();
         }
-        private void OnModChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnModChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (IsSyncingFreeModToggle)
                 return;

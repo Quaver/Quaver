@@ -366,7 +366,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
             => Name.Tint = ColorHelper.DifficultyToColor((float) ParentMap.Item.DifficultyFromMods(ModManager.Mods));
     }
 }

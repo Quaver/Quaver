@@ -256,7 +256,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e)
+        private void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e)
         {
             var user = OnlineManager.OnlineUsers[e.UserId];
 
@@ -275,7 +275,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserLeftGame(object sender, UserLeftGameEventArgs e)
+        private void OnUserLeftGame(object? sender, UserLeftGameEventArgs e)
         {
             if (OnlineManager.CurrentGame == null)
                 return;
@@ -296,7 +296,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnChatMessageReceived(object sender, ChatMessageEventArgs e)
+        private void OnChatMessageReceived(object? sender, ChatMessageEventArgs e)
         {
             if (!e.Message.Channel.StartsWith("#multi"))
                 return;
@@ -322,7 +322,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundBlurred(object sender, BackgroundBlurredEventArgs e)
+        private void OnBackgroundBlurred(object? sender, BackgroundBlurredEventArgs e)
         {
             Background.Image = e.Texture;
             FadeBackgroundIn();

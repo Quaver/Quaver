@@ -146,7 +146,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             Status.Value.Tint = ColorHelper.HexToColor("#5EFF75");
         }
 
-        private void OnAutoModUpdated(object sender, BindableValueChangedEventArgs<AutoModMapset> e)
+        private void OnAutoModUpdated(object? sender, BindableValueChangedEventArgs<AutoModMapset> e)
             => UpdateStatus();
     }
 }

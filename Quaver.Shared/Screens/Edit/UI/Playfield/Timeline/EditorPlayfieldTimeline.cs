@@ -628,92 +628,92 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBeatSnapChanged(object sender, BindableValueChangedEventArgs<int> e) => InitializeLines();
+        private void OnBeatSnapChanged(object? sender, BindableValueChangedEventArgs<int> e) => InitializeLines();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e) => InitializeLinePool();
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e) => InitializeLinePool();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackRateChanged(object sender, TrackRateChangedEventArgs e) => InitializeLinePool();
+        private void OnTrackRateChanged(object? sender, TrackRateChangedEventArgs e) => InitializeLinePool();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScrollSpeedChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnScrollSpeedChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => RefreshLines();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScaleScrollSpeedWithRateChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnScaleScrollSpeedWithRateChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => RefreshLines();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointAdded(object sender, EditorTimingPointAddedEventArgs e) => ReInitialize();
+        private void OnTimingPointAdded(object? sender, EditorTimingPointAddedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointRemoved(object sender, EditorTimingPointAddedEventArgs e) => ReInitialize();
+        private void OnTimingPointRemoved(object? sender, EditorTimingPointAddedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBatchRemoved(object sender, EditorTimingPointBatchRemovedEventArgs e) => ReInitialize();
+        private void OnTimingPointBatchRemoved(object? sender, EditorTimingPointBatchRemovedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBatchAdded(object sender, EditorTimingPointBatchAddedEventArgs e) => ReInitialize();
+        private void OnTimingPointBatchAdded(object? sender, EditorTimingPointBatchAddedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointOffsetChanged(object sender, EditorTimingPointOffsetChangedEventArgs e) => ReInitialize();
+        private void OnTimingPointOffsetChanged(object? sender, EditorTimingPointOffsetChangedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointOffsetBatchChanged(object sender, EditorChangedTimingPointOffsetBatchEventArgs e) => ReInitialize();
+        private void OnTimingPointOffsetBatchChanged(object? sender, EditorChangedTimingPointOffsetBatchEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBpmChanged(object sender, EditorTimingPointBpmChangedEventArgs e) => ReInitialize();
+        private void OnTimingPointBpmChanged(object? sender, EditorTimingPointBpmChangedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointBpmBatchChanged(object sender, EditorChangedTimingPointBpmBatchEventArgs e) => ReInitialize();
+        private void OnTimingPointBpmBatchChanged(object? sender, EditorChangedTimingPointBpmBatchEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointSignatureChanged(object sender, EditorTimingPointSignatureChangedEventArgs e) => ReInitialize();
+        private void OnTimingPointSignatureChanged(object? sender, EditorTimingPointSignatureChangedEventArgs e) => ReInitialize();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTimingPointSignatureBatchChanged(object sender, EditorChangedTimingPointSignatureBatchEventArgs e) => ReInitialize();
+        private void OnTimingPointSignatureBatchChanged(object? sender, EditorChangedTimingPointSignatureBatchEventArgs e) => ReInitialize();
     }
 }

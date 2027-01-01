@@ -145,7 +145,7 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => ScheduleUpdate(() => Percentage.Text = $"{e.Value}%");
     }
 }

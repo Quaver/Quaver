@@ -152,7 +152,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void RefreshAvailableSongs() => AvailableSongs.Value = MapsetHelper.FilterMapsets(EmptySearchQuery, true, ignorePlaylistSelection: true);
 
-        private void OnOrderMapsByChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) =>
+        private void OnOrderMapsByChanged(object? sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) =>
             RefreshAvailableSongs();
 
         private static bool CanControlListeningParty()

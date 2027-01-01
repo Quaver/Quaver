@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnItemSelected(object sender, DropdownClickedEventArgs e)
+        private static void OnItemSelected(object? sender, DropdownClickedEventArgs e)
         {
             if (ConfigManager.MultiplayerLobbyVisibilityType == null)
                 return;

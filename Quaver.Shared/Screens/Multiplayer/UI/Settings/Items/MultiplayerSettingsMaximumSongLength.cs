@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnMaxSongLengthChanged(object sender, MaxSongLengthChangedEventArgs e)
+        private void OnMaxSongLengthChanged(object? sender, MaxSongLengthChangedEventArgs e)
             => Value.Text = ToString(e.Seconds);
 
         public static string ToString(int seconds)

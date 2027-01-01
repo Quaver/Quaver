@@ -122,7 +122,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
             };
         }
 
-        private void OnScoresFetched(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
+        private void OnScoresFetched(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
         {
             ScheduleUpdate(() =>
             {

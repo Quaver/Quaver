@@ -502,7 +502,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             lock (Background.Image)
             {
@@ -606,30 +606,30 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerGameRulesetChanged(object sender, RulesetChangedEventArgs e) => UpdateState();
+        private void OnMultiplayerGameRulesetChanged(object? sender, RulesetChangedEventArgs e) => UpdateState();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultplayerMapChanged(object sender, GameMapChangedEventArgs e) => UpdateState();
+        private void OnMultplayerMapChanged(object? sender, GameMapChangedEventArgs e) => UpdateState();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => UpdateState();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => UpdateState();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerMapsetShared(object sender, GameMapsetSharedEventArgs e) => UpdateState();
+        private void OnMultiplayerMapsetShared(object? sender, GameMapsetSharedEventArgs e) => UpdateState();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => UpdateState();
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => UpdateState();
     }
 }

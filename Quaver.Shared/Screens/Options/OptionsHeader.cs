@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.Options
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedSectionChanged(object sender, BindableValueChangedEventArgs<OptionsSection> e)
+        private void OnSelectedSectionChanged(object? sender, BindableValueChangedEventArgs<OptionsSection> e)
             => UpdateActiveSectionText();
     }
 }

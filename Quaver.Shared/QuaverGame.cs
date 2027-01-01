@@ -1195,10 +1195,10 @@ namespace Quaver.Shared
             VolumeController = new VolumeControl();
         }
 
-        private void OnV2UiScalePercentageChanged(object sender, Wobble.Bindables.BindableValueChangedEventArgs<int> e) =>
+        private void OnV2UiScalePercentageChanged(object? sender, Wobble.Bindables.BindableValueChangedEventArgs<int> e) =>
             PendingV2UiScaleApply = true;
 
-        private void OnClientSizeChanged(object sender, EventArgs e)
+        private void OnClientSizeChanged(object? sender, EventArgs e)
         {
             ConfigManager.WindowWidth.Value = Window.ClientBounds.Width;
             ConfigManager.WindowHeight.Value = Window.ClientBounds.Height;

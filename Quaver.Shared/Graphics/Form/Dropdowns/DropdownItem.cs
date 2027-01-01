@@ -106,7 +106,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHovered(object sender, EventArgs e)
+        private void OnHovered(object? sender, EventArgs e)
         {
             if (!Dropdown.Opened)
                 return;
@@ -121,7 +121,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHoverLeft(object sender, EventArgs e)
+        private void OnHoverLeft(object? sender, EventArgs e)
         {
             HoverSprite.ClearAnimations();
             HoverSprite.FadeTo(0f, Easing.Linear, 75);
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (!Dropdown.Opened)
                 return;

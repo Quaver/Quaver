@@ -147,7 +147,7 @@ namespace Quaver.Shared.Screens.Tournament
             BackgroundHelper.Load(map);
         }
 
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs args)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs args)
         {
             if (args.Map != MapManager.Selected.Value || args.Texture == null || args.Texture.IsDisposed)
                 return;

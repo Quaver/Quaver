@@ -908,7 +908,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameEnded(object sender, GameEndedEventArgs e)
+        private void OnGameEnded(object? sender, GameEndedEventArgs e)
         {
             var manager = (HitObjectManagerKeys)Screen.Ruleset.HitObjectManager;
 

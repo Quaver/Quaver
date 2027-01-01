@@ -271,7 +271,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
                 LastPooledLineIndex = Lines.FindLastIndex(x => x.StartTime < Track.Time);
         }
 
-        private void RemoveLines(object sender, EventArgs eventArgs)
+        private void RemoveLines(object? sender, EventArgs eventArgs)
         {
             if (LinePool.Count > 4096)
             {
@@ -323,21 +323,21 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             }
         }
 
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e)
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e)
         {
             InitializeLinePool();
             ScrollGraph.Invalidate(true);
         }
 
-        private void OnScrollGraphChanged(object sender, EventArgs e) => ScrollGraph.Invalidate();
+        private void OnScrollGraphChanged(object? sender, EventArgs e) => ScrollGraph.Invalidate();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPreviewTimeChanged(object sender, EditorChangedPreviewTimeEventArgs e) => PreviewLine.Time = e.Time;
+        private void OnPreviewTimeChanged(object? sender, EditorChangedPreviewTimeEventArgs e) => PreviewLine.Time = e.Time;
         
-        private void OnBookmarkAdded(object sender, EditorActionBookmarkAddedEventArgs e)
+        private void OnBookmarkAdded(object? sender, EditorActionBookmarkAddedEventArgs e)
         {
             var line = new DrawableEditorLineBookmark(Playfield, e.Bookmark);
             line.SetVisibility(ShowBookmarks.Value);
@@ -346,7 +346,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             InitializeLinePool();
         }
         
-        private void OnBookmarkBatchAdded(object sender, EditorActionBookmarkBatchAddedEventArgs e)
+        private void OnBookmarkBatchAdded(object? sender, EditorActionBookmarkBatchAddedEventArgs e)
         {
             var lines = e.Bookmarks.Select(bookmark => new DrawableEditorLineBookmark(Playfield, bookmark)).ToList();
             lines.ForEach(line => line.SetVisibility(ShowBookmarks.Value));
@@ -355,7 +355,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             InitializeLinePool();
         }
         
-        private void OnBookmarkRemoved(object sender, EditorActionBookmarkRemovedEventArgs e)
+        private void OnBookmarkRemoved(object? sender, EditorActionBookmarkRemovedEventArgs e)
         {
             var line = Lines.Find(x => x is DrawableEditorLineBookmark line && line.Bookmark == e.Bookmark);
 
@@ -368,7 +368,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             InitializeLinePool();
         }
         
-        private void OnBookmarkBatchRemoved(object sender, EditorActionBookmarkBatchRemovedEventArgs e)
+        private void OnBookmarkBatchRemoved(object? sender, EditorActionBookmarkBatchRemovedEventArgs e)
         {
             Lines.RemoveAll(x =>
             {
@@ -385,13 +385,13 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             InitializeLinePool();
         }
         
-        private void OnBookmarkBatchOffsetChanged(object sender, EditorActionChangeBookmarkOffsetBatchEventArgs e)
+        private void OnBookmarkBatchOffsetChanged(object? sender, EditorActionChangeBookmarkOffsetBatchEventArgs e)
         {
             Lines.HybridSort();
             InitializeLinePool();
         }
 
-        private void OnShowBookmarksChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnShowBookmarksChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             foreach (var line in BookmarkLines)
                 line.SetVisibility(e.Value);

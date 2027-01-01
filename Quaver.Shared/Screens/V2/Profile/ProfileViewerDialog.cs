@@ -161,13 +161,13 @@ namespace Quaver.Shared.Screens.V2.Profile
             Skin.Dispose();
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args) => AddScheduledUpdate(() =>
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args) => AddScheduledUpdate(() =>
         {
             if (!IsDisposed)
                 Close();
         });
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs args) => AddScheduledUpdate(() =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs args) => AddScheduledUpdate(() =>
             {
                 if (IsDisposed)
                     return;

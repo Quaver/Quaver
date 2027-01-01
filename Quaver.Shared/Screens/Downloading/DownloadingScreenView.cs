@@ -156,7 +156,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs e)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs e)
         {
             MapsetContainer.ClearAnimations();
             MapsetContainer.MoveToX(MapsetContainer.Width + 50, Easing.OutQuint, 450);

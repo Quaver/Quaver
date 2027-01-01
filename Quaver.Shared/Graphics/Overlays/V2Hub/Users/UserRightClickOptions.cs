@@ -97,7 +97,7 @@ public sealed class UserRightClickOptions : V2Dropdown<UserMenuAction>
         return options;
     }
 
-    private void OnOptionSelected(object sender, DropdownOptionEventArgs<UserMenuAction> e) => PerformAction(User, e.Option.Value);
+    private void OnOptionSelected(object? sender, DropdownOptionEventArgs<UserMenuAction> e) => PerformAction(User, e.Option.Value);
 
     public static bool PerformAction(User user, UserMenuAction action)
     {

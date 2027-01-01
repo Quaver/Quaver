@@ -353,35 +353,35 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRulesetChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyRuleset> e)
+        private void OnRulesetChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyRuleset> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameModeChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyGameMode> e)
+        private void OnGameModeChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyGameMode> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapStatusChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyMapStatus> e)
+        private void OnMapStatusChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyMapStatus> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRoomVisibilityChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyRoomVisibility> e)
+        private void OnRoomVisibilityChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyRoomVisibility> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> e)
             => StartFilterTask();
     }
 }

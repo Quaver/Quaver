@@ -115,7 +115,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 OptionSelected += OnOptionSelected;
             }
 
-            private void OnOptionSelected(object sender, DropdownOptionEventArgs<LobbyGameAction> args) =>
+            private void OnOptionSelected(object? sender, DropdownOptionEventArgs<LobbyGameAction> args) =>
                 Selected(args.Option.Value);
 
             public override void Destroy()

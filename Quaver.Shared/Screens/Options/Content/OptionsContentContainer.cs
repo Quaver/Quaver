@@ -277,9 +277,10 @@ namespace Quaver.Shared.Screens.Options.Content
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScrolledToCategory(object sender, EventArgs e)
+        private void OnScrolledToCategory(object? sender, EventArgs e)
         {
-            var category = (OptionsSubcategory)sender;
+            if (sender is not OptionsSubcategory category)
+                return;
 
             foreach (var child in ContentContainer.Children)
             {

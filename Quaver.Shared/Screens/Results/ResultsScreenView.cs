@@ -187,7 +187,7 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProcessorValueChanged(object sender, BindableValueChangedEventArgs<ScoreProcessor> e)
+        private void OnProcessorValueChanged(object? sender, BindableValueChangedEventArgs<ScoreProcessor> e)
         {
             Container.ScheduleUpdate(() =>
             {
@@ -201,7 +201,7 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveTabChanged(object sender, BindableValueChangedEventArgs<ResultsScreenTabType> e)
+        private void OnActiveTabChanged(object? sender, BindableValueChangedEventArgs<ResultsScreenTabType> e)
         {
             const int animTime = 500;
 

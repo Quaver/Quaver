@@ -319,7 +319,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFetchedScores(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
+        private void OnFetchedScores(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
         {
             Logger.Debug($"Fetched {e.Result.Scores?.Count} {ConfigManager.LeaderboardSection?.Value} scores for map: {e.Input} | " +
                          $"Has PB: {e.Result.PersonalBest != null}", LogType.Runtime);
@@ -359,7 +359,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             ScheduleUpdate(() =>
             {
@@ -375,14 +375,14 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> e) => FetchScores();
+        private void OnLeaderboardSectionChanged(object? sender, BindableValueChangedEventArgs<LeaderboardType> e) => FetchScores();
 
         /// <summary>
         ///     Called when the user changes the option to display failed local scores
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayFailedLocalScoresChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplayFailedLocalScoresChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (ConfigManager.LeaderboardSection == null || ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 return;
@@ -395,7 +395,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             if (ConfigManager.LeaderboardSection == null ||
                 ConfigManager.LeaderboardSection.Value != LeaderboardType.Mods && ConfigManager.LeaderboardSection.Value != LeaderboardType.Rate)
@@ -443,7 +443,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value != ConnectionStatus.Connected || ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
                 return;
@@ -457,7 +457,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoreDeleted(object sender, ScoreDeletedEventArgs e)
+        private void OnScoreDeleted(object? sender, ScoreDeletedEventArgs e)
         {
             if (ConfigManager.LeaderboardSection == null || ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 return;
@@ -470,7 +470,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
          /// </summary>
          /// <param name="sender"></param>
          /// <param name="e"></param>
-        private void OnMapLocalScoresDeleted(object sender, LocalScoresDeletedEventArgs e)
+        private void OnMapLocalScoresDeleted(object? sender, LocalScoresDeletedEventArgs e)
         {
             if (ConfigManager.LeaderboardSection == null || ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 return;

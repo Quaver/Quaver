@@ -682,7 +682,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             }
         }
 
-        private void OnSelectedWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
+        private void OnSelectedWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
             AddScheduledUpdate(() =>
             {
                 if (!IsDisposed)
@@ -722,7 +722,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             JudgementWindowsDatabaseCache.NotifyPresetsChanged();
         }
 
-        private void OnComboBreakChanged(object sender, BindableValueChangedEventArgs<Judgement> args)
+        private void OnComboBreakChanged(object? sender, BindableValueChangedEventArgs<Judgement> args)
         {
             if (Synchronizing)
                 return;
@@ -734,7 +734,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             selected.ComboBreakJudgement = args.Value;
         }
 
-        private void OnLNMissChanged(object sender, BindableValueChangedEventArgs<Judgement> args)
+        private void OnLNMissChanged(object? sender, BindableValueChangedEventArgs<Judgement> args)
         {
             if (Synchronizing)
                 return;
@@ -984,7 +984,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             DialogManager.Dismiss(this);
         }
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs args) =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs args) =>
             AddScheduledUpdate(() =>
             {
                 if (IsDisposed)

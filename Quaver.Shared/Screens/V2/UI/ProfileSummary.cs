@@ -194,11 +194,11 @@ namespace Quaver.Shared.Screens.V2.UI
             });
         }
 
-        private void OnUsernameChanged(object sender, BindableValueChangedEventArgs<string> args) => UpdateProfile();
+        private void OnUsernameChanged(object? sender, BindableValueChangedEventArgs<string> args) => UpdateProfile();
 
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args) => UpdateProfile();
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args) => UpdateProfile();
 
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
         {
             if (SteamUser.GetSteamID().m_SteamID == args.SteamId)
                 AddScheduledUpdate(() =>

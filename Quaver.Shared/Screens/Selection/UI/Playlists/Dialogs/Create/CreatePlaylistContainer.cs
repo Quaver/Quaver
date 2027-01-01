@@ -279,7 +279,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSubmit(object sender, EventArgs e)
+        private void OnSubmit(object? sender, EventArgs e)
         {
             // Make the name required
             if (string.IsNullOrEmpty(Name.Textbox.RawText))
@@ -347,7 +347,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFileDropped(object sender, string e)
+        private void OnFileDropped(object? sender, string e)
         {
             if (IsBannerLoading)
                 return;

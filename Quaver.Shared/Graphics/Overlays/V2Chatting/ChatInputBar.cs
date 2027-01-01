@@ -154,7 +154,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             Focused = true;
         }
 
-        private void OnEmoteButtonClicked(object sender, EventArgs args) => EmotePickerRequested?.Invoke(this, EventArgs.Empty);
+        private void OnEmoteButtonClicked(object? sender, EventArgs args) => EmotePickerRequested?.Invoke(this, EventArgs.Empty);
 
         private static bool IsMuted() => OnlineManager.Self != null && OnlineManager.Self.IsMuted;
 

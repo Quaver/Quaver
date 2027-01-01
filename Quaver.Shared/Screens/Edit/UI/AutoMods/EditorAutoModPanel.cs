@@ -139,7 +139,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             ScrollPanel.RecalculateContainerHeight();
         }
 
-        private void OnAutoModUpdated(object sender, BindableValueChangedEventArgs<AutoModMapset> e)
+        private void OnAutoModUpdated(object? sender, BindableValueChangedEventArgs<AutoModMapset> e)
             => UpdateIssueCount();
     }
 }

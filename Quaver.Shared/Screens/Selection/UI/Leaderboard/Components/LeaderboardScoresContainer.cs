@@ -395,7 +395,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoresRetrieved(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
+        private void OnScoresRetrieved(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
         {
             ScheduleUpdate(() =>
             {

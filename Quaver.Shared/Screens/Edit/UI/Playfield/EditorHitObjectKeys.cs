@@ -318,7 +318,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        public void OnViewLayersChanged(object sender, BindableValueChangedEventArgs<HitObjectColoring> e)
+        public void OnViewLayersChanged(object? sender, BindableValueChangedEventArgs<HitObjectColoring> e)
         {
             UpdateTextures();
             SetSize();
@@ -334,7 +334,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        public void OnSelectedHitObject(object sender, BindableListItemAddedEventArgs<HitObjectInfo> e)
+        public void OnSelectedHitObject(object? sender, BindableListItemAddedEventArgs<HitObjectInfo> e)
         {
             SelectionSprite.Visible = true;
         }
@@ -343,7 +343,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        public void OnDeselectedHitObject(object sender, BindableListItemRemovedEventArgs<HitObjectInfo> e)
+        public void OnDeselectedHitObject(object? sender, BindableListItemRemovedEventArgs<HitObjectInfo> e)
         {
             SelectionSprite.Visible = false;
         }
@@ -352,7 +352,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        public void OnAllObjectsDeselected(object sender, BindableListClearedEventArgs e)
+        public void OnAllObjectsDeselected(object? sender, BindableListClearedEventArgs e)
         {
             SelectionSprite.Visible = false;
         }
@@ -361,7 +361,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        public void OnMultipleItemsAdded(object sender, BindableListMultipleItemsAddedEventArgs<HitObjectInfo> e)
+        public void OnMultipleItemsAdded(object? sender, BindableListMultipleItemsAddedEventArgs<HitObjectInfo> e)
         {
             SelectionSprite.Visible = true;
         }

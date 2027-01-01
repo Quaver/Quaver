@@ -220,13 +220,13 @@ namespace Quaver.Shared.Screens.Multi
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, GameMapChangedEventArgs e) => SelectMultiplayerMap();
+        private void OnMapChanged(object? sender, GameMapChangedEventArgs e) => SelectMultiplayerMap();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameStarted(object sender, GameStartedEventArgs e)
+        private void OnGameStarted(object? sender, GameStartedEventArgs e)
         {
         }
 
@@ -434,15 +434,15 @@ namespace Quaver.Shared.Screens.Multi
             };
         }
 
-        private void OnGameNameChanged(object sender, GameNameChangedEventArgs e) => SetRichPresence();
+        private void OnGameNameChanged(object? sender, GameNameChangedEventArgs e) => SetRichPresence();
 
-        private void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e) => SetRichPresence();
+        private void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e) => SetRichPresence();
 
-        private void OnUserLeftGame(object sender, UserLeftGameEventArgs e) => SetRichPresence();
+        private void OnUserLeftGame(object? sender, UserLeftGameEventArgs e) => SetRichPresence();
 
-        private void OnMaxPlayersChanged(object sender, MaxPlayersChangedEventArgs e) => SetRichPresence();
+        private void OnMaxPlayersChanged(object? sender, MaxPlayersChangedEventArgs e) => SetRichPresence();
 
-        private void OnGameEnablePreviewChanged(object sender, EnablePreviewChangedEventArgs e)
+        private void OnGameEnablePreviewChanged(object? sender, EnablePreviewChangedEventArgs e)
         {
             if (!e.EnablePreview && ActiveLeftPanel.Value is SelectContainerPanel.MapPreview
                                  && Game.Value.HostId != OnlineManager.Self.OnlineUser.Id)

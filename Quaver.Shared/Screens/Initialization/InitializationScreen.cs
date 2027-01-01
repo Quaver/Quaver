@@ -86,7 +86,7 @@ namespace Quaver.Shared.Screens.Initialization
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnInitializationComplete(object sender, TaskCompleteEventArgs<int, int> e)
+        private void OnInitializationComplete(object? sender, TaskCompleteEventArgs<int, int> e)
         {
             Logger.Important($"Game initialization task complete!", LogType.Runtime);
 

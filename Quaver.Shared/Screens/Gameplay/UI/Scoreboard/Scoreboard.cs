@@ -154,7 +154,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnGameJudgements(object sender, GameJudgementsEventArgs e)
+        private void OnGameJudgements(object? sender, GameJudgementsEventArgs e)
         {
             if (OnlineManager.CurrentGame != null && OnlineManager.IsSpectatingSomeone)
                 return;
@@ -190,7 +190,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnPlayerBattleRoyaleEliminated(object sender, PlayerBattleRoyaleEliminatedEventArgs e)
+        private void OnPlayerBattleRoyaleEliminated(object? sender, PlayerBattleRoyaleEliminatedEventArgs e)
         {
             ScoreboardUser user = null;
 

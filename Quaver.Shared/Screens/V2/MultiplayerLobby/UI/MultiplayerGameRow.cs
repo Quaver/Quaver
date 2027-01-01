@@ -334,7 +334,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 LayoutContent();
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             Surface.Size = size;
             RowButton.Size = size;
@@ -437,7 +437,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             });
         }
 
-        private void OnLocalBannerLoaded(object sender, BannerLoadedEventArgs args)
+        private void OnLocalBannerLoaded(object? sender, BannerLoadedEventArgs args)
         {
             if (IsDisposed || Item == null || args?.Mapset == null)
                 return;
@@ -500,9 +500,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             _ => ruleset.ToString()
         };
 
-        private void OnRowClicked(object sender, EventArgs args) => List.HandleRowClick(Item);
+        private void OnRowClicked(object? sender, EventArgs args) => List.HandleRowClick(Item);
 
-        private void OnRowRightClicked(object sender, EventArgs args) => List.HandleRowRightClick(Item);
+        private void OnRowRightClicked(object? sender, EventArgs args) => List.HandleRowRightClick(Item);
 
         private RoundedButton CreatePill(Drawable parent, float height) => new RoundedButton
         {

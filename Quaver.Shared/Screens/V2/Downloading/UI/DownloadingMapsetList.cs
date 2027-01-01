@@ -370,7 +370,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             PartialBannerCache.Dispose();
         }
 
-        private void OnDownloadAdded(object sender, MapsetDownloadAddedEventArgs args) =>
+        private void OnDownloadAdded(object? sender, MapsetDownloadAddedEventArgs args) =>
             AddedDownloads.Enqueue(args.Download);
 
         private void TrackDownload(MapsetDownload download)
@@ -429,16 +429,16 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 }
             }
 
-            private void OnProgress(object sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> args) =>
+            private void OnProgress(object? sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> args) =>
                 progress = MathHelper.Clamp(args.Value?.ProgressPercentage / 100f ?? 0, 0, 1);
 
-            private void OnStatus(object sender, BindableValueChangedEventArgs<DownloadStatusChangedEventArgs> args)
+            private void OnStatus(object? sender, BindableValueChangedEventArgs<DownloadStatusChangedEventArgs> args)
             {
                 if (args.Value?.Status == FileDownloaderStatus.Complete)
                     Completed.Enqueue(Download.MapsetId);
             }
 
-            private void OnRemoved(object sender, EventArgs args) => Removed.Enqueue(Download.MapsetId);
+            private void OnRemoved(object? sender, EventArgs args) => Removed.Enqueue(Download.MapsetId);
 
             public void Dispose()
             {

@@ -263,7 +263,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBeatSnapValueChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnBeatSnapValueChanged(object? sender, BindableValueChangedEventArgs<int> e)
         {
             BeatSnapText.Value.Text = $"1/{StringHelper.AddOrdinal(BeatSnap.Value)}";
             BeatSnapText.Value.Tint = ColorHelper.BeatSnapToColor(BeatSnap.Value);
@@ -273,71 +273,71 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackRateChanged(object sender, TrackRateChangedEventArgs e)
+        private void OnTrackRateChanged(object? sender, TrackRateChangedEventArgs e)
             => ScheduleUpdate(() => PlaybackSpeed.Value.Text = $"{(int) (Track.Rate * 100)}%");
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectPlaced(object sender, EditorHitObjectPlacedEventArgs e) => UpdateObjects();
+        private void OnHitObjectPlaced(object? sender, EditorHitObjectPlacedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectRemoved(object sender, EditorHitObjectRemovedEventArgs e) => UpdateObjects();
+        private void OnHitObjectRemoved(object? sender, EditorHitObjectRemovedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectBatchPlaced(object sender, EditorHitObjectBatchPlacedEventArgs e) => UpdateObjects();
+        private void OnHitObjectBatchPlaced(object? sender, EditorHitObjectBatchPlacedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectBatchRemoved(object sender, EditorHitObjectBatchRemovedEventArgs e) => UpdateObjects();
-
-        /// <summary>
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        /// <exception cref="NotImplementedException"></exception>
-        private void OnHitObjectsFlipped(object sender, EditorHitObjectsFlippedEventArgs e) => UpdateObjects();
+        private void OnHitObjectBatchRemoved(object? sender, EditorHitObjectBatchRemovedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnLanesSwapped(object sender, EditorLanesSwappedEventArgs e) => UpdateObjects();
+        private void OnHitObjectsFlipped(object? sender, EditorHitObjectsFlippedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnHitObjectsReversed(object sender, EditorHitObjectsReversedEventArgs e) => UpdateObjects();
+        private void OnLanesSwapped(object? sender, EditorLanesSwappedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectsMoved(object sender, EditorHitObjectsMovedEventArgs e) => UpdateObjects();
+        /// <exception cref="NotImplementedException"></exception>
+        private void OnHitObjectsReversed(object? sender, EditorHitObjectsReversedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHitObjectsResnapped(object sender, EditorActionHitObjectsResnappedEventArgs e) => UpdateObjects();
+        private void OnHitObjectsMoved(object? sender, EditorHitObjectsMovedEventArgs e) => UpdateObjects();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLongNoteResized(object sender, EditorLongNoteResizedEventArgs e) => UpdateObjects();
+        private void OnHitObjectsResnapped(object? sender, EditorActionHitObjectsResnappedEventArgs e) => UpdateObjects();
+
+        /// <summary>
+        /// </summary>
+        /// <param name="sender"></param>
+        /// <param name="e"></param>
+        private void OnLongNoteResized(object? sender, EditorLongNoteResizedEventArgs e) => UpdateObjects();
     }
 
     public class EditorDetailsPanelKeyValue : Container

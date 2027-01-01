@@ -80,27 +80,27 @@ namespace Quaver.Shared.Screens.Edit.UI.Footer.Bookmarks
             bm.Destroy();
         }
         
-        private void OnBookmarkAdded(object sender, EditorActionBookmarkAddedEventArgs e) => AddBookmark(e.Bookmark);
-        private void OnBookmarkBatchAdded(object sender, EditorActionBookmarkBatchAddedEventArgs e)
+        private void OnBookmarkAdded(object? sender, EditorActionBookmarkAddedEventArgs e) => AddBookmark(e.Bookmark);
+        private void OnBookmarkBatchAdded(object? sender, EditorActionBookmarkBatchAddedEventArgs e)
         {
             foreach (var bookmark in e.Bookmarks) 
                 AddBookmark(bookmark);
         }
 
-        private void OnBookmarkRemoved(object sender, EditorActionBookmarkRemovedEventArgs e) => RemoveBookmark(e.Bookmark);
-        private void OnBookmarkBatchRemoved(object sender, EditorActionBookmarkBatchRemovedEventArgs e)
+        private void OnBookmarkRemoved(object? sender, EditorActionBookmarkRemovedEventArgs e) => RemoveBookmark(e.Bookmark);
+        private void OnBookmarkBatchRemoved(object? sender, EditorActionBookmarkBatchRemovedEventArgs e)
         {
             foreach (var bookmark in e.Bookmarks) 
                 RemoveBookmark(bookmark);
         }
 
-        private void OnBookmarkEdited(object sender, EditorActionBookmarkEditedEventArgs e)
+        private void OnBookmarkEdited(object? sender, EditorActionBookmarkEditedEventArgs e)
         {
             RemoveBookmark(e.Bookmark);
             AddBookmark(e.Bookmark);
         }
         
-        private void OnBookmarkBatchOffsetChanged(object sender, EditorActionChangeBookmarkOffsetBatchEventArgs e)
+        private void OnBookmarkBatchOffsetChanged(object? sender, EditorActionChangeBookmarkOffsetBatchEventArgs e)
         {
             foreach (var bookmark in e.Bookmarks)
             {
@@ -109,7 +109,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Footer.Bookmarks
             }
         }
 
-        private void OnShowBookmarksChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnShowBookmarksChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             foreach (var bookmark in Bookmarks.Values)
                 bookmark.Visible = e.Value;

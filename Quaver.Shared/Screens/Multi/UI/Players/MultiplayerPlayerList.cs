@@ -318,7 +318,7 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e)
+        private void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e)
         {
             AddScheduledUpdate(() =>
             {
@@ -331,7 +331,7 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserLeftGame(object sender, UserLeftGameEventArgs e)
+        private void OnUserLeftGame(object? sender, UserLeftGameEventArgs e)
         {
             AddScheduledUpdate(() =>
             {
@@ -344,7 +344,7 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
             });
         }
 
-        private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e) =>
+        private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e) =>
             OnUserLeftGame(sender, new UserLeftGameEventArgs(e.UserId));
         
 
@@ -352,18 +352,18 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameRulesetChanged(object sender, RulesetChangedEventArgs e) => AddScheduledUpdate(SortPlayers);
+        private void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e) => AddScheduledUpdate(SortPlayers);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRefereeChanged(object sender, GameSetRefereeEventArgs e) => AddScheduledUpdate(SortPlayers);
+        private void OnRefereeChanged(object? sender, GameSetRefereeEventArgs e) => AddScheduledUpdate(SortPlayers);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlayerTeamChanged(object sender, PlayerTeamChangedEventArgs e) => AddScheduledUpdate(SortPlayers);
+        private void OnPlayerTeamChanged(object? sender, PlayerTeamChangedEventArgs e) => AddScheduledUpdate(SortPlayers);
     }
 }

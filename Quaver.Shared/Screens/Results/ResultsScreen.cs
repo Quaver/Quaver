@@ -923,7 +923,7 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoreSubmitted(object sender, ScoreSubmissionEventArgs e)
+        private void OnScoreSubmitted(object? sender, ScoreSubmissionEventArgs e)
         {
             // Hasn't submitted successfully yet.
             if (e.Response == null)

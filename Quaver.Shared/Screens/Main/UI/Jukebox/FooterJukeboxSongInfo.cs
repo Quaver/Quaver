@@ -143,6 +143,6 @@ namespace Quaver.Shared.Screens.Main.UI.Jukebox
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => SetText();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => SetText();
     }
 }

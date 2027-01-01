@@ -328,8 +328,8 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private void OnSenderMenuRequested(User user, RectangleF anchor) => SenderMenuRequested?.Invoke(user, anchor);
 
-        private void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e) => ChangeChannel(e.Value);
-        private void OnChatCensorToggled(object sender, BindableValueChangedEventArgs<bool> e) => ReflowRows(true);
+        private void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e) => ChangeChannel(e.Value);
+        private void OnChatCensorToggled(object? sender, BindableValueChangedEventArgs<bool> e) => ReflowRows(true);
 
         public override void Destroy()
         {

@@ -270,7 +270,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             return SelectedLayer.Value == Item;
         }
 
-        private void OnLayerRenamed(object sender, EditorLayerRenamedEventArgs e) => UpdateContent(Item, Index);
-        private void OnLayerColorChanged(object sender, EditorLayerColorChangedEventArgs e) => UpdateContent(Item, Index);
+        private void OnLayerRenamed(object? sender, EditorLayerRenamedEventArgs e) => UpdateContent(Item, Index);
+        private void OnLayerColorChanged(object? sender, EditorLayerColorChangedEventArgs e) => UpdateContent(Item, Index);
     }
 }

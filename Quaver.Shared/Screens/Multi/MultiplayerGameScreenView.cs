@@ -254,7 +254,7 @@ namespace Quaver.Shared.Screens.Multi
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
+        private void OnActiveLeftPanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
         {
             Leaderboard.ClearAnimations();
             MatchSettings.ClearAnimations();

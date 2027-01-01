@@ -208,7 +208,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="args"></param>
-        private void OnFreeModifierToggleChanged(object sender, BindableValueChangedEventArgs<bool> args)
+        private void OnFreeModifierToggleChanged(object? sender, BindableValueChangedEventArgs<bool> args)
         {
             if (IsSyncingFreeModifierToggle)
                 return;

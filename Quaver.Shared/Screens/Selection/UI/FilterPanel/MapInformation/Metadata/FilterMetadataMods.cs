@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             base.Destroy();
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => ScheduleUpdate(SetText);
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => ScheduleUpdate(SetText);
 
         private void SetText()
         {
@@ -37,6 +37,6 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             Value.Text = $"{ModHelper.GetModsString(ModManager.Mods)}{windows}";
         }
 
-        private void OnJudgementWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e) => ScheduleUpdate(SetText);
+        private void OnJudgementWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e) => ScheduleUpdate(SetText);
     }
 }

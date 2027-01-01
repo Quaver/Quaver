@@ -218,7 +218,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => SetText();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => SetText();
 
         /// <summary>
         /// </summary>
@@ -269,7 +269,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (AudioEngine.Track == null || AudioEngine.Track.IsDisposed)
                 return;

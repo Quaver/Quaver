@@ -102,7 +102,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
             Item.FileDownloader.TriggerChange();
         }
 
-        private void OnDownloadStatusUpdated(object sender, DownloadStatusChangedEventArgs e)
+        private void OnDownloadStatusUpdated(object? sender, DownloadStatusChangedEventArgs e)
         {
             CreateProgressBar(e.Cancelled);
             ContentContainer.Image =
@@ -364,7 +364,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadProgressChanged(object sender,
+        private void OnDownloadProgressChanged(object? sender,
             BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
         {
             if (Item.FileDownloader.Value?.Status is FileDownloaderStatus.Complete or FileDownloaderStatus.Cancelled)

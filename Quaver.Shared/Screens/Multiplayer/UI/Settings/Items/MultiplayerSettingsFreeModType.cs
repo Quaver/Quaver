@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnFreeModTypeChanged(object sender, FreeModTypeChangedEventArgs e)
+        private void OnFreeModTypeChanged(object? sender, FreeModTypeChangedEventArgs e)
         {
             Value.Text = FreeModTypeToString(Type);
         }

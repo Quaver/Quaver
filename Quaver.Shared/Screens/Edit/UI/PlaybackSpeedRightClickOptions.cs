@@ -113,6 +113,6 @@ namespace Quaver.Shared.Screens.Edit.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRateChanged(object sender, TrackRateChangedEventArgs e) => SetVisibleCheck();
+        private void OnRateChanged(object? sender, TrackRateChangedEventArgs e) => SetVisibleCheck();
     }
 }

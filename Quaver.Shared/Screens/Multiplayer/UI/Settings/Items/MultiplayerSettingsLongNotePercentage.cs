@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameLongNotePercentageChanged(object sender, LongNotePercentageChangedEventArgs e)
+        private void OnGameLongNotePercentageChanged(object? sender, LongNotePercentageChangedEventArgs e)
             => Value.Text = ToString(e.Minimum, e.Maximum);
 
         public static string ToString(int min, int max)

@@ -133,9 +133,9 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
 
         }
 
-        private void OnChannelAdded(object sender, BindableListItemAddedEventArgs<ChatChannel> e) => Add(e.Item);
+        private void OnChannelAdded(object? sender, BindableListItemAddedEventArgs<ChatChannel> e) => Add(e.Item);
 
-        private void OnChannelRemoved(object sender, BindableListItemRemovedEventArgs<ChatChannel> e) => Remove(e.Item);
+        private void OnChannelRemoved(object? sender, BindableListItemRemovedEventArgs<ChatChannel> e) => Remove(e.Item);
 
         private void OnChannelUpdated(ChatChannel channel)
         {

@@ -151,7 +151,7 @@ namespace Quaver.Shared.Screens.Music
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             OnlineManager.Client?.UpdateClientStatus(GetClientStatus());
         }
@@ -160,7 +160,7 @@ namespace Quaver.Shared.Screens.Music
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAutoLoadOsuBeatmapsChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnAutoLoadOsuBeatmapsChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => Exit(() => QuaverScreenFactory.CreateImporting(),
                 transitionMode: ScreenTransitionMode.CapturedBackdrop);
     }

@@ -809,15 +809,15 @@ namespace Quaver.Shared.Screens.V2.Options
 
         private string GetSearchResultsText(int count) => LocalizationManager.Get(count == 1 ? "Screen_Options_SearchResult" : "Screen_Options_SearchResults", count);
         private void UpdateResultsCount(int count) => SearchBox.SetResultsText(GetSearchResultsText(count));
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs e) => UpdateLayout();
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e) => UpdateLayout();
 
-        private void OnRecentlyChangedOptionsChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnRecentlyChangedOptionsChanged(object? sender, BindableValueChangedEventArgs<string> e)
         {
             if (!CurrentCategory.HasValue && !IsSearching)
                 RecentOptionsDirty = true;
         }
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> e)
         {
             if (IsSearching && CurrentCategory.HasValue)
                 SelectCategory(null);
@@ -912,7 +912,7 @@ namespace Quaver.Shared.Screens.V2.Options
             });
         }
 
-        private void OnPresetSelected(object sender, DropdownOptionEventArgs<Guid> args)
+        private void OnPresetSelected(object? sender, DropdownOptionEventArgs<Guid> args)
         {
             if (args.Option.Value == SavePresetEntryId)
             {

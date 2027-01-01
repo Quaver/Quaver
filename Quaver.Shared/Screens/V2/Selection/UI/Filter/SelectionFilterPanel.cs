@@ -491,9 +491,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
             GameDropdown.SetInteractionEnabled(!filters.Contains(SearchFilterOption.Game));
         }
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => UpdateSearchOwnedControls(args.Value);
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) => UpdateSearchOwnedControls(args.Value);
 
-        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
+        private void OnGroupChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
         {
             UpdateGroupButtonTints();
             RefreshSortDropdown();

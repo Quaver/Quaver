@@ -316,7 +316,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 selectedStatuses: requestStatuses, clanRankedOnly: clanRankedOnly);
         }
 
-        private void OnFilterChanged<T>(object sender, BindableValueChangedEventArgs<T> args) =>
+        private void OnFilterChanged<T>(object? sender, BindableValueChangedEventArgs<T> args) =>
             Refresh(SearchDelayMilliseconds);
 
         public void Dispose()

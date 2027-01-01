@@ -124,6 +124,6 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e) => SetText();
+        private void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e) => SetText();
     }
 }

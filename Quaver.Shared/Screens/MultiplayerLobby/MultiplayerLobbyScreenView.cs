@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamesFiltered(object sender, TaskCompleteEventArgs<int, int> e)
+        private void OnGamesFiltered(object? sender, TaskCompleteEventArgs<int, int> e)
         {
         }
 
@@ -157,7 +157,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs e)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs e)
         {
             ScrollContainer.ClearAnimations();
             ScrollContainer.MoveToX(-ScrollContainer.Width - ScreenPaddingX, Easing.OutQuint, 400);

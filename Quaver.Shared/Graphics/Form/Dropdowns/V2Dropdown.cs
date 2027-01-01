@@ -542,7 +542,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 Open();
         }
 
-        private void OnTriggerClicked(object sender, EventArgs args)
+        private void OnTriggerClicked(object? sender, EventArgs args)
         {
             if (!InteractionEnabled || ExternalAlpha <= 0.001f)
                 return;
@@ -561,7 +561,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             Trigger.IsClickable = acceptsInput;
         }
 
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<T> args)
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<T> args)
         {
             RefreshTrigger();
             RefreshOptionButtons();
@@ -1446,12 +1446,12 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                     MarqueeLabel.IsActive = IsHovered;
             }
 
-            private void OnHovered(object sender, EventArgs args)
+            private void OnHovered(object? sender, EventArgs args)
             {
                 Tint = SkinV2Color.Parse(Config.HoverColor);
             }
 
-            private void OnLeftHover(object sender, EventArgs args)
+            private void OnLeftHover(object? sender, EventArgs args)
             {
                 Tint = SkinV2Color.Parse(Selected ? Config.SelectedItemColor : Config.ItemColor);
             }

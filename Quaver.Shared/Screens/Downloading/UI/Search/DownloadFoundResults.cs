@@ -98,14 +98,14 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<DownloadableMapset>> e)
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<DownloadableMapset>> e)
             => UpdateText();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultipleItemsAdded(object sender, BindableListMultipleItemsAddedEventArgs<DownloadableMapset> e)
+        private void OnMultipleItemsAdded(object? sender, BindableListMultipleItemsAddedEventArgs<DownloadableMapset> e)
             => UpdateText();
     }
 }

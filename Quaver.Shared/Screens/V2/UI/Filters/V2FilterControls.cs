@@ -350,7 +350,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 Query.Value = value;
         }
 
-        private void OnBoundQueryChanged(object sender, BindableValueChangedEventArgs<string> args)
+        private void OnBoundQueryChanged(object? sender, BindableValueChangedEventArgs<string> args)
         {
             var value = args.Value ?? string.Empty;
             if (RawText != value)
@@ -438,7 +438,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             SetFormattedText(Value.Value);
         }
 
-        private void OnBoundValueChanged(object sender, BindableValueChangedEventArgs<float> args)
+        private void OnBoundValueChanged(object? sender, BindableValueChangedEventArgs<float> args)
         {
             if (HasValue || ShowInfinity != null)
                 SetFormattedText(args.Value);
@@ -572,7 +572,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             Maximum.Value = Math.Max(value, Minimum.Value + MinimumSeparation);
         }
 
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<float> args) =>
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<float> args) =>
             RefreshPositions();
 
         private void RefreshPositions()

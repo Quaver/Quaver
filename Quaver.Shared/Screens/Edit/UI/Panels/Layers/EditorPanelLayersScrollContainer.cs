@@ -137,7 +137,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
         protected override PoolableSprite<EditorLayerInfo> CreateObject(EditorLayerInfo item, int index)
             => new DrawableEditorLayer(this, item, index, SelectedLayer);
 
-        private void OnLayerCreated(object sender, EditorLayerCreatedEventArgs e)
+        private void OnLayerCreated(object? sender, EditorLayerCreatedEventArgs e)
         {
             if (AvailableItems.Contains(e.Layer))
                 return;
@@ -159,7 +159,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             }
         }
 
-        private void OnLayerDeleted(object sender, EditorLayerRemovedEventArgs e)
+        private void OnLayerDeleted(object? sender, EditorLayerRemovedEventArgs e)
         {
             var index = AvailableItems.IndexOf(e.Layer);
             AvailableItems.Remove(e.Layer);
@@ -191,7 +191,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             });
         }
 
-        private void OnLayerMoved(object sender, EditorLayerMovedEventArgs e)
+        private void OnLayerMoved(object? sender, EditorLayerMovedEventArgs e)
         {
             var index = AvailableItems.IndexOf(e.Layer);
             AvailableItems.Remove(e.Layer);

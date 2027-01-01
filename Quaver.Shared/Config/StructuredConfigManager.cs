@@ -78,7 +78,7 @@ public static class StructuredConfigManager
     /// </summary>
     /// <param name="sender"></param>
     /// <param name="d"></param>
-    private static void AutoSaveConfiguration<T>(object sender, BindableValueChangedEventArgs<T> d)
+    private static void AutoSaveConfiguration<T>(object? sender, BindableValueChangedEventArgs<T> d)
     {
         // ReSharper disable once ArrangeMethodOrOperatorBody
         CommonTaskScheduler.Add(CommonTask.WriteStructuredConfig);

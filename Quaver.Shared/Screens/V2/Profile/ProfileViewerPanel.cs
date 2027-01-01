@@ -702,7 +702,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             return actions;
         }
 
-        private void OnMoreOptionSelected(object sender, DropdownOptionEventArgs<UserMenuAction> args) => CloseDialog();
+        private void OnMoreOptionSelected(object? sender, DropdownOptionEventArgs<UserMenuAction> args) => CloseDialog();
 
         private void DestroyMoreMenu()
         {
@@ -805,7 +805,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             return null;
         }
 
-        private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+        private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
         {
             if ((ulong) Math.Max(0, User.OnlineUser.SteamId) != args.SteamId)
                 return;

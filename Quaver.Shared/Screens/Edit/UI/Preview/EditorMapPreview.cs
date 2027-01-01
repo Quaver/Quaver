@@ -153,80 +153,80 @@ namespace Quaver.Shared.Screens.Edit.UI.Preview
             RunLoadTask();
         }
 
-        private void OnLayerMoved(object sender, EditorLayerMovedEventArgs e) => Refresh();
+        private void OnLayerMoved(object? sender, EditorLayerMovedEventArgs e) => Refresh();
 
-        private void OnHitObjectPlaced(object sender, EditorHitObjectPlacedEventArgs e) => Refresh();
+        private void OnHitObjectPlaced(object? sender, EditorHitObjectPlacedEventArgs e) => Refresh();
 
-        private void OnHitObjectRemoved(object sender, EditorHitObjectRemovedEventArgs e) => Refresh();
+        private void OnHitObjectRemoved(object? sender, EditorHitObjectRemovedEventArgs e) => Refresh();
 
-        private void OnHitObjectsMoved(object sender, EditorHitObjectsMovedEventArgs e) => Refresh();
+        private void OnHitObjectsMoved(object? sender, EditorHitObjectsMovedEventArgs e) => Refresh();
 
-        private void OnHitObjectsFlipped(object sender, EditorHitObjectsFlippedEventArgs e) => Refresh();
+        private void OnHitObjectsFlipped(object? sender, EditorHitObjectsFlippedEventArgs e) => Refresh();
 
-        private void OnLanesSwapped(object sender, EditorLanesSwappedEventArgs e) => Refresh();
+        private void OnLanesSwapped(object? sender, EditorLanesSwappedEventArgs e) => Refresh();
 
-        private void OnHitObjectsReversed(object sender, EditorHitObjectsReversedEventArgs e) => Refresh();
+        private void OnHitObjectsReversed(object? sender, EditorHitObjectsReversedEventArgs e) => Refresh();
 
-        private void OnHitObjectBatchPlaced(object sender, EditorHitObjectBatchPlacedEventArgs e) => Refresh();
+        private void OnHitObjectBatchPlaced(object? sender, EditorHitObjectBatchPlacedEventArgs e) => Refresh();
 
-        private void OnHitObjectBatchRemoved(object sender, EditorHitObjectBatchRemovedEventArgs e) => Refresh();
+        private void OnHitObjectBatchRemoved(object? sender, EditorHitObjectBatchRemovedEventArgs e) => Refresh();
 
-        private void OnHitObjectsResnapped(object sender, EditorActionHitObjectsResnappedEventArgs e) => Refresh();
+        private void OnHitObjectsResnapped(object? sender, EditorActionHitObjectsResnappedEventArgs e) => Refresh();
 
-        private void OnLongNoteResized(object sender, EditorLongNoteResizedEventArgs e) => Refresh();
+        private void OnLongNoteResized(object? sender, EditorLongNoteResizedEventArgs e) => Refresh();
 
-        private void OnScrollVelocityBatchRemoved(object sender, EditorScrollVelocityBatchRemovedEventArgs e) => Refresh();
+        private void OnScrollVelocityBatchRemoved(object? sender, EditorScrollVelocityBatchRemovedEventArgs e) => Refresh();
 
-        private void OnScrollVelocityBatchAdded(object sender, EditorScrollVelocityBatchAddedEventArgs e) => Refresh();
+        private void OnScrollVelocityBatchAdded(object? sender, EditorScrollVelocityBatchAddedEventArgs e) => Refresh();
 
-        private void OnScrollVelocityRemoved(object sender, EditorScrollVelocityRemovedEventArgs e) => Refresh();
+        private void OnScrollVelocityRemoved(object? sender, EditorScrollVelocityRemovedEventArgs e) => Refresh();
 
-        private void OnScrollVelocityAdded(object sender, EditorScrollVelocityAddedEventArgs e) => Refresh();
+        private void OnScrollVelocityAdded(object? sender, EditorScrollVelocityAddedEventArgs e) => Refresh();
 
-        private void OnScrollSpeedFactorBatchRemoved(object sender, EditorScrollSpeedFactorBatchRemovedEventArgs e) => Refresh();
+        private void OnScrollSpeedFactorBatchRemoved(object? sender, EditorScrollSpeedFactorBatchRemovedEventArgs e) => Refresh();
 
-        private void OnScrollSpeedFactorBatchAdded(object sender, EditorScrollSpeedFactorBatchAddedEventArgs e) => Refresh();
+        private void OnScrollSpeedFactorBatchAdded(object? sender, EditorScrollSpeedFactorBatchAddedEventArgs e) => Refresh();
 
-        private void OnScrollSpeedFactorRemoved(object sender, EditorScrollSpeedFactorRemovedEventArgs e) => Refresh();
+        private void OnScrollSpeedFactorRemoved(object? sender, EditorScrollSpeedFactorRemovedEventArgs e) => Refresh();
 
-        private void OnScrollSpeedFactorAdded(object sender, EditorScrollSpeedFactorAddedEventArgs e) => Refresh();
+        private void OnScrollSpeedFactorAdded(object? sender, EditorScrollSpeedFactorAddedEventArgs e) => Refresh();
 
-        private void OnTimingPointBatchRemoved(object sender, EditorTimingPointBatchRemovedEventArgs e) => Refresh();
+        private void OnTimingPointBatchRemoved(object? sender, EditorTimingPointBatchRemovedEventArgs e) => Refresh();
 
-        private void OnTimingPointBatchAdded(object sender, EditorTimingPointBatchAddedEventArgs e) => Refresh();
+        private void OnTimingPointBatchAdded(object? sender, EditorTimingPointBatchAddedEventArgs e) => Refresh();
 
-        private void OnTimingPointRemoved(object sender, EditorTimingPointAddedEventArgs e) => Refresh();
+        private void OnTimingPointRemoved(object? sender, EditorTimingPointAddedEventArgs e) => Refresh();
 
-        private void OnTimingPointAdded(object sender, EditorTimingPointAddedEventArgs e) => Refresh();
+        private void OnTimingPointAdded(object? sender, EditorTimingPointAddedEventArgs e) => Refresh();
 
-        private void OnTimingPointOffsetChanged(object sender, EditorTimingPointOffsetChangedEventArgs e) => Refresh();
+        private void OnTimingPointOffsetChanged(object? sender, EditorTimingPointOffsetChangedEventArgs e) => Refresh();
 
-        private void OnTimingPointBpmBatchChanged(object sender, EditorChangedTimingPointBpmBatchEventArgs e) => Refresh();
+        private void OnTimingPointBpmBatchChanged(object? sender, EditorChangedTimingPointBpmBatchEventArgs e) => Refresh();
 
-        private void OnTimingPointBpmChanged(object sender, EditorTimingPointBpmChangedEventArgs e) => Refresh();
+        private void OnTimingPointBpmChanged(object? sender, EditorTimingPointBpmChangedEventArgs e) => Refresh();
 
-        private void OnTimingPointSignatureBatchChanged(object sender, EditorChangedTimingPointSignatureBatchEventArgs e) => Refresh();
+        private void OnTimingPointSignatureBatchChanged(object? sender, EditorChangedTimingPointSignatureBatchEventArgs e) => Refresh();
 
-        private void OnTimingPointSignatureChanged(object sender, EditorTimingPointSignatureChangedEventArgs e) => Refresh();
+        private void OnTimingPointSignatureChanged(object? sender, EditorTimingPointSignatureChangedEventArgs e) => Refresh();
 
-        private void OnTimingPointOffsetBatchChanged(object sender, EditorChangedTimingPointOffsetBatchEventArgs e) => Refresh();
+        private void OnTimingPointOffsetBatchChanged(object? sender, EditorChangedTimingPointOffsetBatchEventArgs e) => Refresh();
 
-        private void OnTimingPointHiddenChanged(object sender, EditorTimingPointHiddenChangedEventArgs e) => Refresh();
+        private void OnTimingPointHiddenChanged(object? sender, EditorTimingPointHiddenChangedEventArgs e) => Refresh();
 
-        private void OnScrollVelocityOffsetBatchChanged(object sender, EditorChangedScrollVelocityOffsetBatchEventArgs e) => Refresh();
+        private void OnScrollVelocityOffsetBatchChanged(object? sender, EditorChangedScrollVelocityOffsetBatchEventArgs e) => Refresh();
 
-        private void OnScrollVelocityMultiplierBatchChanged(object sender, EditorChangedScrollVelocityMultiplierBatchEventArgs e) => Refresh();
+        private void OnScrollVelocityMultiplierBatchChanged(object? sender, EditorChangedScrollVelocityMultiplierBatchEventArgs e) => Refresh();
 
-        private void OnTimingGroupDeleted(object sender, EditorTimingGroupRemovedEventArgs e) => Refresh();
+        private void OnTimingGroupDeleted(object? sender, EditorTimingGroupRemovedEventArgs e) => Refresh();
 
-        private void OnTimingGroupCreated(object sender, EditorTimingGroupCreatedEventArgs e) => Refresh();
+        private void OnTimingGroupCreated(object? sender, EditorTimingGroupCreatedEventArgs e) => Refresh();
 
-        private void OnTimingGroupRenamed(object sender, EditorTimingGroupRenamedEventArgs e) => Refresh();
+        private void OnTimingGroupRenamed(object? sender, EditorTimingGroupRenamedEventArgs e) => Refresh();
 
-        private void OnHitObjectsMovedToTimingGroup(object sender, EditorMoveObjectsToTimingGroupEventArgs e) => Refresh();
+        private void OnHitObjectsMovedToTimingGroup(object? sender, EditorMoveObjectsToTimingGroupEventArgs e) => Refresh();
    
-        private void OnScrollSpeedFactorOffsetBatchChanged(object sender, EditorChangedScrollSpeedFactorOffsetBatchEventArgs e) => Refresh();
+        private void OnScrollSpeedFactorOffsetBatchChanged(object? sender, EditorChangedScrollSpeedFactorOffsetBatchEventArgs e) => Refresh();
 
-        private void OnScrollSpeedFactorMultiplierBatchChanged(object sender, EditorChangedScrollSpeedFactorMultiplierBatchEventArgs e) => Refresh();
+        private void OnScrollSpeedFactorMultiplierBatchChanged(object? sender, EditorChangedScrollSpeedFactorMultiplierBatchEventArgs e) => Refresh();
     }
 }

@@ -511,7 +511,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameModeChange(object sender, BindableValueChangedEventArgs<GameMode> e)
+        private void OnSelectedGameModeChange(object? sender, BindableValueChangedEventArgs<GameMode> e)
         {
             // Only update when it's self.
             if (TextUsername.Text != ConfigManager.Username.Value || !FullCard)
@@ -539,7 +539,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (Type != PlayercardType.Self)
                 return;
@@ -606,7 +606,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (User == null)
                 return;

@@ -187,6 +187,6 @@ namespace Quaver.Shared.Graphics.Overlays.Hub
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerGameStarted(object sender, GameStartedEventArgs e) => Close();
+        private void OnMultiplayerGameStarted(object? sender, GameStartedEventArgs e) => Close();
     }
 }

@@ -158,7 +158,7 @@ namespace Quaver.Shared.Screens.Download
             }
         }
 
-        private void OnStatusUpdated(object o, DownloadStatusChangedEventArgs e)
+        private void OnStatusUpdated(object? o, DownloadStatusChangedEventArgs e)
         {
             if (e.CancelledOrComplete)
             {
@@ -190,7 +190,7 @@ namespace Quaver.Shared.Screens.Download
                 RemoveDownload();
         }
 
-        private void OnDownloadProgressChanged(object o, DownloadProgressEventArgs e)
+        private void OnDownloadProgressChanged(object? o, DownloadProgressEventArgs e)
         {
             // Update ETA
             AddToSlidingWindow(e);

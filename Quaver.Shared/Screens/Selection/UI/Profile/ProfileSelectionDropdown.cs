@@ -111,7 +111,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProfileChanged(object sender, BindableValueChangedEventArgs<UserProfile> e)
+        private void OnProfileChanged(object? sender, BindableValueChangedEventArgs<UserProfile> e)
         {
             if (e.Value.Id == 0)
                 Dropdown.SelectItem(!e.Value.IsOnline ? Dropdown.Items.First() : Dropdown.Items[1]);

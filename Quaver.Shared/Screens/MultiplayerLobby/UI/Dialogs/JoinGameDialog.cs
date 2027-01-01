@@ -70,7 +70,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnJoinGameFailed(object sender, JoinGameFailedEventargs e)
+        private void OnJoinGameFailed(object? sender, JoinGameFailedEventargs e)
         {
             WaitingOnResponse = false;
             Close();
@@ -80,7 +80,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnJoinedMultiplayerGame(object sender, JoinedGameEventArgs e)
+        private void OnJoinedMultiplayerGame(object? sender, JoinedGameEventArgs e)
         {
             WaitingOnResponse = false;
             Close();
@@ -90,7 +90,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSpectateMultiplayerGame(object sender, SpectateMultiplayerGameEventArgs e)
+        private void OnSpectateMultiplayerGame(object? sender, SpectateMultiplayerGameEventArgs e)
         {
             WaitingOnResponse = false;
             Close();

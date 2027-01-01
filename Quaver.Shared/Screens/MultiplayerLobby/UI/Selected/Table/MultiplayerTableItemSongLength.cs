@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
             return $"{t.Minutes}:{t.Seconds:00}";
         }
 
-        private void OnSongLengthChanged(object sender, MaxSongLengthChangedEventArgs e) => NeedsStateUpdate = true;
+        private void OnSongLengthChanged(object? sender, MaxSongLengthChangedEventArgs e) => NeedsStateUpdate = true;
 
         public override void Dispose()
         {

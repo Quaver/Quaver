@@ -584,7 +584,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 PlaylistHeader.SetPlaylist(SelectionScreen.OpenedPlaylist);
         }
 
-        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
+        private void OnGroupChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
         {
             RightClickOptions.Dismiss();
             if (args.Value != GroupMapsetsBy.Playlists && PlaylistHeader.Visible)
@@ -615,7 +615,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 ? 0
                 : SelectionScreen.AvailableMapsets.Sum(set => set.Maps?.Count ?? 0));
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args)
         {
             var changedByDifficultyFilter = SelectionScreen.IsRefreshingDifficultyFilter;
             Container.AddScheduledUpdate(() =>

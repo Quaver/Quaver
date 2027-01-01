@@ -172,7 +172,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e)
+        private void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e)
         {
             UpdateContent(Item, Index);
         }

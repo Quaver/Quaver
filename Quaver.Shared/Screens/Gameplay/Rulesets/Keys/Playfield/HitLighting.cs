@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLoopCompletion(object sender, EventArgs e)
+        private void OnLoopCompletion(object? sender, EventArgs e)
         {
             // If the loop is done and this isn't a long note, then we'll want to make it invisible.
             if (IsHoldingLongNote)

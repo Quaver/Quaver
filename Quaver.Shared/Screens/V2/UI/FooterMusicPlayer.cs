@@ -732,10 +732,10 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) =>
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) =>
             RunOnMainThreadOrSchedule(updateBanner: true);
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args) =>
+        private void OnModsChanged(object? sender, ModsChangedEventArgs args) =>
             RunOnMainThreadOrSchedule(updateBanner: false);
 
         private void RunOnMainThreadOrSchedule(bool updateBanner)

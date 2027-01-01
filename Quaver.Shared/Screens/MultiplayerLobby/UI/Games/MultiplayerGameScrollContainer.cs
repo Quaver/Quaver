@@ -157,7 +157,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnVisibleGamesChanged(object sender, BindableValueChangedEventArgs<List<MultiplayerGame>> e)
+        private void OnVisibleGamesChanged(object? sender, BindableValueChangedEventArgs<List<MultiplayerGame>> e)
         {
             AvailableItems = e.Value;
             RecreatePool();
@@ -261,7 +261,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerGameInfoReceived(object sender, MultiplayerGameInfoEventArgs e)
+        private void OnMultiplayerGameInfoReceived(object? sender, MultiplayerGameInfoEventArgs e)
         {
             var existing = Pool.Find(x => x.Item.Id == e.Game.Id);
 
@@ -286,7 +286,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnMultiplayerGameDisbanded(object sender, GameDisbandedEventArgs e)
+        private void OnMultiplayerGameDisbanded(object? sender, GameDisbandedEventArgs e)
         {
             // Reset the selected game in the event of disbandment
             if (SelectedGame != null && (SelectedGame.Value?.Id == e.GameId || SelectedGame.Value == null))

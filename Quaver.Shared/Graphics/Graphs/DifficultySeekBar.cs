@@ -399,7 +399,7 @@ namespace Quaver.Shared.Graphics.Graphs
         /// <summary>
         ///     Keeps the cached layer sized with the seekbar and debounces a correctly proportioned bar rebuild
         /// </summary>
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             BarsContainer.Size = size;
             CachedBars.Size = size;

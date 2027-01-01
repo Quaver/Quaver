@@ -224,14 +224,14 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableMapsetChanged(object sender, BindableValueChangedEventArgs<List<DownloadableMapset>> e)
+        private void OnAvailableMapsetChanged(object? sender, BindableValueChangedEventArgs<List<DownloadableMapset>> e)
             => ScheduleUpdate(() => Initialize(e.Value));
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDowloadAdded(object sender, MapsetDownloadAddedEventArgs e)
+        private void OnDowloadAdded(object? sender, MapsetDownloadAddedEventArgs e)
         {
             e.Download.Status.ValueChanged += (o, args) =>
             {
@@ -265,7 +265,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableItemRemoved(object sender, BindableListItemRemovedEventArgs<DownloadableMapset> e)
+        private void OnAvailableItemRemoved(object? sender, BindableListItemRemovedEventArgs<DownloadableMapset> e)
         {
             AddScheduledUpdate(() =>
             {
@@ -286,7 +286,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultipleItemsAdded(object sender, BindableListMultipleItemsAddedEventArgs<DownloadableMapset> e)
+        private void OnMultipleItemsAdded(object? sender, BindableListMultipleItemsAddedEventArgs<DownloadableMapset> e)
         {
             AddScheduledUpdate(() =>
                 RefreshPoolAfterItemsChanged());
@@ -357,7 +357,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
             SelectedIndex.Value = AvailableMapsets.Value.IndexOf(e.Value);
             ScrollToSelected(3000);

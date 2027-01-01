@@ -220,17 +220,17 @@ namespace Quaver.Shared.Graphics.Online
             LoadingWheel.Animations.Add(new Animation(AnimationProperty.Rotation, Easing.Linear, rotation, rotation + 2 * MathF.PI, 1000));
         }
 
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
             => UpdateText();
 
-        private void OnSelectedGameModeChanged(object sender, BindableValueChangedEventArgs<GameMode> e)
+        private void OnSelectedGameModeChanged(object? sender, BindableValueChangedEventArgs<GameMode> e)
             => UpdateText();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnButtonClicked(object sender, EventArgs e)
+        private void OnButtonClicked(object? sender, EventArgs e)
         {
             if (OnlineManager.Status.Value != ConnectionStatus.Connected &&
                 OnlineManager.Status.Value != ConnectionStatus.Disconnected)

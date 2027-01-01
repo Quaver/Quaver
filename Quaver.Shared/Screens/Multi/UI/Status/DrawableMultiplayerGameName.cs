@@ -68,6 +68,6 @@ namespace Quaver.Shared.Screens.Multi.UI.Status
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerGameNameChanged(object sender, GameNameChangedEventArgs e) => UpdateText();
+        private void OnMultiplayerGameNameChanged(object? sender, GameNameChangedEventArgs e) => UpdateText();
     }
 }

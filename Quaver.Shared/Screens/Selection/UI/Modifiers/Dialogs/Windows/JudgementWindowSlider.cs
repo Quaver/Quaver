@@ -188,7 +188,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnJudgementWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e)
+        private void OnJudgementWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e)
         {
             SetToValue();
 

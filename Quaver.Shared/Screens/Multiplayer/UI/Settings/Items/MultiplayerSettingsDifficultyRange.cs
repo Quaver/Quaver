@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameDifficultyRangeChanged(object sender, DifficultyRangeChangedEventArgs e)
+        private void OnGameDifficultyRangeChanged(object? sender, DifficultyRangeChangedEventArgs e)
             => Value.Text = ToString(e.MinimumDifficulty, e.MaximumDifficulty);
 
         public static string ToString(double min, double max)

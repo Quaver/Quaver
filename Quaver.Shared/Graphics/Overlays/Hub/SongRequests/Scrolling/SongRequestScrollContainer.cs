@@ -162,7 +162,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSongRequestReceived(object sender, SongRequestEventArgs e)
+        private void OnSongRequestReceived(object? sender, SongRequestEventArgs e)
         {
             AddObjectToBottom(e.Request, false);
         }
@@ -171,7 +171,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value == ConnectionStatus.Connected)
                 SubscribeToEvents();

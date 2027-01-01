@@ -1652,21 +1652,21 @@ namespace Quaver.Shared.Screens.Gameplay
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserLeftGame(object sender, UserLeftGameEventArgs e)
+        private void OnUserLeftGame(object? sender, UserLeftGameEventArgs e)
         {
             var view = (GameplayScreenView)View;
             view.ScoreboardLeft?.Users.Find(x => x.LocalScore?.PlayerId == e.UserId)?.QuitGame();
             SetRichPresence();
         }
 
-        private void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e) => SetRichPresence();
+        private void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e) => SetRichPresence();
 
         /// <summary>
         ///     Called when all players are ready to start.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAllPlayersLoaded(object sender, AllPlayersLoadedEventArgs e)
+        private void OnAllPlayersLoaded(object? sender, AllPlayersLoadedEventArgs e)
             => IsMultiplayerGameStarted = true;
 
         /// <summary>
@@ -1675,7 +1675,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnAllPlayersSkipped(object sender, AllPlayersSkippedEventArgs e)
+        private void OnAllPlayersSkipped(object? sender, AllPlayersSkippedEventArgs e)
             => SkipToNextObject(true);
 
         private void HandleSoundEffects()

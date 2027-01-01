@@ -285,7 +285,7 @@ namespace Quaver.Shared.Screens.Music.UI.Sidebar
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             for (var i = 0; i < RecentlyPlayedSongs.Count; i++)
             {

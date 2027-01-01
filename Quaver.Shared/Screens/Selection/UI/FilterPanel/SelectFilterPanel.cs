@@ -194,7 +194,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
             base.Destroy();
         }
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => StartFilterMapsetsTask();
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) => StartFilterMapsetsTask();
 
         /// <summary>
         ///     Creates <see cref="SortDropdown"/>
@@ -344,7 +344,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectOrderMapsetsChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> e)
+        private void OnSelectOrderMapsetsChanged(object? sender, BindableValueChangedEventArgs<OrderMapsetsBy> e)
         {
             if (ConfigManager.SelectGroupMapsetsBy?.Value == GroupMapsetsBy.Playlists &&
                 ActiveScrollContainer?.Value == SelectScrollContainerType.Playlists)
@@ -359,20 +359,20 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectFilterGameModeChanged(object sender, BindableValueChangedEventArgs<GameMode> e) => StartFilterMapsetsTask();
+        private void OnSelectFilterGameModeChanged(object? sender, BindableValueChangedEventArgs<GameMode> e) => StartFilterMapsetsTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectGroupMapsetsChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> e) => StartFilterMapsetsTask();
+        private void OnSelectGroupMapsetsChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> e) => StartFilterMapsetsTask();
 
         /// <summary>
         ///     Responsible for initiating the new banner load
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             ThreadScheduler.Run(() =>
             {
@@ -398,7 +398,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             if (ConfigManager.SelectOrderMapsetsBy == null)
                 return;
@@ -418,13 +418,13 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> e) => StartFilterMapsetsTask();
+        private void OnPlaylistChanged(object? sender, BindableValueChangedEventArgs<Playlist> e) => StartFilterMapsetsTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistMapsManaged(object sender, PlaylistMapsManagedEventArgs e)
+        private void OnPlaylistMapsManaged(object? sender, PlaylistMapsManagedEventArgs e)
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists)
                 return;

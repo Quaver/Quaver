@@ -179,7 +179,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table.Scrolling
         /// <summary>
         ///     Applies an asynchronously loaded avatar if this pooled row still represents that Steam user.
         /// </summary>
-        private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             AddScheduledUpdate(() =>
             {

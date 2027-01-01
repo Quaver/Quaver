@@ -157,7 +157,7 @@ namespace Quaver.Shared.Graphics.Playercards
             }
         });
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
             => UpdateText();
     }
 }

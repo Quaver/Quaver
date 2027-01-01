@@ -142,7 +142,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadAdded(object sender, MapsetDownloadAddedEventArgs e)
+        private void OnDownloadAdded(object? sender, MapsetDownloadAddedEventArgs e)
         {
             e.Download.Removed += (o, args) =>
             {

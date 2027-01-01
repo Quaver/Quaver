@@ -152,7 +152,7 @@ namespace Quaver.Shared.Screens.Tests.LeaderboardWithMaps
             base.Destroy();
         }
 
-        private void OnActivePanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
+        private void OnActivePanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
         {
             LeaderboardContainer.ClearAnimations();
             ModifierSelector.ClearAnimations();
@@ -176,7 +176,7 @@ namespace Quaver.Shared.Screens.Tests.LeaderboardWithMaps
             }
         }
 
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> e)
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> e)
         {
             ActiveScrollContainer.Value = SelectScrollContainerType.Mapsets;
 
@@ -186,7 +186,7 @@ namespace Quaver.Shared.Screens.Tests.LeaderboardWithMaps
             MapsetContainer.MoveToX(-50, Easing.OutQuint, 600);
         }
 
-        private void OnActiveScrollContainerChanged(object sender, BindableValueChangedEventArgs<SelectScrollContainerType> e)
+        private void OnActiveScrollContainerChanged(object? sender, BindableValueChangedEventArgs<SelectScrollContainerType> e)
         {
             var inactivePosition = MapsetContainer.Width + 50;
             var activePosition = -50;

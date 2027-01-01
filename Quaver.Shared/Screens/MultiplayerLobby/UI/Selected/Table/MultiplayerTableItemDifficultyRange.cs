@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDifficultyRangeChanged(object sender, DifficultyRangeChangedEventArgs e) => NeedsStateUpdate = true;
+        private void OnDifficultyRangeChanged(object? sender, DifficultyRangeChangedEventArgs e) => NeedsStateUpdate = true;
 
         public override void Dispose()
         {

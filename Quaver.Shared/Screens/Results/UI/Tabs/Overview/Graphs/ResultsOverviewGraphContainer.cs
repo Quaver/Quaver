@@ -349,7 +349,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs
             }
         }
 
-        private void OnResultGraphDropdownChanged(object sender, BindableValueChangedEventArgs<ResultGraphs> e) =>
+        private void OnResultGraphDropdownChanged(object? sender, BindableValueChangedEventArgs<ResultGraphs> e) =>
             ToggleGraphVisibility();
     }
 }

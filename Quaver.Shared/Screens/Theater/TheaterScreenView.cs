@@ -129,7 +129,7 @@ namespace Quaver.Shared.Screens.Theater
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnReplayLoaded(object sender, ReplayLoadedEventArgs e)
+        private void OnReplayLoaded(object? sender, ReplayLoadedEventArgs e)
         {
             var player = new DrawableReplayPlayer(e.Replay)
             {

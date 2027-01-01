@@ -93,13 +93,13 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
             Screen.ActionManager.TimingGroupDeleted += ActionManagerOnTimingGroupDeleted;
         }
 
-        private void ActionManagerOnTimingGroupDeleted(object sender, EditorTimingGroupRemovedEventArgs e)
+        private void ActionManagerOnTimingGroupDeleted(object? sender, EditorTimingGroupRemovedEventArgs e)
         {
             SelectedTimingGroups.Remove(e.Id);
             Clipboard.Remove(e.Id);
         }
 
-        private void ActionManagerOnTimingGroupRenamed(object sender, EditorTimingGroupRenamedEventArgs e)
+        private void ActionManagerOnTimingGroupRenamed(object? sender, EditorTimingGroupRenamedEventArgs e)
         {
             if (SelectedTimingGroups.Contains(e.OldId))
             {

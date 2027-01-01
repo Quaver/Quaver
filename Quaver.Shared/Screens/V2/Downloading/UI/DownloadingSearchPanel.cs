@@ -602,13 +602,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private float GetTabsWidth() =>
             ActualTabsWidth > 0 ? ActualTabsWidth : Config.Button.MapsetsTabWidth + Config.Button.PlaylistsTabWidth;
 
-        private void OnTabChanged(object sender, BindableValueChangedEventArgs<DownloadSearchTab> args) =>
+        private void OnTabChanged(object? sender, BindableValueChangedEventArgs<DownloadSearchTab> args) =>
             LayoutDirty = true;
 
-        private void OnOwnedChanged(object sender, BindableValueChangedEventArgs<bool> args) =>
+        private void OnOwnedChanged(object? sender, BindableValueChangedEventArgs<bool> args) =>
             LayoutDirty = true;
 
-        private void OnMapsetRankedChanged(object sender, BindableValueChangedEventArgs<DownloadSearchRankedStatuses> args) => 
+        private void OnMapsetRankedChanged(object? sender, BindableValueChangedEventArgs<DownloadSearchRankedStatuses> args) => 
             LayoutDirty = true;
 
         private void AddFixed(FlexContainer parent, Drawable child, float basis)

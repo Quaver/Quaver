@@ -66,7 +66,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             CreateScrollContainer();
         }
 
-        private void ViewLayersChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void ViewLayersChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (!_viewLayerNotifyEnabled)
                 return;
@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             HitObjectColoring.Value = e.Value ? Playfield.HitObjectColoring.Layer : Playfield.HitObjectColoring.None;
         }
 
-        private void ColoringChanged(object sender, BindableValueChangedEventArgs<HitObjectColoring> e)
+        private void ColoringChanged(object? sender, BindableValueChangedEventArgs<HitObjectColoring> e)
         {
             _viewLayerNotifyEnabled = false;
             ViewLayers.Value = e.Value == Playfield.HitObjectColoring.Layer;

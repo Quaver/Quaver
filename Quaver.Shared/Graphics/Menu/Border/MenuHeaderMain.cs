@@ -48,6 +48,6 @@ namespace Quaver.Shared.Graphics.Menu.Border
             base.Destroy();
         }
 
-        private void OnUserResized(object sender, LoggedInUserResizedEventArgs e) => AlignRightItems();
+        private void OnUserResized(object? sender, LoggedInUserResizedEventArgs e) => AlignRightItems();
     }
 }

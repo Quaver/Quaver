@@ -118,19 +118,19 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnVisibleGamesChanged(object sender, BindableValueChangedEventArgs<List<MultiplayerGame>> e)
+        private void OnVisibleGamesChanged(object? sender, BindableValueChangedEventArgs<List<MultiplayerGame>> e)
             => ScheduleUpdateText();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameInfoReceived(object sender, MultiplayerGameInfoEventArgs e) => ScheduleUpdateText();
+        private void OnGameInfoReceived(object? sender, MultiplayerGameInfoEventArgs e) => ScheduleUpdateText();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameDisbanded(object sender, GameDisbandedEventArgs e) => ScheduleUpdateText();
+        private void OnGameDisbanded(object? sender, GameDisbandedEventArgs e) => ScheduleUpdateText();
     }
 }
