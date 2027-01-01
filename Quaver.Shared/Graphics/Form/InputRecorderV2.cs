@@ -230,9 +230,9 @@ namespace Quaver.Shared.Graphics.Form
         private Keybind CurrentKeybind()
         {
             if (!Action.HasValue)
-                return null;
+                return null!;
 
-            return GlobalInputConfig.GetOrDefault(Action.Value).FirstOrDefault(keybind => !keybind.Equals(Keybind.None));
+            return GlobalInputConfig.GetOrDefault(Action.Value).FirstOrDefault(keybind => !keybind.Equals(Keybind.None))!;
         }
 
         private void ShowBoundKeys()
@@ -326,7 +326,7 @@ namespace Quaver.Shared.Graphics.Form
                 modifiers.Remove(KeyModifiers.Free);
 
             var keybinds = new KeybindList(new Keybind(modifiers, key));
-            var changed = !GlobalInputConfig.GetOrDefault(Action.Value).SetEquals(keybinds);
+            var changed = !GlobalInputConfig.GetOrDefault(Action!.Value).SetEquals(keybinds);
             GlobalInputConfig.SetKeybindsForAction(Action.Value, keybinds);
             GlobalInputConfig.SaveToConfig();
             if (changed)

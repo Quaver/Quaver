@@ -64,7 +64,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             {
                 Focused = false;
                 InitializeText();
-                Text.Tint = Colors.MainAccent;
+                Text!.Tint = Colors.MainAccent;
             };
 
             Text = new SpriteTextPlus(FontManager.GetWobbleFont(Fonts.InterSemiBold), "", 18)

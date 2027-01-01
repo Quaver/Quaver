@@ -54,7 +54,7 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
             CreatePercentage();
             CreateName(name);
 
-            Size = new ScalableVector2(0, Name.Height + -Name.Y + Percentage.Height);
+            Size = new ScalableVector2(0, Name!.Height + -Name.Y + Percentage!.Height);
 
             BindedValue.ValueChanged += OnValueChanged;
             BindedValue.TriggerChangeEvent();

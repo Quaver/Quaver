@@ -61,9 +61,9 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
             CreateScrollContainer();
             CreateSelectedGamePanel();
 
-            Header.Parent = Container;
-            Footer.Parent = Container;
-            FilterPanel.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
+            FilterPanel!.Parent = Container;
 
             FilterPanel.FilterTask.OnCompleted += OnGamesFiltered;
             FilterPanel.StartFilterTask();

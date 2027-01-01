@@ -65,7 +65,7 @@ namespace Quaver.Shared.Screens.Importing
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
 
         /// <summary>
         /// </summary>

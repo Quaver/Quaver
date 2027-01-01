@@ -412,9 +412,9 @@ namespace Quaver.Shared.Database.Scores
         public Replay DownloadOnlineReplay(bool delete = true)
         {
             if (!IsOnline || !OnlineManager.Connected)
-                return null;
+                return null!;
 
-            Replay replay = null;
+            Replay replay = null!;
 
             var dir = $"{ConfigManager.DataDirectory}/Downloads";
             var path = $"{dir}/{Id}.qr";

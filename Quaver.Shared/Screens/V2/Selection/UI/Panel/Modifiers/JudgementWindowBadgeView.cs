@@ -51,7 +51,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
         internal void SetWindows(JudgementWindows? windows)
         {
-            PillSprite.Region = ModifiersPanel.GetJudgementTexture(windows);
+            PillSprite.Region = ModifiersPanel.GetJudgementTexture(windows!);
 
             if (windows == null || windows.IsDefault)
             {

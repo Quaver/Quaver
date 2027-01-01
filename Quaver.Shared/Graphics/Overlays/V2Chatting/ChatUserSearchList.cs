@@ -200,7 +200,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         catch (Exception e)
         {
             Logger.Error(e, LogType.Network);
-            return null;
+            return null!;
         }
     }
 
@@ -211,7 +211,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
             token.ThrowIfCancellationRequested();
             var users = SubscribedClient?.RetrieveFriendsList();
             token.ThrowIfCancellationRequested();
-            return users;
+            return users!;
         }
         catch (OperationCanceledException)
         {
@@ -220,7 +220,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         catch (Exception e)
         {
             Logger.Error(e, LogType.Network);
-            return null;
+            return null!;
         }
     }
 
@@ -433,13 +433,19 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
     {
         users = null!;
         var channelKey = GetSearchCacheKey();
-        return channelKey != null && SearchCache.TryGetValue(channelKey, out var channelCache) && channelCache.TryGetValue(query, out users);
+        if (channelKey != null && SearchCache.TryGetValue(channelKey, out var channelCache) && channelCache.TryGetValue(query, out var found))
+        {
+            users = found;
+            return true;
+        }
+
+        return false;
     }
 
     private string GetSearchCacheKey()
     {
         if (SelectedChannel == null)
-            return null;
+            return null!;
 
         return SelectedChannel.IsPrivate ? PrivateSearchCacheKey : SelectedChannel.Name;
     }

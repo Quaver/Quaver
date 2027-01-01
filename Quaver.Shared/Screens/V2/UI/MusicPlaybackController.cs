@@ -91,7 +91,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var map = mapset.Maps.First();
             if (!ReferenceEquals(MapManager.Selected?.Value, map))
-                MapManager.Selected.Value = map;
+                MapManager.Selected!.Value = map;
         }
 
         public List<Mapset> GetOrderedMapsets() => AvailableSongs.Value.ToList();

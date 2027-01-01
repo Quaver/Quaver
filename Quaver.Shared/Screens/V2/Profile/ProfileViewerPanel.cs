@@ -131,9 +131,9 @@ namespace Quaver.Shared.Screens.V2.Profile
         public ProfileViewerPanel(User user, ProfileViewerData data, SkinStoreV2Lease skin, Action closeDialog, Container overlayHost)
         {
             User = user ?? throw new ArgumentNullException(nameof(user));
-            LoadedStats = data?.Response;
-            AccentPalette = data?.Accent;
-            Relationship = data?.Relationship;
+            LoadedStats = data?.Response!;
+            AccentPalette = data?.Accent!;
+            Relationship = data?.Relationship!;
             Skin = skin ?? throw new ArgumentNullException(nameof(skin));
             CloseDialog = closeDialog ?? throw new ArgumentNullException(nameof(closeDialog));
             OverlayHost = overlayHost ?? throw new ArgumentNullException(nameof(overlayHost));
@@ -802,7 +802,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             if (SteamManager.UserAvatars != null && SteamManager.UserAvatars.TryGetValue(steamId, out avatar) && avatar != UserInterface.UnknownAvatar)
                 return avatar;
 
-            return null;
+            return null!;
         }
 
         private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
@@ -966,7 +966,7 @@ namespace Quaver.Shared.Screens.V2.Profile
                 }
                 catch (InvalidOperationException)
                 {
-                    return null;
+                    return null!;
                 }
             }
         }

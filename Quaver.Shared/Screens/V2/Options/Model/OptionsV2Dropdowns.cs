@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                         : value.ToString(),
                     tooltip: value == FpsLimitType.Vrr
                         ? LocalizationManager.Get("Screen_Options_VrrTooltip")
-                        : null
+                        : null!
                 )).ToArray(), 300);
         }
 
@@ -235,10 +235,10 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         private static string FindCurrentCustomSkinOption(Bindable<string> skin, IEnumerable<string> options) =>
             string.IsNullOrEmpty(skin.Value)
-                ? options.FirstOrDefault(option => option == "Default Skin")
+                ? options.FirstOrDefault(option => option == "Default Skin")!
                 : ConfigManager.UseSteamWorkshopSkin.Value
-                ? options.FirstOrDefault(option => TryGetWorkshopSkinId(option, out var id) && id == skin.Value)
-                : options.FirstOrDefault(option => option == skin.Value);
+                ? options.FirstOrDefault(option => TryGetWorkshopSkinId(option, out var id) && id == skin.Value)!
+                : options.FirstOrDefault(option => option == skin.Value)!;
 
         private static bool TryGetWorkshopSkinId(string option, out string id)
         {

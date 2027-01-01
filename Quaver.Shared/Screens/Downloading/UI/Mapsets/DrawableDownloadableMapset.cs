@@ -518,7 +518,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// <param name="mapsetId"></param>
         /// <returns></returns>
         private static MapsetDownload FindCurrentDownload(int mapsetId) => MapsetDownloadManager.ManipulateCurrentDownloads(
-            downloads => downloads.FirstOrDefault(x => x.MapsetId == mapsetId));
+            downloads => downloads.FirstOrDefault(x => x.MapsetId == mapsetId)!);
 
         /// <summary>
         /// </summary>

@@ -91,7 +91,7 @@ namespace Quaver.Shared.Screens.Loading
 
             var game = GameBase.Game as QuaverGame;
             var cursor = game?.GlobalUserInterface.Cursor;
-            cursor.Alpha = 0;
+            cursor!.Alpha = 0;
 
             View = new MapLoadingScreenView(this);
             AudioTrack.AllowPlayback = false;
@@ -127,7 +127,7 @@ namespace Quaver.Shared.Screens.Loading
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
 
         /// <summary>
         ///     Loads the currently selected map asynchronously.
@@ -169,7 +169,7 @@ namespace Quaver.Shared.Screens.Loading
                 // If loading gameplay.
                 else
                 {
-                    var randomizeModifier = (ModRandomize)ModManager.CurrentModifiersList.Find(x => x.ModIdentifier.Equals(ModIdentifier.Randomize));
+                    var randomizeModifier = (ModRandomize)ModManager.CurrentModifiersList.Find(x => x.ModIdentifier.Equals(ModIdentifier.Randomize))!;
                     randomizeModifier.GenerateSeed();
                     seed = randomizeModifier.Seed;
                 }

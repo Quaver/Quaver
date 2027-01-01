@@ -79,7 +79,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public void OnSkinEditorTargetSelected(string? targetId)
         {
-            SelectedEditorTargetId = targetId;
+            SelectedEditorTargetId = targetId!;
             if (!EditorLayoutActive)
                 return;
 

@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Theater
 
         /// <summary>
         /// </summary>
-        private void CreateFooter() => Footer = new TheaterFooter(Screen as TheaterScreen)
+        private void CreateFooter() => Footer = new TheaterFooter((Screen as TheaterScreen)!)
         {
             Parent = Container,
             Alignment = Alignment.BotLeft

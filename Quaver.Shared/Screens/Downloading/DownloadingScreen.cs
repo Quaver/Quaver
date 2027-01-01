@@ -585,15 +585,15 @@ namespace Quaver.Shared.Screens.Downloading
 
                 result.Mapsets.ForEach(x => x.IsOwned = MapDatabaseCache.FindSet(x.Id) != null);
 
-                mapsets = !DisplayOwnedMapsets.Value ? result?.Mapsets?.FindAll(x => !x.IsOwned) : result.Mapsets;
+                mapsets = (!DisplayOwnedMapsets.Value ? result?.Mapsets?.FindAll(x => !x.IsOwned) : result.Mapsets)!;
 
                 if (!DisplayOwnedMapsets.Value)
                 {
-                    List<DownloadableMapset> nextPageSets = null;
+                    List<DownloadableMapset> nextPageSets = null!;
                     const int MAX_MAPSETS_PER_PAGE = 50;
 
                     while (!DisplayOwnedMapsets.Value && (nextPageSets == null || nextPageSets?.Count == MAX_MAPSETS_PER_PAGE)
-                                                      && mapsets.Count < 10)
+                                                      && mapsets!.Count < 10)
                     {
                         Page.ChangeWithoutTrigger(Page.Value + 1);
                         nextPageSets = CreateSearchRequest(Page.Value).ExecuteRequest().Mapsets;
@@ -603,9 +603,9 @@ namespace Quaver.Shared.Screens.Downloading
                     }
                 }
 
-                mapsets = SortMapsets(mapsets);
+                mapsets = SortMapsets(mapsets!);
 
-                PreviousPageMapsets = new List<DownloadableMapset>(result?.Mapsets);
+                PreviousPageMapsets = new List<DownloadableMapset>(result!.Mapsets);
 
                 if (mapsets == null)
                 {

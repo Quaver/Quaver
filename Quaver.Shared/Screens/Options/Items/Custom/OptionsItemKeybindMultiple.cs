@@ -106,7 +106,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             {
                 Focused = false;
                 InitializeText(BindedKeys.Select(x => x.Value).ToList());
-                Text.Tint = Colors.MainAccent;
+                Text!.Tint = Colors.MainAccent;
             };
 
             Text = new SpriteTextPlus(FontManager.GetWobbleFont(Fonts.InterSemiBold), "", 22)
@@ -183,7 +183,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
                         Focused = false;
                         InitializeText(BindedKeys.Select(x => x.Value).ToList());
-                        Text.Tint = Colors.MainAccent;
+                        Text!.Tint = Colors.MainAccent;
                     }
                 }
             }

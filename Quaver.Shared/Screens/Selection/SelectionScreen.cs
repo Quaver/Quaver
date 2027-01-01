@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///    The user's search term/query
         /// </summary>
-        public Bindable<string> CurrentSearchQuery { get; private set; }
+        public Bindable<string> CurrentSearchQuery { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active panel on the left side of the screen
@@ -144,13 +144,13 @@ namespace Quaver.Shared.Screens.Selection
             if (hasPendingPlaylist)
             {
                 ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
-                PlaylistManager.Selected.Value = pendingPlaylist;
+                PlaylistManager.Selected.Value = pendingPlaylist!;
             }
 
             InitializeSearchQueryBindable();
             if (hasPendingPlaylist)
             {
-                CurrentSearchQuery.Value = string.Empty;
+                CurrentSearchQuery!.Value = string.Empty;
                 FilterPanelSearchBox.PreviousSearchTerm = string.Empty;
             }
 
@@ -161,7 +161,7 @@ namespace Quaver.Shared.Screens.Selection
             InitializeSelectedPlaylist();
 
             // Do initial filtering of mapsets for the screen
-            AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+            AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
 
             MapManager.MapsetDeleted += OnMapsetDeleted;
             MapManager.MapDeleted += OnMapDeleted;
@@ -297,12 +297,12 @@ namespace Quaver.Shared.Screens.Selection
 
                 ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
                 PlaylistManager.Selected.Value = playlist;
-                CurrentSearchQuery.Value = string.Empty;
+                CurrentSearchQuery!.Value = string.Empty;
                 FilterPanelSearchBox.PreviousSearchTerm = string.Empty;
                 ActiveScrollContainer.Value = playlist.Maps.Count > 0
                     ? SelectScrollContainerType.Mapsets
                     : SelectScrollContainerType.Playlists;
-                AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
             });
         }
 
@@ -921,7 +921,7 @@ namespace Quaver.Shared.Screens.Selection
                     index = e.Index - 1;
 
                 lock (AvailableMapsets.Value)
-                    AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                    AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
 
                 if (TryShowPlaylistListOnEmptyPlaylist())
                     return;
@@ -953,7 +953,7 @@ namespace Quaver.Shared.Screens.Selection
             ThreadScheduler.Run(() =>
             {
                 lock (AvailableMapsets.Value)
-                    AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                    AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
 
                 if (TryShowPlaylistListOnEmptyPlaylist())
                     return;
@@ -1013,7 +1013,7 @@ namespace Quaver.Shared.Screens.Selection
                 MapManager.Selected.Value = e.Map;
 
                 lock (AvailableMapsets.Value)
-                    AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                    AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
             });
         }
 

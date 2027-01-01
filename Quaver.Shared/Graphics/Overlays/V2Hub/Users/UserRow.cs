@@ -88,10 +88,10 @@ public class UserRow : PoolableSprite<User>
         CreateStatus();
         CreateOnlineStatusIcon();
 
-        Layout.RefreshLayout();
-        DetailsLayout.RefreshLayout();
-        UserInfoLayout.RefreshLayout();
-        NameLayout.RefreshLayout();
+        Layout!.RefreshLayout();
+        DetailsLayout!.RefreshLayout();
+        UserInfoLayout!.RefreshLayout();
+        NameLayout!.RefreshLayout();
 
         if (!PreviewMode)
             SteamManager.SteamUserAvatarLoaded += OnSteamUserAvatarLoaded;
@@ -431,7 +431,7 @@ public class UserRow : PoolableSprite<User>
         if (SteamManager.UserAvatars.TryGetValue(steamId, out texture))
             return texture;
 
-        return null;
+        return null!;
     }
     private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
     {

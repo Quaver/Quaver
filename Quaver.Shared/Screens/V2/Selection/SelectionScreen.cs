@@ -415,7 +415,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
             {
-                OpenPlaylist(PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault());
+                OpenPlaylist((PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault())!);
                 if (OpenedPlaylist == null)
                     return;
             }
@@ -464,7 +464,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal void HandleFooterPlayAction()
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
-                OpenPlaylist(PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault());
+                OpenPlaylist((PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault())!);
             else
                 ExitToGameplay();
         }
@@ -625,7 +625,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
             if (ConfigManager.SelectGroupMapsetsBy.Value == GroupMapsetsBy.Playlists && OpenedPlaylist == null)
             {
-                OpenPlaylist(PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault());
+                OpenPlaylist((PlaylistManager.Selected.Value ?? AvailablePlaylists.FirstOrDefault())!);
                 return;
             }
 
@@ -744,7 +744,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                     SuppressSelectedPlaylistRefresh = true;
                     try
                     {
-                        PlaylistManager.Selected.Value = nextPlaylist;
+                        PlaylistManager.Selected.Value = nextPlaylist!;
                     }
                     finally
                     {
@@ -853,10 +853,10 @@ namespace Quaver.Shared.Screens.V2.Selection
         }
 
         private Map FindAvailableMap(Map map) =>
-            map == null
+            (map == null
                 ? null
                 : AvailableMapsets.SelectMany(set => set.Maps)
-                    .FirstOrDefault(candidate => candidate.Md5Checksum == map.Md5Checksum);
+                    .FirstOrDefault(candidate => candidate.Md5Checksum == map.Md5Checksum))!;
 
         private void OnPlaylistCreated(object? sender, PlaylistCreatedEventArgs args) => ScheduleLibraryRefresh();
 
@@ -896,7 +896,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private static IEnumerable<Playlist> FilterPlaylists(IEnumerable<Playlist> playlists, string query)
         {
-            query = query?.Trim();
+            query = query?.Trim()!;
             if (string.IsNullOrEmpty(query))
                 return playlists;
 

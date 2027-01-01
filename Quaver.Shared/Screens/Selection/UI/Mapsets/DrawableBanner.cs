@@ -295,7 +295,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
                 if (e.Mapset?.Directory != Mapset?.Item?.Directory)
                     return;
 
-                UpdateContent(Mapset);
+                UpdateContent(Mapset!);
             }
             else if (e.Playlist != null)
             {

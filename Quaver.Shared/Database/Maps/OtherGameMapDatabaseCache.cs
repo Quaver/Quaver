@@ -368,7 +368,7 @@ namespace Quaver.Shared.Database.Maps
                     {
                         try
                         {
-                            newMap.Bpm = Math.Round(60000 / map.TimingPoints.Find(x => x.MsPerQuarter > 0).MsPerQuarter, 0);
+                            newMap.Bpm = Math.Round(60000 / map.TimingPoints.Find(x => x.MsPerQuarter > 0)!.MsPerQuarter, 0);
                         }
                         catch (Exception)
                         {
@@ -595,7 +595,7 @@ namespace Quaver.Shared.Database.Maps
             {
                 using (var key = Registry.ClassesRoot.OpenSubKey("osustable.Uri.osu"))
                 {
-                    var value = key?.OpenSubKey(@"shell\open\command")?.GetValue(string.Empty).ToString();
+                    var value = key?.OpenSubKey(@"shell\open\command")?.GetValue(string.Empty)?.ToString();
                     var installPath = value?.Split('"')[1]?.Replace("osu!.exe", "");
 
                     if (string.IsNullOrEmpty(installPath))
@@ -622,7 +622,7 @@ namespace Quaver.Shared.Database.Maps
             {
                 using (var key = Registry.LocalMachine.OpenSubKey("SOFTWARE")?.OpenSubKey("Wow6432Node"))
                 {
-                    var etterna = key?.OpenSubKey("Etterna Team")?.OpenSubKey("Etterna")?.GetValue(string.Empty).ToString();
+                    var etterna = key?.OpenSubKey("Etterna Team")?.OpenSubKey("Etterna")?.GetValue(string.Empty)?.ToString();
 
                     if (string.IsNullOrEmpty(etterna))
                         return;

@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             object current = instanceRoot ?? root;
             for (var i = 0; i < chain.Length - 1; i++)
-                current = chain[i].GetValue(current);
+                current = chain[i].GetValue(current)!;
             
             return current;
         }
@@ -77,7 +77,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public T Attribute<T>() where T : Attribute =>
-            chain[chain.Length - 1].GetCustomAttribute<T>(true);
+            chain[chain.Length - 1].GetCustomAttribute<T>(true)!;
 
         public bool IsVisible(SkinV2Config root)
         {
@@ -88,9 +88,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             foreach (var property in chain)
             {
                 var condition = property.GetCustomAttribute<SkinVisibleWhenAttribute>();
-                if (condition != null && !Equals(property.DeclaringType.GetProperty(condition.Property)?.GetValue(current), condition.Value))
+                if (condition != null && !Equals(property.DeclaringType!.GetProperty(condition.Property)?.GetValue(current), condition.Value))
                     return false;
-                current = property.GetValue(current);
+                current = property.GetValue(current)!;
             }
 
             return true;
@@ -102,8 +102,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             foreach (var property in chain)
             {
                 if (current == null)
-                    return null;
-                current = property.GetValue(current);
+                    return null!;
+                current = property.GetValue(current)!;
             }
 
             return current;
@@ -115,8 +115,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             foreach (var property in chain)
             {
                 if (current == null)
-                    return null;
-                current = property.GetValue(current);
+                    return null!;
+                current = property.GetValue(current)!;
             }
 
             return current;
@@ -135,7 +135,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             object parent = instanceRoot ?? root;
             for (var i = 0; i < chain.Length - 1; i++)
             {
-                parent = chain[i].GetValue(parent);
+                parent = chain[i].GetValue(parent)!;
                 if (parent == null)
                 {
                     error = "The containing configuration value is missing.";
@@ -301,23 +301,23 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public SkinV2PlacementConfig GetPlacement(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
-                return null;
+                return null!;
 
             object current = Working;
             foreach (var segment in path.Split('.'))
             {
                 if (current == null)
-                    return null;
+                    return null!;
 
                 var property = current.GetType().GetProperty(segment,
                     BindingFlags.Instance | BindingFlags.Public);
                 if (property == null)
-                    return null;
+                    return null!;
 
-                current = property.GetValue(current);
+                current = property.GetValue(current)!;
             }
 
-            return current as SkinV2PlacementConfig;
+            return (current as SkinV2PlacementConfig)!;
         }
 
         public void RefreshDirtyState() =>

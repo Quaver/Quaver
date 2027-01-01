@@ -43,7 +43,7 @@ namespace Quaver.Shared.Online.API.Playlists
         public int OwnerId => User?.Id ?? 0;
 
         [JsonIgnore]
-        public string OwnerUsername => User?.Username;
+        public string OwnerUsername => (User?.Username)!;
     }
 
     public class PlaylistInformationResponseUser

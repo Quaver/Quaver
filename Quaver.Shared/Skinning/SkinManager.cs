@@ -199,13 +199,13 @@ namespace Quaver.Shared.Skinning
                 }
             }
 
-            Watcher.Changed += (sender, args) => QueueReload(args.Name);
-            Watcher.Created += (sender, args) => QueueReload(args.Name);
-            Watcher.Deleted += (sender, args) => QueueReload(args.Name);
+            Watcher.Changed += (sender, args) => QueueReload(args.Name!);
+            Watcher.Created += (sender, args) => QueueReload(args.Name!);
+            Watcher.Deleted += (sender, args) => QueueReload(args.Name!);
             Watcher.Renamed += (sender, args) =>
             {
-                QueueReload(args.Name);
-                QueueReload(args.OldName);
+                QueueReload(args.Name!);
+                QueueReload(args.OldName!);
             };
         }
 

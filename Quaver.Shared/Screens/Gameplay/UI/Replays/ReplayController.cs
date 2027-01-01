@@ -206,7 +206,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
 
             ProgressBarButton.Clicked += (sender, args) =>
             {
-                if (Screen == null || AudioEngine.Track.Time == 0)
+                if (Screen == null || AudioEngine.Track!.Time == 0)
                     return;
 
                 var percentage = (MouseManager.CurrentState.X - ProgressBarButton.AbsolutePosition.X) / ProgressBarButton.AbsoluteSize.X;
@@ -307,7 +307,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
                 if (AudioEngine.Track.IsPlaying == false && AudioEngine.Track.Time == 0)
                 {
                     AudioEngine.Track.Play();
-                    Screen.IsPaused = false;
+                    Screen!.IsPaused = false;
                 }
             };
         }
@@ -330,7 +330,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
                     return;
 
                 Screen?.HandleReplaySeeking(0);
-                Screen.IsPaused = false;
+                Screen!.IsPaused = false;
 
                 if (!AudioEngine.Track.IsPlaying)
                     AudioEngine.Track.Play();

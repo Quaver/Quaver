@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             CreateFilterDropdown();
             CreateScrollPanel();
 
-            FilterDropdown.Parent = this;
+            FilterDropdown!.Parent = this;
 
             AutoMod.ValueChanged += OnAutoModUpdated;
         }

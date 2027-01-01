@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private ScreenNavigation Navigation { get; set; } = null!;
 
-        public Container CustomElementsContainer => ActiveEditorSurfaceId == MainEditorSurfaceId ? SafeArea : null;
+        public Container CustomElementsContainer => ActiveEditorSurfaceId == MainEditorSurfaceId ? SafeArea : null!;
 
         public IList<SkinV2CustomImageConfig> GetCustomElements(SkinV2Config config) => config.Screens.Main.CustomElements;
 
@@ -252,7 +252,7 @@ namespace Quaver.Shared.Screens.V2.Main
                 var logoSequence = Skin.LoadAnimatedTexture(Config.Logo.Image,
                     TextureManager.Load(
                         "Quaver.Resources/Textures/UI/Screens/Main/Logos/logo-colored.png"));
-                Logo = logoSequence.IsAnimated
+                Logo = logoSequence!.IsAnimated
                     ? new SkinV2AnimatedSprite(logoSequence, new SkinV2AnimationConfig())
                     {
                         Size = new ScalableVector2(logoSequence.FrameWidth, logoSequence.FrameHeight)
@@ -896,7 +896,7 @@ namespace Quaver.Shared.Screens.V2.Main
                 case SkinV2MainBackgroundEffect.StreakRain:
                     return new BackgroundStreakRainSystem(primaryColor, secondaryColor);
                 default:
-                    return null;
+                    return null!;
             }
         }
 

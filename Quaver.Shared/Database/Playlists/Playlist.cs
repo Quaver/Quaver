@@ -134,9 +134,9 @@ namespace Quaver.Shared.Database.Playlists
 
                                 var fileName = StringHelper.FileNameSafeString($"{map.Artist} - {map.Title} [{map.DifficultyName}].qua");
                                 var fileSavePath = $"{tempFolder}/{exportDirectory}/{fileName}";
-                                stepFile.ToQuas().Find(x => x.DifficultyName == map.DifficultyName).Save(fileSavePath);
+                                stepFile.ToQuas().Find(x => x.DifficultyName == map.DifficultyName)!.Save(fileSavePath);
 
-                                foreach (var file in Directory.GetFiles(folderPath))
+                                foreach (var file in Directory.GetFiles(folderPath!))
                                 {
                                     if (!file.EndsWith(".sm") && !file.EndsWith(".ssc"))
                                         File.Copy(file, $"{tempFolder}/{exportDirectory}/{Path.GetFileName(file)}");

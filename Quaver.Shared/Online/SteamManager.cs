@@ -49,7 +49,7 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     A user's steam avatar has loaded.
         /// </summary>
-        public static EventHandler<SteamAvatarLoadedEventArgs> SteamUserAvatarLoaded = null!;
+        public static EventHandler<SteamAvatarLoadedEventArgs>? SteamUserAvatarLoaded;
 
         /// <summary>
         ///     The ids of the skins that are available in the workshop
@@ -377,7 +377,7 @@ namespace Quaver.Shared.Online
                 }
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>

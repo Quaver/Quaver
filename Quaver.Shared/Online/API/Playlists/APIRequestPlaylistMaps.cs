@@ -43,7 +43,7 @@ namespace Quaver.Shared.Online.API.Playlists
 
                 var json = JObject.Parse(response.Content);
                 var responseParsed = JsonConvert.DeserializeObject<PlaylistInformationResponse>(json.ToString());
-                var mapsets = responseParsed.PlaylistInformation?.Mapsets ?? new List<PlaylistInformationResponseMapset>();
+                var mapsets = responseParsed!.PlaylistInformation?.Mapsets ?? new List<PlaylistInformationResponseMapset>();
 
                 foreach (var map in mapsets.SelectMany(x => x.Maps ?? new List<PlaylistInformationResponseMap>()))
                 {
@@ -51,7 +51,7 @@ namespace Quaver.Shared.Online.API.Playlists
                         mapIds.Add(map.Map.Id);
                 }
 
-                if (mapsets.Count < pageSize || mapIds.Count >= responseParsed.PlaylistInformation.MapCount)
+                if (mapsets.Count < pageSize || mapIds.Count >= responseParsed.PlaylistInformation!.MapCount)
                     return new PlaylistMapsResponse { Status = status, MapIds = mapIds.ToList() };
 
                 page++;

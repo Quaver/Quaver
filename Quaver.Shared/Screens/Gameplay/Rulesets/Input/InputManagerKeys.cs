@@ -72,7 +72,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
                 var previousReplayFrame = ReplayInputManager.CurrentFrame;
                 ReplayInputManager?.HandleInput();
 
-                if (previousReplayFrame == ReplayInputManager.CurrentFrame)
+                if (previousReplayFrame == ReplayInputManager!.CurrentFrame)
                     return;
             }
 

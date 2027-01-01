@@ -195,7 +195,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
             CreateLine();
 
             Alpha = 0;
-            BorderLine.Alpha = 0;
+            BorderLine!.Alpha = 0;
 
             Clicked += OnClicked;
         }

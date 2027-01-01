@@ -35,23 +35,23 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Title { get; set; }
+        private SpriteTextPlus Title { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Artist { get; set; }
+        private SpriteTextPlus Artist { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Bpm { get; set; }
+        private SpriteTextPlus Bpm { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Length { get; set; }
+        private SpriteTextPlus Length { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -91,11 +91,11 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
             // Allows for automatic positioning of the data within the columns
             ColumnData = new Dictionary<MusicControllerTableColumnType, SpriteTextPlus>
             {
-                {MusicControllerTableColumnType.Title, Title},
-                {MusicControllerTableColumnType.Artist, Artist},
-                {MusicControllerTableColumnType.Creator, Creator},
-                {MusicControllerTableColumnType.BPM, Bpm},
-                {MusicControllerTableColumnType.Length, Length}
+                {MusicControllerTableColumnType.Title, Title!},
+                {MusicControllerTableColumnType.Artist, Artist!},
+                {MusicControllerTableColumnType.Creator, Creator!},
+                {MusicControllerTableColumnType.BPM, Bpm!},
+                {MusicControllerTableColumnType.Length, Length!}
             };
 
             MapManager.Selected.ValueChanged += OnMapChanged;
@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
                 {
                     var column = container.SongContainer.Columns.Find(x => x.Type == data.Key);
 
-                    data.Value.TruncateWithEllipsis((int) column.Container.Width - 50);
+                    data.Value.TruncateWithEllipsis((int) column!.Container.Width - 50);
                     data.Value.X = column.Container.X + column.Header.X;
                     // data.Value.Tint = MapManager.Selected.Value?.Mapset == Item ? ColorHelper.HexToColor("#57D6FF") : Color.White;
                 }

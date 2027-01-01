@@ -102,9 +102,9 @@ namespace Quaver.Shared.Screens.Multi
             CreateMapPreview();
             CreateProfile();
 
-            StatusPanel.Parent = Container;
-            Header.Parent = Container;
-            Footer.Parent = Container;
+            StatusPanel!.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
 
             GameScreen.ActiveLeftPanel.ValueChanged += OnActiveLeftPanelChanged;
         }

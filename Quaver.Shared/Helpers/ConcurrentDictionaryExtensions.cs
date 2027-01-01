@@ -11,7 +11,7 @@ namespace Quaver.Shared.Helpers
         ///     Convert list to concurrent dictionary
         /// </summary>
         public static ConcurrentDictionary<TKey, TValue> ToConcurrentDictionary<TKey, TValue>
-            (IEnumerable<TValue> source, Func<TValue, TKey> valueSelector)
+            (IEnumerable<TValue> source, Func<TValue, TKey> valueSelector) where TKey : notnull
         {
             return new ConcurrentDictionary<TKey, TValue>(source.ToDictionary(valueSelector));
         }

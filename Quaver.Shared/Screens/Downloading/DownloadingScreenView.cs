@@ -61,9 +61,9 @@ namespace Quaver.Shared.Screens.Downloading
             CreateFilterContainer();
             CreateMapsetContainer();
 
-            Header.Parent = Container;
-            Footer.Parent = Container;
-            SearchPanel.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
+            SearchPanel!.Parent = Container;
 
             DownloadingScreen.ScreenExiting += OnScreenExiting;
         }

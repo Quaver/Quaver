@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Runtime);
-                return null;
+                return null!;
             }
         }
 
@@ -476,7 +476,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             {
                 ScheduleUpdate(() =>
                 {
-                    CreateSeekBar(LoadedGameplayScreen?.Map, (GameplayPlayfieldKeys)LoadedGameplayScreen?.Ruleset?.Playfield, false);
+                    CreateSeekBar((LoadedGameplayScreen?.Map)!, (GameplayPlayfieldKeys)(LoadedGameplayScreen?.Ruleset?.Playfield)!, false);
                 });
             }
 

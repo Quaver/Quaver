@@ -190,7 +190,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private bool SaveIgnoringConflict()
         {
-            string preparedPreview = null;
+            string preparedPreview = null!;
             if (session.HasStagedWorkshopPreview &&
                 !TryPrepareWorkshopPreview(session.StagedWorkshopPreviewPath, out preparedPreview))
                 return false;

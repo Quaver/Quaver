@@ -49,7 +49,7 @@ namespace Quaver.Shared.Database.Playlists
         ///     Returns and clears any pending imported playlist queued to open in Song Select.
         /// </summary>
         internal static Playlist ConsumePendingPlaylistToOpen() =>
-            Interlocked.Exchange(ref PendingPlaylistToOpen, null);
+            Interlocked.Exchange(ref PendingPlaylistToOpen, null!);
 
         /// <summary>
         ///     Event invoked when a new playlist has been created
@@ -351,7 +351,7 @@ namespace Quaver.Shared.Database.Playlists
 
             // Handle selection of the new playlist if deleted
             if (Selected.Value == playlist)
-                Selected.Value = Playlists.Count != 0 ? Playlists.First() : null;
+                Selected.Value = Playlists.Count != 0 ? Playlists.First() : null!;
 
             PlaylistDeleted?.Invoke(typeof(PlaylistManager), new PlaylistDeletedEventArgs(playlist));
         }
@@ -452,7 +452,7 @@ namespace Quaver.Shared.Database.Playlists
             var success = response?.Status == 200;
             if (success)
             {
-                playlist.OnlineMapPoolId = response.PlaylistId;
+                playlist.OnlineMapPoolId = response!.PlaylistId;
                 playlist.OnlineMapPoolCreatorId = OnlineManager.Self.OnlineUser.Id;
                 Logger.Important($"Successfully uploaded playlist: {playlist.Name} (#{playlist.Id}) online: {playlist.OnlineMapPoolId}", LogType.Runtime);
                 UploadPlaylistBanner(playlist);
@@ -597,14 +597,14 @@ namespace Quaver.Shared.Database.Playlists
             {
                 Logger.Important($"Failed to retrieve playlist information: {e.StackTrace}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error, "Failed to retrieve playlist information");
-                return null;
+                return null!;
             }
 
             if (playlistResponse == null || playlistResponse.Status != 200)
             {
                 Logger.Important($"Failed to retrieve playlist information with error code: {playlistResponse?.Status ?? -1}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error, "Failed to retrieve playlist information");
-                return null;
+                return null!;
             }
 
             var playlistAlreadyExistsLocally = false;

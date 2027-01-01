@@ -94,13 +94,13 @@ namespace Quaver.Shared.Screens.Edit.Dialogs.Metadata
 
             TabControl = new TextboxTabControl(new List<Textbox>()
             {
-                Artist.Textbox,
-                Title.Textbox,
-                DifficultyName.Textbox,
-                Source.Textbox,
-                Tags.Textarea,
-                Creator.Textbox,
-                KeyCount.Textbox
+                Artist!.Textbox,
+                Title!.Textbox,
+                DifficultyName!.Textbox,
+                Source!.Textbox,
+                Tags!.Textarea,
+                Creator!.Textbox,
+                KeyCount!.Textbox
             })
             {
                 Parent = this,

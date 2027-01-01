@@ -252,7 +252,7 @@ namespace Quaver.Shared.Online.API.MapsetSearch
                 var response = ExecuteApiRequest(client, request);
                 var json = JObject.Parse(response.Content);
 
-                return JsonConvert.DeserializeObject<APIResponseMapsetSearch>(json.ToString());
+                return JsonConvert.DeserializeObject<APIResponseMapsetSearch>(json.ToString())!;
             }
             catch (Exception e)
             {

@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
     /// </summary>
     /// <typeparam name="TKey"></typeparam>
     /// <typeparam name="TValue"></typeparam>
-    public class MultiValueDictionary<TKey, TValue>
+    public class MultiValueDictionary<TKey, TValue> where TKey : notnull
     {
         /// <summary>
         ///     Shared immutable-by-convention result for missing keys.
@@ -110,9 +110,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// <param name="value"></param>
         public void Add(TKey key, TValue value)
         {
-            List<TValue> values;
-
-            if (!Dictionary.TryGetValue(key, out values))
+            if (!Dictionary.TryGetValue(key, out var values))
             {
                 values = new List<TValue>();
                 values.Add(value);
@@ -131,8 +129,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// <returns></returns>
         public List<TValue> GetValues(TKey key)
         {
-            List<TValue> values;
-            if (Dictionary.TryGetValue(key, out values))
+            if (Dictionary.TryGetValue(key, out var values))
                 return values;
 
             return EmptyValues;

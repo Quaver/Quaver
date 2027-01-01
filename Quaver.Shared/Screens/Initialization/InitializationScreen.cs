@@ -126,6 +126,6 @@ namespace Quaver.Shared.Screens.Initialization
             Logger.Important($"Removed {deleted} map backup(s) while keeping {kept}.", LogType.Runtime);
         }
 
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
     }
 }

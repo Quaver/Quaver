@@ -43,7 +43,7 @@ public class HitBubbles : Container
     /// <remarks>
     ///     will crash in <see cref="OnRectangleRecalculated"/> if we skip null check
     /// </remarks>
-    private static SkinKeys SkinKeys => SkinManager.Skin?.Keys?.GetValueOrDefault(MapManager.Selected?.Value?.Mode ?? GameMode.Keys4);
+    private static SkinKeys SkinKeys => SkinManager.Skin?.Keys?.GetValueOrDefault(MapManager.Selected?.Value?.Mode ?? GameMode.Keys4)!;
 
     private Texture2D GetTexture()
     {

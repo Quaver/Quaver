@@ -69,8 +69,8 @@ namespace Quaver.Shared.Screens.Tests.FilterPanel
             {
                 var screen = (FilterPanelTestScreen)Screen;
 
-                MapManager.Selected.Value = screen.AvailableMapsets?.Value[RNG.Next(0, screen.AvailableMapsets.Value.Count - 1)].Maps?.First();
-                BackgroundHelper.Load(MapManager.Selected.Value);
+                MapManager.Selected.Value = (screen.AvailableMapsets?.Value[RNG.Next(0, screen.AvailableMapsets.Value.Count - 1)].Maps?.First())!;
+                BackgroundHelper.Load(MapManager.Selected.Value!);
             }
 
             // Mods

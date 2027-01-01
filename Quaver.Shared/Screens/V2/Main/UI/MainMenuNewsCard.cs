@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
                     if (news != null)
                         CachedNews = news;
 
-                    Initialize(news);
+                    Initialize(news!);
                 });
             });
         }
@@ -152,7 +152,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
             }
 
             FullTitle = post.Title;
-            Banner.Content.Image = response.RecentPostBanner ?? FallbackImage;
+            Banner.Content.Image = response!.RecentPostBanner ?? FallbackImage;
             PostUrl = post.Url;
             Card.IsClickable = !string.IsNullOrWhiteSpace(PostUrl);
             ApplyWidth(Width);

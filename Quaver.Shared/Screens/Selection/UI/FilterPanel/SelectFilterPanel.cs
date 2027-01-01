@@ -336,7 +336,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
                 }
 
                 MapManager.SelectMapFromMapset(AvailableMapsets.Value.First());
-                BackgroundHelper.Load(MapManager.Selected.Value);
+                BackgroundHelper.Load(MapManager.Selected.Value!);
             }
         }
 

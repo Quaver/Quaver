@@ -60,7 +60,7 @@ namespace Quaver.Shared.Database.Maps
             var tempFolder = $"{ConfigManager.TempDirectory}/{GameBase.Game.TimeRunning}/";
             System.IO.Directory.CreateDirectory(tempFolder);
 
-            string outputPath = null;
+            string outputPath = null!;
 
             using (var archive = ZipArchive.Create())
             {
@@ -99,14 +99,14 @@ namespace Quaver.Shared.Database.Maps
 
                                 var fileName = StringHelper.FileNameSafeString($"{map.Artist} - {map.Title} [{map.DifficultyName}].qua");
                                 var fileSavePath = $"{tempFolder}/{fileName}";
-                                stepFile.ToQuas().Find(x => x.DifficultyName == map.DifficultyName).Save(fileSavePath);
+                                stepFile.ToQuas().Find(x => x.DifficultyName == map.DifficultyName)!.Save(fileSavePath);
 
                                 Logger.Debug($"Successfully converted stepmania chart: {map.Path}", LogType.Runtime);
                                 break;
                         }
 
                         // Copy each non-map file in the directory. Handles things like audio files, backgrounds, etc.
-                        foreach (var file in System.IO.Directory.GetFiles(folderPath))
+                        foreach (var file in System.IO.Directory.GetFiles(folderPath!))
                         {
                             switch (Path.GetExtension(file).ToLower())
                             {

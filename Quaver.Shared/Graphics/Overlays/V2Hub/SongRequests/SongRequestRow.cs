@@ -47,9 +47,9 @@ public class SongRequestRow : PoolableSprite<SongRequest>
         CreateDetails();
         CreateDifficultyDetails();
 
-        Layout.RefreshLayout();
-        DetailsLayout.RefreshLayout();
-        DifficultyLayout.RefreshLayout();
+        Layout!.RefreshLayout();
+        DetailsLayout!.RefreshLayout();
+        DifficultyLayout!.RefreshLayout();
     }
 
     public override void UpdateContent(SongRequest item, int index)

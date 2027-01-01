@@ -149,13 +149,13 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             {
                 AddObjectAtIndex(e.Index, e.Layer, true);
                 var item = Pool[e.Index] as DrawableEditorLayer;
-                SelectedLayer.Value = item?.Item;
+                SelectedLayer.Value = (item?.Item)!;
             }
             else
             {
                 AddObjectToBottom(e.Layer, true);
                 var item = Pool.Last() as DrawableEditorLayer;
-                SelectedLayer.Value = item?.Item;
+                SelectedLayer.Value = (item?.Item)!;
             }
         }
 
@@ -210,7 +210,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
 
                 AddObjectAtIndex(e.TargetIndex + 1, e.Layer, true);
                 var newItem = Pool[e.TargetIndex + 1] as DrawableEditorLayer;
-                SelectedLayer.Value = newItem?.Item;
+                SelectedLayer.Value = (newItem?.Item)!;
 
                 RecalculateContainerHeight();
 

@@ -326,7 +326,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
             var modifiers = ModManager.GetModsList(ModManager.Mods);
             var iconWidth = GlobalGameplayAssets.ModDisplaySize.X;
             var iconHeight = GlobalGameplayAssets.ModDisplaySize.Y;
-            Sprite rateIcon = null;
+            Sprite? rateIcon = null;
 
             if (!ReferenceEquals(JudgementWindowsDatabaseCache.Selected.Value, JudgementWindowsDatabaseCache.Standard))
             {

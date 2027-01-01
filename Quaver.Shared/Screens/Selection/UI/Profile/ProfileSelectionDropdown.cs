@@ -49,7 +49,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
                             return;
                         }
 
-                        Profile.Value = UserProfileDatabaseCache.Profiles?.Value[args.Index - 2];
+                        Profile.Value = (UserProfileDatabaseCache.Profiles?.Value[args.Index - 2])!;
                         break;
                 }
             };

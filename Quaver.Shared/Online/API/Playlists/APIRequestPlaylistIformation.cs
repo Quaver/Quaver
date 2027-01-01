@@ -29,7 +29,7 @@ namespace Quaver.Shared.Online.API.Playlists
             var json = JObject.Parse(response.Content);
 
             var responseParsed = JsonConvert.DeserializeObject<PlaylistInformationResponse>(json.ToString());
-            responseParsed.Status = (int) response.StatusCode;
+            responseParsed!.Status = (int) response.StatusCode;
 
             return responseParsed;
         }

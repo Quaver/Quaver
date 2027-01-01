@@ -483,8 +483,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                                   KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift)) &&
                                  SelectedTimingPoints.Count > 0)
                         {
-                            var min = SelectedTimingPoints.Min().StartTime;
-                            var max = SelectedTimingPoints.Max().StartTime;
+                            var min = SelectedTimingPoints.Min()!.StartTime;
+                            var max = SelectedTimingPoints.Max()!.StartTime;
 
                             if (point.StartTime < min)
                                 SelectedTimingPoints.AddRange(
@@ -624,8 +624,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                                   KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift)) &&
                                  SelectedTimingPoints.Count > 0)
                         {
-                            var min = SelectedTimingPoints.Min().StartTime;
-                            var max = SelectedTimingPoints.Max().StartTime;
+                            var min = SelectedTimingPoints.Min()!.StartTime;
+                            var max = SelectedTimingPoints.Max()!.StartTime;
 
                             if (point.StartTime < min)
                                 SelectedTimingPoints.AddRange(

@@ -166,7 +166,7 @@ namespace Quaver.Shared
         ///     Determines if the build is deployed/an official release.
         ///     By default, it's 0.0.0.0 - Anything else is considered deployed.
         /// </summary>
-        public bool IsDeployedBuild => AssemblyName.Version.Major != 0 || AssemblyName.Version.Minor != 0 || AssemblyName.Version.Revision != 0 ||
+        public bool IsDeployedBuild => AssemblyName.Version!.Major != 0 || AssemblyName.Version.Minor != 0 || AssemblyName.Version.Revision != 0 ||
                                         AssemblyName.Version.Build != 0;
 
         /// <summary>
@@ -180,7 +180,7 @@ namespace Quaver.Shared
                     return "Local Development Build";
 
                 var assembly = AssemblyName;
-                return $@"{assembly.Version.Major}.{assembly.Version.Minor}.{assembly.Version.Build}.{assembly.Version.Revision}";
+                return $@"{assembly.Version!.Major}.{assembly.Version.Minor}.{assembly.Version.Build}.{assembly.Version.Revision}";
             }
         }
 
@@ -540,7 +540,7 @@ namespace Quaver.Shared
 
             // Always start in the mapsets view on game launch since selected/opened playlist state is not persisted.
             if (ConfigManager.SelectGroupMapsetsBy != null)
-                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
+                ConfigManager.SelectGroupMapsetsBy!.Value = GroupMapsetsBy.None;
 
             // Force garabge collection.
             GC.Collect();
@@ -577,7 +577,7 @@ namespace Quaver.Shared
             ConfigManager.UseNewScreens.ValueChanged += (sender, e) =>
             {
                 // Temporary while we setup playlist view for song select v2
-                ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;
+                ConfigManager.SelectGroupMapsetsBy!.Value = GroupMapsetsBy.None;
                 NotificationManager.Show(NotificationLevel.Info,
                     LocalizationManager.Get("Notification_NewScreensChangeRequiresScreenChange"));
             };
@@ -968,7 +968,7 @@ namespace Quaver.Shared
                         }
 
                         Clipboard.NativeClipboard.SetText(response);
-                        BrowserHelper.OpenURL(response, true);
+                        BrowserHelper.OpenURL(response!, true);
                         NotificationManager.Show(NotificationLevel.Success, "Successfully uploaded screenshot!");
                     }
                     catch (Exception ex)

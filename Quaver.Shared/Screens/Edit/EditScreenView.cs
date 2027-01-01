@@ -164,7 +164,7 @@ namespace Quaver.Shared.Screens.Edit
             EditScreen.UneditableMap.ValueChanged += OnUneditableMapChanged;
             EditScreen.BackgroundBrightness.ValueChanged += OnBackgroundBrightnessChanged;
             BackgroundHelper.Loaded += OnBackgroundLoaded;
-            Footer.Parent = Container;
+            Footer!.Parent = Container;
 
             ThreadScheduler.Run(() =>
             {
@@ -339,7 +339,7 @@ namespace Quaver.Shared.Screens.Edit
             };
 
             // Reset the parent of the footer, so it draws over this playfield.
-            Footer.Parent = Container;
+            Footer!.Parent = Container;
         }
 
         /// <summary>
@@ -423,7 +423,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <param name="gameTime"></param>
         private void DrawPlugins(GameTime gameTime)
         {
-            IEditorPlugin activatedPlugin = null;
+            IEditorPlugin activatedPlugin = null!;
 
             for (var i = 0; i < PluginDrawOrder.Count; i++)
             {
@@ -542,7 +542,7 @@ namespace Quaver.Shared.Screens.Edit
         {
             PanelContainer.Parent = Container;
             AutoMod.Parent = Container;
-            Footer.Parent = Container;
+            Footer!.Parent = Container;
         }
     }
 }

@@ -652,7 +652,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private void SelectHierarchySurface(string surfaceId)
         {
-            SelectSurface(editorSurfaces.FirstOrDefault(surface => surface.Id == surfaceId));
+            SelectSurface(editorSurfaces.FirstOrDefault(surface => surface.Id == surfaceId)!);
         }
 
         private IReadOnlyList<SkinEditorSurface> GetEditorSurfaces()
@@ -697,7 +697,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             property.Path == target.PlacementPath + ".Layer";
 
         private SkinV2PlacementConfig GetTargetPlacement(SkinEditorTarget target) =>
-            target == null ? null : target.PlacementOverride ?? session.GetPlacement(target.PlacementPath);
+            (target == null ? null : target.PlacementOverride ?? session.GetPlacement(target.PlacementPath))!;
 
         private void SelectTarget(SkinEditorTarget target, bool activate = true)
         {
@@ -712,7 +712,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (selectedTarget?.Id != target?.Id)
                 inspectorOffset = 0;
 
-            selectedTarget = target;
+            selectedTarget = target!;
             selectedPreviewDrawable = null!;
             NotifyTargetSelected(activate);
             if (activate && target != null)
@@ -725,7 +725,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             BuildInspector();
             UpdateLockButtonAppearance();
             if (hierarchyWindow != null)
-                hierarchyWindow.SelectedTargetId = selectedTarget?.Id;
+                hierarchyWindow.SelectedTargetId = selectedTarget?.Id!;
         }
 
         private void OpenAssetBrowser()
@@ -781,9 +781,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return;
 
             var dropdown = V2DropdownRegistry.ActiveDropdown;
-            var overMenu = IsPreviewDrawableVisible(dropdown?.EditorMenuSurface) && dropdown.EditorMenuSurface.IsHovered();
+            var overMenu = IsPreviewDrawableVisible(dropdown?.EditorMenuSurface!) && dropdown!.EditorMenuSurface.IsHovered();
             var targets = new Dictionary<Drawable, SkinEditorTarget>();
-            Drawable customHit = null;
+            Drawable customHit = null!;
             foreach (var target in GetEditableTargets())
             {
                 var drawables = target.PreviewHitTest == null
@@ -791,7 +791,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
                 foreach (var drawable in drawables)
                 {
-                    if (overMenu && drawable != dropdown.EditorMenuSurface && drawable != dropdown.EditorScrollbarSurface)
+                    if (overMenu && drawable != dropdown!.EditorMenuSurface && drawable != dropdown.EditorScrollbarSurface)
                         continue;
 
                     if (!IsPreviewDrawableVisible(drawable))
@@ -806,7 +806,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 }
             }
 
-            var hit = FindPreviewHit(overMenu ? dropdown.EditorMenuSurface : host.PreviewRoot, targets);
+            var hit = FindPreviewHit(overMenu ? dropdown!.EditorMenuSurface : host.PreviewRoot, targets);
             while (hit != null && !targets.ContainsKey(hit))
                 hit = hit.Parent;
 
@@ -866,11 +866,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private static Drawable FindPreviewHit(Drawable root, Dictionary<Drawable, SkinEditorTarget> targets)
         {
             if (!root.Visible || root.IsDisposed)
-                return null;
+                return null!;
 
             var hovered = ContainsScreenPoint(root, MouseManager.CurrentState.Position);
             if (!hovered && root is ScrollContainer or HorizontalClippingContainer)
-                return null;
+                return null!;
 
             // Children draw in insertion order. Search front to back, ignoring empty layout layers
             for (var i = root.Children.Count - 1; i >= 0; i--)
@@ -880,7 +880,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     return hit;
             }
 
-            return hovered && (targets.ContainsKey(root) || root is Sprite { Alpha: > 0, Tint.A: > 0 }) ? root : null;
+            return hovered && (targets.ContainsKey(root) || root is Sprite { Alpha: > 0, Tint.A: > 0 }) ? root : null!;
         }
 
         private static bool IsPreviewDrawableVisible(Drawable drawable)
@@ -1029,9 +1029,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
             var dragging = isSelected && placementDrag != null && placementDrag.Active &&
                            ReferenceEquals(placementDrag.Target, target);
-            var anchor = dragging ? placementDrag.CurrentAnchor : placement.Anchor;
-            var offsetX = dragging ? placementDrag.CurrentOffsetX : placement.OffsetX;
-            var offsetY = dragging ? placementDrag.CurrentOffsetY : placement.OffsetY;
+            var anchor = dragging ? placementDrag!.CurrentAnchor : placement.Anchor;
+            var offsetX = dragging ? placementDrag!.CurrentOffsetX : placement.OffsetX;
+            var offsetY = dragging ? placementDrag!.CurrentOffsetY : placement.OffsetY;
 
             var containerRect = container.ScreenRectangle;
             var elementRect = drawable.ScreenRectangle;
@@ -1068,7 +1068,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 : target.SelectedSurface?.Invoke() ?? target.Drawables.FirstOrDefault(IsPreviewDrawableVisible);
 
             if (drawable == null || target.AnchorContainer == null)
-                return drawable;
+                return drawable!;
 
             // If a composite target registered child drawables (e.g. ActionButtons inside ActionRow),
             // walk up to the direct child of AnchorContainer that owns the placement.
@@ -1210,11 +1210,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 return selectedPreviewDrawable;
 
             var surface = selectedTarget?.SelectedSurface?.Invoke();
-            if (IsPreviewDrawableVisible(surface))
-                return surface;
+            if (IsPreviewDrawableVisible(surface!))
+                return surface!;
 
-            return selectedTarget?.PreviewHitTest == null
-                ? selectedTarget?.Drawables.FirstOrDefault(IsPreviewDrawableVisible) : null;
+            return (selectedTarget?.PreviewHitTest == null
+                ? selectedTarget?.Drawables.FirstOrDefault(IsPreviewDrawableVisible) : null)!;
         }
 
         private bool UpdateResizeDrag()
@@ -1795,7 +1795,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     if (!destination.StartsWith(rootWithSeparator, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException($"Invalid custom asset path '{relativePath}'.");
 
-                    Directory.CreateDirectory(Path.GetDirectoryName(destination));
+                    Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
                     File.Copy(fullSource, destination, false);
                     BeginAssetRefresh(false);
                 }
@@ -1857,7 +1857,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var newTarget = GetEditableTargets().FirstOrDefault(target =>
                 target.Id == SkinV2CustomElements.GetTargetId(element));
             var keepBrowserOpen = assetBrowserOpen;
-            SelectTarget(newTarget, false);
+            SelectTarget(newTarget!, false);
             if (keepBrowserOpen)
             {
                 assetBrowserOpen = true;
@@ -2566,7 +2566,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     SkinV2ImageRepetition.RepeatX => "Repeat-x",
                     SkinV2ImageRepetition.NoRepeat => "No-repeat",
                     SkinV2AnimationLoopMode.PingPong => "Ping-pong",
-                    _ => option.ToString()
+                    _ => option.ToString()!
                 })).ToList();
                 var selector = new V2Dropdown<object>(InspectorRowWidth - 44, new Bindable<object>(value), entries,
                     FontManager.GetWobbleFont(Fonts.InterSemiBold), new SkinV2DropdownConfig
@@ -2597,7 +2597,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var displayedValue = invalidText.TryGetValue(property.Path, out var invalidValue)
                 ? invalidValue
                 : Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty;
-            RoundedButton swatch = null;
+            RoundedButton swatch = null!;
             var fieldWidth = property.IsAssetPath
                 ? InspectorRowWidth - 142
                 : InspectorRowWidth - 44;
@@ -2638,13 +2638,13 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (property.IsColor)
             {
                 swatch = CreateColorSwatch(textbox,
-                    SkinV2Color.Parse(Convert.ToString(value, CultureInfo.InvariantCulture)),
+                    SkinV2Color.Parse(Convert.ToString(value, CultureInfo.InvariantCulture)!),
                     picked =>
                     {
                         textbox.SetAppliedText(picked);
                         CommitText(property, picked);
                         if (!invalidPaths.Contains(property.Path))
-                            SetColorSwatchValue(swatch, SkinV2Color.Parse(picked));
+                            SetColorSwatchValue(swatch!, SkinV2Color.Parse(picked));
                     }, property.Path != "Shared.Brand.AccentColor");
             }
 
@@ -2678,12 +2678,12 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             var checker = CreateCheckerboardTexture(innerWidth, innerHeight, 8);
             inspectorTextures.Add(checker);
 
-            Texture2D previewTexture = null;
+            Texture2D previewTexture = null!;
             var stops = CurrentStops(property);
             previewTexture = CreateGradientPreviewTexture(stops, innerWidth, innerHeight);
             inspectorTextures.Add(previewTexture);
 
-            Sprite previewSprite = null;
+            Sprite previewSprite = null!;
             var button = new RoundedButton((sender, args) =>
             {
                 colorPicker.Close();
@@ -2703,7 +2703,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     }
 
                     previewTexture = updated;
-                    previewSprite.Image = updated;
+                    previewSprite!.Image = updated;
                 }, () => CopyGradient(property), () => AddScheduledUpdate(() => PasteGradient(property)), copiedGradient.Count > 0);
             })
             {
@@ -2808,12 +2808,12 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private RoundedButton CreateColorSwatch(Drawable parent, Color value, Action<string> changed,
             bool allowAlpha = true)
         {
-            RoundedButton swatch = null;
+            RoundedButton swatch = null!;
             swatch = new RoundedButton((sender, args) =>
             {
                 gradientPicker.Close();
                 CaptureButtonClickability();
-                colorPicker.Open(swatch.Tint, picked =>
+                colorPicker.Open(swatch!.Tint, picked =>
                 {
                     SetColorSwatchValue(swatch, SkinV2Color.Parse(picked));
                     changed(picked);
@@ -2988,10 +2988,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private void ApplyPreview()
         {
             var selectedId = selectedTarget?.Id;
-            var wasAnimated = IsAnimatedCustomTarget(selectedTarget);
+            var wasAnimated = IsAnimatedCustomTarget(selectedTarget!);
             host.ApplySkinEditorPreview(session.Working);
             var editableTargets = GetEditableTargets();
-            selectedTarget = selectedId == null ? null : editableTargets.FirstOrDefault(x => x.Id == selectedId);
+            selectedTarget = (selectedId == null ? null : editableTargets.FirstOrDefault(x => x.Id == selectedId))!;
             selectedPreviewDrawable = null!;
             NotifyTargetSelected(false);
             if (selectedTarget != null && wasAnimated != IsAnimatedCustomTarget(selectedTarget))
@@ -3521,10 +3521,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             private readonly ScrollContainer viewport;
             private readonly SkinEditorAsset asset;
             public SkinEditorAsset Asset => asset;
-            public Texture2D ThumbnailTexture => thumbnail?.Image;
+            public Texture2D ThumbnailTexture => thumbnail?.Image!;
             private readonly Action<SkinEditorAssetButton> requestThumbnailLoad;
             private readonly Sprite thumbnail;
-            private Task<byte[]> thumbnailReadTask = null!;
+            private Task<byte[]?> thumbnailReadTask = null!;
             private bool loadRequested;
             private bool loaded;
 

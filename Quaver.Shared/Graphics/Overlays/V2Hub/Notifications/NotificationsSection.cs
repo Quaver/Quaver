@@ -51,7 +51,7 @@ public class NotificationsSection : Container
         NotificationManager.NotificationShown += OnNotificationShown;
         NotificationManager.NotificationViewed += OnNotificationViewed;
 
-        Layout.RefreshLayout();
+        Layout!.RefreshLayout();
     }
 
     private void CreateLayout()

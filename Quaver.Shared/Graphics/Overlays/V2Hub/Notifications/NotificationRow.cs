@@ -51,7 +51,7 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
         if (container == null)
             Alpha = 0;
 
-        Card = new NotificationCard(item, Width, true, container, container == null, TitleRightPadding)
+        Card = new NotificationCard(item, Width, true, container!, container == null, TitleRightPadding)
         {
             Parent = this
         };

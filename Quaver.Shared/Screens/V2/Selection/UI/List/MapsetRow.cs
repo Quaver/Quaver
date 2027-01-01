@@ -349,7 +349,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         protected override void SyncVisualState()
         {
             var selected = List.IsSelected(Item);
-            Surface.Set(ShowsBanner && List.UsesFullBackgroundRows ? BannerSource : null, IsHovered, selected);
+            Surface.Set((ShowsBanner && List.UsesFullBackgroundRows ? BannerSource : null)!, IsHovered, selected);
             UpdatePartialBanner();
         }
 
@@ -763,7 +763,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (Item.Mapset?.Maps?.Count == 0)
                 return;
 
-            var maps = Item.Mapset.Maps;
+            var maps = Item.Mapset!.Maps;
             var hasVariousDurations = HasVariousSongLengths(maps);
             var firstBpm = DifficultyRow.GetBpmStatText(maps[0]);
             var hasVariousBpms = false;

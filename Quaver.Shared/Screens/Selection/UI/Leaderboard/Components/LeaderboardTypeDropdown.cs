@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
             new ScalableVector2(125, 30), 18, SkinManager.Skin?.SongSelect?.LeaderboardDropdownColor ?? ColorHelper.HexToColor($"#10C8F6"),
             GetSelectedIndex()))
         {
-            Label.Tint = SkinManager.Skin.SongSelect?.LeaderboardRankingTitleColor ?? Color.White;
+            Label.Tint = SkinManager.Skin!.SongSelect?.LeaderboardRankingTitleColor ?? Color.White;
 
             Dropdown.ItemSelected += OnItemSelected;
             ConfigManager.LeaderboardSection.ValueChanged += OnLeaderboardSectionChanged;

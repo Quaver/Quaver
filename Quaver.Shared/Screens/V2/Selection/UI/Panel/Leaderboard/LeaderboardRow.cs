@@ -63,7 +63,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             .FirstOrDefault(text => text.Visible && text.IsHovered()) ?? Username;
         internal Drawable TimeEditorSurface => Clock.IsHovered() ? Clock : Time;
         internal Drawable RatingEditorSurface => PerformanceRating;
-        internal Drawable BeatabilityEditorSurface => BeatabilityBar;
+        internal Drawable BeatabilityEditorSurface => BeatabilityBar!;
 
         public override int HEIGHT => (int) Math.Round(Config.RowHeight + Config.Gap);
 
@@ -417,7 +417,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 avatar != UserInterface.UnknownAvatar)
                 return avatar;
 
-            return null;
+            return null!;
         }
 
         private static Texture2D TryGetFallbackAvatar(ulong steamId)
@@ -427,7 +427,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 avatar != UserInterface.UnknownAvatar)
                 return avatar;
 
-            return null;
+            return null!;
         }
 
         private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)

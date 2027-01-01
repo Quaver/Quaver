@@ -104,7 +104,7 @@ namespace Quaver.Shared.Audio
                 {
                     Track?.Seek(MapManager.Selected.Value.AudioPreviewTime);
 
-                    if (!Track.IsPlaying)
+                    if (!Track!.IsPlaying)
                         Track?.Play();
                 }
             }

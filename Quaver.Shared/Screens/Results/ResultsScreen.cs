@@ -336,7 +336,7 @@ namespace Quaver.Shared.Screens.Results
             if (onlineReplay == null)
             {
                 NotificationManager.Show(NotificationLevel.Error, ResultsLocalization.Get("The replay for this score could not be downloaded."));
-                return null;
+                return null!;
             }
 
             return onlineReplay;
@@ -560,7 +560,7 @@ namespace Quaver.Shared.Screens.Results
                     if (!Score.IsOnline)
                     {
                         var path = $"{ConfigManager.DataDirectory}/r/{Score.Id}.qr";
-                        return File.Exists(path) ? new Replay(path) : null;
+                        return File.Exists(path) ? new Replay(path) : null!;
                     }
                     break;
                 case ResultsScreenType.Replay:
@@ -569,7 +569,7 @@ namespace Quaver.Shared.Screens.Results
                     throw new ArgumentOutOfRangeException();
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>

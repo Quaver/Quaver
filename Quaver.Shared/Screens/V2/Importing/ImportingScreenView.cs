@@ -660,7 +660,7 @@ namespace Quaver.Shared.Screens.V2.Importing
 
         private void MaybeStartPendingBannerDecode()
         {
-            string pathToDecode = null;
+            string pathToDecode = null!;
 
             lock (BannerLoadLock)
             {
@@ -685,7 +685,7 @@ namespace Quaver.Shared.Screens.V2.Importing
 
             ThreadScheduler.Run(() =>
             {
-                byte[] pixels = null;
+                byte[] pixels = null!;
                 try
                 {
                     if (File.Exists(pathToDecode))

@@ -174,7 +174,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var bannerChanged = RequestedBannerKey != bannerKey;
             var idChanged = Item?.Id != item?.Id;
 
-            Item = item;
+            Item = item!;
             Index = index;
 
             if (idChanged)
@@ -483,14 +483,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private static Map FindLocalMap(MultiplayerGame game)
         {
             if (game == null)
-                return null;
+                return null!;
 
-            return (!string.IsNullOrEmpty(game.MapMd5) ? MapManager.FindMapFromMd5(game.MapMd5) : null) ??
-                   (!string.IsNullOrEmpty(game.AlternativeMd5) ? MapManager.FindMapFromMd5(game.AlternativeMd5) : null);
+            return ((!string.IsNullOrEmpty(game.MapMd5) ? MapManager.FindMapFromMd5(game.MapMd5) : null) ??
+                   (!string.IsNullOrEmpty(game.AlternativeMd5) ? MapManager.FindMapFromMd5(game.AlternativeMd5) : null))!;
         }
 
         private static string GetBannerKey(MultiplayerGame game) =>
-            game == null ? null : $"{game.MapsetId}:{game.MapMd5}:{game.AlternativeMd5}";
+            game == null ? null! : $"{game.MapsetId}:{game.MapMd5}:{game.AlternativeMd5}";
 
         internal static string GetRulesetLabel(MultiplayerGameRuleset ruleset) => ruleset switch
         {

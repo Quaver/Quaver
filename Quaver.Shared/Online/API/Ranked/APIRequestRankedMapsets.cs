@@ -19,7 +19,7 @@ namespace Quaver.Shared.Online.API.Ranked
 
             var responseParsed = JsonConvert.DeserializeObject<RankedMapsetsResponse>(json.ToString());
 
-            return responseParsed;
+            return responseParsed!;
         }
     }
 }

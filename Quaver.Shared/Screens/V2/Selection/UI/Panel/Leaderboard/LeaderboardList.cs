@@ -49,9 +49,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal bool CanOpenContextMenu => IsActive && IsHovered();
 
         internal LeaderboardRow HoveredRow => Pool.OfType<LeaderboardRow>()
-            .FirstOrDefault(row => row.Visible && row.ContainsPointer());
+            .FirstOrDefault(row => row.Visible && row.ContainsPointer())!;
         internal LeaderboardRow VisibleRow => Pool.OfType<LeaderboardRow>().FirstOrDefault(row => row.Visible &&
-            row.ScreenRectangle.Bottom > ScreenRectangle.Top && row.ScreenRectangle.Top < ScreenRectangle.Bottom);
+            row.ScreenRectangle.Bottom > ScreenRectangle.Top && row.ScreenRectangle.Top < ScreenRectangle.Bottom)!;
         internal Drawable EmptyStateEditorSurface => EmptyMessage;
 
         internal LeaderboardList(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, Action<Score> showScoreMenu,
@@ -110,13 +110,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (MouseManager.IsUniquePress(MouseButton.Left))
             {
                 LeftPressStartedWithDropdownOpen = V2DropdownRegistry.HasActiveDropdown;
-                LeftPressedScore = LeftPressStartedWithDropdownOpen ? null : GetScoreUnderPointer();
+                LeftPressedScore = (LeftPressStartedWithDropdownOpen ? null : GetScoreUnderPointer())!;
             }
 
             if (MouseManager.IsUniquePress(MouseButton.Right))
             {
                 RightPressStartedWithDropdownOpen = V2DropdownRegistry.HasActiveDropdown;
-                RightPressedScore = RightPressStartedWithDropdownOpen ? null : GetScoreUnderPointer();
+                RightPressedScore = (RightPressStartedWithDropdownOpen ? null : GetScoreUnderPointer())!;
             }
 
             base.Update(gameTime);
@@ -154,9 +154,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         {
             if (SkinEditorController.PreviewActive || !CanOpenContextMenu || !DialogManager.IsInputAllowed(this) ||
                 (!GameBase.Game.IsActive && !MouseManager.IsSyntheticInputEnabled))
-                return null;
+                return null!;
 
-            return Pool.OfType<LeaderboardRow>().FirstOrDefault(row => row.Visible && row.ContainsPointer())?.Item;
+            return (Pool.OfType<LeaderboardRow>().FirstOrDefault(row => row.Visible && row.ContainsPointer())?.Item)!;
         }
 
         private static void ViewScore(Score score)

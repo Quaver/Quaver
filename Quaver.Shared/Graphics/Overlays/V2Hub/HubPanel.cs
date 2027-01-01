@@ -58,7 +58,7 @@ public class HubPanel : Container
         CreateSectionsHeader();
         CreateSectionContent();
         
-        BackgroundLayout.RefreshLayout();
+        BackgroundLayout!.RefreshLayout();
         
         SelectTab(initialSection);
     }

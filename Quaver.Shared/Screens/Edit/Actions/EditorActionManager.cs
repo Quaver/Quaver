@@ -782,7 +782,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
         /// <param name="color"></param>
         public void ChangeTimingGroupColor(string id, Color color, bool fromLua = false)
         {
-            if (id != Qua.DefaultScrollGroupId && WorkingMap.TimingGroups.TryGetValue(id, out TimingGroup timingGroup))
+            if (id != Qua.DefaultScrollGroupId && WorkingMap.TimingGroups.TryGetValue(id, out var timingGroup))
                 Perform(new EditorActionChangeTimingGroupColor(this, WorkingMap, timingGroup, color), fromLua);
         }
 

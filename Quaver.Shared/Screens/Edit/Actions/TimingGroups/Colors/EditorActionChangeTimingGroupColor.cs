@@ -36,7 +36,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.TimingGroups.Colors
 
         [MoonSharpVisible(false)]
         public EditorActionChangeTimingGroupColor(EditorActionManager manager, Qua workingMap, string timingGroupId,
-            Color color) : this(manager, workingMap, workingMap.TimingGroups.GetValueOrDefault(timingGroupId), color)
+            Color color) : this(manager, workingMap, workingMap.TimingGroups.GetValueOrDefault(timingGroupId)!, color)
         {
         }
 

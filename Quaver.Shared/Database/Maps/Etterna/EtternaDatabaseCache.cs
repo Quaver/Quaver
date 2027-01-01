@@ -101,7 +101,7 @@ namespace Quaver.Shared.Database.Maps.Etterna
                     var map = new OtherGameMap()
                     {
                         Md5Checksum = step.ChartKey,
-                        Directory = directory,
+                        Directory = directory!,
                         Path = mapPath,
                         MapSetId = -1,
                         MapId = -1,
@@ -123,13 +123,13 @@ namespace Quaver.Shared.Database.Maps.Etterna
                     // Example /Songs/Pack/Artist - Title (Creator)
                     if (string.IsNullOrEmpty(map.Creator))
                     {
-                        var match = Regex.Match(map.Directory, @".* \((\w+\))");
+                        var match = Regex.Match(map.Directory!, @".* \((\w+\))");
 
                         if (match.Groups.Count != 0)
                             map.Creator = match.Groups[1].ToString().Replace(")", "");
                     }
 
-                    map.Tags = new DirectoryInfo(Path.GetFullPath(Path.Combine(map.Directory, @"../"))).Name;
+                    map.Tags = new DirectoryInfo(Path.GetFullPath(Path.Combine(map.Directory!, @"../"))).Name;
                     maps.Add(map);
                 }
 

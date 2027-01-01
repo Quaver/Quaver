@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             if (OnlineManager.CurrentGame.HealthType != (byte) MultiplayerHealthType.Lives)
             {
                 NotificationManager.Show(NotificationLevel.Error, "You can only change the life count if the health type is set to Lives!");
-                return null;
+                return null!;
             }
 
             var options = new List<IMenuDialogOption>();

@@ -153,7 +153,7 @@ namespace Quaver.Shared.Graphics
 
                     var canClose = ValidateBeforeClosing?.Invoke();
 
-                    if (canClose.Value)
+                    if (canClose == true)
                         Close();
 
                     return;
@@ -273,7 +273,7 @@ namespace Quaver.Shared.Graphics
 
                 var canClose = ValidateBeforeClosing?.Invoke();
 
-                if (canClose.Value)
+                if (canClose == true)
                     Close();
             })
             {

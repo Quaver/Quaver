@@ -159,7 +159,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
             InputEnabled = GraphicsHelper.RectangleContains(ScreenRectangle, MouseManager.CurrentState.Position)
                            && !KeyboardManager.CurrentState.IsKeyDown(Keys.LeftAlt)
                            && !KeyboardManager.CurrentState.IsKeyDown(Keys.RightAlt)
-                           && !OnlineChat.Instance.IsJoinChannelDialogOpen();
+                           && !OnlineChat.Instance!.IsJoinChannelDialogOpen();
 
             SynchronizeMessageStore();
             FlushMessageHistoryQueue();

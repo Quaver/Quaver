@@ -363,8 +363,8 @@ namespace Quaver.Shared.Database.Maps
                 {
                     map.Md5Checksum = MapsetHelper.GetMd5Checksum(path);
                     map.Directory = new DirectoryInfo(System.IO.Path.GetDirectoryName(path) ?? throw new InvalidOperationException()).Name.Replace("\\", "/");
-                    map.Path = System.IO.Path.GetFileName(path)?.Replace("\\", "/");
-                    map.LastFileWrite = File.GetLastWriteTimeUtc(map.Path);
+                    map.Path = System.IO.Path.GetFileName(path)?.Replace("\\", "/")!;
+                    map.LastFileWrite = File.GetLastWriteTimeUtc(map.Path!);
                 }
                 // ReSharper disable once EmptyGeneralCatchClause
                 catch (Exception)
@@ -410,13 +410,13 @@ namespace Quaver.Shared.Database.Maps
                     break;
                 case MapGame.Etterna:
                     var stepFile = new StepFile(Path).ToQuas();
-                    qua = stepFile.Find(x => x.DifficultyName == DifficultyName);
+                    qua = stepFile.Find(x => x.DifficultyName == DifficultyName)!;
                     break;
                 default:
                     throw new InvalidEnumArgumentException();
             }
 
-            return qua;
+            return qua!;
         }
 
         /// <summary>

@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
         public MultiplayerAutoHostRotationCheckbox(Bindable<MultiplayerGame> game)
             : base(new Bindable<bool>(game?.Value?.HostRotation ?? false))
         {
-            Game = game;
+            Game = game!;
 
             Clicked += (sender, args) =>
             {

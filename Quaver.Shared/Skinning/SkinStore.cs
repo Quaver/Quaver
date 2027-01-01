@@ -335,7 +335,7 @@ namespace Quaver.Shared.Skinning
             Dictionary<GameMode, (Stopwatch sw, int cacheHits)> keyTimingInfo = new();
             totalSW.Restart();
 
-            Skin = string.IsNullOrEmpty(skin) ? ConfigManager.Skin?.Value : skin;
+            Skin = (string.IsNullOrEmpty(skin) ? ConfigManager.Skin?.Value : skin)!;
             LoadConfig();
 
             // Load up Keys game mode skins.
@@ -980,31 +980,31 @@ namespace Quaver.Shared.Skinning
             {
                 if (p.PropertyType == typeof(Texture2D))
                 {
-                    var tex = (Texture2D)p.GetValue(this);
+                    var tex = (Texture2D)p.GetValue(this)!;
 
                     if (!tex.IsDisposed)
                         tex.Dispose();
                 }
                 else if (p.PropertyType == typeof(AudioSample))
                 {
-                    var sample = (AudioSample)p.GetValue(this);
+                    var sample = (AudioSample)p.GetValue(this)!;
 
                     if (!sample.IsDisposed)
                         sample.Dispose();
                 }
                 else if (p.PropertyType == typeof(Texture2D[]))
                 {
-                    var textureList = (Texture2D[])p.GetValue(this);
+                    var textureList = (Texture2D[])p.GetValue(this)!;
                     textureList.ForEach(x => x.Dispose());
                 }
                 else if (p.PropertyType == typeof(List<Texture2D>))
                 {
-                    var textureList = (List<Texture2D>)p.GetValue(this);
+                    var textureList = (List<Texture2D>)p.GetValue(this)!;
                     textureList.ForEach(x => x.Dispose());
                 }
                 else if (p.PropertyType == typeof(List<AudioSample>))
                 {
-                    var textureList = (List<AudioSample>)p.GetValue(this);
+                    var textureList = (List<AudioSample>)p.GetValue(this)!;
                     textureList.ForEach(x => x.Dispose());
                 }
             }
@@ -1016,7 +1016,7 @@ namespace Quaver.Shared.Skinning
                     if (p.PropertyType != typeof(Texture2D))
                         continue;
 
-                    var tex = (Texture2D)p.GetValue(mode);
+                    var tex = (Texture2D)p.GetValue(mode)!;
 
                     if (!tex.IsDisposed)
                         tex.Dispose();

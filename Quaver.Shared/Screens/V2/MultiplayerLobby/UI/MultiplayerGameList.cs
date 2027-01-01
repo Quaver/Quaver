@@ -170,7 +170,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             Size = size;
             EmptyText.MaxWidth = Math.Max(120, Width - 48);
 
-            MapsetRowSurfaceCache previousSurfaceCache = null;
+            MapsetRowSurfaceCache? previousSurfaceCache = null;
             var contentWidth = Math.Max(1, (int) Math.Round(ContentWidth));
             if (contentWidth != SurfaceCacheWidth)
             {
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                               Vector2.DistanceSquared(position, LastClickPosition) <= maximumClickDistanceSquared &&
                               Math.Abs(ContentContainer.Y - LastClickScrollY) <= 2;
 
-            LastClickedId = doubleClick ? null : game.Id;
+            LastClickedId = (doubleClick ? null : game.Id)!;
             LastClickTime = now;
             LastClickPosition = position;
             LastClickScrollY = ContentContainer.Y;

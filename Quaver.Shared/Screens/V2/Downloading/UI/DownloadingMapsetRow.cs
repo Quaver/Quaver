@@ -201,7 +201,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         public override void UpdateContent(DownloadableMapset item, int index)
         {
             var changed = Item?.Id != item?.Id;
-            Item = item;
+            Item = item!;
             Index = index;
             if (changed)
             {
@@ -266,14 +266,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!visible)
                 return;
 
-            var modes = maps.Select(map => map.GameMode).Distinct().ToList();
+            var modes = maps!.Select(map => map.GameMode).Distinct().ToList();
             var modeText = string.Join("/", modes.Select(mode => ModeHelper.ToShortHand(mode)));
             ModeFill.Apply(modes.Count == 1 ? List.Pills.ForMode(modes[0]) : List.Pills.MixedKeys);
             SetPill(ModePill, modeText, Config.PillFontSize,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
-            var status = maps.Max(map => map.RankedStatus);
-            var clanRanked = maps.Any(map => map.IsClanRanked);
+            var status = maps!.Max(map => map.RankedStatus);
+            var clanRanked = maps!.Any(map => map.IsClanRanked);
             var statusKey = clanRanked ? "Screen_Download_Ranked" : status switch
             {
                 RankedStatus.Ranked => "Screen_Download_Ranked",
@@ -286,11 +286,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             SetPill(StatusPill, LocalizationManager.Get(statusKey).ToUpperInvariant(), Config.PillFontSize,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
-            SetPill(CountPill, maps.Count.ToString("N0"),
+            SetPill(CountPill, maps!.Count.ToString("N0"),
                 Config.PillFontSize, Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
-            var minimumDifficulty = maps.Min(map => map.DifficultyRating);
-            var maximumDifficulty = maps.Max(map => map.DifficultyRating);
+            var minimumDifficulty = maps!.Min(map => map.DifficultyRating);
+            var maximumDifficulty = maps!.Max(map => map.DifficultyRating);
             MinimumDifficulty.Text = minimumDifficulty.ToString("0.00");
             MaximumDifficulty.Text = maximumDifficulty.ToString("0.00");
             MinimumDifficulty.Tint = ColorHelper.DifficultyToColor((float) minimumDifficulty);

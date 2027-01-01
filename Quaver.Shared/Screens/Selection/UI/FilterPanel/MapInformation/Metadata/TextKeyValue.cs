@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             CreateKey(key);
             CreateValue(value);
 
-            Size = new ScalableVector2(Key.Width + Value.Width + 6, Key.Height);
+            Size = new ScalableVector2(Key!.Width + Value!.Width + 6, Key.Height);
         }
 
         /// <summary>

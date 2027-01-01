@@ -148,7 +148,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             LocalScore = score;
             Judgements = judgements;
             UsernameRaw = username;
-            RatingProcessor = (RatingProcessorKeys)score?.RatingProcessor ?? processor ?? new RatingProcessorKeys(MapManager.Selected.Value.DifficultyFromMods(mods));
+            RatingProcessor = (RatingProcessorKeys?)score?.RatingProcessor ?? processor ?? new RatingProcessorKeys(MapManager.Selected.Value.DifficultyFromMods(mods));
             Type = type;
             Size = new ScalableVector2(299, 58);
             var hasLiveScoreText = Type == ScoreboardUserType.Self || Judgements?.Count > 0;

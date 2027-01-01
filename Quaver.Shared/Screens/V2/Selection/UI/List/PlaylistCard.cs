@@ -279,7 +279,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             {
                 Title.TextSprite.Text = Playlist.Name ?? string.Empty;
                 Description.TextSprite.Text = string.IsNullOrWhiteSpace(Playlist.Description)
-                    ? "No description" : string.Join(" ", Playlist.Description.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+                    ? "No description" : string.Join(" ", Playlist.Description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
                 Creator.Text = Playlist.Creator ?? string.Empty;
             }
 
@@ -348,7 +348,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         public override void Update(GameTime gameTime)
         {
-            if (Playlist != null && HasCustomCover && BackgroundHelper.PlaylistBanners.TryGetValue(Playlist.Id.ToString(), out Texture2D banner) &&
+            if (Playlist != null && HasCustomCover && BackgroundHelper.PlaylistBanners.TryGetValue(Playlist.Id.ToString(), out Texture2D? banner) &&
                 banner != null && !banner.IsDisposed && CoverSource != banner)
                 SetCover(banner);
 

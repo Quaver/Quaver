@@ -632,18 +632,18 @@ namespace Quaver.Shared.Screens.Gameplay
                     if (OnlineManager.CurrentGame != null &&
                         OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team && OnlineManager.GetTeam(user.LocalScore.PlayerId) == MultiplayerTeam.Blue)
                     {
-                        user.Scoreboard = ScoreboardRight;
+                        user.Scoreboard = ScoreboardRight!;
                         user.X = WindowManager.Width;
                     }
                     else
                     {
-                        user.Scoreboard = ScoreboardLeft;
+                        user.Scoreboard = ScoreboardLeft!;
                     }
 
                     user.SetImage();
 
                     var processor = user.Processor as ScoreProcessorKeys;
-                    processor.Accuracy = (float)mapScores[i].Accuracy;
+                    processor!.Accuracy = (float)mapScores[i].Accuracy;
                     processor.MaxCombo = mapScores[i].MaxCombo;
                     processor.Score = mapScores[i].TotalScore;
                     processor.PlayerName = mapScores[i].Name;
@@ -678,11 +678,11 @@ namespace Quaver.Shared.Screens.Gameplay
                     if (OnlineManager.CurrentGame != null &&
                         OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team && OnlineManager.GetTeam(user.LocalScore.PlayerId) == MultiplayerTeam.Blue)
                     {
-                        user.Scoreboard = ScoreboardRight;
+                        user.Scoreboard = ScoreboardRight!;
                     }
                     else
                     {
-                        user.Scoreboard = ScoreboardLeft;
+                        user.Scoreboard = ScoreboardLeft!;
                     }
 
                     user.SetImage();
@@ -699,15 +699,15 @@ namespace Quaver.Shared.Screens.Gameplay
                 if (OnlineManager.CurrentGame != null && OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team &&
                     OnlineManager.GetTeam(user.LocalScore.PlayerId) == MultiplayerTeam.Blue)
                 {
-                    ScoreboardRight.Users.Add(user);
+                    ScoreboardRight!.Users.Add(user);
                 }
                 else
                 {
-                    ScoreboardLeft.Users.Add(user);
+                    ScoreboardLeft!.Users!.Add(user);
                 }
             }
 
-            ScoreboardLeft.SetTargetYPositions();
+            ScoreboardLeft!.SetTargetYPositions();
             ScoreboardRight?.SetTargetYPositions();
 
             // Re-change the transitioner and pause screen's parent so that they appear on top of the scoreboard

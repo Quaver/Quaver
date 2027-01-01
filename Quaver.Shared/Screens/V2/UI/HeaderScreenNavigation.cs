@@ -38,7 +38,7 @@ internal sealed class HeaderScreenNavigation : FlexContainer
         CreateFriendsOnlineButton();
         CreateProfileButton();
 
-        StatsLayout.RefreshLayout();
+        StatsLayout!.RefreshLayout();
         RefreshLayout();
         UpdateStats();
     }

@@ -576,8 +576,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                         else if (KeyboardManager.CurrentState.IsKeyDown(Keys.LeftShift) ||
                                  KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift))
                         {
-                            var min = SelectedScrollVelocities.MinBy(s => s.StartTime).StartTime;
-                            var max = SelectedScrollVelocities.MaxBy(s => s.StartTime).StartTime;
+                            var min = SelectedScrollVelocities.MinBy(s => s.StartTime)!.StartTime;
+                            var max = SelectedScrollVelocities.MaxBy(s => s.StartTime)!.StartTime;
 
                             if (sv.StartTime < min)
                             {

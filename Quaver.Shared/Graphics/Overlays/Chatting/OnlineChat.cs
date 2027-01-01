@@ -82,7 +82,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
             get
             {
                 var game = GameBase.Game as QuaverGame;
-                return game?.OnlineChat;
+                return game?.OnlineChat!;
             }
         }
 
@@ -101,7 +101,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
             CreateChatChannelList();
             CreateChatMessageContainer();
 
-            ChannelList.Parent = this;
+            ChannelList!.Parent = this;
             DestroyIfParentIsNull = false;
 
             ChatSession.DirectMessageReceived += OnDirectMessageReceived;

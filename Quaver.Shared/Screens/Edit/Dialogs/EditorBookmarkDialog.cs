@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
         {
             ActionManager = manager;
             Track = track;
-            EditingBookmark = editingBookmark;
+            EditingBookmark = editingBookmark!;
             BookmarkColor = EditingBookmark == null
                 ? Color.Yellow
                 : ColorHelper.ToXnaColor(EditingBookmark.GetColor());

@@ -278,7 +278,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         private void CreateButton()
         {
-            Button = new DrawableLeaderboardScoreButton(Score.Container as LeaderboardScoresContainer, WobbleAssets.WhiteBox)
+            Button = new DrawableLeaderboardScoreButton((Score.Container as LeaderboardScoresContainer)!, WobbleAssets.WhiteBox)
             {
                 Parent = this,
                 Size = Size,

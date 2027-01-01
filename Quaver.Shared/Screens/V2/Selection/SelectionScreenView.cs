@@ -346,7 +346,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             List.Scrolled += OnListScrolled;
             PlaylistList.SetPlaylists(SelectionScreen.AvailablePlaylists, !string.IsNullOrWhiteSpace(SelectionScreen.PlaylistSearchQuery.Value));
             PlaylistList.Scrolled += OnListScrolled;
-            ShowPlaylist(SelectionScreen.OpenedPlaylist, false);
+            ShowPlaylist(SelectionScreen.OpenedPlaylist!, false);
             
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
         }
@@ -380,7 +380,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal bool IsSelectedMapsetExpanded => List.IsSelectedMapsetExpanded;
 
         internal void SetNextSelectionExpanded(bool expand, Mapset mapset) =>
-            CollapsedSelectionTarget = expand ? null : mapset;
+            CollapsedSelectionTarget = (expand ? null : mapset)!;
 
         internal bool TryExpandSelectedMapset()
         {
@@ -631,7 +631,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 if (!changedByDifficultyFilter)
                     FilterPanel.Collapse();
 
-                List.SetSelectedMap(selected, true, expand);
+                List.SetSelectedMap(selected!, true, expand);
             });
         }
 

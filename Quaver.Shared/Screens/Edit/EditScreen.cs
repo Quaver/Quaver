@@ -1895,7 +1895,7 @@ namespace Quaver.Shared.Screens.Edit
             if (WorkingMap.Bookmarks.Count == 0)
                 return;
 
-            BookmarkInfo nextBookmark = null;
+            BookmarkInfo nextBookmark = null!;
 
             var closest = WorkingMap.Bookmarks.OrderBy(x => Math.Abs(x.StartTime - Track.Time)).First();
             var index = WorkingMap.Bookmarks.IndexOf(closest);

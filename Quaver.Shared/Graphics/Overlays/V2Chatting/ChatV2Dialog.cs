@@ -149,10 +149,10 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
                 FocusInputWhenChannelAvailable = true;
                 TrySelectDefaultChannel();
                 FadeTo(0.75f, Easing.Linear, Config.Layout.AnimationDurationMilliseconds);
-                Panel.MoveToY(0, Easing.InCubic, Config.Layout.AnimationDurationMilliseconds);
+                Panel!.MoveToY(0, Easing.InCubic, Config.Layout.AnimationDurationMilliseconds);
             }
             else
-                Panel.Y = 0;
+                Panel!.Y = 0;
         }
 
         public override void CreateContent()
@@ -373,7 +373,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
                 user?.OnlineUser != null &&
                 string.Equals(user.OnlineUser.Username, channel.Name, StringComparison.OrdinalIgnoreCase)) : null;
 
-            var button = new ChatChannelTab(channel, privateUser, Config.Tabs, Config.Layout.CornerRadius, (sender, args) =>
+            var button = new ChatChannelTab(channel, privateUser!, Config.Tabs, Config.Layout.CornerRadius, (sender, args) =>
             {
                 if (ChatSession.ActiveChannel.Value != channel && !ResizedDuringHeaderPress)
                     ChatSession.ActiveChannel.Value = channel;
@@ -429,7 +429,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             // The section layouts provide the left inset. Let the scrolling lists extend through the
             // matching right inset because ScrollContainer already owns the scrollbar's right gap.
             if (MessageList != null)
-                MessageList.Width = Math.Max(1, ContentLayout.Width + SectionPadding);
+                MessageList.Width = Math.Max(1, ContentLayout!.Width + SectionPadding);
 
             if (UserSearchList != null)
                 UserSearchList.Width = Math.Max(1, SearchLayout.Width + SectionPadding);

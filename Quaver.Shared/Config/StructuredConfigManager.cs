@@ -56,7 +56,7 @@ public static class StructuredConfigManager
         // Attempt to parse the value and default it if it can't.
         try
         {
-            binded.Value = data.GetType().GetProperty(name)?.GetValue(data) as T;
+            binded.Value = (data.GetType().GetProperty(name)?.GetValue(data) as T)!;
             useDefault = binded.Value == null;
         }
         catch (Exception e)
@@ -105,8 +105,8 @@ public static class StructuredConfigManager
             try
             {
                 var bindable = prop.GetValue(null);
-                var value = prop.PropertyType.GetProperty("Value").GetValue(bindable);
-                data.GetType().GetProperty(prop.Name).SetValue(data, value);
+                var value = prop.PropertyType.GetProperty("Value")!.GetValue(bindable);
+                data.GetType().GetProperty(prop.Name)!.SetValue(data, value);
             }
             catch (Exception e)
             {

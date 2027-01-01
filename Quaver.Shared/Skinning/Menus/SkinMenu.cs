@@ -45,11 +45,11 @@ namespace Quaver.Shared.Skinning.Menus
             try
             {
                 var path = $"{Store.Dir}/{folder}/{file}";
-                return File.Exists(path) ? AssetLoader.LoadTexture2DFromFile(path) : null;
+                return (File.Exists(path) ? AssetLoader.LoadTexture2DFromFile(path) : null)!;
             }
             catch (Exception)
             {
-                return null;
+                return null!;
             }
         }
     }

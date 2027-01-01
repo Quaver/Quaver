@@ -109,9 +109,13 @@ public sealed class UserRightClickOptions : V2Dropdown<UserMenuAction>
         if (action != UserMenuAction.ViewProfile &&
             action != UserMenuAction.ViewClan &&
             action != UserMenuAction.SteamProfile &&
-            action != UserMenuAction.Chat &&
-            !OnlineManager.OnlineUsers.TryGetValue(id, out user))
-            return false;
+            action != UserMenuAction.Chat)
+        {
+            if (!OnlineManager.OnlineUsers.TryGetValue(id, out var onlineUser))
+                return false;
+
+            user = onlineUser;
+        }
 
         switch (action)
         {

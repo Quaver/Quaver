@@ -33,10 +33,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
             const string list = "Screens.Downloading.MapsetList.";
             const string row = "Screens.Downloading.MapsetRow.";
             var rows = new SkinEditorRows<DownloadingMapsetRow>("download-mapsets",
-                () => MapsetList.IsHovered() ? MapsetList.Pool.OfType<DownloadingMapsetRow>()
-                    .FirstOrDefault(item => item.Visible && item.IsHovered()) : null,
+                () => (MapsetList.IsHovered() ? MapsetList.Pool.OfType<DownloadingMapsetRow>()
+                    .FirstOrDefault(item => item.Visible && item.IsHovered()) : null)!,
                 () => MapsetList.Pool.OfType<DownloadingMapsetRow>().FirstOrDefault(item =>
-                    item.Visible && item.ScreenRectangle.Intersects(MapsetList.ScreenRectangle)));
+                    item.Visible && item.ScreenRectangle.Intersects(MapsetList.ScreenRectangle))!);
 
             return new SkinEditorTarget[]
             {

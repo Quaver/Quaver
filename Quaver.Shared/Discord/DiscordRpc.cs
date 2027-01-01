@@ -115,7 +115,7 @@ namespace Quaver.Shared.Discord
         private static DiscordRPC.Timestamps CreateTimestamps(RichPresence presence)
         {
             if (presence.StartTimestamp <= 0 && presence.EndTimestamp <= 0)
-                return null;
+                return null!;
 
             return new DiscordRPC.Timestamps
             {
@@ -130,7 +130,7 @@ namespace Quaver.Shared.Discord
                 string.IsNullOrEmpty(presence.LargeImageText) &&
                 string.IsNullOrEmpty(presence.SmallImageKey) &&
                 string.IsNullOrEmpty(presence.SmallImageText))
-                return null;
+                return null!;
 
             return new DiscordRPC.Assets
             {
@@ -144,7 +144,7 @@ namespace Quaver.Shared.Discord
         private static DiscordRPC.Party CreateParty(RichPresence presence)
         {
             if (presence.PartySize <= 0 && presence.PartyMax <= 0 && string.IsNullOrEmpty(presence.PartyId))
-                return null;
+                return null!;
 
             return new DiscordRPC.Party
             {
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Discord
         {
             if (string.IsNullOrEmpty(presence.JoinSecret) &&
                 string.IsNullOrEmpty(presence.SpectateSecret))
-                return null;
+                return null!;
 
             return new DiscordRPC.Secrets
             {

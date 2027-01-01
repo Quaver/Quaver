@@ -178,7 +178,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
             {
                 ImGui.TableSetupColumn(LocalizationManager.Get("Screen_Editor_Keys"));
                 ImGui.TableHeadersRow();
-                var keybinds = inputConfig.GetOrDefault(SelectedAction.Value).ToList();
+                var keybinds = inputConfig.GetOrDefault(SelectedAction!.Value).ToList();
                 if (Equals(RebindingKeybind, _emptyKeybind))
                     keybinds.Add(_emptyKeybind);
                 foreach (var keybind in keybinds)
@@ -359,9 +359,9 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
         if (ImGui.InputTextWithHint("##SearchKeybind", LocalizationManager.Get("Screen_Editor_SearchKeybind"),
                 ref str, 20, flags))
         {
-            SearchKeybind = string.IsNullOrWhiteSpace(str) || !Keybind.TryParse(str, out var newSearchKeybind)
+            SearchKeybind = (string.IsNullOrWhiteSpace(str) || !Keybind.TryParse(str, out var newSearchKeybind)
                 ? null
-                : newSearchKeybind;
+                : newSearchKeybind)!;
             ApplyFilter();
         }
 

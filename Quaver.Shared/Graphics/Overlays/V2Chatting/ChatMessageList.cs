@@ -134,7 +134,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private void ChangeChannel(ChatChannel channel)
         {
-            MessageStore = channel == null ? null : ChatMessageStore.GetOrCreate(channel);
+            MessageStore = (channel == null ? null : ChatMessageStore.GetOrCreate(channel))!;
             LoadingWheel.Visible = false;
             AppliedStoreGeneration = -1;
             AppliedStoreVersion = -1;

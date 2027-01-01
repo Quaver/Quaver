@@ -228,7 +228,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
                 var games = OnlineManager.MultiplayerGames?.Values?.ToList() ?? new List<MultiplayerGame>();
                 games = games?.FindAll(x => GameMeetsFilterRequirements(x, SearchQuery.Value));
 
-                VisibleGames.Value = games;
+                VisibleGames.Value = games!;
             }
         }
 

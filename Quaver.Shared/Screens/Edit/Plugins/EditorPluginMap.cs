@@ -141,7 +141,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public TimingGroup GetTimingGroup(string id) => Map.TimingGroups.GetValueOrDefault(id);
+        public TimingGroup GetTimingGroup(string id) => Map.TimingGroups.GetValueOrDefault(id)!;
 
         /// <summary>
         ///     Gets the list of IDs of all timing groups in the map

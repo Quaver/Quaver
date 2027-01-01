@@ -76,7 +76,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         {
             Type = type;
             Team = team;
-            Users = users?.ToList();
+            Users = users?.ToList()!;
 
             if (OnlineManager.CurrentGame != null)
             {
@@ -121,7 +121,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
                 };*/
             }
 
-            Users = users.OrderBy(x => x.Processor.Health <= 0).ThenByDescending(x => x.RatingProcessor.CalculateRating(x.Processor.Accuracy)).ToList();
+            Users = users!.OrderBy(x => x.Processor.Health <= 0).ThenByDescending(x => x.RatingProcessor.CalculateRating(x.Processor.Accuracy)).ToList();
             SetTargetYPositions();
 
             Users.ForEach(x =>
@@ -159,7 +159,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             if (OnlineManager.CurrentGame != null && OnlineManager.IsSpectatingSomeone)
                 return;
 
-            ScoreboardUser user = null;
+            ScoreboardUser? user = null;
 
             foreach (var u in Users)
             {
@@ -192,7 +192,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <exception cref="NotImplementedException"></exception>
         private void OnPlayerBattleRoyaleEliminated(object? sender, PlayerBattleRoyaleEliminatedEventArgs e)
         {
-            ScoreboardUser user = null;
+            ScoreboardUser? user = null;
 
             foreach (var u in Users)
             {
@@ -327,7 +327,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
 
             if (Users.First().Processor.MultiplayerProcessor != null)
             {
-               users = Users?
+               users = Users
                     .OrderBy(x => x.HasQuit)
                     .ThenBy(x => x.Processor?.MultiplayerProcessor?.IsEliminated)
                     .ThenBy(x => x.Processor?.MultiplayerProcessor?.IsRegeneratingHealth)
@@ -337,7 +337,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             }
             else
             {
-                users = Users?
+                users = Users
                     .OrderBy(x => x.Processor?.Health <= 0)
                     .ThenByDescending(x => x?.CalculateRating())
                     .ThenByDescending(x => x?.Processor.Accuracy)

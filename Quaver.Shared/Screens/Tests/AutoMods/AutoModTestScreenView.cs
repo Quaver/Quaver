@@ -16,7 +16,7 @@ namespace Quaver.Shared.Screens.Tests.AutoMods
         {
             var mapset = new List<Qua> { };
 
-            _ = new EditorAutoModPanel(mapset.First(), mapset, Container as EditorAutoModPanelContainer)
+            _ = new EditorAutoModPanel(mapset.First(), mapset, (Container as EditorAutoModPanelContainer)!)
             {
                 Parent = Container,
                 Alignment = Alignment.MidLeft,

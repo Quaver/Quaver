@@ -128,15 +128,15 @@ namespace Quaver.Shared.Screens.Selection
             SelectScreen.ActiveLeftPanel.ValueChanged += OnActiveLeftPanelChanged;
             SelectScreen.AvailableMapsets.ValueChanged += OnAvailableMapsetsChanged;
             SelectScreen.ActiveScrollContainer.ValueChanged += OnActiveScrollContainerChanged;
-            MapsetContainer.ContainerInitialized += OnMapsetContainerInitialized;
+            MapsetContainer!.ContainerInitialized += OnMapsetContainerInitialized;
             SelectScreen.ScreenExiting += OnExiting;
             ConfigManager.SelectGroupMapsetsBy.ValueChanged += OnGroupingChanged;
             ConfigManager.SelectOrderPlaylistsBy.ValueChanged += OnSelectOrderPlaylistsChanged;
             PlaylistManager.PlaylistCreated += OnPlaylistCreated;
             PlaylistManager.PlaylistDeleted += OnPlaylistDeleted;
             PlaylistManager.PlaylistSynced += OnPlaylistSynced;
-            PlaylistContainer.ContainerInitialized += OnPlaylistContainerInitialized;
-            FilterPanel.SearchBox.OnStoppedTyping += OnSearchingStopped;
+            PlaylistContainer!.ContainerInitialized += OnPlaylistContainerInitialized;
+            FilterPanel!.SearchBox.OnStoppedTyping += OnSearchingStopped;
 
             // Trigger a scroll container change, to bring in the correct container
             SelectScreen.ActiveScrollContainer.TriggerChange();
@@ -312,7 +312,7 @@ namespace Quaver.Shared.Screens.Selection
         private void CreateMapContainer()
         {
             MapContainer = new MapScrollContainer(SelectScreen.AvailableMapsets, MapsetContainer,
-                MapManager.Selected.Value?.Mapset?.Maps, SelectScreen.ActiveScrollContainer)
+                (MapManager.Selected.Value?.Mapset?.Maps)!, SelectScreen.ActiveScrollContainer)
             {
                 Parent = Container,
                 Alignment = Alignment.TopRight,

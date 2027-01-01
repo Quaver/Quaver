@@ -240,7 +240,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             {
                 var updatedSelected = FilteredGames.FirstOrDefault(x => x.Id == SelectedGame.Value.Id);
                 if (!ReferenceEquals(updatedSelected, SelectedGame.Value))
-                    SelectedGame.Value = updatedSelected;
+                    SelectedGame.Value = updatedSelected!;
             }
 
             PreserveScroll = preserveScroll;

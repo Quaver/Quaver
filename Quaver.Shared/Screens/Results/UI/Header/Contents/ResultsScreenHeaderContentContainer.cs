@@ -84,7 +84,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents
 
             CreateAvatar();
             CreateTabSelector();
-            Avatar.Parent = this;
+            Avatar!.Parent = this;
 
             CreateSongTitle();
             CreateDifficulty();

@@ -204,7 +204,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (selectedMap != null)
                 selectedMap.NeedsOnlineUpdate = false;
 
-            FetchScoreTask.Run(selectedMap, 400);
+            FetchScoreTask.Run(selectedMap!, 400);
         }
 
         /// <summary>
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                     break;
                 default:
                     if (HasLoadedScores && (MapManager.Selected.Value == null || !ReferenceEquals(UpdatingMap, MapManager.Selected.Value)))
-                        UpdateStatusOverlay(MapManager.Selected.Value, scores.Scores);
+                        UpdateStatusOverlay(MapManager.Selected.Value!, scores.Scores);
                     else
                         HideStatusOverlay();
                     break;

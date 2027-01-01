@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
             CreateSongTimeProgressBar();
 
             // IMPORTANT! Add the contained drawable afterwards, so that it appears on top of the progress bar.
-            SongTitleContainer.AddContainedDrawable(SongTitleText);
+            SongTitleContainer!.AddContainedDrawable(SongTitleText);
 
             CreateControlButtons();
 
@@ -335,7 +335,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
             };
 
             UpdateSongTitleText();
-            SongTitleContainer.AddContainedDrawable(SongTitleText);
+            SongTitleContainer!.AddContainedDrawable(SongTitleText);
         }
 
         /// <summary>

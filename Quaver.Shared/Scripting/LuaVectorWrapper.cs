@@ -373,20 +373,20 @@ namespace Quaver.Shared.Scripting
         public static T? TryCoerceTo<T>(DynValue value)
             where T : struct, IFormattable => // ReSharper disable RedundantCast
             CoerceToVectorOrFloat(value) is var val && typeof(T) == typeof(Vector2) ?
-                (T?)(object)(Vector2?)(val switch
+                (T?)(object?)(Vector2?)(val switch
                 {
                     float f => f.ToVector2(),
                     Vector2 v => v,
                     _ => null,
                 }) :
-                typeof(T) == typeof(Vector3) ? (T?)(object)(Vector3?)(val switch
+                typeof(T) == typeof(Vector3) ? (T?)(object?)(Vector3?)(val switch
                 {
                     float f => f.ToVector3(),
                     Vector2 v => v.ToVector3(),
                     Vector3 v => v,
                     _ => null,
                 }) :
-                    typeof(T) == typeof(Vector4) ? (T?)(object)(Vector4?)(val switch
+                    typeof(T) == typeof(Vector4) ? (T?)(object?)(Vector4?)(val switch
                     {
                         float f => f.ToVector4(),
                         Vector2 v => v.ToVector4(),

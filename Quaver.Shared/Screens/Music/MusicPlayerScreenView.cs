@@ -88,9 +88,9 @@ namespace Quaver.Shared.Screens.Music
             CreateSongContainer();
             CreateSidebar();
 
-            SearchPanel.Parent = ContentContainer;
-            Header.Parent = Container;
-            Footer.Parent = Container;
+            SearchPanel!.Parent = ContentContainer;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
 
             AnimateContentContainer();
         }

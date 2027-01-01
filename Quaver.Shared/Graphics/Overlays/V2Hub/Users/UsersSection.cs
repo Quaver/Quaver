@@ -70,7 +70,7 @@ public class UsersSection : Container
         CreateContent();
         OnlineManager.Status.ValueChanged += OnConnectionStatusChanged;
         
-        Layout.RefreshLayout();
+        Layout!.RefreshLayout();
     }
 
     private void CreateLayout()

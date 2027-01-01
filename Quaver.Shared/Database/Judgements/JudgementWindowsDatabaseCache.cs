@@ -364,13 +364,13 @@ namespace Quaver.Shared.Database.Judgements
 
                 Update(preset);
 
-                string badge = null;
+                string? badge = null;
                 var hasBadge = false;
                 lock (CustomBadgesLock)
                     hasBadge = CustomBadges.TryGetValue(preset.Id, out badge);
 
                 if (hasBadge)
-                    SaveBadge(preset.Id, badge);
+                    SaveBadge(preset.Id, badge!);
             }
         }
     }

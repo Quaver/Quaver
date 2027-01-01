@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Main.UI.Nagivation
         private void HandleKeyPressUp()
         {
             var selected = Buttons[SelectedIndex];
-            NavigationButton newButton = null;
+            NavigationButton newButton = null!;
 
             if (KeyboardManager.IsUniqueKeyPress(Keys.Up))
             {

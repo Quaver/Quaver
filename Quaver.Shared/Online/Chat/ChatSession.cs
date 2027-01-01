@@ -171,7 +171,7 @@ namespace Quaver.Shared.Online.Chat
             } 
             else if(isDirectMessage)
             {
-                channel.DirectMessageUser ??= onlineUser;
+                channel!.DirectMessageUser ??= onlineUser;
             }
 
             if (channel == null)
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Online.Chat
             JoinedChannels.Remove(e.Channel);
 
             if (ActiveChannel.Value == e.Channel)
-                ActiveChannel.Value = JoinedChannels.Value.Count == 0 ? null : JoinedChannels.Value[0];
+                ActiveChannel.Value = JoinedChannels.Value.Count == 0 ? null! : JoinedChannels.Value[0];
         }
 
         private static void RemoveSpecialChannels()

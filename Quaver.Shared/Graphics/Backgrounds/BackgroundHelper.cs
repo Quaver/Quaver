@@ -405,7 +405,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     return path + extension;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         internal static byte[] CreateBannerPixels(string path, int width, int height)
         {
             if (string.IsNullOrWhiteSpace(path) || width <= 0 || height <= 0)
-                return null;
+                return null!;
 
             try
             {
@@ -470,7 +470,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 using (var paint = new SKPaint { IsAntialias = true })
                 {
                     if (source == null || surface == null || source.Width <= 0 || source.Height <= 0)
-                        return null;
+                        return null!;
 
                     // Resize source banner to requested ratio if found
                     var targetRatio = width / (float) height;
@@ -500,7 +500,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     {
                         var dstInfo = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
                         if (!surface.ReadPixels(dstInfo, handle.AddrOfPinnedObject(), width * 4, 0, 0))
-                            return null;
+                            return null!;
                     }
                     finally
                     {
@@ -513,7 +513,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Runtime);
-                return null;
+                return null!;
             }
         }
 

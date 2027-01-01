@@ -50,12 +50,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
 
         internal bool IsRateInputFocused => SpeedRow?.Control is ModifierSpeedControl speed && speed.IsInputFocused;
         internal Drawable DropdownTriggerEditorSurface => JudgementDropdown;
-        internal Drawable DropdownMenuEditorSurface => JudgementDropdown?.EditorMenuSurface;
-        internal Drawable DropdownScrollbarEditorSurface => JudgementDropdown?.EditorScrollbarSurface;
+        internal Drawable DropdownMenuEditorSurface => JudgementDropdown?.EditorMenuSurface!;
+        internal Drawable DropdownScrollbarEditorSurface => JudgementDropdown?.EditorScrollbarSurface!;
         internal Drawable SectionEditorSurface => RankedHeader.IsHovered() ? RankedHeader : UnrankedHeader;
         internal Drawable RepresentativeSectionEditorSurface => RankedHeader;
         internal Drawable RowEditorSurface => new Drawable[] { JudgementRow, SpeedRow }
-            .Concat(RankedRows).Concat(UnrankedRows).FirstOrDefault(row => row.IsHovered());
+            .Concat(RankedRows).Concat(UnrankedRows).FirstOrDefault(row => row.IsHovered())!;
         internal Drawable RepresentativeRowEditorSurface => JudgementRow;
         internal bool IsDropdownOpen => JudgementDropdown?.Opened == true;
 
@@ -371,7 +371,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 Control = control;
                 LabelPanel = CreateRoundedPanel(this, config, config.RowColor);
                 LabelContent = new ModifierSplitLabel(LabelPanel, config, badge, badgeSize, name, color);
-                ControlPanel = wrapControl ? CreateRoundedPanel(this, config, config.RowColor) : null;
+                ControlPanel = (wrapControl ? CreateRoundedPanel(this, config, config.RowColor) : null)!;
                 Control.Parent = ControlPanel ?? this;
 
                 SizeChanged += OnSizeChanged;
@@ -384,7 +384,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
                 Control = control;
                 LabelPanel = CreateRoundedPanel(this, config, config.RowColor);
                 LabelContent = new ModifierSplitLabel(LabelPanel, config, badgeDrawable, name, color);
-                ControlPanel = wrapControl ? CreateRoundedPanel(this, config, config.RowColor) : null;
+                ControlPanel = (wrapControl ? CreateRoundedPanel(this, config, config.RowColor) : null)!;
                 Control.Parent = ControlPanel ?? this;
 
                 SizeChanged += OnSizeChanged;

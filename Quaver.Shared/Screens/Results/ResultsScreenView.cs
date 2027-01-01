@@ -83,8 +83,8 @@ namespace Quaver.Shared.Screens.Results
                 SnapTabPositions();
             }
 
-            Header.Parent = Container;
-            Footer.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
 
 
             ResultsScreen.Processor.ValueChanged += OnProcessorValueChanged;

@@ -14,6 +14,6 @@ namespace Quaver.Shared.Screens.V2.Loading
             SpectatorClient? spectatorClient = null) =>
             View = new MapLoadingScreenView(this);
 
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
     }
 }

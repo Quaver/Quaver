@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// <summary>
         ///     Quick reference to the current mapset.
         /// </summary>
-        private Mapset CurrentMapset => AvailableMapsets?.Value?.ElementAtOrDefault(MapsetContainer.SelectedIndex.Value);
+        private Mapset CurrentMapset => (AvailableMapsets?.Value?.ElementAtOrDefault(MapsetContainer.SelectedIndex.Value))!;
 
         /// <inheritdoc />
         /// <summary>

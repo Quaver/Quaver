@@ -84,9 +84,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private bool HasMusicPlayer => MusicPlayer != null && !MusicPlayer.IsDisposed && MusicPlayerHost.Parent == BottomBar;
 
-        internal Drawable VolumeDialogAnchor => HasMusicPlayer ? MusicPlayer.VolumeDialogAnchor : null;
+        internal Drawable VolumeDialogAnchor => (HasMusicPlayer ? MusicPlayer.VolumeDialogAnchor : null)!;
 
-        internal Drawable QueueDialogAnchor => HasMusicPlayer ? MusicPlayer.QueueDialogAnchor : null;
+        internal Drawable QueueDialogAnchor => (HasMusicPlayer ? MusicPlayer.QueueDialogAnchor : null)!;
 
         internal MusicPlaybackController MusicPlaybackController => MusicPlayback;
 
@@ -94,13 +94,13 @@ namespace Quaver.Shared.Screens.V2.UI
 
         internal Drawable BottomBarAnchor => BottomBar;
 
-        internal Drawable MusicPlayerAnchor => HasMusicPlayer ? MusicPlayer : null;
+        internal Drawable MusicPlayerAnchor => (HasMusicPlayer ? MusicPlayer : null)!;
 
-        internal Drawable SelectionStatsEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null;
-        internal Drawable MusicPlayerBackgroundEditorSurface => HasMusicPlayer ? MusicPlayer.BackgroundEditorSurface : null;
-        internal Drawable MusicPlayerControlsEditorSurface => HasMusicPlayer ? MusicPlayer.ControlsEditorSurface : null;
-        internal Drawable MusicPlayerTitleEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionTitleEditorSurface : null;
-        internal Drawable MusicPlayerTimeEditorSurface => HasMusicPlayer ? MusicPlayer.TimeEditorSurface : null;
+        internal Drawable SelectionStatsEditorSurface => (HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null)!;
+        internal Drawable MusicPlayerBackgroundEditorSurface => (HasMusicPlayer ? MusicPlayer.BackgroundEditorSurface : null)!;
+        internal Drawable MusicPlayerControlsEditorSurface => (HasMusicPlayer ? MusicPlayer.ControlsEditorSurface : null)!;
+        internal Drawable MusicPlayerTitleEditorSurface => (HasMusicPlayer ? MusicPlayer.SelectionTitleEditorSurface : null)!;
+        internal Drawable MusicPlayerTimeEditorSurface => (HasMusicPlayer ? MusicPlayer.TimeEditorSurface : null)!;
 
         private VolumeDialog VolumeDialog { get; set; } = null!;
 
@@ -1028,7 +1028,7 @@ namespace Quaver.Shared.Screens.V2.UI
             if (SubscribedOnlineHub != null)
                 SubscribedOnlineHub.UnreadStateChanged -= OnHubUnreadStateChanged;
 
-            SubscribedOnlineHub = onlineHub;
+            SubscribedOnlineHub = onlineHub!;
             if (SubscribedOnlineHub != null)
                 SubscribedOnlineHub.UnreadStateChanged += OnHubUnreadStateChanged;
 

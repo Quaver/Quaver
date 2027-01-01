@@ -534,7 +534,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
 
         /// <summary>
         /// </summary>

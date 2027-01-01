@@ -496,7 +496,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
             var drawZoomOnTop = Zoom?.Visible == true;
 
             if (drawZoomOnTop)
-                Zoom.Visible = false;
+                Zoom!.Visible = false;
 
             try
             {
@@ -505,7 +505,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
             finally
             {
                 if (drawZoomOnTop)
-                    Zoom.Visible = true;
+                    Zoom!.Visible = true;
             }
 
             try
@@ -546,7 +546,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                 LoadingSpectrogram?.Draw(gameTime);
 
             if (drawZoomOnTop)
-                Zoom.Draw(gameTime);
+                Zoom!.Draw(gameTime);
         }
 
         /// <inheritdoc />
@@ -1035,7 +1035,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                     return h;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -1060,7 +1060,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                     return ho;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -1411,7 +1411,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
 
             if (Tool.Value == EditorCompositionTool.Select || Tool.Value == EditorCompositionTool.LongNote)
             {
-                HandleHitObjectSelectTool(hitObject);
+                HandleHitObjectSelectTool(hitObject!);
 
                 if (Tool.Value == EditorCompositionTool.Select)
                     return;
@@ -1490,7 +1490,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                     if (!KeyboardManager.IsCtrlDown())
                     {
                         var ln = HitObjects.Find(y => y.Info == hitObject);
-                        LongNoteInDrag = ln;
+                        LongNoteInDrag = ln!;
                     }
                     else
                     {
@@ -1503,7 +1503,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
                     hitObject = ActionManager.PlaceHitObject(lane, time, 0, layer, timingGroupId: ActionManager.EditScreen.SelectedScrollGroupId);
 
                     var ln = HitObjects.Find(y => y.Info == hitObject);
-                    LongNoteInDrag = ln;
+                    LongNoteInDrag = ln!;
                     break;
                 }
                 default:
@@ -1637,7 +1637,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
             var offset = (int)Math.Round((float)(time - TimeDragStart), MidpointRounding.AwayFromZero);
 
             // ReSharper disable once PossibleInvalidOperationException
-            var laneOffset = GetLaneFromX(MouseManager.CurrentState.X, true) - GetLaneFromX(NoteMoveInitialMousePosition.Value.X, true);
+            var laneOffset = GetLaneFromX(MouseManager.CurrentState.X, true) - GetLaneFromX(NoteMoveInitialMousePosition!.Value.X, true);
 
             // Prevent dragging if there is no need to
             if (LongNoteInDrag != null || time < 0)

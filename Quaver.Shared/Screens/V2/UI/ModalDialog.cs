@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             TrackingCurrentMapBanner = true;
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
-            LoadCurrentMapBanner(MapManager.Selected?.Value);
+            LoadCurrentMapBanner(MapManager.Selected?.Value!);
         }
 
         public ModalDialog(string title, string description, Action onClosed = null!) : base(0)
@@ -420,17 +420,17 @@ namespace Quaver.Shared.Screens.V2.UI
                         banner == null || banner.IsDisposed || loadedMapset == null ||
                         MapManager.Selected?.Value?.Mapset?.Directory != directory)
                     {
-                        DisposeOwnedBanner(banner);
+                        DisposeOwnedBanner(banner!);
                         return;
                     }
 
                     var previous = OwnedBannerTexture;
-                    OwnedBannerTexture = banner == UserInterface.DefaultBanner ? null : banner;
+                    OwnedBannerTexture = banner == UserInterface.DefaultBanner ? null! : banner;
                     LoadedBannerDirectory = directory;
                     SetBannerImage(banner);
 
                     if (previous != banner)
-                        DisposeOwnedBanner(previous);
+                        DisposeOwnedBanner(previous!);
                 });
             });
         }

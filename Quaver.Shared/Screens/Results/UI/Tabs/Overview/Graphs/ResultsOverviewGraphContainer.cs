@@ -141,7 +141,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs
             if (ConfigManager.ResultGraph != null)
                 ConfigManager.ResultGraph.ValueChanged += OnResultGraphDropdownChanged;
 
-            GraphDropdown.Parent = this;
+            GraphDropdown!.Parent = this;
         }
 
         public override void Destroy()

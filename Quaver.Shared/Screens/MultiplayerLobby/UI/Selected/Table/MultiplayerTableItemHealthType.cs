@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
         public MultiplayerHealthTypeCheckbox(Bindable<MultiplayerGame> game)
             : base(new Bindable<bool>(game?.Value?.HealthType == (byte) MultiplayerHealthType.Lives))
         {
-            Game = game;
+            Game = game!;
 
             Clicked += (sender, args) =>
             {

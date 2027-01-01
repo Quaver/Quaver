@@ -180,8 +180,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
 
             foreach (var info in InRangeTimingLineInfos)
 			{
-				TimingLine line;
-				if (!Pool.TryTake(out line))
+				if (!Pool.TryTake(out var line))
 					line = new TimingLine(Ruleset, ScrollDirection, TrackOffset, SizeX, PositionX);
 
 				info.Link(line);

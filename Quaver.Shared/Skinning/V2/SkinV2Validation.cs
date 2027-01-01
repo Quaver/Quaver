@@ -31,7 +31,7 @@ namespace Quaver.Shared.Skinning.V2
         private static readonly Regex Pattern = new Regex("^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        public override bool IsValid(object value) => value is string text && Pattern.IsMatch(text);
+        public override bool IsValid(object? value) => value is string text && Pattern.IsMatch(text);
 
         public override string FormatErrorMessage(string name) =>
             $"{name} must use #RRGGBB or #RRGGBBAA format.";
@@ -40,7 +40,7 @@ namespace Quaver.Shared.Skinning.V2
     [AttributeUsage(AttributeTargets.Property)]
     public sealed class SkinAssetPathAttribute : ValidationAttribute
     {
-        public override bool IsValid(object value)
+        public override bool IsValid(object? value)
         {
             if (value == null || value is string { Length: 0 })
                 return true;
@@ -71,7 +71,7 @@ namespace Quaver.Shared.Skinning.V2
             Fonts.InterBlack
         };
 
-        public override bool IsValid(object value) => value is string font && AvailableFonts.Contains(font);
+        public override bool IsValid(object? value) => value is string font && AvailableFonts.Contains(font);
 
         public override string FormatErrorMessage(string name) =>
             $"{name} must be one of: {string.Join(", ", AvailableFonts)}.";

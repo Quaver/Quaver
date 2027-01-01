@@ -46,13 +46,13 @@ namespace Quaver.Shared.Screens.Download
             if (!OnlineManager.Connected)
             {
                 NotificationManager.Show(NotificationLevel.Error, "You must be logged in to download mapsets!");
-                return null;
+                return null!;
             }
 
             var download = ManipulateCurrentDownloads(currentDownloads =>
             {
                 if (currentDownloads.Any(x => x.MapsetId == id))
-                    return null;
+                    return null!;
 
                 var download =
                     new MapsetDownload(id, artist, title, CurrentActiveDownloads.Count < MAX_CONCURRENT_DOWNLOADS);
@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Download
             });
 
             if (download == null)
-                return null;
+                return null!;
 
             DownloadAdded?.Invoke(typeof(MapsetDownloadManager), new MapsetDownloadAddedEventArgs(download));
 
@@ -91,16 +91,16 @@ namespace Quaver.Shared.Screens.Download
             if (!OnlineManager.Connected)
             {
                 NotificationManager.Show(NotificationLevel.Error, "You must be logged in to download mapsets!");
-                return null;
+                return null!;
             }
 
             if (OnlineManager.CurrentGame == null)
-                return null;
+                return null!;
 
             var download = ManipulateCurrentDownloads(currentDownloads =>
             {
                 if (currentDownloads.Any(x => x.MapsetId == -OnlineManager.CurrentGame.GameId))
-                    return null;
+                    return null!;
 
                 var download = new MultiplayerSharedMapsetDownload(-OnlineManager.CurrentGame.GameId, artist, title,
                     CurrentActiveDownloads.Count < MAX_CONCURRENT_DOWNLOADS);
@@ -111,7 +111,7 @@ namespace Quaver.Shared.Screens.Download
             });
 
             if (download == null)
-                return null;
+                return null!;
 
             DownloadAdded?.Invoke(typeof(MapsetDownloadManager), new MapsetDownloadAddedEventArgs(download));
 

@@ -340,7 +340,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             QueueButton = CreateIconButton(skin.LoadTexture(Config.Icons.Queue, UserInterface.JukeboxHamburgerIconV2),
                 new Vector2(Config.ListIconWidth, Config.ListIconHeight), () => showQueue(this));
-            VolumeButton = CreateIconButton(GlobalIcons.Get(GlobalIcon.Volume), new Vector2(Config.VolumeIconWidth, Config.VolumeIconHeight), () => showVolume(VolumeButton));
+            VolumeButton = CreateIconButton(GlobalIcons.Get(GlobalIcon.Volume), new Vector2(Config.VolumeIconWidth, Config.VolumeIconHeight), () => showVolume(VolumeButton!));
 
             SetFixedControl(previous);
             SetFixedControl(PlayButton);
@@ -354,7 +354,7 @@ namespace Quaver.Shared.Screens.V2.UI
             if (ShowsBanner)
                 UpdateBanner(MapManager.Selected?.Value);
 
-            MapManager.Selected.ValueChanged += OnSelectedMapChanged;
+            MapManager.Selected!.ValueChanged += OnSelectedMapChanged;
             ModManager.ModsChanged += OnModsChanged;
         }
 
@@ -476,7 +476,7 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionTitle.ResetPosition();
 
             if (enabled)
-                UpdateSelectionMetadata(MapManager.Selected?.Value);
+                UpdateSelectionMetadata(MapManager.Selected?.Value!);
         }
 
         public void SetSelectionActions(Action previous, Action next)
@@ -624,13 +624,13 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             var track = AudioEngine.Track;
             var validTrack = track != null && !track.IsDisposed;
-            var position = validTrack ? Math.Max(0, track.Position) : 0;
-            var length = validTrack ? Math.Max(0, track.Length) : 0;
+            var position = validTrack ? Math.Max(0, track!.Position) : 0;
+            var length = validTrack ? Math.Max(0, track!.Length) : 0;
             var progress = length > 0 ? Math.Min(1, position / length) : 0;
 
             if (!ReferenceEquals(track, LastTrack))
             {
-                LastTrack = track;
+                LastTrack = track!;
                 LastSeekTime = double.NaN;
                 ProgressAnimationPending = validTrack && LastProgressWidth >= 0 && !DraggedProgress.HasValue;
                 ProgressAnimationActive = false;
@@ -649,7 +649,7 @@ namespace Quaver.Shared.Screens.V2.UI
             else if (ProgressAnimationPending)
             {
                 TrackReadyElapsed += gameTime.ElapsedGameTime.TotalMilliseconds;
-                if (validTrack && (track.IsPlaying || position > 0 || TrackReadyElapsed >= TrackReadyTimeoutMilliseconds))
+                if (validTrack && (track!.IsPlaying || position > 0 || TrackReadyElapsed >= TrackReadyTimeoutMilliseconds))
                 {
                     ProgressAnimationPending = false;
                     ProgressAnimationActive = true;
@@ -686,7 +686,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     UpdateSelectionTimeWidth();
             }
 
-            var icon = validTrack && track.IsPlaying ? PauseIcon : PlayIcon;
+            var icon = validTrack && track!.IsPlaying ? PauseIcon : PlayIcon;
             if (PlayButton.Icon.Image != icon)
                 PlayButton.Icon.Image = icon;
         }
@@ -749,7 +749,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 if (updateBanner)
                     UpdateBanner(map);
                 if (SelectionMode)
-                    UpdateSelectionMetadata(map);
+                    UpdateSelectionMetadata(map!);
                 return;
             }
 
@@ -765,7 +765,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 var map = MapManager.Selected?.Value;
                 UpdateBanner(map);
                 if (SelectionMode)
-                    UpdateSelectionMetadata(map);
+                    UpdateSelectionMetadata(map!);
             });
         }
 

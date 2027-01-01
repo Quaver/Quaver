@@ -1099,7 +1099,7 @@ namespace Quaver.Shared.Screens.Gameplay
                 default:
                     var game = GameBase.Game as QuaverGame;
                     var cursor = game?.GlobalUserInterface.Cursor;
-                    cursor.Alpha = 1;
+                    cursor!.Alpha = 1;
 
                     if (IsMultiplayerGame)
                     {
@@ -1348,7 +1348,7 @@ namespace Quaver.Shared.Screens.Gameplay
             {
                 // Skip to the time if the audio already played once. If it hasn't, then play it.
                 AudioEngine.Track?.Seek(skipTime);
-                Timing.Time = AudioEngine.Track.Time;
+                Timing.Time = AudioEngine.Track!.Time;
             }
             catch (Exception e)
             {
@@ -1548,7 +1548,7 @@ namespace Quaver.Shared.Screens.Gameplay
             {
                 // We are guaranteed to find a minimum because of the return condition above.
                 var replayFrames = s.SpectatorClient.Replay.Frames;
-                return (replayFrames?.Count ?? 0) == 0 ? int.MaxValue : replayFrames.Last()?.Time ?? int.MaxValue;
+                return (replayFrames?.Count ?? 0) == 0 ? int.MaxValue : replayFrames!.Last()?.Time ?? int.MaxValue;
             })
             : SpectatorClient.Replay.Frames.Last().Time;
         /// <summary>
@@ -1575,7 +1575,7 @@ namespace Quaver.Shared.Screens.Gameplay
                 // Skip to the time if the audio already played once. If it hasn't, then play it.
                 AudioTrack.AllowPlayback = true;
                 AudioEngine.Track?.Seek(targetSyncTime);
-                Timing.Time = AudioEngine.Track.Time;
+                Timing.Time = AudioEngine.Track!.Time;
             }
             catch (Exception)
             {

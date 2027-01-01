@@ -106,7 +106,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// <param name="obj"></param>
         protected override void RemoveObject(OnlineUser obj)
         {
-            var drawable = (DrawableMultiplayerPlayer) Pool.Find(x => x.Item.Id == obj.Id);
+            var drawable = (DrawableMultiplayerPlayer) Pool.Find(x => x.Item.Id == obj.Id)!;
 
             lock (AvailableItems)
             lock (Pool)
@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
             Pool.ForEach(x =>
             {
                 var p = x as DrawableMultiplayerPlayer;
-                p.Ready.Alpha = 0.35f;
+                p!.Ready.Alpha = 0.35f;
             });
         }
 
@@ -225,7 +225,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
                 item.Index = index;
 
                 var player = item as DrawableMultiplayerPlayer;
-                player.Avatar.Border.Tint = player.GetPlayerColor();
+                player!.Avatar.Border.Tint = player.GetPlayerColor();
                 player.Button.Image = player.GetPlayerPanel();
             }
 

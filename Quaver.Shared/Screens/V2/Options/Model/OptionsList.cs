@@ -114,7 +114,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                     break;
             }
 
-            return control;
+            return control!;
         }
         public static void RecordChanged(string id)
         {
@@ -174,7 +174,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
             preset.GlobalKeybinds = All
                 .Where(option => option.PresetKeybindAction.HasValue)
-                .ToDictionary(option => option.Id, option => CloneKeybinds(inputConfig.GetOrDefault(option.PresetKeybindAction.Value)), StringComparer.Ordinal);
+                .ToDictionary(option => option.Id, option => CloneKeybinds(inputConfig.GetOrDefault(option.PresetKeybindAction!.Value)), StringComparer.Ordinal);
 
             preset.KeyLayouts = All
                 .Where(option => option.PresetKeyLayout != null)
@@ -199,7 +199,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             foreach (var option in keybindOptions)
             {
                 if (!preset.GlobalKeybinds.TryGetValue(option.Id, out var saved) ||
-                    !SameKeybinds(inputConfig.GetOrDefault(option.PresetKeybindAction.Value), saved))
+                    !SameKeybinds(inputConfig.GetOrDefault(option.PresetKeybindAction!.Value), saved))
                     return false;
             }
 
@@ -264,7 +264,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                         keybind.Modifiers.Any(modifier => !Enum.IsDefined(modifier))))
                     invalidIds.Add(option.Id);
                 else
-                    keybindsToApply.Add((option.PresetKeybindAction.Value, CloneKeybinds(keybinds)));
+                    keybindsToApply.Add((option.PresetKeybindAction!.Value, CloneKeybinds(keybinds)));
             }
 
             // Detect invalid multi-key options with multiple keybind
@@ -603,7 +603,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         }
 
         private static void AddSection(List<OptionsDefinition> options, OptionCategory category, string sectionName,
-            params (string Id, string LabelName, (Func<Container, Drawable> Factory, Action<OptionsDefinition> BindPreset) Control)[] entries)
+            params (string Id, string LabelName, (Func<Container, Drawable> Factory, Action<OptionsDefinition>? BindPreset) Control)[] entries)
         {
             var sectionKey = "Screen_Options_" + sectionName;
             foreach (var entry in entries)
@@ -617,7 +617,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         private static OptionsDefinition CreateOption(string id, OptionCategory category, string sectionName,
             string labelName, int? labelKeyCount,
-            (Func<Container, Drawable> Factory, Action<OptionsDefinition> BindPreset) control)
+            (Func<Container, Drawable> Factory, Action<OptionsDefinition>? BindPreset) control)
         {
             var option = new OptionsDefinition(id, category, sectionName, labelName, labelKeyCount, control.Factory);
             control.BindPreset?.Invoke(option);
@@ -695,7 +695,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
             (Enum.IsDefined(parsed) || allowDefaultValue && EqualityComparer<T>.Default.Equals(parsed, default)) &&
             (isAvailable?.Invoke(parsed) ?? true);
 
-        private static (Func<Container, Drawable>, Action<OptionsDefinition>) ActionButton(string label, Action action, string tint = "#0FBAE5")
+        private static (Func<Container, Drawable>, Action<OptionsDefinition>?) ActionButton(string label, Action action, string tint = "#0FBAE5")
         {
             Func<Container, Drawable> factory = _ =>
             {

@@ -34,7 +34,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI
         internal PlaylistV2Dialog(Playlist? playlist = null)
             : base(playlist == null ? "Create Playlist" : "Edit Playlist", "Drag a PNG or JPG image onto this window to set the playlist cover.")
         {
-            Playlist = playlist;
+            Playlist = playlist!;
             CoverCache = new RoundedTextureCache(80, 80, 6, true);
             SetFormRightInset(10);
 
@@ -66,8 +66,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI
             if (playlist != null && BackgroundHelper.GetPlaylistBannerPath(playlist) is { } existingPath)
                 LoadPreview(existingPath);
 
-            var name = AddTextInput("Name", playlist?.Name, "Playlist name", 128, initiallyFocused: true);
-            var description = AddTextInput("Description", playlist?.Description, "Describe your playlist", 4096);
+            var name = AddTextInput("Name", (playlist?.Name)!, "Playlist name", 128, initiallyFocused: true);
+            var description = AddTextInput("Description", (playlist?.Description)!, "Describe your playlist", 4096);
 
             AddButton(playlist == null ? "Create" : "Save", V2ModalButtonStyle.Confirm, modal =>
             {

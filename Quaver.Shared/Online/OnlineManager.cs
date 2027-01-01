@@ -466,7 +466,7 @@ namespace Quaver.Shared.Online
                 if (Self?.OnlineUser?.Id != userId)
                     return;
 
-                SelfAccentColor = user?.AccentColorCustomizable == true ? user.AccentColor : null;
+                SelfAccentColor = (user?.AccentColorCustomizable == true ? user.AccentColor : null)!;
             }
             catch (Exception exception)
             {
@@ -574,10 +574,10 @@ namespace Quaver.Shared.Online
                 {
                     var onlineGrade = GradeHelper.GetGradeFromAccuracy((float)e.Response.PersonalBest.Accuracy);
 
-                    TryUpdateOnlineGrade(map, onlineGrade);
+                    TryUpdateOnlineGrade(map!, onlineGrade);
                 }
 
-                map.DateLastUpdated = e.Response.DateLastUpdated;
+                map!.DateLastUpdated = e.Response.DateLastUpdated;
                 map.OnlineOffset = e.Response.OnlineOffset;
                 MapDatabaseCache.UpdateMap(map);
 
@@ -1809,7 +1809,7 @@ namespace Quaver.Shared.Online
         /// <param name="e"></param>
         private static void OnTwitchConnectionReceived(object? sender, TwitchConnectionEventArgs e)
         {
-            TwitchUsername = e.Connected ? e.TwitchUsername : null;
+            TwitchUsername = (e.Connected ? e.TwitchUsername : null)!;
             Logger.Important($"Received Twitch Connection Status: Connected: {e.Connected} | Username: {e.TwitchUsername}", LogType.Runtime);
         }
 

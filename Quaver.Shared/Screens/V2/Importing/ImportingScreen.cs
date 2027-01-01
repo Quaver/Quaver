@@ -115,7 +115,7 @@ namespace Quaver.Shared.Screens.V2.Importing
             base.OnFirstUpdate();
         }
 
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
 
         private string GetInitialHeading()
         {

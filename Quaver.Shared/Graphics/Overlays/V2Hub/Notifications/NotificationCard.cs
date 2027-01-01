@@ -90,7 +90,7 @@ public class NotificationCard : Container
             PerformHoverFade = false,
             AllowInputWhenDialogOpen = allowInputWhenDialogOpen
         };
-        Row.Clicked += (sender, args) => Clicked?.Invoke(Item, sender, args);
+        Row.Clicked += (sender, args) => Clicked?.Invoke(Item, sender!, args);
         Row.Hovered += (sender, args) => Row.Tint = ColorHelper.FromHex("#3D4B64");
         Row.LeftHover += (sender, args) => Row.Tint = ColorHelper.FromHex("#181E25");
 

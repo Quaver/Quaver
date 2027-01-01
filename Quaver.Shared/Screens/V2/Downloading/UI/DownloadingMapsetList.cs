@@ -63,7 +63,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal Color DisabledButtonColor => SkinV2Color.Parse(Config.DisabledButtonColor);
         internal Color OwnedOverlayColor => SkinV2Color.Parse(Config.OwnedOverlayColor);
         internal Color ProgressColor => SkinV2Color.Parse(Config.ProgressColor);
-        internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId);
+        internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId)!;
 
         internal DownloadingMapsetList(SkinStoreV2Lease skin, SkinV2DownloadingMapsetListConfig config,
             SkinV2DownloadingMapsetRowConfig rowConfig, Action requestMore, Action retry,
@@ -195,7 +195,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             var previousY = ContentContainer.Y;
             Size = size;
-            MapsetRowSurfaceCache previousSurfaceCache = null;
+            MapsetRowSurfaceCache previousSurfaceCache = null!;
             var contentWidth = Math.Max(1, (int) Math.Round(ContentWidth));
             if (contentWidth != SurfaceCacheWidth)
             {
@@ -227,7 +227,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 return;
 
             SelectedId = id;
-            PreviewMapset(mapset);
+            PreviewMapset(mapset!);
         }
 
         internal void MoveSelection(int direction)

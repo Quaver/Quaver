@@ -409,12 +409,12 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 : state.VisibleGames;
 
             if (EditorRoot.Visible && (EditorSelectedGame == null || games.All(game => game.Id != EditorSelectedGame.Id)))
-                EditorSelectedGame = games.Count > 0 ? games[0] : null;
+                EditorSelectedGame = games.Count > 0 ? games[0] : null!;
 
             GameList.SetGames(games, state.PreserveScroll);
             SearchPanel.SetResultCount(state.VisibleGames.Count);
             if (EditorRoot.Visible)
-                MatchInfoPanel?.SetGame(EditorSelectedGame);
+                MatchInfoPanel?.SetGame(EditorSelectedGame!);
         }
 
         private void OnSelectedGameChanged(object? sender, BindableValueChangedEventArgs<MultiplayerGame> args)

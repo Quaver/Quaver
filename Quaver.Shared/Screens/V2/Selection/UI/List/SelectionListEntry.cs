@@ -16,7 +16,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             Mapset = mapset;
             DifficultyIndex = difficultyIndex;
-            Difficulty = difficultyIndex < 0 ? null : mapset.Maps[difficultyIndex];
+            Difficulty = (difficultyIndex < 0 ? null : mapset.Maps[difficultyIndex])!;
         }
 
         internal bool HasSameItem(SelectionListEntry other) => Mapset == other.Mapset && Difficulty == other.Difficulty;

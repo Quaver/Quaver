@@ -156,7 +156,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Username.TruncateWithEllipsis((int) Math.Max(40, Width - usernameX - Config.UsernameRightPadding));
 
             LastConnected = connected;
-            LastUser = user;
+            LastUser = user!;
             LastUsername = username;
             LastWidth = Width;
         }

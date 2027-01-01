@@ -60,8 +60,8 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs.Create
 
             TabControl = new TextboxTabControl(new List<Textbox>
             {
-                Name.Textbox,
-                Password.Textbox
+                Name!.Textbox,
+                Password!.Textbox
             })
             {
                 Parent = this

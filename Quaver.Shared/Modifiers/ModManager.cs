@@ -92,7 +92,7 @@ namespace Quaver.Shared.Modifiers
         public static List<IGameplayModifier> IdentifierToModifier(ModIdentifier modIdentifier)
         {
             if (modIdentifier == 0 || modIdentifier == ModIdentifier.None)
-                return null;
+                return null!;
 
             var mods = new List<IGameplayModifier>();
 
@@ -204,14 +204,14 @@ namespace Quaver.Shared.Modifiers
                 var removedMod = CurrentModifiersList.Find(x => x.ModIdentifier == modIdentifier);
 
                 // Remove the Mod
-                CurrentModifiersList.Remove(removedMod);
+                CurrentModifiersList.Remove(removedMod!);
 
                 if (updateMultiplayerMods)
                     UpdateMultiplayerMods();
 
                 ModsChanged?.Invoke(typeof(ModManager), new ModsChangedEventArgs(ModChangeType.Removal, Mods, modIdentifier));
 
-                Logger.Debug($"Removed mod: {removedMod.ModIdentifier}.", LogType.Runtime, false);
+                Logger.Debug($"Removed mod: {removedMod!.ModIdentifier}.", LogType.Runtime, false);
             }
             catch (Exception e)
             {

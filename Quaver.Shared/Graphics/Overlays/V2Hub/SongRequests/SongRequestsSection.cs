@@ -81,7 +81,7 @@ public class SongRequestsSection : Container
 
         OnlineManager.Status.ValueChanged += OnConnectionStatusChanged;
         SubscribeToRequests();
-        Layout.RefreshLayout();
+        Layout!.RefreshLayout();
     }
 
     private void CreateLayout()

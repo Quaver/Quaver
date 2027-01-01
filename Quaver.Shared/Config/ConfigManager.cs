@@ -1418,7 +1418,7 @@ namespace Quaver.Shared.Config
             // Attempt to parse the value and default it if it can't.
             try
             {
-                binded.Value = (T)converter.ConvertFromString(null, CultureInfo.InvariantCulture, ini[name]);
+                binded.Value = (T)converter.ConvertFromString(null, CultureInfo.InvariantCulture, ini[name])!;
             }
             catch (Exception)
             {

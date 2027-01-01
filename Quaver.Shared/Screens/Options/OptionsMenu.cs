@@ -79,7 +79,7 @@ namespace Quaver.Shared.Screens.Options
             CreateHeader();
 
             HideAllSectionItems();
-            SelectedSection.Value = Sections.Find(x => x.Name == LastOpenedSection) ?? Sections.First();
+            SelectedSection!.Value = Sections!.Find(x => x.Name == LastOpenedSection) ?? Sections.First();
             SetActiveContentContainer();
             SelectedSection.ValueChanged += OnSectionChanged;
             CurrentSearchQuery.ValueChanged += OnSearchChanged;

@@ -57,9 +57,9 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
             get
             {
                 if (Pool.Count == 0)
-                    return null;
+                    return null!;
 
-                return Pool[Pool.Count / 2] as DrawableMapset;
+                return (Pool[Pool.Count / 2] as DrawableMapset)!;
             }
         }
 
@@ -366,7 +366,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
                     return item;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>

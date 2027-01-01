@@ -32,7 +32,7 @@ namespace Quaver.Shared.Online.API.User
             var json = JObject.Parse(response.Content);
 
             var responseParsed = JsonConvert.DeserializeObject<APIResponseUsersFull>(json.ToString());
-            responseParsed.Status = (int) response.StatusCode;
+            responseParsed!.Status = (int) response.StatusCode;
 
             return responseParsed;
         }

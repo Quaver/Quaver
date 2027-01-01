@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Multiplayer
             {
                 Parent = Container,
                 Alignment = Alignment.BotLeft,
-                Y = -Footer.Height
+                Y = -Footer!.Height
             };
 
             Visualizer.Bars.ForEach(x =>
@@ -110,7 +110,7 @@ namespace Quaver.Shared.Screens.Multiplayer
                 Parent = Container,
                 Alignment = Alignment.TopRight,
                 X = -24,
-                Y = Header.Height + 20
+                Y = Header!.Height + 20
             };
 
             // Get a list of all the online users in the game from the player ids.

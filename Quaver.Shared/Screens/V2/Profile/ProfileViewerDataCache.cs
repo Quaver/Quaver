@@ -37,8 +37,8 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         public ProfileViewerData(ProfileViewerApiData apiData, Texture2D cover, UserRelationshipStatus relationship = null!)
         {
-            Response = apiData?.Response;
-            Accent = apiData?.Accent;
+            Response = (apiData?.Response)!;
+            Accent = (apiData?.Accent)!;
             Cover = cover;
             Relationship = relationship;
         }
@@ -79,7 +79,7 @@ namespace Quaver.Shared.Screens.V2.Profile
                 if (ProfileRequests.TryGetValue(userId, out var request))
                     return request;
 
-                var hasProfileCover = user.OnlineUser.UserGroups.HasFlag(UserGroups.Donator);
+                var hasProfileCover = user!.OnlineUser.UserGroups.HasFlag(UserGroups.Donator);
                 request = LoadProfile(userId, hasProfileCover);
                 ProfileRequests[userId] = request;
                 return request;
@@ -111,8 +111,8 @@ namespace Quaver.Shared.Screens.V2.Profile
             {
                 var response = new APIRequestUsersFull(userId).ExecuteRequest();
                 var responseUser = response?.User;
-                var accent = ProfileAccentColors.TryCreate(responseUser?.AccentColorCustomizable == true, responseUser?.AccentColor, out var palette) ? palette : null;
-                return new ProfileViewerApiData(response, accent);
+                var accent = ProfileAccentColors.TryCreate(responseUser?.AccentColorCustomizable == true, (responseUser?.AccentColor)!, out var palette) ? palette : null;
+                return new ProfileViewerApiData(response!, accent!);
             }
             catch (Exception exception)
             {

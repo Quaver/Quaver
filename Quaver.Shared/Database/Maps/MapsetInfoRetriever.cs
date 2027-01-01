@@ -112,7 +112,7 @@ public static class MapsetInfoRetriever
         {
             var request = await RequestChannel.Reader.ReadAsync(cancellationToken);
 
-            request.MapsResponse ??= OnlineManager.Client?.RetrieveMapInfo(request.Map.MapId);
+            request.MapsResponse ??= OnlineManager.Client?.RetrieveMapInfo(request.Map.MapId)!;
             if (request.MapsResponse == null)
             {
                 await Requeue(request);

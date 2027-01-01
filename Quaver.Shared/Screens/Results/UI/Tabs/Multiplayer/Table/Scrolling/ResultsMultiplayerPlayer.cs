@@ -173,7 +173,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table.Scrolling
             if (SteamManager.UserAvatars.TryGetValue(steamId, out texture))
                 return texture;
 
-            return null;
+            return null!;
         }
 
         /// <summary>

@@ -102,7 +102,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
 
             var options = map == null ? GetMapsetOptions() : GetMapOptions();
-            Show(options, action => PerformMapAction(entry.Mapset, map, action));
+            Show(options, action => PerformMapAction(entry.Mapset, map!, action));
         }
 
         internal void ShowScore(Score score)
@@ -244,23 +244,23 @@ namespace Quaver.Shared.Screens.V2.Selection
                         Screen.ExitToGameplay();
                     break;
                 case MapAction.Edit:
-                    Screen.SelectMap(map ?? firstMap);
+                    Screen.SelectMap((map ?? firstMap)!);
                     Screen.ExitToEditor();
                     break;
                 case MapAction.OnlineListing:
                     MapManager.ViewOnlineListing(target);
                     break;
                 case MapAction.AddToPlaylist:
-                    ShowPlaylists(mapset, map);
+                    ShowPlaylists(mapset, map!);
                     break;
                 case MapAction.DeleteMap:
-                    DialogManager.Show(new DeleteMapDialog(map, map.Mapset.Maps.IndexOf(map)));
+                    DialogManager.Show(new DeleteMapDialog(map!, map!.Mapset.Maps.IndexOf(map!)));
                     break;
                 case MapAction.DeleteMapset:
-                    DialogManager.Show(new DeleteMapsetDialog(firstMap.Mapset, Screen.AvailableMapsets.IndexOf(mapset)));
+                    DialogManager.Show(new DeleteMapsetDialog(firstMap!.Mapset, Screen.AvailableMapsets.IndexOf(mapset)));
                     break;
                 case MapAction.DeleteLocalScores:
-                    DialogManager.Show(new DeleteLocalScoresDialog(map));
+                    DialogManager.Show(new DeleteLocalScoresDialog(map!));
                     break;
                 case MapAction.ExportMapset:
                     ThreadScheduler.Run(() =>

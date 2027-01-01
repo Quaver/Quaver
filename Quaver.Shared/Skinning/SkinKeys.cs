@@ -830,7 +830,7 @@ namespace Quaver.Shared.Skinning
         /// <returns></returns>
         private List<TextureRegion> LoadSpritesheet(SkinKeysFolder folder, string element, List<TextureRegion>? fallback, bool shared, int rows, int columns, bool noResource = false)
         {
-            string resource = null;
+            string resource = null!;
             if (!noResource)
             {
                 if (shared)
@@ -845,7 +845,7 @@ namespace Quaver.Shared.Skinning
             }
 
             var folderName = shared ? folder.ToString() : $"/{ModeShorthand(Mode).ToLower()}/{folder.ToString()}/";
-            return Store.LoadSpritesheet(folderName, element, resource, rows, columns, fallback);
+            return Store.LoadSpritesheet(folderName, element, resource!, rows, columns, fallback);
         }
 
         /// <summary>

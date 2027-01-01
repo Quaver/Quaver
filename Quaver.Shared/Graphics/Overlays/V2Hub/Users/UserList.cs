@@ -48,7 +48,7 @@ public class UserList : PoolableScrollContainer<User>
         CreateLoadingWheel();
         CreatePool();
 
-        LoadingWheel.Visible = IsLoadingUsers;
+        LoadingWheel!.Visible = IsLoadingUsers;
         
         if (OnlineManager.Client != null)
         {
@@ -85,7 +85,7 @@ public class UserList : PoolableScrollContainer<User>
         PreviousContentContainerY = 0;
 
         CreatePool();
-        LoadingWheel.Visible = IsLoadingUsers;
+        LoadingWheel!.Visible = IsLoadingUsers;
         NotifyResultsCountChanged();
     }
 
@@ -187,7 +187,7 @@ public class UserList : PoolableScrollContainer<User>
     public override void Update(GameTime gameTime)
     {
         InputEnabled = IsHovered();
-        LoadingWheel.Visible = IsLoadingUsers;
+        LoadingWheel!.Visible = IsLoadingUsers;
         base.Update(gameTime);
         
         timeSinceLastInfoRequest += gameTime.ElapsedGameTime.TotalMilliseconds;

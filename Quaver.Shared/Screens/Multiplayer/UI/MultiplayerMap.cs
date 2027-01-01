@@ -392,7 +392,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
 
             var game = GameBase.Game as QuaverGame;
 
-            if (game.CurrentScreen.Type == QuaverScreenType.Select)
+            if (game!.CurrentScreen.Type == QuaverScreenType.Select)
                 return;
 
             UpdateContent();
@@ -409,7 +409,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         {
             var game = GameBase.Game as QuaverGame;
 
-            if (game.CurrentScreen.Type == QuaverScreenType.Select)
+            if (game!.CurrentScreen.Type == QuaverScreenType.Select)
                 return;
 
             UpdateContent();
@@ -431,7 +431,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
                 return;
             }
 
-            if (Game.MapsetId == -1 || !OnlineManager.CurrentGame.PlayersWithoutMap.Contains(OnlineManager.Self.OnlineUser.Id))
+            if (Game.MapsetId == -1 || !OnlineManager.CurrentGame!.PlayersWithoutMap.Contains(OnlineManager.Self.OnlineUser.Id))
                 return;
 
             if (CurrentDownload != null)

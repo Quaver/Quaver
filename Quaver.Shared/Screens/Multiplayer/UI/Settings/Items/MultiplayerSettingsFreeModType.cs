@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
                 else
                     OnlineManager.Client?.ChangeGameFreeModType(OnlineManager.CurrentGame.FreeModType | Type);
 
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnFreeModTypeChanged += OnFreeModTypeChanged;

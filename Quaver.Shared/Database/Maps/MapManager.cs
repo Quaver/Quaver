@@ -63,7 +63,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The current path of the selected map's audio file
         /// </summary>
-        public static string CurrentAudioPath => GetAudioPath(Selected?.Value);
+        public static string CurrentAudioPath => GetAudioPath(Selected?.Value!);
 
         /// <summary>
         ///     The current background of the map.
@@ -103,11 +103,11 @@ namespace Quaver.Shared.Database.Maps
             // local function to select map closest to target difficulty
             Map Select(List<Map> maps, ModIdentifier mods)
             {
-                if (maps.Count == 0) return null;
+                if (maps.Count == 0) return null!;
 
                 // find closest map to target
                 var minDelta = Double.PositiveInfinity;
-                Map selection = null;
+                Map selection = null!;
 
                 foreach (var map in maps)
                 {
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Database.Maps
                     return found;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -258,7 +258,7 @@ namespace Quaver.Shared.Database.Maps
                     return found;
             }
 
-            return null;
+            return null!;
         }
 
         ///<summary>

@@ -527,7 +527,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Menu
                     {
                         ThreadScheduler.Run(() =>
                         {
-                            if (Screen.UneditableMap.Value != null)
+                            if (Screen.UneditableMap!.Value != null)
                             {
                                 lock (Screen.UneditableMap.Value)
                                     Screen.UneditableMap.Value = map.LoadQua();

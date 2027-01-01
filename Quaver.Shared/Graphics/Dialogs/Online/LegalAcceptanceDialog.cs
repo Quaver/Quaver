@@ -25,7 +25,7 @@ namespace Quaver.Shared.Graphics.Dialogs.Online
 
             var legalText = new SpriteTextPlus(FontManager.GetWobbleFont(Fonts.InterSemiBold), text, 18, true)
             {
-                MaxWidth = Container.Width - 20,
+                MaxWidth = Container!.Width - 20,
                 Alignment = Alignment.TopCenter
             };
 

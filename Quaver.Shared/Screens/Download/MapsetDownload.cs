@@ -103,7 +103,7 @@ namespace Quaver.Shared.Screens.Download
         public MapsetDownload(JToken mapset, string artist, string title, bool download = true)
         {
             Mapset = mapset;
-            MapsetId = (int)Mapset["id"];
+            MapsetId = (int)Mapset["id"]!;
 
             Artist = artist;
             Title = title;
@@ -212,7 +212,7 @@ namespace Quaver.Shared.Screens.Download
 
         protected virtual void CreateFileDownloader(string path)
         {
-            FileDownloader.Value = OnlineManager.Client?.DownloadMapset(path, MapsetId);
+            FileDownloader.Value = OnlineManager.Client?.DownloadMapset(path, MapsetId)!;
         }
 
         /// <summary>

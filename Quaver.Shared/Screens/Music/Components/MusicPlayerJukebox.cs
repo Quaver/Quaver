@@ -301,9 +301,9 @@ namespace Quaver.Shared.Screens.Music.Components
                     }
                 }
 
-                if (!TrackListQueue.Contains(e.Value))
+                if (!TrackListQueue.Contains(e.Value!))
                 {
-                    TrackListQueue.Add(e.Value);
+                    TrackListQueue.Add(e.Value!);
                     TrackListQueuePosition = TrackListQueue.Count - 1;
                 }
 

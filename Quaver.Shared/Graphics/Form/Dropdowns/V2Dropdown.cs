@@ -173,7 +173,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         private ScrollContainer MenuScroll { get; set; } = null!;
 
         internal override Drawable EditorMenuSurface => MenuScroll;
-        internal override Drawable EditorScrollbarSurface => MenuScroll?.Scrollbar;
+        internal override Drawable EditorScrollbarSurface => MenuScroll?.Scrollbar!;
 
         private List<V2DropdownOptionButton> OptionButtons { get; } =
             new List<V2DropdownOptionButton>();
@@ -1389,13 +1389,13 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
                 SetSelected(selected);
 
                 TooltipRegistration?.Dispose();
-                TooltipRegistration = hasTooltip
+                TooltipRegistration = (hasTooltip
                     ? this.AddTooltip(new TooltipOptions(Option.Tooltip)
                     {
                         Anchor = TooltipAnchor.CenterLeft,
                         MaximumWidth = 360
                     })
-                    : null;
+                    : null)!;
             }
 
             public override void Destroy()

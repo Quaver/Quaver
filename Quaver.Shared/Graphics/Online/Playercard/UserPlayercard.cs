@@ -251,7 +251,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
 
             CreateTitle();
             CreateAvatar();
-            CreateUsername(User != null ? User.OnlineUser?.Username : ConfigManager.Username.Value);
+            CreateUsername((User != null ? User.OnlineUser?.Username : ConfigManager.Username.Value)!);
             CreateCompetitiveRankBadge();
 
             SelectedTitle = Title.OfflinePlayer;

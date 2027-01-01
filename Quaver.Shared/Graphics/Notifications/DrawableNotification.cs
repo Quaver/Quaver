@@ -105,7 +105,7 @@ namespace Quaver.Shared.Graphics.Notifications
             var game = (QuaverGame)GameBase.Game;
 
             if (Container != null)
-                Button.IsClickable = game.OnlineHub.SelectedSection == game.OnlineHub.Sections[OnlineHubSectionType.Notifications];
+                Button!.IsClickable = game.OnlineHub.SelectedSection == game.OnlineHub.Sections[OnlineHubSectionType.Notifications];
 
             if (Card?.IsCardHovered == true || Button?.IsHovered == true)
                 TimeInactive = 0;

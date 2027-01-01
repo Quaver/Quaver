@@ -38,8 +38,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             new SkinEditorTarget(id, label, paths)
             {
                 ParentId = parent,
-                PreviewHitTest = () => hovered() is T row ? part(row) : null,
-                SelectedSurface = () => visible() is T row ? part(row) : null,
+                PreviewHitTest = () => hovered() is T row ? part(row) : null!,
+                SelectedSurface = () => visible() is T row ? part(row) : null!,
                 RevealStep = reveal
             };
     }

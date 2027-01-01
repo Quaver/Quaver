@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 .Select(group => group.First()).ToArray();
             var nodes = new Dictionary<string, Node>(StringComparer.Ordinal);
             foreach (var target in uniqueTargets)
-                nodes[target.Id] = new Node(target.Label, target.Id, target.IsGroup ? null : target.Id);
+                nodes[target.Id] = new Node(target.Label, target.Id, target.IsGroup ? null! : target.Id);
 
             foreach (var target in uniqueTargets)
                 parents[target.Id] = target.ParentId ?? FindDrawableParent(target, uniqueTargets);
@@ -112,11 +112,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
         }
 
-        public string GetParentId(string targetId) => parents.GetValueOrDefault(targetId);
+        public string GetParentId(string targetId) => parents.GetValueOrDefault(targetId)!;
 
         private static string FindDrawableParent(SkinEditorTarget target, IReadOnlyList<SkinEditorTarget> targets)
         {
-            for (Drawable parent = target.Drawables.FirstOrDefault()?.Parent; parent != null; parent = parent.Parent)
+            for (Drawable parent = target.Drawables.FirstOrDefault()?.Parent!; parent != null; parent = parent.Parent)
             {
                 var match = targets.FirstOrDefault(candidate => candidate.Id != target.Id &&
                     candidate.Drawables.Any(drawable => ReferenceEquals(drawable, parent)));
@@ -124,7 +124,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     return match.Id;
             }
 
-            return null;
+            return null!;
         }
 
         protected override void RenderImguiLayout()
