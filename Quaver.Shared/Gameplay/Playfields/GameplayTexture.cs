@@ -58,6 +58,8 @@ internal readonly record struct GameplayTextureRow(
 
 internal sealed record GameplayTexture(TextureRegion[] Frames, int Fps)
 {
+    public Rectangle FrameBounds => Frames[0].SourceRectangle;
+
     public int FrameAt(double visualTime)
     {
         if (Frames.Length == 1)
@@ -76,14 +78,19 @@ internal class GameplaySprite : Sprite
     private GameplayTexture? current;
     private int frame;
 
-    public void Sample(GameplayTexture texture, double visualTime)
+    /// <returns>
+    ///     True when switching textures, so the caller can refit the image to its lane.
+    /// </returns>
+    public bool Sample(GameplayTexture texture, double visualTime)
     {
         var index = texture.FrameAt(visualTime);
-        if (ReferenceEquals(current, texture) && frame == index)
-            return;
+        var changedTexture = !ReferenceEquals(current, texture);
+        if (!changedTexture && frame == index)
+            return false;
 
         current = texture;
         frame = index;
         Region = texture.Frames[index];
+        return changedTexture;
     }
 }

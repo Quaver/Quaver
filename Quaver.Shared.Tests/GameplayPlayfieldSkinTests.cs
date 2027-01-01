@@ -36,9 +36,16 @@ public sealed class GameplayPlayfieldSkinTests
                                           Padding: 5
                                           LaneSpacing: 2
                                           HitPosition: 110
+                                          TimingLine:
+                                            Color: "#10203040"
+                                            Thickness: 3
+                                            OffsetY: -5
+                                            FillLaneSpacing: false
                                         LanePresets:
                                           Red:
                                             MissedTint: "#102030A0"
+                                            NotePadding: 2
+                                            Receptor: { OffsetY: 7, OriginX: 0.75, OriginY: 0.25 }
                                             Note:
                                               Head:
                                                 Snaps: [red.png, pink.png]
@@ -69,6 +76,13 @@ public sealed class GameplayPlayfieldSkinTests
             Assert.Equal(5, layout.Lanes[0].X);
             Assert.Equal(67, layout.Lanes[1].X);
             Assert.Equal(970, layout.Lanes[0].HitPositionY);
+            Assert.Equal(3, layout.TimingLineThickness);
+            Assert.Equal(-5, layout.TimingLineOffsetY);
+            Assert.False(config.Playfield.TimingLine.FillLaneSpacing);
+            Assert.Equal(2, layout.Lanes[0].NotePadding);
+            Assert.Equal(7, layout.Lanes[0].Receptor.Y);
+            Assert.Equal(0.75f, layout.Lanes[0].Receptor.OriginX);
+            Assert.Equal(0.25f, layout.Lanes[0].Receptor.OriginY);
             Assert.Equal(110, layout.Lanes[1].HitPositionY);
             if (hasScratchKey)
                 Assert.Equal(96, layout.Lanes[4].Width);
@@ -80,6 +94,7 @@ public sealed class GameplayPlayfieldSkinTests
                 return default;
             });
             Assert.Equal(loaded.Count, loaded.Distinct().Count());
+            Assert.Equal(new Color(16, 32, 48, 64), skin.TimingLineColor);
             Assert.Contains("red.png", loaded);
             Assert.Contains("pink.png", loaded);
             Assert.Contains("blue.png", loaded);

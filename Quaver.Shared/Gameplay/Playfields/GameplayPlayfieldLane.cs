@@ -1,7 +1,8 @@
+using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
+using Quaver.Shared.Gameplay.Playfields.TimingLines;
 using Quaver.Shared.Gameplay.Rulesets;
 using Wobble.Graphics;
-using Microsoft.Xna.Framework;
 
 namespace Quaver.Shared.Gameplay.Playfields;
 
@@ -32,23 +33,28 @@ internal class GameplayPlayfieldLane : Container
         X = Layout.X;
         Size = new ScalableVector2(Layout.Width, GameplayPlayfieldLayout.Height);
         var y = Layout.HitPositionY;
-        TimingLineRenderer = new TimingLineRenderer { Parent = this, Width = Width, Y = y };
+        TimingLineRenderer =
+            new TimingLineRenderer(Layout, playfield.Layout, playfield.Skin.TimingLineColor)
+            {
+                Parent = this
+            };
         var down = Layout.Direction == ScrollDirection.Down;
         ColumnLighting = new GameplayColumnLighting
         {
             Parent = this,
             Width = Width,
             Height = down ? y : Height - y,
-            Y = down ? 0 : y,
+            X = Layout.Lighting.X,
+            Y = (down ? 0 : y) + Layout.Lighting.Y,
             Visible = false
         };
-        Receptor = new GameplayReceptor
-        {
-            Parent = this, Width = Width, Height = Width, Y = y - Width / 2
-        };
-        Receptor.Sample(Skin.ReceptorIdle, Playfield.VisualTime);
+        Receptor = new GameplayReceptor { Parent = this };
+        UpdateTextures();
         HitObjectRenderer = new HitObjectRenderer(this) { Parent = this, Width = Width, Y = y };
-        HitContainer = new Container { Parent = this, Width = Width, Y = y };
+        HitContainer = new Container
+        {
+            Parent = this, Width = Width, X = Layout.HitLighting.X, Y = y + Layout.HitLighting.Y
+        };
     }
 
     public float MsxToPixel(double msx) => Layout.MsxToPixel(msx, Playfield.Scroll.PixelsPerMsx);
@@ -64,7 +70,13 @@ internal class GameplayPlayfieldLane : Container
 
     private void UpdateTextures()
     {
-        Receptor.Sample(isPressed ? Skin.ReceptorPressed : Skin.ReceptorIdle, Playfield.VisualTime);
+        var texture = isPressed ? Skin.ReceptorPressed : Skin.ReceptorIdle;
+        if (Receptor.Sample(texture, Playfield.VisualTime))
+        {
+            Layout.Receptor.Apply(Receptor, texture.FrameBounds, Layout.Width,
+                baseY: Layout.HitPositionY);
+        }
+
         if (isPressed && Skin.Lighting is { } lighting)
             ColumnLighting.Sample(lighting, Playfield.VisualTime);
     }
@@ -87,10 +99,6 @@ internal class GameplayPlayfieldLane : Container
 }
 
 internal class GameplayReceptor : GameplaySprite
-{
-}
-
-internal class TimingLineRenderer : Container
 {
 }
 

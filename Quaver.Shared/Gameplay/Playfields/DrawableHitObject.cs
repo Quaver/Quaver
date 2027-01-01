@@ -12,15 +12,14 @@ internal class DrawableHitObject : Container
     public DrawableHitObject(GameplayPlayfieldLane lane)
     {
         Lane = lane;
+        // A tail or offset sprite can still be visible after its head leaves the viewport.
+        DrawIfOffScreen = true;
         DestroyIfParentIsNull = false;
         UpdateWhenInvisible = false;
         Size = new ScalableVector2(lane.Layout.Width, lane.Layout.Width);
         Body = new GameplaySprite { Parent = this, UpdateWhenInvisible = false, };
         Tail = new GameplaySprite { Parent = this, UpdateWhenInvisible = false, };
         Head = new GameplaySprite { Parent = this };
-        Head.Size = Tail.Size = Size;
-        Head.Y = -Height / 2;
-        Body.Width = Width;
     }
 
     public GameplayPlayfieldLane Lane { get; }
@@ -32,6 +31,8 @@ internal class DrawableHitObject : Container
     private GameplayHitObject? Bound { get; set; }
 
     private GameplayHitObjectOptions? options;
+    private float tailOffsetY;
+    private float bodyOffsetY;
     private GameplaySprite Head { get; }
     private GameplaySprite Body { get; }
     private GameplaySprite Tail { get; }
@@ -78,10 +79,10 @@ internal class DrawableHitObject : Container
 
         var geometry = GetLongNoteGeometry(from);
         Y = Lane.MsxToPixel(geometry.Start);
-        Tail.Y = Lane.MsxToPixel(geometry.End) - Y - Tail.Height / 2;
+        Tail.Y = Lane.MsxToPixel(geometry.End) - Y + tailOffsetY;
         var a = Lane.MsxToPixel(geometry.Min);
         var b = Lane.MsxToPixel(geometry.Max);
-        Body.Y = Math.Min(a, b) - Y;
+        Body.Y = Math.Min(a, b) - Y + bodyOffsetY;
         Body.Height = Math.Abs(b - a);
     }
 
@@ -100,7 +101,19 @@ internal class DrawableHitObject : Container
         Parent = Lane.HitObjectRenderer;
         var type = GameplayLaneSkin.VisualType(Bound.Info.Type, Bound.Info.IsLongNote);
         options = Lane.Skin.GetHitObjectOptions(Playfield.Snaps.GetSnap(Bound.Id), type);
+        var layout = Lane.Layout;
+        var parts = layout.GetNoteLayout(type);
+        parts.Head.Apply(Head, options.Head.FrameBounds, layout.Width, layout.NotePadding);
         Body.Visible = Tail.Visible = Bound.Info.IsLongNote;
+        if (Bound.Info.IsLongNote)
+        {
+            parts.Tail.Apply(Tail, options.Tail.FrameBounds, layout.Width, layout.NotePadding);
+            tailOffsetY = Tail.Y;
+            Body.Width = Head.Width;
+            Body.X = layout.NotePadding + parts.Body.X;
+            bodyOffsetY = parts.Body.Y;
+        }
+
         UpdatePresentation();
     }
 

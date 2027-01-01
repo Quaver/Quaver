@@ -10,6 +10,7 @@ internal class HitObjectRenderer : Container
     public HitObjectRenderer(GameplayPlayfieldLane lane)
     {
         Lane = lane;
+        DrawIfOffScreen = true;
 
         // Pre-fill the pool
         for (var i = 0; i < InitialPoolCapacity; i++)

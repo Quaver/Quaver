@@ -21,7 +21,7 @@ internal enum HitObjectVisualType
 /// </summary>
 internal sealed class GameplayLaneSkin
 {
-    private const int SnapCount = 9;
+    internal const int SnapCount = 9;
     private static readonly SkinColorAttribute ColorValidator = new();
 
     private readonly GameplayHitObjectOptions[,] options =

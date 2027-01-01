@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Microsoft.Xna.Framework;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Screens.V2.Gameplay;
 using Quaver.Shared.Skinning.V2;
@@ -13,6 +14,7 @@ namespace Quaver.Shared.Gameplay.Playfields;
 /// </summary>
 internal sealed class GameplayPlayfieldSkin
 {
+    public Color TimingLineColor { get; }
     public GameplayLaneSkin[] Lanes { get; }
 
     public static SkinV2GameplayLaneConfig[] ResolvePresets(GameplayMap map,
@@ -55,6 +57,7 @@ internal sealed class GameplayPlayfieldSkin
     internal GameplayPlayfieldSkin(SkinV2GameplayLaneConfig[] presets, SkinV2GameplayConfig config,
         Func<string, TextureRegion> load)
     {
+        TimingLineColor = SkinV2Color.Parse(config.Playfield.TimingLine.Color);
         var textures = new Dictionary<string, TextureRegion>();
 
         var rows = new Dictionary<GameplayTextureRow, GameplayTexture>();

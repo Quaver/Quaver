@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework;
 using Quaver.Shared.Config;
+using Quaver.Shared.Gameplay.Playfields.TimingLines;
 using Quaver.Shared.Gameplay.Rulesets;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
@@ -9,6 +10,8 @@ namespace Quaver.Shared.Gameplay.Playfields;
 
 internal class GameplayPlayfield : Container
 {
+    private readonly TimingLineProjection timingLines = new();
+    private readonly float visibilityDistance;
     private GameplayRuleset? Ruleset { get; }
     public double VisualTime { get; private set; }
     public GameplayMap Map { get; }
@@ -37,6 +40,7 @@ internal class GameplayPlayfield : Container
         var presets = GameplayPlayfieldSkin.ResolvePresets(map, config);
         Layout = new GameplayPlayfieldLayout(config, presets, direction);
         Skin = new GameplayPlayfieldSkin(presets, skin);
+        visibilityDistance = Layout.GetVisibilityDistance(Skin);
         Size = new ScalableVector2(Layout.Width, GameplayPlayfieldLayout.Height);
         Pivot = Vector2.Zero;
         Scale = new Vector2(WindowManager.BaseToVirtualRatio);
@@ -67,7 +71,12 @@ internal class GameplayPlayfield : Container
             Scroll.Update(Scroll.Speed, rate, Scroll.RateNormalization);
 
         VisualTime = visualTime;
-        Tracker.AdvanceTo(visualTime, Layout.VisibilityDistance / Scroll.PixelsPerMsx);
+        Tracker.AdvanceTo(visualTime, visibilityDistance / Scroll.PixelsPerMsx);
+        var enabled = Layout.TimingLineThickness > 0 && Skin.TimingLineColor.A > 0 &&
+                      (ConfigManager.DisplayTimingLines?.Value ?? true);
+        timingLines.Update(Tracker, Scroll.PixelsPerMsx, enabled);
+        foreach (var lane in Lanes)
+            lane.TimingLineRenderer.Synchronize(timingLines.Positions);
     }
 
     /// <inheritdoc />
