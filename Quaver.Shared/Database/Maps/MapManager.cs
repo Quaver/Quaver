@@ -543,7 +543,7 @@ namespace Quaver.Shared.Database.Maps
                 if (response == null || response.StatusCode != HttpStatusCode.OK || response.RawBytes == null || response.RawBytes.Length == 0)
                     throw new Exception($"Map update download failed with status: {response?.StatusCode}");
 
-                response.RawBytes.SaveAs(path);
+                File.WriteAllBytes(path, response.RawBytes);
 
                 Logger.Important($"Successfully downloaded latest version of map: {outdated.Id}", LogType.Runtime);
 

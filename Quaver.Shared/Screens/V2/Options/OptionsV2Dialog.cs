@@ -385,7 +385,8 @@ namespace Quaver.Shared.Screens.V2.Options
                     OptionCategory.Skin => (4, "Screen_Options_Skin"),
                     OptionCategory.Input => (5, "Screen_Options_Input"),
                     OptionCategory.Miscellaneous => (6, "Screen_Options_Miscellaneous"),
-                    OptionCategory.Advanced => (7, "Screen_Options_Advanced")
+                    OptionCategory.Advanced => (7, "Screen_Options_Advanced"),
+                    _ => (7, "Screen_Options_Advanced")
                 };
                 CreateSpriteText(iconButton, LocalizationManager.Get(iconRowInfo.Item2),
                     Config.Header.FontSize, SkinV2Color.Parse(Config.Sidebar.TextColor), Alignment.MidLeft,

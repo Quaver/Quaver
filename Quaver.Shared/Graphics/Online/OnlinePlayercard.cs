@@ -200,7 +200,6 @@ namespace Quaver.Shared.Graphics.Online
                     break;
                 default:
                     throw new ArgumentOutOfRangeException();
-                    break;
             }
 
             GameMode.Visible = OnlineManager.Status.Value == ConnectionStatus.Connected;

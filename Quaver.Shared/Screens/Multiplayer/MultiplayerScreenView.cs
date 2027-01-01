@@ -140,7 +140,6 @@ namespace Quaver.Shared.Screens.Multiplayer
             OnlineManager.Client.OnUserJoinedGame += OnUserJoinedGame;
             OnlineManager.Client.OnUserLeftGame += OnUserLeftGame;
             OnlineManager.Client.OnChatMessageReceived += OnChatMessageReceived;
-            BackgroundHelper.Blurred += OnBackgroundBlurred;
         }
 
         /// <inheritdoc />
@@ -168,7 +167,6 @@ namespace Quaver.Shared.Screens.Multiplayer
             OnlineManager.Client.OnUserJoinedGame -= OnUserJoinedGame;
             OnlineManager.Client.OnUserLeftGame -= OnUserLeftGame;
             OnlineManager.Client.OnChatMessageReceived -= OnChatMessageReceived;
-            BackgroundHelper.Blurred -= OnBackgroundBlurred;
             Container?.Destroy();
         }
 
@@ -316,16 +314,6 @@ namespace Quaver.Shared.Screens.Multiplayer
 
             Feed.AddItem(color, $"{prefix} {e.Message.SenderName}: " +
                          $"{string.Concat(e.Message.Message.Take(40))}{(e.Message.Message.Length >= 40 ? "..." : "")}");
-        }
-
-        /// <summary>
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnBackgroundBlurred(object? sender, BackgroundBlurredEventArgs e)
-        {
-            Background.Image = e.Texture;
-            FadeBackgroundIn();
         }
 
         /// <summary>

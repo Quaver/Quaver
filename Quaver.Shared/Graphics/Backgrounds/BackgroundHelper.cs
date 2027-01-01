@@ -98,11 +98,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
         public static event EventHandler<BackgroundLoadedEventArgs>? Loaded;
 
         /// <summary>
-        ///     Event invoked when a new background has been blurred
-        /// </summary>
-        public static event EventHandler<BackgroundBlurredEventArgs>? Blurred;
-
-        /// <summary>
         ///     Event invoked when a new mapset banner has loaded
         /// </summary>
         public static event EventHandler<BannerLoadedEventArgs>? BannerLoaded;

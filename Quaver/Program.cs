@@ -74,7 +74,7 @@ namespace Quaver
             }
 
             // Uncomment this and comment the above mutex to allow multiple instances of Quaver to be run
-            Run();
+           // Run();
         }
 
         /// <summary>

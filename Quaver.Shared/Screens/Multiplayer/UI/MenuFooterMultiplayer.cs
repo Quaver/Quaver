@@ -259,12 +259,15 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// <param name="e"></param>
         private void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e)
         {
+            // Team ruleset is no longer supported.
+            /*
             if (e.Ruleset == MultiplayerGameRuleset.Team)
             {
-                if (!RightAligned.Contains(ChangeTeam)) ;
-                RightAligned.Add(ChangeTeam);
+                if (!RightAligned.Contains(ChangeTeam))
+                    RightAligned.Add(ChangeTeam);
             }
             else
+            */
             {
                 RightAligned.Remove(ChangeTeam);
                 ChangeTeam.Parent = null;

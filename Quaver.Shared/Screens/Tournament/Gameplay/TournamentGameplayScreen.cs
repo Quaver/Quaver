@@ -13,7 +13,7 @@ namespace Quaver.Shared.Screens.Tournament.Gameplay
     {
         /// <summary>
         /// </summary>
-        public TournamentScreenType Type { get; }
+        public new TournamentScreenType Type { get; }
 
         /// <inheritdoc />
         /// <summary>

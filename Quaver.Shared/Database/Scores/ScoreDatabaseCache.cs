@@ -89,8 +89,6 @@ namespace Quaver.Shared.Database.Scores
                 Logger.Error(e, LogType.Runtime);
                 throw;
             }
-
-            return -1;
         }
 
         /// <summary>

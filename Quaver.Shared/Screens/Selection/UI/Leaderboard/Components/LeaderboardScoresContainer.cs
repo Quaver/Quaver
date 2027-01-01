@@ -327,8 +327,6 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
                 default:
                     return true;
             }
-
-            return false;
         }
 
         /// <summary>
