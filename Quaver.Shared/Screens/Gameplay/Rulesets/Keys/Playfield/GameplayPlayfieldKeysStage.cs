@@ -825,7 +825,6 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         public void FadeIn()
         {
             const int time = 400;
-            const Easing easing = Easing.Linear;
 
             BgMask.Alpha = 0;
             BgMask.FadeTo(1, Easing.Linear, time);

@@ -1624,7 +1624,7 @@ namespace Quaver.Shared.Online
                 Logger.Important($"Received listening party state update: {e.Action} | {e.MapMd5} | {e.MapId} | {e.LastActionTime} " +
                                  $"| {e.SongTime} | {e.IsPaused} | {e.SongArtist} | {e.SongTitle}", LogType.Runtime);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // ignored
             }
