@@ -31,27 +31,27 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HostCrown { get; set; }
+        private Sprite HostCrown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite MissingSongIcon { get; set; }
+        private Sprite MissingSongIcon { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

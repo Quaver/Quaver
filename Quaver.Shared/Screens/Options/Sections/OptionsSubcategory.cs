@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Options.Sections
 
         /// <summary>
         /// </summary>
-        public event EventHandler<EventArgs> ScrolledTo;
+        public event EventHandler<EventArgs>? ScrolledTo;
 
         /// <summary>
         /// </summary>

@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     The ruleset for the game mode of the map.
         /// </summary>
-        public GameplayRuleset Ruleset { get; private set; }
+        public GameplayRuleset Ruleset { get; private set; } = null!;
 
         /// <summary>
         ///     The current map being played.
@@ -95,7 +95,7 @@ namespace Quaver.Shared.Screens.Gameplay
         ///     It is set to <see cref="Map"/>. This keeps the original map, so we can use it
         ///     to go back to the editor after testing.
         /// </summary>
-        public Qua OriginalEditorMap { get; }
+        public Qua OriginalEditorMap { get; } = null!;
 
         /// <summary>
         ///     The list of scores displayed on the leaderboard.
@@ -110,7 +110,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     The current replay being watched (if there is one.)
         /// </summary>
-        public Replay LoadedReplay { get; private set; }
+        public Replay LoadedReplay { get; private set; } = null!;
 
         /// <summary>
         ///     If we are currently viewing a replay.
@@ -302,7 +302,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     Used when calibrating offset
         /// </summary>
-        public Metronome Metronome { get; }
+        public Metronome Metronome { get; } = null!;
 
         /// <summary>
         ///     The index of the last judgement that was sent to the server
@@ -359,12 +359,12 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     The client that is currently being spectated if any
         /// </summary>
-        public SpectatorClient SpectatorClient { get; }
+        public SpectatorClient SpectatorClient { get; } = null!;
 
         /// <summary>
         ///     If a tournament screen, these are the options for that specific player
         /// </summary>
-        public TournamentPlayerOptions TournamentOptions { get; }
+        public TournamentPlayerOptions TournamentOptions { get; } = null!;
 
         /// <summary>
         ///     If true, the game will not play the next combo break sound
@@ -396,7 +396,7 @@ namespace Quaver.Shared.Screens.Gameplay
         ///     Used to reset the input manager when toggling autoplay on/off.
         ///     Prevents having to virtually play all replay frames again
         /// </summary>
-        private ReplayInputManagerKeys CachedReplayInputManager { get; set; }
+        private ReplayInputManagerKeys CachedReplayInputManager { get; set; } = null!;
 
         /// <summary>
         ///     true iff we are spectating a tournament

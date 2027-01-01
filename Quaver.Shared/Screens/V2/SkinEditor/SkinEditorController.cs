@@ -37,10 +37,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         internal const float RightPanelWidth = 480;
 
         private readonly ISkinV2EditorHost host;
-        private SkinEditorSession session;
-        private SkinEditorOverlay overlay;
-        private static SkinEditorOverlay activeOverlay;
-        private SkinEditorFileFingerprint fingerprint;
+        private SkinEditorSession session = null!;
+        private SkinEditorOverlay overlay = null!;
+        private static SkinEditorOverlay activeOverlay = null!;
+        private SkinEditorFileFingerprint fingerprint = null!;
         private bool watcherWasActive;
         private readonly GlobalInputScopeToken globalInputToken;
 

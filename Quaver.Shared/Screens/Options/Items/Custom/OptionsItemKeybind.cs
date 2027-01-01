@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private Keys[] PreviousPressedKeys { get; set; }
+        private Keys[] PreviousPressedKeys { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -51,7 +51,7 @@ namespace Quaver.Shared.Modifiers
         /// <summary>
         ///     Event emitted when mods have changed.
         /// </summary>
-        public static event EventHandler<ModsChangedEventArgs> ModsChanged;
+        public static event EventHandler<ModsChangedEventArgs>? ModsChanged;
 
         /// <summary>
         ///     Adds a gameplayModifier to our list, getting rid of any incompatible mods that are currently in there.

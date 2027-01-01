@@ -25,10 +25,10 @@ public sealed class ChatChannelTab : RoundedButton
 
     private int UserId { get; }
     private ulong SteamId { get; }
-    private OnlineClient SubscribedClient { get; }
-    private SpriteAlphaMaskBlend Avatar { get; set; }
-    private Sprite OnlineStatusIcon { get; set; }
-    private RoundedButton CloseButton { get; set; }
+    private OnlineClient SubscribedClient { get; } = null!;
+    private SpriteAlphaMaskBlend Avatar { get; set; } = null!;
+    private Sprite OnlineStatusIcon { get; set; } = null!;
+    private RoundedButton CloseButton { get; set; } = null!;
 
     public ChatChannelTab(ChatChannel channel, User privateUser, SkinV2ChatTabsConfig config, float cornerRadius, EventHandler clickAction)
     {

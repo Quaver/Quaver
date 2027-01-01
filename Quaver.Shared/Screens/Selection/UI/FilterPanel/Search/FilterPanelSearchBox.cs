@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Search
 
         /// <summary>
         /// </summary>
-        private Sprite SearchIcon { get; set; }
+        private Sprite SearchIcon { get; set; } = null!;
 
         /// <summary>
         ///     Keeps the search term while navigating between screens

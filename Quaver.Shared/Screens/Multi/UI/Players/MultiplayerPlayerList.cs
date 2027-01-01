@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
 
         /// <summary>
         /// </summary>
-        private Sprite ScrollbarBackground { get; set; }
+        private Sprite ScrollbarBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>

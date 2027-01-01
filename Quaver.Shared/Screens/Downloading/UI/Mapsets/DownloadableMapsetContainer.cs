@@ -65,7 +65,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

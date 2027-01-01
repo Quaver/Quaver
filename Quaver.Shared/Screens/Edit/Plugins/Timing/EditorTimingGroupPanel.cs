@@ -55,7 +55,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         /// </summary>
         public bool IsBuiltIn { get; set; } = true;
 
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         public bool IsWorkshop { get; set; }
 

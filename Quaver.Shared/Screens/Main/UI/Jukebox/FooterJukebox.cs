@@ -30,35 +30,35 @@ namespace Quaver.Shared.Screens.Main.UI.Jukebox
     {
         /// <summary>
         /// </summary>
-        private FooterJukeboxMapBackground Background { get; set; }
+        private FooterJukeboxMapBackground Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxPlayPauseButton PlayPauseButton { get; set; }
+        private JukeboxPlayPauseButton PlayPauseButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxBackwardsButton BackwardsButton { get; set; }
+        private JukeboxBackwardsButton BackwardsButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton NextButton { get; set; }
+        private IconButton NextButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxProgressBar ProgressBar { get; set; }
+        private JukeboxProgressBar ProgressBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FooterJukeboxSongInfo SongInfo { get; set; }
+        private FooterJukeboxSongInfo SongInfo { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton InfoButton { get; set; }
+        private IconButton InfoButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton GoToJukeboxScreenButton { get; set; }
+        private IconButton GoToJukeboxScreenButton { get; set; } = null!;
 
         /// <summary>
         ///     The list of tracks (maps) that were played during this jukebox section,

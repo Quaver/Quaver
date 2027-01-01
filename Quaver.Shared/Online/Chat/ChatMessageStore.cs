@@ -45,7 +45,7 @@ namespace Quaver.Shared.Online.Chat
         /// <summary>
         ///     The client subscribed when the store was created.
         /// </summary>
-        private OnlineClient Client { get; }
+        private OnlineClient Client { get; } = null!;
 
         /// <summary>
         ///     Retrieves the initial history without blocking rendering.

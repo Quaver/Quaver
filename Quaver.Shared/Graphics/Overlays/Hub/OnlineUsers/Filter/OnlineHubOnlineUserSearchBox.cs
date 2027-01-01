@@ -15,7 +15,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Filter
     {
         /// <summary>
         /// </summary>
-        private Sprite MagnifyingGlass { get; set; }
+        private Sprite MagnifyingGlass { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

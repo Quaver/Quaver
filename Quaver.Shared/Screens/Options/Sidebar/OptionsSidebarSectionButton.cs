@@ -30,16 +30,16 @@ namespace Quaver.Shared.Screens.Options.Sidebar
 
         /// <summary>
         /// </summary>
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         ///     The little vertical line to the left of the button
         /// </summary>
-        private Sprite TickerFlag { get; set; }
+        private Sprite TickerFlag { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

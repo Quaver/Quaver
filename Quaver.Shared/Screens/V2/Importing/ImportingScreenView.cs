@@ -49,71 +49,71 @@ namespace Quaver.Shared.Screens.V2.Importing
 
         private Color BackgroundClearColor { get; set; }
 
-        private RenderTarget2D CapturedBackdrop { get; set; }
+        private RenderTarget2D CapturedBackdrop { get; set; } = null!;
 
-        private Container ContentRoot { get; set; }
+        private Container ContentRoot { get; set; } = null!;
 
-        private Container SafeArea { get; set; }
+        private Container SafeArea { get; set; } = null!;
 
         private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
 
         private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
 
-        private NavigationBar FallbackBackground { get; set; }
+        private NavigationBar FallbackBackground { get; set; } = null!;
 
-        private Sprite BackdropSprite { get; set; }
+        private Sprite BackdropSprite { get; set; } = null!;
 
-        private Sprite OverlayScrim { get; set; }
+        private Sprite OverlayScrim { get; set; } = null!;
 
-        private FlexContainer DialogLayout { get; set; }
+        private FlexContainer DialogLayout { get; set; } = null!;
 
-        private NineSliceSprite TitlePill { get; set; }
+        private NineSliceSprite TitlePill { get; set; } = null!;
 
-        private SpriteTextPlus TitleText { get; set; }
+        private SpriteTextPlus TitleText { get; set; } = null!;
 
-        private Container BannerContainer { get; set; }
+        private Container BannerContainer { get; set; } = null!;
 
-        private Sprite BannerBack { get; set; }
+        private Sprite BannerBack { get; set; } = null!;
 
-        private Sprite BannerFront { get; set; }
+        private Sprite BannerFront { get; set; } = null!;
 
-        private NineSliceSprite BannerShade { get; set; }
+        private NineSliceSprite BannerShade { get; set; } = null!;
 
-        private SpriteTextPlus BannerText { get; set; }
+        private SpriteTextPlus BannerText { get; set; } = null!;
 
-        private NineSliceSprite Panel { get; set; }
+        private NineSliceSprite Panel { get; set; } = null!;
 
-        private NineSliceSprite PhasePill { get; set; }
+        private NineSliceSprite PhasePill { get; set; } = null!;
 
-        private SpriteTextPlus PhaseText { get; set; }
+        private SpriteTextPlus PhaseText { get; set; } = null!;
 
-        private SpriteTextPlus ProgressReadoutText { get; set; }
+        private SpriteTextPlus ProgressReadoutText { get; set; } = null!;
 
-        private NineSliceSprite ProgressTrack { get; set; }
+        private NineSliceSprite ProgressTrack { get; set; } = null!;
 
-        private NineSliceSprite ProgressFill { get; set; }
+        private NineSliceSprite ProgressFill { get; set; } = null!;
 
-        private NineSliceSprite DetailsPill { get; set; }
+        private NineSliceSprite DetailsPill { get; set; } = null!;
 
-        private SpriteTextPlus DetailsPillText { get; set; }
+        private SpriteTextPlus DetailsPillText { get; set; } = null!;
 
-        private NineSliceSprite DetailsBox { get; set; }
+        private NineSliceSprite DetailsBox { get; set; } = null!;
 
-        private SpriteTextPlus DetailsText { get; set; }
+        private SpriteTextPlus DetailsText { get; set; } = null!;
 
-        private RoundedTextureCache BannerTextureCache { get; set; }
+        private RoundedTextureCache BannerTextureCache { get; set; } = null!;
 
-        private Texture2D FallbackBannerTexture { get; set; }
+        private Texture2D FallbackBannerTexture { get; set; } = null!;
 
-        private Texture2D ActiveBannerTexture { get; set; }
+        private Texture2D ActiveBannerTexture { get; set; } = null!;
 
-        private Texture2D PreviousBannerTexture { get; set; }
+        private Texture2D PreviousBannerTexture { get; set; } = null!;
 
         private readonly object BannerLoadLock = new object();
 
-        private string PendingBackgroundPath { get; set; }
+        private string PendingBackgroundPath { get; set; } = null!;
 
-        private string LastLoadedBackgroundPath { get; set; }
+        private string LastLoadedBackgroundPath { get; set; } = null!;
 
         private long LastBannerDecodeStartedMs { get; set; }
 

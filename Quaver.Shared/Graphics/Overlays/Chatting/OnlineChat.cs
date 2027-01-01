@@ -59,11 +59,11 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
 
         /// <summary>
         /// </summary>
-        public ChatMessageContainer MessageContainer { get; private set; }
+        public ChatMessageContainer MessageContainer { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public CheckboxContainer ActiveJoinChatChannelContainer { get; private set; }
+        public CheckboxContainer ActiveJoinChatChannelContainer { get; private set; } = null!;
 
         /// <summary>
         ///     If the chat overlay is opened

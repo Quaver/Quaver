@@ -57,36 +57,36 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         private float HeaderButtonSize => Config.Layout.HeaderButtonSize;
 
         private NineSliceSprite Panel { get; set; }
-        private FlexContainer SectionsLayout { get; set; }
-        private Container ChatSection { get; set; }
-        private Container SearchSection { get; set; }
-        private FlexContainer Layout {  get; set; }
-        private FlexContainer SearchLayout { get; set; }
-        private NineSliceSprite ChatHeaderBackground { get; set; }
-        private NineSliceSprite ChatBodyBackground { get; set; }
-        private NineSliceSprite SearchHeaderBackground { get; set; }
-        private NineSliceSprite SearchBodyBackground { get; set; }
-        private FlexContainer HeaderLayout {  get; set; }
-        private HorizontalClippingContainer HeaderTabsClip { get; set; }
-        private FlexContainer HeaderTabsLayout { get; set; }
-        private Container HiddenTabsContainer { get; set; }
-        private FlexContainer SearchHeaderLayout { get; set; }
-        private V2FilterSearchTextbox UserSearchBox { get; set; }
+        private FlexContainer SectionsLayout { get; set; } = null!;
+        private Container ChatSection { get; set; } = null!;
+        private Container SearchSection { get; set; } = null!;
+        private FlexContainer Layout {  get; set; } = null!;
+        private FlexContainer SearchLayout { get; set; } = null!;
+        private NineSliceSprite ChatHeaderBackground { get; set; } = null!;
+        private NineSliceSprite ChatBodyBackground { get; set; } = null!;
+        private NineSliceSprite SearchHeaderBackground { get; set; } = null!;
+        private NineSliceSprite SearchBodyBackground { get; set; } = null!;
+        private FlexContainer HeaderLayout {  get; set; } = null!;
+        private HorizontalClippingContainer HeaderTabsClip { get; set; } = null!;
+        private FlexContainer HeaderTabsLayout { get; set; } = null!;
+        private Container HiddenTabsContainer { get; set; } = null!;
+        private FlexContainer SearchHeaderLayout { get; set; } = null!;
+        private V2FilterSearchTextbox UserSearchBox { get; set; } = null!;
         private Bindable<string> UserSearchQuery { get; } = new Bindable<string>(string.Empty);
-        private ChatUserSearchList UserSearchList { get; set; }
-        private RoundedButton OverflowTabsButton { get; set; }
-        private SpriteTextPlus OverflowTabsCount { get; set; }
-        private RoundedButton ToggleSearchSectionButton { get; set; }
-        private FlexContainer ContentLayout {  get; set; }
-        private ChatMessageList MessageList { get; set; }
-        private ChatInputBar InputBar { get; set; }
-        private ChatEmotePicker EmotePicker { get; set; }
-        private ScrollContainer PreviewMessageList { get; set; }
-        private ChatMessageRow PreviewMessageRow { get; set; }
-        private ChatPreviewUserList PreviewUserList { get; set; }
-        private Sprite PreviewInputBar { get; set; }
-        private RoundedButton PreviewTab { get; set; }
-        private ChatChannelOverflowMenu OverflowMenu { get; set; }
+        private ChatUserSearchList UserSearchList { get; set; } = null!;
+        private RoundedButton OverflowTabsButton { get; set; } = null!;
+        private SpriteTextPlus OverflowTabsCount { get; set; } = null!;
+        private RoundedButton ToggleSearchSectionButton { get; set; } = null!;
+        private FlexContainer ContentLayout {  get; set; } = null!;
+        private ChatMessageList MessageList { get; set; } = null!;
+        private ChatInputBar InputBar { get; set; } = null!;
+        private ChatEmotePicker EmotePicker { get; set; } = null!;
+        private ScrollContainer PreviewMessageList { get; set; } = null!;
+        private ChatMessageRow PreviewMessageRow { get; set; } = null!;
+        private ChatPreviewUserList PreviewUserList { get; set; } = null!;
+        private Sprite PreviewInputBar { get; set; } = null!;
+        private RoundedButton PreviewTab { get; set; } = null!;
+        private ChatChannelOverflowMenu OverflowMenu { get; set; } = null!;
 
         private List<ChatChannel> OverflowChannels { get; } = new List<ChatChannel>();
         private FlexItemOptions OverflowTabsButtonLayoutOptions { get; } = new FlexItemOptions

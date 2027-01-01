@@ -16,11 +16,11 @@ namespace Quaver.Shared.Screens.Main.UI.Jukebox
     {
         /// <summary>
         /// </summary>
-        private Sprite Background { get; set; }
+        private Sprite Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Fade { get; set; }
+        private Sprite Fade { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

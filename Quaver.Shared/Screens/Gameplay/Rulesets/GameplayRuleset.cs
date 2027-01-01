@@ -45,7 +45,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets
         /// <summary>
         ///     The playfield for this ruleset.
         /// </summary>
-        public IGameplayPlayfield Playfield { get; protected set; }
+        public IGameplayPlayfield Playfield { get; protected set; } = null!;
 
         /// <summary>
         ///     The input manager for this ruleset.

@@ -22,12 +22,12 @@ namespace Quaver.Shared.Database.Scores
         /// <summary>
         ///     Event invoked when a score has been deleted
         /// </summary>
-        public static event EventHandler<ScoreDeletedEventArgs> ScoreDeleted;
+        public static event EventHandler<ScoreDeletedEventArgs>? ScoreDeleted;
 
         /// <summary>
         ///     Event invoked when a map's local scores have been deleted
         /// </summary>
-        public static event EventHandler<LocalScoresDeletedEventArgs> LocalMapScoresDeleted;
+        public static event EventHandler<LocalScoresDeletedEventArgs>? LocalMapScoresDeleted;
 
         /// <summary>
         ///     Asynchronously creates the scores database

@@ -37,9 +37,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Action<Playlist> Open { get; }
         private Action<Playlist> ShowMenu { get; }
         private RoundedTextureCache CoverCache { get; }
-        private Playlist Playlist { get; set; }
+        private Playlist Playlist { get; set; } = null!;
         private RoundedButton Background { get; }
-        private SkinV2FillSprite CustomBackground { get; }
+        private SkinV2FillSprite CustomBackground { get; } = null!;
         private RoundedButton MapCountPill { get; }
         private RoundedButton DifficultyPill { get; }
         private Sprite DifficultyIcon { get; }
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private SpriteTextPlus DifficultySeparator { get; }
         private SpriteTextPlus MaximumDifficulty { get; }
         private Sprite Cover { get; }
-        private Texture2D CoverSource { get; set; }
+        private Texture2D CoverSource { get; set; } = null!;
         private bool HasCustomCover { get; set; }
 
         internal Drawable TitleEditorSurface => Title;

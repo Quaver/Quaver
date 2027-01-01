@@ -711,7 +711,7 @@ namespace Quaver.Shared.Skinning.V2
 
         public byte[] CurrentFramePixels => hasAlpha ? straightBuffer : workBuffer;
 
-        public string LastError { get; private set; }
+        public string LastError { get; private set; } = null!;
 
         internal int CheckpointCount => checkpoints.Count;
 
@@ -982,7 +982,7 @@ namespace Quaver.Shared.Skinning.V2
         private readonly GraphicsDevice graphicsDevice;
         private readonly object sync = new();
         private SkinV2StreamingWebpDecoder decoder;
-        private Texture2D texture;
+        private Texture2D texture = null!;
         private TextureRegion region;
         private int uploadedFrameIndex = -1;
         private bool disposed;
@@ -1075,7 +1075,7 @@ namespace Quaver.Shared.Skinning.V2
         private int activeRefCount;
         private bool retired;
         private bool disposed;
-        private Action<SkinV2AnimatedTexture> onRetiredDisposed;
+        private Action<SkinV2AnimatedTexture> onRetiredDisposed = null!;
 
         public IReadOnlyList<Texture2D> Atlases { get; }
 

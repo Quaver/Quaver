@@ -27,7 +27,7 @@ namespace Quaver.Shared.Database.Maps
     {
         /// <summary>
         /// </summary>
-        public static Dictionary<OtherGameCacheAction, List<Map>> MapsToCache { get; private set; }
+        public static Dictionary<OtherGameCacheAction, List<Map>> MapsToCache { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates if we need to update the
@@ -56,7 +56,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The thread that the sync will take place on
         /// </summary>
-        public static Thread Thread { get; private set; }
+        public static Thread Thread { get; private set; } = null!;
 
         /// <summary>
         ///     Returns if the cache is currently being synced.

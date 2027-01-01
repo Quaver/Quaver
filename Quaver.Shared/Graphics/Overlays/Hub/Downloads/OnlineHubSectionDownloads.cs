@@ -15,7 +15,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads
 
         /// <summary>
         /// </summary>
-        private DownloadScrollContainer ScrollContainer { get; set; }
+        private DownloadScrollContainer ScrollContainer { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

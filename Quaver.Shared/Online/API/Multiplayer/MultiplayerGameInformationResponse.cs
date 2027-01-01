@@ -12,7 +12,7 @@ public class MultiplayerGameInformationResponse
     public int Status { get; set; }
 
     [JsonProperty("game")]
-    public MultiplayerGameInformationResponseGame Game { get; set; }
+    public MultiplayerGameInformationResponseGame Game { get; set; } = null!;
 }
 
 public class MultiplayerGameInformationResponseGame
@@ -21,10 +21,10 @@ public class MultiplayerGameInformationResponseGame
     public int Id { get; set; }
 
     [JsonProperty("unique_id")]
-    public string UniqueId { get; set; }
+    public string UniqueId { get; set; } = null!;
 
     [JsonProperty("name")]
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 
     [JsonProperty("type")]
     public int Type { get; set; }
@@ -33,7 +33,7 @@ public class MultiplayerGameInformationResponseGame
     public DateTime TimeCreated { get; set; }
 
     [JsonProperty("matches")]
-    public List<MultiplayerGameInformationResponseMatch> Matches { get; set; }
+    public List<MultiplayerGameInformationResponseMatch> Matches { get; set; } = null!;
 }
 
 
@@ -49,10 +49,10 @@ public class MultiplayerGameInformationResponseMatch
     public DateTime TimePlayed { get; set; }
 
     [JsonProperty("map_md5")]
-    public string MapMd5 { get; set; }
+    public string MapMd5 { get; set; } = null!;
 
     [JsonProperty("map_string")]
-    public string MapString { get; set; }
+    public string MapString { get; set; } = null!;
 
     [JsonProperty("host_id")]
     public int HostId { get; set; }
@@ -73,19 +73,19 @@ public class MultiplayerGameInformationResponseMatch
     public bool AbortedEarly { get; set; }
 
     [JsonProperty("outcome")]
-    public MultiplayerGameInformationResponseOutcome Outcome { get; set; }
+    public MultiplayerGameInformationResponseOutcome Outcome { get; set; } = null!;
 
     [JsonProperty("rules")]
-    public MultiplayerResponseRules Rules { get; set; }
+    public MultiplayerResponseRules Rules { get; set; } = null!;
 
     [JsonProperty("most_valuable_player")]
-    public MultiplayerGameInformationResponsePlayer MostValuablePlayer { get; set; }
+    public MultiplayerGameInformationResponsePlayer MostValuablePlayer { get; set; } = null!;
 
     [JsonProperty("map")]
-    public MultiplayerGameInformationResponseMap Map { get; set; }
+    public MultiplayerGameInformationResponseMap Map { get; set; } = null!;
 
     [JsonProperty("scores")]
-    public List<MultiplayerGameInformationResponseScore> Scores { get; set; }
+    public List<MultiplayerGameInformationResponseScore> Scores { get; set; } = null!;
 }
 
 public class MultiplayerGameInformationResponseOutcome
@@ -106,7 +106,7 @@ public class MultiplayerResponseRules
     public ModIdentifier Mods { get; set; }
 
     [JsonProperty("mods_string")]
-    public string ModsString { get; set; }
+    public string ModsString { get; set; } = null!;
 
     [JsonProperty("free_mod_type")]
     public int FreeModType { get; set; }
@@ -127,7 +127,7 @@ public class MultiplayerGameInformationResponseMap
     public int? MapsetId { get; set; }
 
     [JsonProperty("md5")]
-    public string Md5 { get; set; }
+    public string Md5 { get; set; } = null!;
 
     [JsonProperty("game_mode")]
     public GameMode GameMode { get; set; }
@@ -136,7 +136,7 @@ public class MultiplayerGameInformationResponseMap
     public RankedStatus RankedStatus { get; set; }
 
     [JsonProperty("name")]
-    public string Name { get; set; }
+    public string Name { get; set; } = null!;
 }
 
 public class MultiplayerGameInformationResponsePlayer
@@ -145,19 +145,19 @@ public class MultiplayerGameInformationResponsePlayer
     public int Id { get; set; }
 
     [JsonProperty("steam_id")]
-    public string SteamId { get; set; }
+    public string SteamId { get; set; } = null!;
 
     [JsonProperty("username")]
-    public string Username { get; set; }
+    public string Username { get; set; } = null!;
 
     [JsonProperty("country")]
-    public string Country { get; set; }
+    public string Country { get; set; } = null!;
 
     [JsonProperty("avatar_url")]
-    public string AvatarUrl { get; set; }
+    public string AvatarUrl { get; set; } = null!;
 
     [JsonProperty("score")]
-    public MultiplayerGameInformationResponseScore Score { get; set; }
+    public MultiplayerGameInformationResponseScore Score { get; set; } = null!;
 }
 
 public class MultiplayerGameInformationResponseScore
@@ -211,5 +211,5 @@ public class MultiplayerGameInformationResponseScore
     public int Won { get; set; }
 
     [JsonProperty("user")]
-    public MultiplayerGameInformationResponsePlayer User { get; set; }
+    public MultiplayerGameInformationResponsePlayer User { get; set; } = null!;
 }

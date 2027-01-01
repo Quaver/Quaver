@@ -15,7 +15,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
 {
     public class DrawableMultiplayerPlayerButton : Button
     {
-        private PlayerList Container { get; }
+        private PlayerList Container { get; } = null!;
 
         private Sprite HoverArea { get; }
 

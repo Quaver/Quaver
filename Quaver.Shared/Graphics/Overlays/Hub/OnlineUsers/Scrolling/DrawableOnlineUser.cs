@@ -27,31 +27,31 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Clan { get; set; }
+        private SpriteTextPlus Clan { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Status { get; set; }
+        private SpriteTextPlus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite OnlineStatusIcon { get; set; }
+        private Sprite OnlineStatusIcon { get; set; } = null!;
 
         /// <summary>
         /// </summary>

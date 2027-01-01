@@ -39,10 +39,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         private ModifierRowsView RowsView { get; }
         private FlexContainer RankedHeader { get; }
         private ModifierSplitRow JudgementRow { get; }
-        private JudgementWindowBadgeView JudgementBadge { get; set; }
-        private Container JudgementControl { get; set; }
-        private SkinV2DropdownConfig JudgementDropdownStyle { get; set; }
-        private V2Dropdown<JudgementWindows> JudgementDropdown { get; set; }
+        private JudgementWindowBadgeView JudgementBadge { get; set; } = null!;
+        private Container JudgementControl { get; set; } = null!;
+        private SkinV2DropdownConfig JudgementDropdownStyle { get; set; } = null!;
+        private V2Dropdown<JudgementWindows> JudgementDropdown { get; set; } = null!;
         private ModifierSplitRow SpeedRow { get; }
         private List<ModifierToggleRow> RankedRows { get; }
         private FlexContainer UnrankedHeader { get; }
@@ -362,7 +362,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             internal Drawable Control { get; }
             private ModifierSplitLabel LabelContent { get; }
             private Container LabelPanel { get; }
-            private Container ControlPanel { get; }
+            private Container ControlPanel { get; } = null!;
 
             public ModifierSplitRow(SkinV2SelectionModifiersConfig config, TextureRegion badge, Point badgeSize, string name, Color color, float labelWidth, Drawable control, bool wrapControl = false)
             {
@@ -628,7 +628,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
         {
             private SkinV2SelectionModifiersConfig Config { get; }
             private Drawable Badge { get; }
-            private Sprite BadgeSprite { get; }
+            private Sprite BadgeSprite { get; } = null!;
             private SpriteTextPlus TextName { get; }
 
             internal ModifierSplitLabel(Container parent, SkinV2SelectionModifiersConfig config, TextureRegion badge, Point badgeSize, string name, Color color)

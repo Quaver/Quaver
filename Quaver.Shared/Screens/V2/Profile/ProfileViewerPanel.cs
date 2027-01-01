@@ -96,7 +96,7 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private RoundedButton Mode7Button { get; }
 
-        private UserRightClickOptions MoreMenu { get; set; }
+        private UserRightClickOptions MoreMenu { get; set; } = null!;
 
         private List<IDisposable> TooltipRegistrations { get; } = new List<IDisposable>();
 
@@ -106,11 +106,11 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private TooltipOptions SpectateTooltip { get; }
 
-        private APIResponseUsersFull LoadedStats { get; set; }
+        private APIResponseUsersFull LoadedStats { get; set; } = null!;
 
-        private ProfileAccentPalette AccentPalette { get; set; }
+        private ProfileAccentPalette AccentPalette { get; set; } = null!;
 
-        private UserRelationshipStatus Relationship { get; }
+        private UserRelationshipStatus Relationship { get; } = null!;
 
         private bool? LastFriendState { get; set; }
 
@@ -120,7 +120,7 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private bool? LastSelfActionState { get; set; }
 
-        private string LastStatusText { get; set; }
+        private string LastStatusText { get; set; } = null!;
 
         private GameMode? ActiveMode { get; set; }
 
@@ -909,7 +909,7 @@ namespace Quaver.Shared.Screens.V2.Profile
         {
             private Color CoverTint { get; }
 
-            private Texture2D CroppedTexture { get; set; }
+            private Texture2D CroppedTexture { get; set; } = null!;
 
             public RoundedCoverSprite(float width, float height, float cornerRadius, Color fallbackColor, float coverBrightness, Texture2D fallbackTexture) : base(width, height, cornerRadius, fallbackTexture)
             {

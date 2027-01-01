@@ -58,7 +58,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Invoked when a map gets initialized for importing
         /// </summary>
-        public static event EventHandler<ImportingMapsetEventArgs> ImportingMapset;
+        public static event EventHandler<ImportingMapsetEventArgs>? ImportingMapset;
 
         /// <summary>
         /// Watches the songs directory for any changes.

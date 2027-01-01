@@ -29,7 +29,7 @@ namespace Quaver.Shared.Database.Settings
         /// <summary>
         ///     Current scores with outdated ratings.
         /// </summary>
-        public static List<Score> OutdatedScoreRatings { get; private set; }
+        public static List<Score> OutdatedScoreRatings { get; private set; } = null!;
 
         /// <summary>
         ///    Initializes the database, and either inserts/updates

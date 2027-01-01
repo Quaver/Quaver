@@ -29,39 +29,39 @@ namespace Quaver.Shared.Screens.Edit.UI.Footer
 
         /// <summary>
         /// </summary>
-        private EditorFooterSeekBar SeekBar { get; set; }
+        private EditorFooterSeekBar SeekBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorFooterBookmarkContainer BookmarkContainerDisplay { get; set; }
+        private EditorFooterBookmarkContainer BookmarkContainerDisplay { get; set; } = null!;
         
         /// <summary>
         /// </summary>
-        private EditorFooterTime CurrentTime { get; set; }
+        private EditorFooterTime CurrentTime { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorFooterTime TimeLeft { get; set; }
+        private EditorFooterTime TimeLeft { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private PausePlayButton PausePlayButton { get; set; }
+        private PausePlayButton PausePlayButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public IconButton FastForwardButton { get; set; }
+        public IconButton FastForwardButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public IconButton BackwardButton { get; set; }
+        public IconButton BackwardButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public IconButton RestartButton { get; set; }
+        public IconButton RestartButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public IconButton SkipToEndButton { get; set; }
+        public IconButton SkipToEndButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>

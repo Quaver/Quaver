@@ -20,9 +20,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             ImGuiColorEditFlags.InputRGB |
             ImGuiColorEditFlags.Uint8;
 
-        private Action<string> changed;
+        private Action<string> changed = null!;
         private NumericsVector4 color;
-        private string pendingHex;
+        private string pendingHex = null!;
         private bool positionWindow;
         private bool allowAlpha;
 

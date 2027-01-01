@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// <summary>
         ///     The "main" first gameplay screen instance
         /// </summary>
-        public TournamentGameplayScreen MainGameplayScreen { get; }
+        public TournamentGameplayScreen MainGameplayScreen { get; } = null!;
 
         /// <summary>
         ///     List of all gameplay screen instances for each player
@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.Tournament
         /// <summary>
         ///     The skin for player 2.
         /// </summary>
-        private SkinStore Player2Skin { get; set; }
+        private SkinStore Player2Skin { get; set; } = null!;
 
         /// <summary>
         ///     Creating a tournament screen with pre-made replays to view

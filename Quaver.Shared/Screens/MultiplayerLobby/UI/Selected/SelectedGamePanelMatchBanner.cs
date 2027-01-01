@@ -49,55 +49,55 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
 
         /// <summary>
         /// </summary>
-        private Sprite Background { get; set; }
+        private Sprite Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Map { get; set; }
+        private SpriteTextPlus Map { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus DifficultyRating { get; set; }
+        private SpriteTextPlus DifficultyRating { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataCreator Creator { get; set; }
+        private FilterMetadataCreator Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataBpm Bpm { get; set; }
+        private FilterMetadataBpm Bpm { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataLength Length { get; set; }
+        private FilterMetadataLength Length { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataLongNotePercentage LongNotePercentage { get; set; }
+        private FilterMetadataLongNotePercentage LongNotePercentage { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataNotesPerSecond NotesPerSecond { get; set; }
+        private FilterMetadataNotesPerSecond NotesPerSecond { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Ruleset { get; set; }
+        private Sprite Ruleset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Mode { get; set; }
+        private Sprite Mode { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus DownloadStatus { get; set; }
+        private SpriteTextPlus DownloadStatus { get; set; } = null!;
 
         /// <summary>
         ///     The color the text is displayed as when not having the map

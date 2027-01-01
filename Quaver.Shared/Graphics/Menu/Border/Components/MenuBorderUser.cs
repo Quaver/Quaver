@@ -47,7 +47,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// <summary>
         ///     Displays the avatar the user has
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         ///     The amount of x spacing between elements
@@ -57,7 +57,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// <summary>
         ///     Displays the username of the current user
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

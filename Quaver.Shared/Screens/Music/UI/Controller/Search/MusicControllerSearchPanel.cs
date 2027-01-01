@@ -33,19 +33,19 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search
         
         /// <summary>
         /// </summary>
-        private MusicControllerSortDropdown SortDropdown { get; set; }
+        private MusicControllerSortDropdown SortDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MusicControllerPlaylistDropdown PlaylistDropdown { get; set; }
+        private MusicControllerPlaylistDropdown PlaylistDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterPanelSearchBox SearchBox { get; set; }
+        private FilterPanelSearchBox SearchBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterPanelMapsAvailable SongsFound { get; set; }
+        private FilterPanelMapsAvailable SongsFound { get; set; } = null!;
 
         /// <summary>
         /// </summary>

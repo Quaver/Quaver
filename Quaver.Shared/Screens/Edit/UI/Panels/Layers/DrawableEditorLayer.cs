@@ -36,23 +36,23 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BorderLine { get; set; }
+        private Sprite BorderLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Checkbox Visibility { get; set; }
+        private Checkbox Visibility { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton EditButton { get; set; }
+        private IconButton EditButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         private EditorPanelLayersScrollContainer LayerContainer => (EditorPanelLayersScrollContainer) Container;
 

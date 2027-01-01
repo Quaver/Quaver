@@ -50,7 +50,7 @@ namespace Quaver.Shared.Graphics.Form
 
     public class ToggleV2 : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         private Bindable<bool> Enabled { get; }
 

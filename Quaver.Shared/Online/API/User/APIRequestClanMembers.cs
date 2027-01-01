@@ -37,6 +37,6 @@ namespace Quaver.Shared.Online.API.User
     public class APIResponseClanMembers
     {
         [JsonProperty("clan_members")]
-        public List<APIResponseUserSearchUser> ClanMembers { get; set; }
+        public List<APIResponseUserSearchUser> ClanMembers { get; set; } = null!;
     }
 }

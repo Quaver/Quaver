@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Multi.UI.Status
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -39,7 +39,7 @@ namespace Quaver.Shared.Screens.Multiplayer
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -51,7 +51,7 @@ namespace Quaver.Shared.Screens.Multiplayer
 
         /// <summary>
         /// </summary>
-        public MultiplayerMap Map { get; private set; }
+        public MultiplayerMap Map { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -71,11 +71,11 @@ namespace Quaver.Shared.Screens.Multiplayer
 
         /// <summary>
         /// </summary>
-        public MultiplayerGameHeader GameTitleHeader { get; set; }
+        public MultiplayerGameHeader GameTitleHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public MultiplayerSettings Settings { get; private set; }
+        public MultiplayerSettings Settings { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

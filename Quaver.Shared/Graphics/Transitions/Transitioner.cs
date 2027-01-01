@@ -28,7 +28,7 @@ namespace Quaver.Shared.Graphics.Transitions
         /// <summary>
         ///     The blackness sprite that acts as the screen's transitioner
         /// </summary>
-        public static Sprite Blackness { get; set; }
+        public static Sprite Blackness { get; set; } = null!;
 
 
         /// <summary>

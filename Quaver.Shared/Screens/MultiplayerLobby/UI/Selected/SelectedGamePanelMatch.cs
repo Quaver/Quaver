@@ -19,11 +19,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
 
         /// <summary>
         /// </summary>
-        private SelectedGamePanelMatchBanner Banner { get; set; }
+        private SelectedGamePanelMatchBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableMultiplayerTable Table { get; set; }
+        private DrawableMultiplayerTable Table { get; set; } = null!;
 
         /// <summary>
         /// </summary>

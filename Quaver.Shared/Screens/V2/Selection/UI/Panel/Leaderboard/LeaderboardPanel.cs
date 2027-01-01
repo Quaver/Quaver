@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal Drawable PersonalBestLabelEditorSurface => Footer.LabelEditorSurface;
         internal Drawable PersonalBestPositionEditorSurface => Footer.PositionEditorSurface;
         internal Drawable PersonalBestEmptyEditorSurface => Footer.EmptyEditorSurface;
-        internal event Action<bool> PersonalBestAvailabilityChanged;
+        internal event Action<bool>? PersonalBestAvailabilityChanged;
 
         internal LeaderboardPanel(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)

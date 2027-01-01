@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 {
     internal static class OptionsList
     {
-        public static event Action OptionEdited;
+        public static event Action? OptionEdited;
 
         public static IReadOnlyList<OptionsDefinition> All { get; } = CreateAll();
         private static IReadOnlyDictionary<string, OptionsDefinition> ById { get; } = All.ToDictionary(option => option.Id, StringComparer.Ordinal);

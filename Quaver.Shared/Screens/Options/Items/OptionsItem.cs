@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Options.Items
     {
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Name { get; protected set; }
+        public SpriteTextPlus Name { get; protected set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -47,11 +47,11 @@ namespace Quaver.Shared.Screens.Options.Items
                 UpdateTooltip();
             }
         }
-        private string _tooltip;
+        private string _tooltip = null!;
 
-        private Sprite TooltipIcon { get; set; }
+        private Sprite TooltipIcon { get; set; } = null!;
 
-        private IDisposable TooltipRegistration { get; set; }
+        private IDisposable TooltipRegistration { get; set; } = null!;
 
         /// <summary>
         /// </summary>

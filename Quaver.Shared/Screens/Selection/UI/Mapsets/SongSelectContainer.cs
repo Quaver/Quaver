@@ -32,12 +32,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
 
         /// <summary>
         /// </summary>
-        protected Sprite ScrollbarBackground { get; set; }
+        protected Sprite ScrollbarBackground { get; set; } = null!;
 
         /// <summary>
         ///     Event invoked when the mapset container has had its maps initialized
         /// </summary>
-        public event EventHandler<SelectContainerInitializedEventArgs> ContainerInitialized;
+        public event EventHandler<SelectContainerInitializedEventArgs>? ContainerInitialized;
 
         /// <summary>
         ///     The area that is clickable for buttons within the container

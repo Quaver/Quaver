@@ -33,8 +33,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         private bool SupportsEmptyMessage { get; }
         private bool DisplayEmptyMessage { get; set; }
         private bool IsActive { get; set; }
-        private Score LeftPressedScore { get; set; }
-        private Score RightPressedScore { get; set; }
+        private Score LeftPressedScore { get; set; } = null!;
+        private Score RightPressedScore { get; set; } = null!;
         private bool LeftPressStartedWithDropdownOpen { get; set; }
         private bool RightPressStartedWithDropdownOpen { get; set; }
         private float ItemStride => Config.RowHeight + Config.Gap;

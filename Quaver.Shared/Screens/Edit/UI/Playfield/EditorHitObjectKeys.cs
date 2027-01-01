@@ -23,12 +23,12 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <summary>
         ///     The long note's body sprite
         /// </summary>
-        public Sprite Body { get; private set; }
+        public Sprite Body { get; private set; } = null!;
 
         /// <summary>
         ///     The long note's tail.
         /// </summary>
-        public Sprite Tail { get; private set; }
+        public Sprite Tail { get; private set; } = null!;
 
         /// <summary>
         ///     The texture for the long note's body
@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <summary>
         ///     Displays when the object is selected
         /// </summary>
-        private Sprite SelectionSprite { get; set; }
+        private Sprite SelectionSprite { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

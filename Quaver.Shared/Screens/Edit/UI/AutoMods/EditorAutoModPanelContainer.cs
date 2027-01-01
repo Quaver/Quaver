@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
         /// <summary>
         ///     Methods that will run for each issue type when it is clicked.
         /// </summary>
-        private Dictionary<Type, Action<AutoModIssue>> IssueMethods { get; set; }
+        private Dictionary<Type, Action<AutoModIssue>> IssueMethods { get; set; } = null!;
 
         /// <summary>
         /// </summary>

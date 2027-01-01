@@ -28,17 +28,17 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
 
         public Bindable<AutoModIssueCategory> FilterCategory { get; }
 
-        public event EventHandler<EditorAutoModIssueClicked> IssueClicked;
+        public event EventHandler<EditorAutoModIssueClicked>? IssueClicked;
 
-        private EditorAutoModHeader Header { get; set; }
+        private EditorAutoModHeader Header { get; set; } = null!;
 
-        private EditorAutoModDetails Details { get; set; }
+        private EditorAutoModDetails Details { get; set; } = null!;
 
         private EditorAutoModFilterDropdown FilterDropdown { get; set; }
 
-        private TextKeyValue IssueCount { get; set; }
+        private TextKeyValue IssueCount { get; set; } = null!;
 
-        private EditorAutoModScrollPanel ScrollPanel { get; set; }
+        private EditorAutoModScrollPanel ScrollPanel { get; set; } = null!;
 
         private const int SpacingY = 16;
 

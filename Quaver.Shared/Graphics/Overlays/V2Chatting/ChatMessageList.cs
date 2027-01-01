@@ -25,7 +25,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private Color MessageColor { get; }
 
-        private ChatMessageStore MessageStore { get; set; }
+        private ChatMessageStore MessageStore { get; set; } = null!;
 
         private List<ChatMessage> Messages { get; } = new List<ChatMessage>();
 
@@ -51,7 +51,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private float PreviousHeight { get; set; } = -1;
 
-        public event Action<User, RectangleF> SenderMenuRequested;
+        public event Action<User, RectangleF>? SenderMenuRequested;
 
         public ChatMessageList(Bindable<ChatChannel> activeChannel, ScalableVector2 size, Color messageColor) : base(size, size)
         {

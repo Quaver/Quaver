@@ -78,9 +78,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private MusicPlaybackController MusicPlayback { get; }
 
-        private Container MusicPlayerHost { get; set; }
+        private Container MusicPlayerHost { get; set; } = null!;
 
-        private FooterMusicPlayer MusicPlayer { get; set; }
+        private FooterMusicPlayer MusicPlayer { get; set; } = null!;
 
         private bool HasMusicPlayer => MusicPlayer != null && !MusicPlayer.IsDisposed && MusicPlayerHost.Parent == BottomBar;
 
@@ -102,9 +102,9 @@ namespace Quaver.Shared.Screens.V2.UI
         internal Drawable MusicPlayerTitleEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionTitleEditorSurface : null;
         internal Drawable MusicPlayerTimeEditorSurface => HasMusicPlayer ? MusicPlayer.TimeEditorSurface : null;
 
-        private VolumeDialog VolumeDialog { get; set; }
+        private VolumeDialog VolumeDialog { get; set; } = null!;
 
-        private MusicQueueDialog MusicQueueDialog { get; set; }
+        private MusicQueueDialog MusicQueueDialog { get; set; } = null!;
 
         private HeaderScreenNavigation HeaderControls { get; }
 
@@ -120,7 +120,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private TextureRegion HubMenuIcon { get; }
 
-        private OnlineHub SubscribedOnlineHub { get; set; }
+        private OnlineHub SubscribedOnlineHub { get; set; } = null!;
 
         private List<Drawable> NavigationButtons { get; } = new List<Drawable>();
 
@@ -134,19 +134,19 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Dictionary<FooterLayout, List<(Drawable Item, NavigationBarRegion Region)>> CachedFooters { get; } = new();
 
-        private Action SelectionBackAction { get; set; }
+        private Action SelectionBackAction { get; set; } = null!;
 
-        private Action SelectionEditAction { get; set; }
+        private Action SelectionEditAction { get; set; } = null!;
 
-        private Action SelectionPlayAction { get; set; }
-        private Action SelectionCreatePlaylistAction { get; set; }
-        private Action SelectionViewMapAction { get; set; }
+        private Action SelectionPlayAction { get; set; } = null!;
+        private Action SelectionCreatePlaylistAction { get; set; } = null!;
+        private Action SelectionViewMapAction { get; set; } = null!;
 
-        private Action LobbyBackAction { get; set; }
+        private Action LobbyBackAction { get; set; } = null!;
 
-        private Action LobbyQuickMatchAction { get; set; }
+        private Action LobbyQuickMatchAction { get; set; } = null!;
 
-        private Action LobbyCreateGameAction { get; set; }
+        private Action LobbyCreateGameAction { get; set; } = null!;
 
         private List<DelayedButtonReveal> DelayedButtonReveals { get; } =
             new List<DelayedButtonReveal>();
@@ -154,13 +154,13 @@ namespace Quaver.Shared.Screens.V2.UI
         private Dictionary<string, Texture2D> BundledLogoTextures { get; } =
             new Dictionary<string, Texture2D>();
 
-        private Sprite ApplicationLogo { get; set; }
+        private Sprite ApplicationLogo { get; set; } = null!;
 
-        private Container ApplicationLogoSlot { get; set; }
+        private Container ApplicationLogoSlot { get; set; } = null!;
 
         private bool ApplicationLogoUsesBundledAsset { get; set; }
 
-        private Container OutgoingApplicationLogoSlot { get; set; }
+        private Container OutgoingApplicationLogoSlot { get; set; } = null!;
 
         private double OutgoingApplicationLogoTimeRemaining { get; set; }
 
@@ -1318,7 +1318,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private sealed class DelayedButtonReveal
         {
-            public RoundedButton Button { get; set; }
+            public RoundedButton Button { get; set; } = null!;
 
             public double TimeRemaining { get; set; }
 

@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Deviance
 
         /// <summary>
         /// </summary>
-        private HitDifferenceGraph HitDifferenceGraph { get; set; }
+        private HitDifferenceGraph HitDifferenceGraph { get; set; } = null!;
 
         /// <summary>
         ///     Displays the cached version of <see cref="ResultHitDifferenceGraph"/>

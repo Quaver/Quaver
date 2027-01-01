@@ -32,21 +32,21 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         ///     Contains the fields to create a new playlist
         /// </summary>
-        private Sprite Container { get; set; }
+        private Sprite Container { get; set; } = null!;
 
         /// <summary>
         ///     Displays the banner of the playlist
         /// </summary>
-        private Sprite Banner { get; set; }
+        private Sprite Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BannerBlackness { get; set; }
+        private Sprite BannerBlackness { get; set; } = null!;
 
         /// <summary>
         ///     The font size used for labels
@@ -86,32 +86,32 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create
         /// <summary>
         ///     The field to type in the name
         /// </summary>
-        private LabelledTextbox Name { get; set; }
+        private LabelledTextbox Name { get; set; } = null!;
 
         /// <summary>
         ///     The field to type in the playlist description
         /// </summary>
-        private LabelledTextbox Description { get; set; }
+        private LabelledTextbox Description { get; set; } = null!;
 
         /// <summary>
         ///     The button to submit the form and create the playlist
         /// </summary>
-        private RoundedButton CreateButton { get; set; }
+        private RoundedButton CreateButton { get; set; } = null!;
 
         /// <summary>
         ///     The button to cancel the dialog
         /// </summary>
-        private RoundedButton CancelButton { get; set; }
+        private RoundedButton CancelButton { get; set; } = null!;
 
         /// <summary>
         ///     Informs the user that they can drag and drop to add a banner
         /// </summary>
-        public SpriteTextPlus DragAndDropText { get; set; }
+        public SpriteTextPlus DragAndDropText { get; set; } = null!;
 
         /// <summary>
         ///     The path of the custom playlist banner
         /// </summary>
-        private string BannerPath { get; set; }
+        private string BannerPath { get; set; } = null!;
 
         /// <summary>
         ///     If the banner is currently in the middle of loading

@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens.Download
         /// <summary>
         ///     Event invoked when a download has been added to the manager
         /// </summary>
-        public static event EventHandler<MapsetDownloadAddedEventArgs> DownloadAdded;
+        public static event EventHandler<MapsetDownloadAddedEventArgs>? DownloadAdded;
 
         public static MapsetDownload Download(int id, string artist, string title)
         {

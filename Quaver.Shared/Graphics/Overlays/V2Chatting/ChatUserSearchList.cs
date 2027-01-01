@@ -29,14 +29,14 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
     private LoadingWheel LoadingWheel { get; }
     private ChatChannel SelectedChannel { get; set; }
     private Bindable<string> SearchQuery { get; }
-    private OnlineClient SubscribedClient { get; }
+    private OnlineClient SubscribedClient { get; } = null!;
     private TaskHandler<string, List<User>> SearchTask { get; }
     private TaskHandler<int, List<User>> ClanMembersTask { get; }
     private TaskHandler<bool, List<User>> FriendsTask { get; }
     private Dictionary<int, List<User>> ClanMembersCache { get; } = new Dictionary<int, List<User>>();
     private Dictionary<string, Dictionary<string, List<User>>> SearchCache { get; } =
         new Dictionary<string, Dictionary<string, List<User>>>(StringComparer.OrdinalIgnoreCase);
-    private List<User> FriendsCache { get; set; }
+    private List<User> FriendsCache { get; set; } = null!;
     private int? LoadingClanId { get; set; }
     private Color RowBackgroundColor { get; }
 
@@ -45,7 +45,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
     private float PreviousViewportWidth { get; set; }
     private float PreviousViewportHeight { get; set; }
 
-    public event Action<User, RectangleF> OnRowClicked;
+    public event Action<User, RectangleF>? OnRowClicked;
 
     public ChatUserSearchList(Bindable<ChatChannel> activeChannel, Bindable<string> searchQuery, ScalableVector2 size, Color rowBackgroundColor) 
         : base(new List<User>(), 1, 0, size, size)

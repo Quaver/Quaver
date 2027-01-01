@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
         /// <summary>
         /// </summary>
-        private LoadingWheel Wheel { get; set; }
+        private LoadingWheel Wheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -56,12 +56,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// <summary>
         ///     The gameplay screen instance that is currently loaded.
         /// </summary>
-        protected GameplayScreen LoadedGameplayScreen { get; private set; }
+        protected GameplayScreen LoadedGameplayScreen { get; private set; } = null!;
 
         /// <summary>
         ///     Tells the user to press tab to toggle autoplay
         /// </summary>
-        private SpriteTextPlus TestPlayPrompt { get; set; }
+        private SpriteTextPlus TestPlayPrompt { get; set; } = null!;
 
         /// <summary>
         ///     If true, it will never display the autoplay toggle more than once
@@ -81,12 +81,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// <summary>
         ///     The audio track in the previous frame, so the replay can be seeked back if it changes
         /// </summary>
-        private IAudioTrack TrackInPreviousFrame { get; set; }
+        private IAudioTrack TrackInPreviousFrame { get; set; } = null!;
 
         /// <summary>
         ///     The custom audio track for this container
         /// </summary>
-        private IAudioTrack Track { get; set; }
+        private IAudioTrack Track { get; set; } = null!;
 
         /// <summary>
         ///     The Qua that'll be used if one is passed in through the constructor
@@ -95,7 +95,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
         /// <summary>
         /// </summary>
-        private DifficultySeekBar SeekBar { get; set; }
+        private DifficultySeekBar SeekBar { get; set; } = null!;
 
         internal bool IsSeekBarHovered =>
             ActiveLeftPanel.Value == SelectContainerPanel.MapPreview &&

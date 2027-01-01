@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private List<GenericKey> PreviousPressedKeys { get; set; }
+        private List<GenericKey> PreviousPressedKeys { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -40,7 +40,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         /// <summary>
         ///     The keys that are ready to be set
         /// </summary>
-        private List<GenericKey> QueuedKeys { get; set; }
+        private List<GenericKey> QueuedKeys { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

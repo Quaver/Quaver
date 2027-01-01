@@ -36,13 +36,13 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// <summary>
         ///     The chevron pointing down on the dropdown
         /// </summary>
-        public Sprite Chevron { get; private set; }
+        public Sprite Chevron { get; private set; } = null!;
 
         /// <summary>
         ///     The text of the selected item
         ///     <see cref="SelectedIndex"/> of <see cref="Options"/>
         /// </summary>
-        public SpriteTextPlus SelectedText { get; private set; }
+        public SpriteTextPlus SelectedText { get; private set; } = null!;
 
         /// <summary>
         ///     The amount of padding for elements on the x axis
@@ -60,12 +60,12 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         ///     When the dropdown is opened/closed, this will give it a clipping rectangle effect, so that
         ///     the dropdown gradually is opening/closing
         /// </summary>
-        public ScrollContainer ItemContainer { get; private set; }
+        public ScrollContainer ItemContainer { get; private set; } = null!;
 
         /// <summary>
         ///     The clickable items in the dropdown
         /// </summary>
-        public List<DropdownItem> Items { get; private set; }
+        public List<DropdownItem> Items { get; private set; } = null!;
 
         /// <summary>
         ///     If the dropdown is currently open
@@ -80,17 +80,17 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// <summary>
         ///     The line that divides the top element from the items
         /// </summary>
-        public Sprite DividerLine { get; private set; }
+        public Sprite DividerLine { get; private set; } = null!;
 
         /// <summary>
         ///     The sprite that lights up when hovered
         /// </summary>
-        public Sprite HoverSprite { get; private set; }
+        public Sprite HoverSprite { get; private set; } = null!;
 
         /// <summary>
         ///     Event invoked when an item was selected in the dropdown
         /// </summary>
-        public event EventHandler<DropdownClickedEventArgs> ItemSelected;
+        public event EventHandler<DropdownClickedEventArgs>? ItemSelected;
 
         /// <summary>
         ///     The alpha of the buttons when it's highlighted

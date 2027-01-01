@@ -34,7 +34,7 @@ namespace Quaver.Shared.Screens.V2.Music.UI
 
         private MusicQueueList List { get; }
 
-        private MusicPlaybackController Playback { get; set; }
+        private MusicPlaybackController Playback { get; set; } = null!;
 
         private bool ApplyingLayout { get; set; }
 

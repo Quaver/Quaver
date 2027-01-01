@@ -37,7 +37,7 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     Newly imported playlist queued to be focused and opened on Song Select.
         /// </summary>
-        private static Playlist PendingPlaylistToOpen;
+        private static Playlist PendingPlaylistToOpen = null!;
 
         /// <summary>
         ///     Records an imported playlist to switch to and open the next time Song Select loads.
@@ -54,22 +54,22 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     Event invoked when a new playlist has been created
         /// </summary>
-        public static event EventHandler<PlaylistCreatedEventArgs> PlaylistCreated;
+        public static event EventHandler<PlaylistCreatedEventArgs>? PlaylistCreated;
 
         /// <summary>
         ///     Event invoked when a playlist has been deleted from the game
         /// </summary>
-        public static event EventHandler<PlaylistDeletedEventArgs> PlaylistDeleted;
+        public static event EventHandler<PlaylistDeletedEventArgs>? PlaylistDeleted;
 
         /// <summary>
         ///     Event invoked when a playlist has been synced to a map pool
         /// </summary>
-        public static event EventHandler<PlaylistSyncedEventArgs> PlaylistSynced;
+        public static event EventHandler<PlaylistSyncedEventArgs>? PlaylistSynced;
 
         /// <summary>
         ///     Event invoked when a playlist's maps have been managed
         /// </summary>
-        public static event EventHandler<PlaylistMapsManagedEventArgs> PlaylistMapsManaged;
+        public static event EventHandler<PlaylistMapsManagedEventArgs>? PlaylistMapsManaged;
 
         /// <summary>
         ///     Loads all of the maps in the database and groups them into mapsets to use

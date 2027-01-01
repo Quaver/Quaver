@@ -27,9 +27,9 @@ namespace Quaver.Shared.Screens.V2.Profile
 
     internal sealed class ProfileViewerData
     {
-        public APIResponseUsersFull Response { get; }
+        public APIResponseUsersFull Response { get; } = null!;
 
-        public ProfileAccentPalette Accent { get; }
+        public ProfileAccentPalette Accent { get; } = null!;
 
         public Texture2D Cover { get; }
 

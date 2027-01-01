@@ -44,21 +44,21 @@ namespace Quaver.Shared.Screens.Edit.Dialogs.Metadata
 
         private LabelledTextbox KeyCount { get; set; }
 
-        private LabelledCheckbox ScratchKey { get; set; }
+        private LabelledCheckbox ScratchKey { get; set; } = null!;
 
-        private Tooltip CurrentToolTip { get; set; }
+        private Tooltip CurrentToolTip { get; set; } = null!;
 
-        private LabelledCheckbox BpmAffectsScrollVelocity { get; set; }
+        private LabelledCheckbox BpmAffectsScrollVelocity { get; set; } = null!;
 
         private Tooltip BpmAffectsScrollVelocityTooltip { get; } = new(
             LocalizationManager.Get("Screen_Editor_BpmAffectsSvTooltip"), Color.White);
 
-        private LabelledCheckbox LegacyLNRendering { get; set; }
+        private LabelledCheckbox LegacyLNRendering { get; set; } = null!;
 
         private Tooltip LegacyLNRenderingTooltip { get; } = new(
             LocalizationManager.Get("Screen_Editor_LegacyLnRenderingTooltip"), Color.White);
 
-        private RoundedButton SyncMetadataButton { get; set; }
+        private RoundedButton SyncMetadataButton { get; set; } = null!;
 
         private Tooltip SyncMetadataTooltip { get; } = new(
             LocalizationManager.Get("Screen_Editor_SyncMetadataTooltip"), Color.White);

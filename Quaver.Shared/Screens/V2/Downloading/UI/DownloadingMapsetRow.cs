@@ -60,7 +60,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal RoundedButton BpmPill { get; }
         private WobbleFontStore RowFont { get; }
         private Texture2D Banner { get; set; }
-        private Texture2D BoundPartialBanner { get; set; }
+        private Texture2D BoundPartialBanner { get; set; } = null!;
         private int RequestedBannerId { get; set; }
         private bool HasMetadata { get; set; }
         private bool HasBannerSpace { get; set; }

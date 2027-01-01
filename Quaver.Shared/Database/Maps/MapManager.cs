@@ -58,7 +58,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The osu! Songs folder path
         /// </summary>
-        public static string OsuSongsFolder { get; set; }
+        public static string OsuSongsFolder { get; set; } = null!;
 
         /// <summary>
         ///     The current path of the selected map's audio file
@@ -68,7 +68,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The current background of the map.
         /// </summary>
-        public static Texture2D CurrentBackground { get; set; }
+        public static Texture2D CurrentBackground { get; set; } = null!;
 
         /// <summary>
         ///     The current path of the selected map's background path.
@@ -78,22 +78,22 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Event invoked when a mapset has been deleted
         /// </summary>
-        public static event EventHandler<MapsetDeletedEventArgs> MapsetDeleted;
+        public static event EventHandler<MapsetDeletedEventArgs>? MapsetDeleted;
 
         /// <summary>
         ///     Event invoked when a map has been deleted
         /// </summary>
-        public static event EventHandler<MapDeletedEventArgs> MapDeleted;
+        public static event EventHandler<MapDeletedEventArgs>? MapDeleted;
 
         /// <summary>
         ///     Event invoked when a map has been updated
         /// </summary>
-        public static event EventHandler<MapUpdatedEventArgs> MapUpdated;
+        public static event EventHandler<MapUpdatedEventArgs>? MapUpdated;
 
         /// <summary>
         ///     Event invoked when a song request has been played
         /// </summary>
-        public static event EventHandler<SongRequestPlayedEventArgs> SongRequestPlayed;
+        public static event EventHandler<SongRequestPlayedEventArgs>? SongRequestPlayed;
 
         /// <summary>
         ///     Select a map in the mapset based on user preferences

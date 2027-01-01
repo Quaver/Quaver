@@ -54,9 +54,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private bool SelectionStatsAllowed { get; set; } = true;
 
-        private Action SelectionPrevious { get; set; }
+        private Action SelectionPrevious { get; set; } = null!;
 
-        private Action SelectionNext { get; set; }
+        private Action SelectionNext { get; set; } = null!;
 
         private bool ShowsBanner => Expanded && Config.ShowBanner;
 
@@ -64,13 +64,13 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Sprite Background { get; }
 
-        private RoundedBanner Banner { get; set; }
+        private RoundedBanner Banner { get; set; } = null!;
 
-        private Sprite BannerBrightness { get; set; }
+        private Sprite BannerBrightness { get; set; } = null!;
 
-        private MarqueeSpriteText Title { get; set; }
+        private MarqueeSpriteText Title { get; set; } = null!;
 
-        private MarqueeSpriteText Artist { get; set; }
+        private MarqueeSpriteText Artist { get; set; } = null!;
 
         private FlexContainer Controls { get; }
 
@@ -113,9 +113,9 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private FlexContainer SelectionStatsLayout { get; }
 
-        private FlexContainer SelectionStatsTopRow { get; }
+        private FlexContainer SelectionStatsTopRow { get; } = null!;
 
-        private FlexContainer SelectionStatsBottomRow { get; }
+        private FlexContainer SelectionStatsBottomRow { get; } = null!;
 
         private SpriteTextPlus? ModeValue { get; }
 
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private float LastProgressWidth { get; set; } = -1;
 
-        private IAudioTrack LastTrack { get; set; }
+        private IAudioTrack LastTrack { get; set; } = null!;
         private double DisplayedProgress { get; set; }
         private double ProgressAnimationStart { get; set; }
         private double ProgressAnimationElapsed { get; set; }

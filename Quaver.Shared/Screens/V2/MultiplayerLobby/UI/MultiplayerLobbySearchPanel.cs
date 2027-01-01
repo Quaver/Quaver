@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private V2FilterFieldStyle SearchStyle { get; }
         private Container OverlayHost { get; }
 
-        private V2FilterSearchTextbox SearchBox { get; set; }
+        private V2FilterSearchTextbox SearchBox { get; set; } = null!;
         private List<V2DropdownBase> Dropdowns { get; } = new List<V2DropdownBase>();
         private Bindable<MultiplayerLobbyGameMode> FallbackMode { get; } =
             new Bindable<MultiplayerLobbyGameMode>(MultiplayerLobbyGameMode.All);
@@ -41,9 +41,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private Bindable<MultiplayerLobbyRoomVisibility> FallbackVisibility { get; } =
             new Bindable<MultiplayerLobbyRoomVisibility>(MultiplayerLobbyRoomVisibility.All);
 
-        private Container LayoutRoot { get; set; }
-        private FlexContainer TopRow { get; set; }
-        private FlexItemOptions SearchItemOptions { get; set; }
+        private Container LayoutRoot { get; set; } = null!;
+        private FlexContainer TopRow { get; set; } = null!;
+        private FlexItemOptions SearchItemOptions { get; set; } = null!;
         private List<float> TopRowItemBases { get; } = new List<float>();
         private float LastLayoutWidth { get; set; } = -1;
         private int TopRowLineCount { get; set; } = 1;

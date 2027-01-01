@@ -32,17 +32,17 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The directory of the mapset.
         /// </summary>
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         /// <summary>
         ///     The list of maps in this mapset.
         /// </summary>
-        public List<Map> Maps { get; set; }
+        public List<Map> Maps { get; set; } = null!;
 
         /// <summary>
         ///     The last selected/preferred map in this set
         /// </summary>
-        public Map PreferredMap { get; set; }
+        public Map PreferredMap { get; set; } = null!;
 
         public string Artist => Maps.First().Artist;
         public string Title => Maps.First().Title;

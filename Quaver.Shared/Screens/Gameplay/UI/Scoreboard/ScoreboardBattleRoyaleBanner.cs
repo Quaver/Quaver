@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
 
         private SpriteTextPlus TimeLeft { get; }
 
-        private HitObjectInfo LastEliminationObject { get; set; }
+        private HitObjectInfo LastEliminationObject { get; set; } = null!;
 
         private int PreviousEliminationJudgementIndex { get; set; } = -1;
 

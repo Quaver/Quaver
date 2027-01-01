@@ -22,21 +22,21 @@ public class SongRequestRow : PoolableSprite<SongRequest>
 {
     public override int HEIGHT { get; } = 146;
 
-    private ViewportRoundedButton Row { get; set; }
-    private Sprite Icon { get; set; }
-    private MarqueeSpriteText RequestBy { get; set; }
-    private MarqueeSpriteText Details { get; set; }
-    private MarqueeSpriteText CreatorDetails { get; set; }
+    private ViewportRoundedButton Row { get; set; } = null!;
+    private Sprite Icon { get; set; } = null!;
+    private MarqueeSpriteText RequestBy { get; set; } = null!;
+    private MarqueeSpriteText Details { get; set; } = null!;
+    private MarqueeSpriteText CreatorDetails { get; set; } = null!;
     
-    private ViewportRoundedButton DifficultyDetailsRow { get; set; }
-    private Sprite DifficultyIcon { get; set; }
-    private MarqueeSpriteText DifficultyDetails { get; set; }
+    private ViewportRoundedButton DifficultyDetailsRow { get; set; } = null!;
+    private Sprite DifficultyIcon { get; set; } = null!;
+    private MarqueeSpriteText DifficultyDetails { get; set; } = null!;
     
     private FlexContainer Layout { get; set; }
     private FlexContainer DetailsLayout { get; set; }
     private FlexContainer DifficultyLayout { get; set; }
 
-    public event Action<SongRequest> OnClick;
+    public event Action<SongRequest>? OnClick;
 
     public SongRequestRow(PoolableScrollContainer<SongRequest> container, SongRequest item, int index) : base(container, item, index)
     {

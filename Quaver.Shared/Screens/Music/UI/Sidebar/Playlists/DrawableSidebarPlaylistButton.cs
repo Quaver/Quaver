@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.Music.UI.Sidebar.Playlists
     {
         /// <summary>
         /// </summary>
-        private Drawable ClickableArea { get; }
+        private Drawable ClickableArea { get; } = null!;
 
         public DrawableSidebarPlaylistButton(Texture2D image, EventHandler? clickAction = null) : base(image, clickAction)
         {

@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens
         /// <summary>
         ///     Task that's ran when fetching for leaderboard scores
         /// </summary>
-        private static TaskHandler<ScreenChangeRequest, QuaverScreen> ScreenLoadTask { get; set; }
+        private static TaskHandler<ScreenChangeRequest, QuaverScreen> ScreenLoadTask { get; set; } = null!;
 
         /// <summary>
         ///     Incremented on every requested screen change. If a screen finishes loading with an

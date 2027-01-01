@@ -23,35 +23,35 @@ namespace Quaver.Shared.Screens.Multi.UI.Status
 
         /// <summary>
         /// </summary>
-        private FilterPanelBanner Banner { get; set; }
+        private FilterPanelBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableMultiplayerGameName Name { get; set; }
+        private DrawableMultiplayerGameName Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableMultiplayerGameStatus Status { get; set; }
+        private DrawableMultiplayerGameStatus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private PausePlayButton PausePlayButton { get; set; }
+        private PausePlayButton PausePlayButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ShareMultiplayerMapsetButton ShareMapset { get; set; }
+        private ShareMultiplayerMapsetButton ShareMapset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerChangeGameNameButton ChangeName { get; set; }
+        private MultiplayerChangeGameNameButton ChangeName { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerEditPasswordButton EditPasswordButton { get; set; }
+        private MultiplayerEditPasswordButton EditPasswordButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerSelectMapButton SelectMap { get; set; }
+        private MultiplayerSelectMapButton SelectMap { get; set; } = null!;
 
         /// <summary>
         ///     Items that are aligned from right to left

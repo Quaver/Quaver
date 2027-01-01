@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

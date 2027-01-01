@@ -21,11 +21,11 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
 
         /// <summary>
         /// </summary>
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Slider Slider { get; private set; }
+        public Slider Slider { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -22,7 +22,7 @@ namespace Quaver.Shared.Discord
         public delegate void ErrorCallback(int errorCode, string message);
 
         private static EventHandlers _handlers;
-        private static DiscordRpcClient _client;
+        private static DiscordRpcClient _client = null!;
 
         public struct EventHandlers
         {

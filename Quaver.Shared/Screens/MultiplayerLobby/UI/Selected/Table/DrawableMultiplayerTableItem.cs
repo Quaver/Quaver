@@ -23,11 +23,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Value { get; set; }
+        private SpriteTextPlus Value { get; set; } = null!;
 
         /// <summary>
         /// </summary>

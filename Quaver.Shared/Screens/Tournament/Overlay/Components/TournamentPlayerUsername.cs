@@ -15,9 +15,9 @@ namespace Quaver.Shared.Screens.Tournament.Overlay.Components
 
         private TournamentDrawableSettings Settings { get; }
 
-        private SpriteTextPlus TextUsername { get; set; }
+        private SpriteTextPlus TextUsername { get; set; } = null!;
 
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>

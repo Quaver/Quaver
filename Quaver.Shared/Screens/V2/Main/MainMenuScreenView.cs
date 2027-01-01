@@ -47,17 +47,17 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private Color BackgroundClearColor { get; set; }
 
-        private NavigationBar Background { get; set; }
+        private NavigationBar Background { get; set; } = null!;
 
-        private Sprite BackgroundEffect { get; set; }
+        private Sprite BackgroundEffect { get; set; } = null!;
 
-        private Container SafeArea { get; set; }
+        private Container SafeArea { get; set; } = null!;
 
-        private Sprite Logo { get; set; }
+        private Sprite Logo { get; set; } = null!;
 
         private bool UsesBundledLogo { get; set; }
 
-        private FlexContainer ActionRow { get; set; }
+        private FlexContainer ActionRow { get; set; } = null!;
 
         private List<FlexItemOptions> ActionOptions { get; } = new List<FlexItemOptions>();
 
@@ -67,13 +67,13 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private int ActionColumns { get; set; } = 4;
 
-        private MainMenuNewsCard News { get; set; }
+        private MainMenuNewsCard News { get; set; } = null!;
 
         private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
 
         private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
 
-        private ScreenNavigation Navigation { get; set; }
+        private ScreenNavigation Navigation { get; set; } = null!;
 
         public Container CustomElementsContainer => ActiveEditorSurfaceId == MainEditorSurfaceId ? SafeArea : null;
 
@@ -120,19 +120,19 @@ namespace Quaver.Shared.Screens.V2.Main
             SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
         }
 
-        private Container ContentRoot { get; set; }
+        private Container ContentRoot { get; set; } = null!;
 
-        private HubPanel HubPreview { get; set; }
+        private HubPanel HubPreview { get; set; } = null!;
 
-        private FlexContainer HubNavigationHeaderLayout { get; set; }
+        private FlexContainer HubNavigationHeaderLayout { get; set; } = null!;
 
-        private ChatV2Dialog ChatPreview { get; set; }
+        private ChatV2Dialog ChatPreview { get; set; } = null!;
 
-        private OptionsV2Dialog OptionsPreview { get; set; }
+        private OptionsV2Dialog OptionsPreview { get; set; } = null!;
 
-        private VolumeDialog VolumePreview { get; set; }
+        private VolumeDialog VolumePreview { get; set; } = null!;
 
-        private MusicQueueDialog MusicQueuePreview { get; set; }
+        private MusicQueueDialog MusicQueuePreview { get; set; } = null!;
 
         public Container PreviewRoot { get; }
 

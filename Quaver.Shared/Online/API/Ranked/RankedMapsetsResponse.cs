@@ -10,6 +10,6 @@ namespace Quaver.Shared.Online.API.Ranked
         public int Status { get; set; }
 
         [JsonProperty("ranked_mapsets")]
-        public List<int> Mapsets { get; set; }
+        public List<int> Mapsets { get; set; } = null!;
     }
 }

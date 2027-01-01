@@ -37,39 +37,39 @@ namespace Quaver.Shared.Screens.Multi.UI.Players
 
         /// <summary>
         /// </summary>
-        private ContainedButton Button { get; set; }
+        private ContainedButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ClanTag Clan { get; set; }
+        private ClanTag Clan { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<DrawableModifier> Modifiers { get; set; }
+        private List<DrawableModifier> Modifiers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Ready { get; set; }
+        private Sprite Ready { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus WinCount { get; set; }
+        private SpriteTextPlus WinCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HostCrown { get; set; }
+        private Sprite HostCrown { get; set; } = null!;
 
         private bool AvatarRequested { get; set; }
 

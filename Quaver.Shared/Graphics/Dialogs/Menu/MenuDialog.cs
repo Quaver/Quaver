@@ -17,7 +17,7 @@ namespace Quaver.Shared.Graphics.Dialogs.Menu
     {
         /// <summary>
         /// </summary>
-        private MenuDialogBox DialogBox { get; set; }
+        private MenuDialogBox DialogBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>

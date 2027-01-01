@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         private readonly List<MultiplayerGame> AllGames = new List<MultiplayerGame>();
         private readonly List<MultiplayerGame> FilteredGames = new List<MultiplayerGame>();
 
-        private OnlineClient SubscribedClient { get; set; }
+        private OnlineClient SubscribedClient { get; set; } = null!;
         private bool FilterDirty { get; set; }
         private bool ResetScrollPending { get; set; }
         private bool Started { get; set; }

@@ -39,31 +39,31 @@ namespace Quaver.Shared.Graphics.Overlays.Hub
 
         /// <summary>
         /// </summary>
-        private Sprite Background { get; set; }
+        private Sprite Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Sprite HeaderBackground { get; private set; }
+        public Sprite HeaderBackground { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus HeaderText { get; private set; }
+        public SpriteTextPlus HeaderText { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Sprite IconContainer { get; private set; }
+        public Sprite IconContainer { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Dictionary<OnlineHubSectionType, OnlineHubSection> Sections { get; private set; }
+        public Dictionary<OnlineHubSectionType, OnlineHubSection> Sections { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public OnlineHubSection SelectedSection { get; private set; }
+        public OnlineHubSection SelectedSection { get; private set; } = null!;
 
         public bool HasUnreadSections { get; private set; }
 
-        public event EventHandler UnreadStateChanged;
+        public event EventHandler? UnreadStateChanged;
 
         /// <summary>
         /// </summary>

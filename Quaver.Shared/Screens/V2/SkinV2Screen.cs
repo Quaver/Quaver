@@ -14,7 +14,7 @@ namespace Quaver.Shared.Screens.V2
     /// </summary>
     internal abstract class SkinV2Screen : QuaverScreen, IPersistentScreen
     {
-        private SkinEditorController skinEditor;
+        private SkinEditorController skinEditor = null!;
 
         protected abstract ISkinV2EditorHost SkinEditorHost { get; }
 

@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Downloading
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Triangles { get; set; }
+        private BackgroundImage Triangles { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -38,11 +38,11 @@ namespace Quaver.Shared.Screens.Downloading
 
         /// <summary>
         /// </summary>
-        private DownloadFilterContainer FilterContainer { get; set; }
+        private DownloadFilterContainer FilterContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadableMapsetContainer MapsetContainer { get; set; }
+        private DownloadableMapsetContainer MapsetContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>

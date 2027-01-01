@@ -21,19 +21,19 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus SubHeader { get; set; }
+        private SpriteTextPlus SubHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SelectedGamePanelContainer Container { get; set; }
+        private SelectedGamePanelContainer Container { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite PanelRectangle { get; set; }
+        private Sprite PanelRectangle { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private Container OverlayHost { get; }
 
-        private V2FilterSearchTextbox SearchBox { get; set; }
+        private V2FilterSearchTextbox SearchBox { get; set; } = null!;
 
         private List<V2FilterTextbox> Textboxes { get; } = new List<V2FilterTextbox>();
 
@@ -49,11 +49,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private List<V2DropdownBase> ExtraDropdowns { get; } = new List<V2DropdownBase>();
 
-        private Container LayoutRoot { get; set; }
+        private Container LayoutRoot { get; set; } = null!;
 
-        private FlexContainer TopRow { get; set; }
+        private FlexContainer TopRow { get; set; } = null!;
 
-        private FlexContainer ExtraRow { get; set; }
+        private FlexContainer ExtraRow { get; set; } = null!;
 
         private bool LayoutDirty { get; set; }
 
@@ -71,7 +71,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private List<float> ExtraRowItemBases { get; } = new List<float>();
 
-        private FlexItemOptions SearchItemOptions { get; set; }
+        private FlexItemOptions SearchItemOptions { get; set; } = null!;
 
         private int TopRowLineCount { get; set; } = 1;
 

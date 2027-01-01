@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Main.UI.Jukebox
 
         /// <summary>
         /// </summary>
-        private IAudioTrack PreviousAudioTrack { get; set; }
+        private IAudioTrack PreviousAudioTrack { get; set; } = null!;
 
         /// <summary>
         /// </summary>

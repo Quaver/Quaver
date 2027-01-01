@@ -72,17 +72,17 @@ namespace Quaver.Shared.Graphics.Graphs
         /// <summary>
         ///     Contains the individual difficulty bars. When caching is enabled this stays outside the live drawable tree.
         /// </summary>
-        private Container BarsContainer { get; }
+        private Container BarsContainer { get; } = null!;
 
         /// <summary>
         ///     Displays the cached difficulty bars
         /// </summary>
-        private Sprite CachedBars { get; }
+        private Sprite CachedBars { get; } = null!;
 
         /// <summary>
         ///     The render target used by <see cref="CachedBars"/>
         /// </summary>
-        private RenderTarget2D BarsRenderTarget { get; set; }
+        private RenderTarget2D BarsRenderTarget { get; set; } = null!;
 
         /// <summary>
         ///     The screen scale used the last time <see cref="BarsRenderTarget"/> was created
@@ -96,17 +96,17 @@ namespace Quaver.Shared.Graphics.Graphs
 
         /// <summary>
         /// </summary>
-        private Sprite SeekBarLine { get; set; }
+        private Sprite SeekBarLine { get; set; } = null!;
 
         /// <summary>
         ///     Event invoked when the audio has seeked
         /// </summary>
-        public event EventHandler<SeekBarAudioSeekedEventArgs> AudioSeeked;
+        public event EventHandler<SeekBarAudioSeekedEventArgs>? AudioSeeked;
 
         /// <summary>
         ///     The acive bars with their appropriate sample time
         /// </summary>
-        protected List<Sprite> Bars { get; set; }
+        protected List<Sprite> Bars { get; set; } = null!;
 
         /// <summary>
         ///     When the timer reaches <see cref="RecreateBarsTimeout"/>, <see cref="CreateBars"/> will be called.

@@ -80,11 +80,11 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
     public abstract class V2DropdownBase : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         internal DropdownGroup Group { get; init; } = V2DropdownRegistry.Shared;
 
-        public Func<bool> CanSelect { get; set; }
+        public Func<bool> CanSelect { get; set; } = null!;
 
         public bool Opened { get; protected set; }
         public abstract void Open();
@@ -117,7 +117,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
     internal sealed class DropdownGroup
     {
-        internal V2DropdownBase ActiveDropdown { get; private set; }
+        internal V2DropdownBase ActiveDropdown { get; private set; } = null!;
 
         public void Activate(V2DropdownBase dropdown)
         {
@@ -148,7 +148,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private IReadOnlyList<DropdownEntry<T>> Entries { get; }
 
-        private Bindable<T> Value { get; }
+        private Bindable<T> Value { get; } = null!;
 
         private HashSet<T> SelectedValues { get; }
 
@@ -158,19 +158,19 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         private Container OverlayHost { get; }
 
-        private DropdownTrigger Trigger { get; }
+        private DropdownTrigger Trigger { get; } = null!;
 
-        private IDisposable TriggerTooltipRegistration { get; set; }
+        private IDisposable TriggerTooltipRegistration { get; set; } = null!;
 
-        private string TriggerTooltipText { get; set; }
+        private string TriggerTooltipText { get; set; } = null!;
 
-        private Container OpenTooltip { get; set; }
+        private Container OpenTooltip { get; set; } = null!;
 
-        private Container Menu { get; set; }
+        private Container Menu { get; set; } = null!;
 
-        private HorizontalClippingContainer MenuClip { get; set; }
+        private HorizontalClippingContainer MenuClip { get; set; } = null!;
 
-        private ScrollContainer MenuScroll { get; set; }
+        private ScrollContainer MenuScroll { get; set; } = null!;
 
         internal override Drawable EditorMenuSurface => MenuScroll;
         internal override Drawable EditorScrollbarSurface => MenuScroll?.Scrollbar;
@@ -214,7 +214,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         public string EmptySelectionText { get; set; } = string.Empty;
 
-        private Func<IReadOnlyList<DropdownOption<T>>, string> _summaryFormatter;
+        private Func<IReadOnlyList<DropdownOption<T>>, string> _summaryFormatter = null!;
 
         public Func<IReadOnlyList<DropdownOption<T>>, string> SummaryFormatter
         {
@@ -228,7 +228,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
         public bool ShowSelectedCheckmark { get; set; }
 
-        private string _dropdownTooltip;
+        private string _dropdownTooltip = null!;
 
         public string DropdownTooltip
         {
@@ -240,9 +240,9 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
             }
         }
 
-        public event EventHandler<DropdownOptionEventArgs<T>> OptionSelected;
+        public event EventHandler<DropdownOptionEventArgs<T>>? OptionSelected;
 
-        public event EventHandler SelectionChanged;
+        public event EventHandler? SelectionChanged;
 
         public IReadOnlyCollection<T> SelectedItems => SelectedValues;
 
@@ -1176,15 +1176,15 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         {
             private const int IconSpacing = 8;
 
-            private WobbleFontStore Font { get; set; }
+            private WobbleFontStore Font { get; set; } = null!;
 
-            private SkinV2DropdownConfig Config { get; set; }
+            private SkinV2DropdownConfig Config { get; set; } = null!;
 
             private Sprite SelectedIcon { get; }
 
             private Sprite Chevron { get; }
 
-            private MarqueeSpriteText MarqueeLabel { get; set; }
+            private MarqueeSpriteText MarqueeLabel { get; set; } = null!;
 
             private float LastMarqueeWidth { get; set; } = -1;
 
@@ -1307,7 +1307,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
             private SkinV2DropdownConfig Config { get; set; }
 
-            private Func<bool> ViewportHitTest { get; set; }
+            private Func<bool> ViewportHitTest { get; set; } = null!;
 
             private Sprite OptionIcon { get; }
 
@@ -1315,11 +1315,11 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
 
             private Sprite SelectedCheckmark { get; }
 
-            private MarqueeSpriteText MarqueeLabel { get; set; }
+            private MarqueeSpriteText MarqueeLabel { get; set; } = null!;
 
             private float LastMarqueeWidth { get; set; } = -1;
 
-            private IDisposable TooltipRegistration { get; set; }
+            private IDisposable TooltipRegistration { get; set; } = null!;
 
             public DropdownOption<T> Option { get; }
 

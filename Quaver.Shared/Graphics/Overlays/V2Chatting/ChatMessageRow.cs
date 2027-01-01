@@ -52,9 +52,9 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private int PrefetchedUserId { get; set; } = -1;
 
-        public ChatMessage Item { get; private set; }
+        public ChatMessage Item { get; private set; } = null!;
 
-        public event Action<User, RectangleF> SenderMenuRequested;
+        public event Action<User, RectangleF>? SenderMenuRequested;
 
         public ChatMessageRow(ChatMessage item, float width, ScrollContainer viewport, Color messageColor)
         {

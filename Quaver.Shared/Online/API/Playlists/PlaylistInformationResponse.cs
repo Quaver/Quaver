@@ -10,7 +10,7 @@ namespace Quaver.Shared.Online.API.Playlists
         public int Status;
 
         [JsonProperty("playlist")]
-        public PlaylistInformationResponsePlaylist PlaylistInformation;
+        public PlaylistInformationResponsePlaylist PlaylistInformation = null!;
     }
 
     public class PlaylistInformationResponsePlaylist
@@ -19,25 +19,25 @@ namespace Quaver.Shared.Online.API.Playlists
         public int Id;
 
         [JsonProperty("user")]
-        public PlaylistInformationResponseUser User;
+        public PlaylistInformationResponseUser User = null!;
 
         [JsonProperty("name")]
-        public string Name;
+        public string Name = null!;
 
         [JsonProperty("description")]
-        public string Description;
+        public string Description = null!;
 
         [JsonProperty("map_count")]
         public int MapCount;
 
         [JsonProperty("timestamp")]
-        public string TimeCreated;
+        public string TimeCreated = null!;
 
         [JsonProperty("time_last_updated")]
-        public string TimeLastUpdated;
+        public string TimeLastUpdated = null!;
 
         [JsonProperty("mapsets")]
-        public List<PlaylistInformationResponseMapset> Mapsets;
+        public List<PlaylistInformationResponseMapset> Mapsets = null!;
 
         [JsonIgnore]
         public int OwnerId => User?.Id ?? 0;
@@ -52,18 +52,18 @@ namespace Quaver.Shared.Online.API.Playlists
         public int Id;
 
         [JsonProperty("username")]
-        public string Username;
+        public string Username = null!;
     }
 
     public class PlaylistInformationResponseMapset
     {
         [JsonProperty("maps")]
-        public List<PlaylistInformationResponseMap> Maps;
+        public List<PlaylistInformationResponseMap> Maps = null!;
     }
 
     public class PlaylistInformationResponseMap
     {
         [JsonProperty("map")]
-        public MapInformationResponseMap Map;
+        public MapInformationResponseMap Map = null!;
     }
 }

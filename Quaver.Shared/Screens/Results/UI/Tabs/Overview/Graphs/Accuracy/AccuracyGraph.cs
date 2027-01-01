@@ -50,12 +50,12 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Accuracy
         /// <summary>
         ///     Accuracy data points throughout the score
         /// </summary>
-        private List<(int, float)> AccuracyDataHistory { get; set; }
+        private List<(int, float)> AccuracyDataHistory { get; set; } = null!;
 
         /// <summary>
         ///     Accuracy data if the player hit perfectly after the fail/quit point
         /// </summary>
-        private List<(int, float)> MaximumPossibleHistory { get; set; }
+        private List<(int, float)> MaximumPossibleHistory { get; set; } = null!;
 
         /// <summary>
         ///     Downscaled container from parent container in order to fit the numbers

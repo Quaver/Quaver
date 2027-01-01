@@ -22,11 +22,11 @@ namespace Quaver.Shared.Screens.Multi.UI.Chat
 
         /// <summary>
         /// </summary>
-        private ChatMessageScrollContainer MessageContainer { get; set; }
+        private ChatMessageScrollContainer MessageContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private OnlineChatTextbox Textbox { get; set; }
+        private OnlineChatTextbox Textbox { get; set; } = null!;
 
         /// <summary>
         /// </summary>

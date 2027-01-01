@@ -16,15 +16,15 @@ namespace Quaver.Shared.Screens.Main.UI.Nagivation
 {
     public class NavigationButton : ImageButton
     {
-        public Sprite Icon { get; private set; }
+        public Sprite Icon { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Name { get; private set; }
+        public SpriteTextPlus Name { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HoverEffect { get; set; }
+        private Sprite HoverEffect { get; set; } = null!;
 
         /// <summary>
         /// </summary>

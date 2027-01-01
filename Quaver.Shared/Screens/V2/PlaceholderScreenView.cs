@@ -34,13 +34,13 @@ namespace Quaver.Shared.Screens.V2
 
         private Color BackgroundClearColor { get; set; }
 
-        private NavigationBar Background { get; set; }
+        private NavigationBar Background { get; set; } = null!;
 
-        private SpriteTextPlus Title { get; set; }
+        private SpriteTextPlus Title { get; set; } = null!;
 
-        private Container ContentRoot { get; set; }
+        private Container ContentRoot { get; set; } = null!;
 
-        protected ScreenNavigation Navigation { get; private set; }
+        protected ScreenNavigation Navigation { get; private set; } = null!;
 
         protected virtual bool UsesNavigation => true;
 

@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -39,11 +39,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
 
         /// <summary>
         /// </summary>
-        private MultiplayerGameScrollContainer ScrollContainer { get; set; }
+        private MultiplayerGameScrollContainer ScrollContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SelectedGamePanel SelectedPanel { get; set; }
+        private SelectedGamePanel SelectedPanel { get; set; } = null!;
 
         /// <summary>
         /// </summary>

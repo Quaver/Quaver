@@ -20,11 +20,11 @@ namespace Quaver.Shared.Online.Chat
 
         public static BindableList<ChatChannel> JoinedChannels { get; } = new BindableList<ChatChannel>(new List<ChatChannel>());
 
-        public static event Action<ChatChannel> ChannelUpdated;
+        public static event Action<ChatChannel>? ChannelUpdated;
 
-        public static event Action<ChatChannel, ChatMessage> DirectMessageReceived;
+        public static event Action<ChatChannel, ChatMessage>? DirectMessageReceived;
 
-        private static OnlineClient SubscribedClient { get; set; }
+        private static OnlineClient SubscribedClient { get; set; } = null!;
 
         static ChatSession()
         {

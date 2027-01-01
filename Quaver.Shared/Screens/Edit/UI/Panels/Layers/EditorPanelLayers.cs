@@ -21,13 +21,13 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
 
         private Bindable<EditorLayerInfo> SelectedLayer { get; }
 
-        private IconButton DeleteLayer { get; set; }
+        private IconButton DeleteLayer { get; set; } = null!;
 
-        private IconButton CreateLayer { get; set; }
+        private IconButton CreateLayer { get; set; } = null!;
 
-        private Checkbox ToggleLayers { get; set; }
+        private Checkbox ToggleLayers { get; set; } = null!;
 
-        private EditorPanelLayersScrollContainer ScrollContainer { get; set; }
+        private EditorPanelLayersScrollContainer ScrollContainer { get; set; } = null!;
 
         private EditorLayerInfo DefaultLayer { get; }
 

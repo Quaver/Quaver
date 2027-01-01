@@ -371,39 +371,39 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D ColumnLighting { get; private set; }
+        internal Texture2D ColumnLighting { get; private set; } = null!;
 
         // ----- Stage ----- //
 
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D StageBgMask { get; private set; }
+        internal Texture2D StageBgMask { get; private set; } = null!;
 
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D StageTimingBar { get; private set; }
+        internal Texture2D StageTimingBar { get; private set; } = null!;
 
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D StageLeftBorder { get; private set; }
+        internal Texture2D StageLeftBorder { get; private set; } = null!;
 
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D StageRightBorder { get; private set; }
+        internal Texture2D StageRightBorder { get; private set; } = null!;
 
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D StageHitPositionOverlay { get; private set; }
+        internal Texture2D StageHitPositionOverlay { get; private set; } = null!;
 
         /// <summary>
         ///
         /// </summary>
-        internal Texture2D StageDistantOverlay { get; private set; }
+        internal Texture2D StageDistantOverlay { get; private set; } = null!;
 
         // ----- HitObjects ----- //
 
@@ -500,12 +500,12 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     Top lane cover texture.
         /// </summary>
-        internal Texture2D LaneCoverTop { get; private set; }
+        internal Texture2D LaneCoverTop { get; private set; } = null!;
 
         /// <summary>
         ///     Bottom lane cover texture.
         /// </summary>
-        internal Texture2D LaneCoverBottom { get; private set; }
+        internal Texture2D LaneCoverBottom { get; private set; } = null!;
 
         #endregion
 

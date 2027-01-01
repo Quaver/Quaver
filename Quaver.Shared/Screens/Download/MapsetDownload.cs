@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.Download
         /// <summary>
         ///     Json containing the mapset.
         /// </summary>
-        public JToken Mapset { get; }
+        public JToken Mapset { get; } = null!;
 
         /// <summary>
         /// </summary>
@@ -63,7 +63,7 @@ namespace Quaver.Shared.Screens.Download
         ///     and <see cref="Quaver.Shared.Screens.Downloading.DownloadingScreen"/>
         ///     to remove this mapset download
         /// </summary>
-        public event EventHandler Removed;
+        public event EventHandler? Removed;
 
         private readonly ConcurrentQueue<DownloadProgressEventArgs> _progressChangedSlidingWindow = new();
         private long _slidingWindowBytesRead = 0;

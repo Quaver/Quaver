@@ -10,7 +10,7 @@ namespace Quaver.Shared.Database.Profiles
     {
         /// <summary>
         /// </summary>
-        public static Bindable<UserProfile> Selected { get; private set; }
+        public static Bindable<UserProfile> Selected { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

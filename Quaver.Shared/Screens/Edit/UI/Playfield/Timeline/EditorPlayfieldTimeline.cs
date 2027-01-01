@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
 
         /// <summary>
         /// </summary>
-        public List<EditorPlayfieldTimelineTick> Lines { get; private set; }
+        public List<EditorPlayfieldTimelineTick> Lines { get; private set; } = null!;
 
         /// <summary>
         ///     Contains cached timeline tick lines for each beat snap.
@@ -71,7 +71,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
         /// <summary>
         ///     The lines that are visible and ready to be drawn to the screen
         /// </summary>
-        private List<EditorPlayfieldTimelineTick> LinePool { get; set; }
+        private List<EditorPlayfieldTimelineTick> LinePool { get; set; } = null!;
 
         /// <summary>
         ///     Reusable draw buffers for determining which visible measure numbers overlap.

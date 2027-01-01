@@ -52,21 +52,21 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
 
         /// <summary>
         /// </summary>
-        private Sprite HeaderContainer { get; set; }
+        private Sprite HeaderContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Ruleset { get; set; }
+        private SpriteTextPlus Ruleset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Dictionary<string, SpriteTextPlus> Headers { get; set; }
+        public Dictionary<string, SpriteTextPlus> Headers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsMultiplayerScrollContainer ScrollContainer { get; set; }
+        private ResultsMultiplayerScrollContainer ScrollContainer { get; set; } = null!;
         
-        private LoadingWheelText ResultLoadingWheelText { get; set; }
+        private LoadingWheelText ResultLoadingWheelText { get; set; } = null!;
         
         private TaskHandler<int, int> GetScoresTask { get; set; }
 

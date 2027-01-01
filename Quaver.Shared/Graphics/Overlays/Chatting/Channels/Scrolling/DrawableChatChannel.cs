@@ -25,15 +25,15 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite MentionedIcon { get; set; }
+        private Sprite MentionedIcon { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

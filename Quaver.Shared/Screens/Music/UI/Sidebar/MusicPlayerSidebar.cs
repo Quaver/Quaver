@@ -25,47 +25,47 @@ namespace Quaver.Shared.Screens.Music.UI.Sidebar
     {
         /// <summary>
         /// </summary>
-        private MusicPlayerSidebarHeader RecentlyPlayedHeader { get; set; }
+        private MusicPlayerSidebarHeader RecentlyPlayedHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite RecentlyPlayedContainer { get; set; }
+        private Sprite RecentlyPlayedContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MusicPlayerSidebarHeader ExploreHeader { get; set; }
+        private MusicPlayerSidebarHeader ExploreHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite ExploreContainer { get; set; }
+        private Sprite ExploreContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MusicPlayerSidebarHeader PlaylistHeader { get; set; }
+        private MusicPlayerSidebarHeader PlaylistHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SidebarPlaylistContainer PlaylistContainer { get; set; }
+        private SidebarPlaylistContainer PlaylistContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton DownloadSongs { get; set; }
+        private IconTextButton DownloadSongs { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton OnlineMapPools { get; set; }
+        private IconTextButton OnlineMapPools { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton SongSelect { get; set; }
+        private IconTextButton SongSelect { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton MapEditor { get; set; }
+        private IconTextButton MapEditor { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<RecentlyPlayedSong> RecentlyPlayedSongs { get; set; }
+        private List<RecentlyPlayedSong> RecentlyPlayedSongs { get; set; } = null!;
 
         /// <summary>
         /// </summary>

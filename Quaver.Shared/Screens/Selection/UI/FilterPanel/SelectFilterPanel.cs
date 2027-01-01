@@ -56,7 +56,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <summary>
         ///     Underlying button that prevents mapsets from being clicked from inside the area
         /// </summary>
-        private ImageButton Button { get; }
+        private ImageButton Button { get; } = null!;
 
         /// <summary>
         ///     The banner that displays the current map's background
@@ -76,27 +76,27 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <summary>
         ///     The textbox to search for maps
         /// </summary>
-        public FilterPanelSearchBox SearchBox { get; private set; }
+        public FilterPanelSearchBox SearchBox { get; private set; } = null!;
 
         /// <summary>
         ///     The text that displays how many maps are available
         /// </summary>
-        private FilterPanelMapsAvailable MapsAvailable { get; set; }
+        private FilterPanelMapsAvailable MapsAvailable { get; set; } = null!;
 
         /// <summary>
         ///     The dropdown to sort maps
         /// </summary>
-        private FilterDropdownSorting SortDropdown { get; set; }
+        private FilterDropdownSorting SortDropdown { get; set; } = null!;
 
         /// <summary>
         ///     The dropdown to group maps
         /// </summary>
-        private FilterDropdownGroupBy SortGroupBy { get; set; }
+        private FilterDropdownGroupBy SortGroupBy { get; set; } = null!;
 
         /// <summary>
         ///     The dropdown to sort by mode
         /// </summary>
-        private FilterDropdownMode SortMode { get; set; }
+        private FilterDropdownMode SortMode { get; set; } = null!;
 
         /// <summary>
         ///     Task used to filter mapsets

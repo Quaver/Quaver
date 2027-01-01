@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.Layers.Remove
         /// <summary>
         ///     The list of objects that existed in this layer
         /// </summary>
-        public List<HitObjectInfo> HitObjectsInLayer { get; set; }
+        public List<HitObjectInfo> HitObjectsInLayer { get; set; } = null!;
 
         public BindableList<HitObjectInfo> SelectedHitObjects { get; }
 

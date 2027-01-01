@@ -29,12 +29,12 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// <summary>
         ///     The text for the individual item
         /// </summary>
-        public SpriteTextPlus Text { get; private set; }
+        public SpriteTextPlus Text { get; private set; } = null!;
 
         /// <summary>
         ///     The sprite that lights up when hovered
         /// </summary>
-        private Sprite HoverSprite { get; set; }
+        private Sprite HoverSprite { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

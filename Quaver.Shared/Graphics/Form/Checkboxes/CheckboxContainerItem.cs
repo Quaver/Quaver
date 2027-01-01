@@ -15,7 +15,7 @@ namespace Quaver.Shared.Graphics.Form.Checkboxes
         /// <summary>
         ///     The checkbox itself.
         /// </summary>
-        public Checkbox Checkbox { get; set; }
+        public Checkbox Checkbox { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

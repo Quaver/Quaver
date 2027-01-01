@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

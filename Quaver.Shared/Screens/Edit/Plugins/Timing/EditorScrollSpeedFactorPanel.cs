@@ -45,7 +45,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         /// </summary>
         public bool IsBuiltIn { get; set; } = true;
 
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         public bool IsWorkshop { get; set; }
 
@@ -85,7 +85,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         ///     When not null, <see cref="SelectedScrollGroupId"/> will be set to this value next
         /// </summary>
         /// <seealso cref="SelectTimingGroup"/>
-        private string PendingSelectScrollGroupId { get; set; }
+        private string PendingSelectScrollGroupId { get; set; } = null!;
 
         /// <summary>
         ///     ImGui saves the last tab selection, so we add this to prevent selection cycling.

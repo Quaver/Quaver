@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Accuracy
 
         /// <summary>
         /// </summary>
-        private AccuracyGraph AccuracyGraph { get; set; }
+        private AccuracyGraph AccuracyGraph { get; set; } = null!;
 
         /// <summary>
         ///     Displays the cached version of <see cref="AccuracyGraph"/>
@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Accuracy
 
         /// <summary>
         /// </summary>
-        private ImageButton ToolTipArea { get; set; }
+        private ImageButton ToolTipArea { get; set; } = null!;
 
         /// <summary>
         /// </summary>

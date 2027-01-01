@@ -31,17 +31,17 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     The name of the playlist
         /// </summary>
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
 
         /// <summary>
         ///     The person who created the playlist
         /// </summary>
-        public string Creator { get; set; }
+        public string Creator { get; set; } = null!;
 
         /// <summary>
         ///     Small description about the playlist
         /// </summary>
-        public string Description { get; set; }
+        public string Description { get; set; } = null!;
 
         /// <summary>
         ///     The ID for the map pool of the playlist (if exists)
@@ -216,17 +216,17 @@ namespace Quaver.Shared.Database.Playlists
 
         internal class PlaylistExportMetadata
         {
-            public string Name { get; set; }
+            public string Name { get; set; } = null!;
 
-            public string Creator { get; set; }
+            public string Creator { get; set; } = null!;
 
-            public string Description { get; set; }
+            public string Description { get; set; } = null!;
 
             public int OnlineMapPoolId { get; set; }
 
             public int OnlineMapPoolCreatorId { get; set; }
 
-            public List<string> Maps { get; set; }
+            public List<string> Maps { get; set; } = null!;
         }
     }
 }

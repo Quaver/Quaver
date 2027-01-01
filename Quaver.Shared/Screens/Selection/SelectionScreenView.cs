@@ -44,23 +44,23 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     Plays the audio for the song select screen
         /// </summary>
-        private SelectJukebox Jukebox { get; set; }
+        private SelectJukebox Jukebox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuBorder Header { get; set; }
+        private MenuBorder Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuBorder Footer { get; set; }
+        private MenuBorder Footer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuAudioVisualizer Visualizer { get; set; }
+        private MenuAudioVisualizer Visualizer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -68,11 +68,11 @@ namespace Quaver.Shared.Screens.Selection
 
         /// <summary>
         /// </summary>
-        private LeaderboardContainer LeaderboardContainer { get; set; }
+        private LeaderboardContainer LeaderboardContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ModifierSelectorContainer ModifierSelector { get; set; }
+        private ModifierSelectorContainer ModifierSelector { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -80,7 +80,7 @@ namespace Quaver.Shared.Screens.Selection
 
         /// <summary>
         /// </summary>
-        public MapScrollContainer MapContainer { get; private set; }
+        public MapScrollContainer MapContainer { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -88,11 +88,11 @@ namespace Quaver.Shared.Screens.Selection
 
         /// <summary>
         /// </summary>
-        private SelectMapPreviewContainer MapPreviewContainer { get; set; }
+        private SelectMapPreviewContainer MapPreviewContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LocalProfileContainer ProfileContainer { get; set; }
+        private LocalProfileContainer ProfileContainer { get; set; } = null!;
 
         /// <summary>
         ///     The position of the active panel on the left

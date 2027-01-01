@@ -20,17 +20,17 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <summary>
         ///     The current map's background
         /// </summary>
-        public BackgroundImage Background { get; private set; }
+        public BackgroundImage Background { get; private set; } = null!;
 
         /// <summary>
         ///     A gradient overlay layer of the banner
         /// </summary>
-        private Sprite Gradient { get; set; }
+        private Sprite Gradient { get; set; } = null!;
 
         /// <summary>
         ///     Controls the overall brightness of the banner
         /// </summary>
-        private Sprite Brightness { get; set; }
+        private Sprite Brightness { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

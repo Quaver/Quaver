@@ -31,12 +31,12 @@ namespace Quaver.Shared.Database.Judgements
         /// <summary>
         ///     The currently selected judgement windows
         /// </summary>
-        public static Bindable<JudgementWindows> Selected { get; private set; }
+        public static Bindable<JudgementWindows> Selected { get; private set; } = null!;
 
         /// <summary>
         ///     Standard judgement windows
         /// </summary>
-        public static JudgementWindows Standard { get; private set; }
+        public static JudgementWindows Standard { get; private set; } = null!;
 
         /// <summary>
         ///     Synchronizes access to <see cref="CustomBadges"/> across UI and background persistence threads.
@@ -51,7 +51,7 @@ namespace Quaver.Shared.Database.Judgements
         /// <summary>
         ///     Fired when presets are created, renamed, deleted, or their badge changes.
         /// </summary>
-        public static event EventHandler PresetsChanged;
+        public static event EventHandler? PresetsChanged;
 
         /// <summary>
         ///     Loads the database of presets & adds Quaver defaults

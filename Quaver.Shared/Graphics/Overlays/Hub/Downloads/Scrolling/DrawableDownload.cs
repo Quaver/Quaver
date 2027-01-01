@@ -38,38 +38,38 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
 
         /// <summary>
         /// </summary>
-        private Sprite ContentContainer { get; set; }
+        private Sprite ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
-        private ImageButton CancelButton { get; set; }
-        private ImageButton RetryButton { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private ImageButton CancelButton { get; set; } = null!;
+        private ImageButton RetryButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus By { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Artist { get; set; }
-
-        private SpriteTextPlus Title { get; set; }
+        private SpriteTextPlus By { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ProgressBar ProgressBar { get; set; }
+        private SpriteTextPlus Artist { get; set; } = null!;
+
+        private SpriteTextPlus Title { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ProgressPercentage { get; set; }
+        private ProgressBar ProgressBar { get; set; } = null!;
 
-        public event EventHandler DimensionsChanged;
+        /// <summary>
+        /// </summary>
+        private SpriteTextPlus ProgressPercentage { get; set; } = null!;
+
+        public event EventHandler? DimensionsChanged;
 
         /// <inheritdoc />
         /// <summary>

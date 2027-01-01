@@ -70,13 +70,13 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private RoundedButton HistoryButton { get; }
         private IDisposable HistoryTooltip { get; }
 
-        private RoundedTextureCache BannerCache { get; set; }
+        private RoundedTextureCache BannerCache { get; set; } = null!;
         private int BannerCacheWidth { get; set; }
         private Texture2D CurrentBanner { get; set; }
-        private Texture2D BoundBanner { get; set; }
-        private string RequestedBannerKey { get; set; }
+        private Texture2D BoundBanner { get; set; } = null!;
+        private string RequestedBannerKey { get; set; } = null!;
 
-        private MultiplayerGame Game { get; set; }
+        private MultiplayerGame Game { get; set; } = null!;
         private bool IsActive { get; set; } = true;
         private bool ShowingPreviewEmpty { get; set; }
 

@@ -10,7 +10,7 @@ public class SongRequestList : PoolableScrollContainer<SongRequest>
 {
     private HashSet<SongRequest> PlayedRequests { get; } = new();
 
-    public event Action<SongRequest> OnRowClicked;
+    public event Action<SongRequest>? OnRowClicked;
 
     public SongRequestList(List<SongRequest> availableItems, int poolSize, ScalableVector2 size) : base(availableItems, poolSize, 0, size, size)
     {

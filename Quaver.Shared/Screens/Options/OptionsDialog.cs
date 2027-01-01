@@ -12,7 +12,7 @@ namespace Quaver.Shared.Screens.Options
 {
     public sealed class OptionsDialog : DialogScreen
     {
-        private OptionsMenu Menu { get; set; }
+        private OptionsMenu Menu { get; set; } = null!;
 
         private GlobalInputScopeToken GlobalInputToken { get; }
 

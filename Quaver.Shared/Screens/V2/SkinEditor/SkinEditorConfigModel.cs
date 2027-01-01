@@ -269,11 +269,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public IReadOnlyList<SkinEditorProperty> Properties { get; } = SkinEditorConfigDescriptor.Discover();
 
-        public SkinEditorProperty FocusedAssetProperty { get; set; }
+        public SkinEditorProperty FocusedAssetProperty { get; set; } = null!;
 
         public bool HasInvalidInput { get; set; }
 
-        public string StagedWorkshopPreviewPath { get; set; }
+        public string StagedWorkshopPreviewPath { get; set; } = null!;
 
         public bool HasStagedWorkshopPreview =>
             !string.IsNullOrWhiteSpace(StagedWorkshopPreviewPath);

@@ -21,15 +21,15 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Description { get; set; }
+        private SpriteTextPlus Description { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton CloseButton { get; set; }
+        private IconButton CloseButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>

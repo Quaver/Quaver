@@ -8,7 +8,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     internal readonly struct SelectionListEntry
     {
         internal Mapset Mapset { get; }
-        internal Map Difficulty { get; }
+        internal Map Difficulty { get; } = null!;
         internal bool IsDifficulty => Difficulty != null;
         internal int DifficultyIndex { get; }
 

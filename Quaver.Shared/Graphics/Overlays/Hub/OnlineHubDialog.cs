@@ -31,7 +31,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub
 
         /// <summary>
         /// </summary>
-        private Sprite GapFill { get; set; }
+        private Sprite GapFill { get; set; } = null!;
 
         /// <summary>
         /// </summary>

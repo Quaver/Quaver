@@ -52,32 +52,32 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         /// <summary>
         ///     The container that holds all of the HitObjects.
         /// </summary>
-        public Container[] HitObjectContainers { get; private set; }
+        public Container[] HitObjectContainers { get; private set; } = null!;
 
         /// <summary>
         ///     The Container that holds every Timing Line object
         /// </summary>
-        public Container TimingLineContainer { get; private set; }
+        public Container TimingLineContainer { get; private set; } = null!;
 
         /// <summary>
         ///     The container that holds all hits.
         /// </summary>
-        public Container HitContainer { get; private set; }
+        public Container HitContainer { get; private set; } = null!;
 
         /// <summary>
         ///     The left side of the stage.
         /// </summary>
-        public Sprite StageLeft { get; private set; }
+        public Sprite StageLeft { get; private set; } = null!;
 
         /// <summary>
         ///     The right side of the stage.
         /// </summary>
-        public Sprite StageRight { get; private set; }
+        public Sprite StageRight { get; private set; } = null!;
 
         /// <summary>
         ///     The BG Mask of the stage.
         /// </summary>
-        public Sprite BgMask { get; private set; }
+        public Sprite BgMask { get; private set; } = null!;
 
         /// <summary>
         ///     The HitPositionOverlay of the stage.
@@ -87,27 +87,27 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         /// <summary>
         ///     The list of receptors
         /// </summary>
-        public List<Sprite> Receptors { get; private set; }
+        public List<Sprite> Receptors { get; private set; } = null!;
 
         /// <summary>
         ///     The list of column lighting objects.
         /// </summary>
-        public List<ColumnLighting> ColumnLightingObjects { get; private set; }
+        public List<ColumnLighting> ColumnLightingObjects { get; private set; } = null!;
 
         /// <summary>
         ///     The distant overlay sprite.
         /// </summary>
-        public Sprite DistantOverlay { get; private set; }
+        public Sprite DistantOverlay { get; private set; } = null!;
 
         /// <summary>
         ///     Container that contains the elements for lane cover.
         /// </summary>
-        public Container LaneCoverContainer { get; private set; }
+        public Container LaneCoverContainer { get; private set; } = null!;
 
         /// <summary>
         ///     Sprite that displays the current combo.
         /// </summary>
-        public ComboDisplay ComboDisplay { get; private set; }
+        public ComboDisplay ComboDisplay { get; private set; } = null!;
 
         /// <summary>
         ///     The combo in the previous frame. Used to determine if we should update it.
@@ -117,38 +117,38 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         /// <summary>
         ///     The HitError bar.
         /// </summary>
-        public HitErrorBar HitError { get; private set; }
+        public HitErrorBar HitError { get; private set; } = null!;
 
         /// <summary>
         ///     The HitError bar.
         /// </summary>
-        public HitBubbles HitBubbles { get; private set; }
+        public HitBubbles HitBubbles { get; private set; } = null!;
 
         /// <summary>
         ///     The JudgementHitBurst Sprite.
         /// </summary>
-        public List<JudgementHitBurst> JudgementHitBursts { get; private set; }
+        public List<JudgementHitBurst> JudgementHitBursts { get; private set; } = null!;
 
         /// <summary>
         ///     When hitting an object, this is the sprite that will be shown at
         ///     the hitposition.
         /// </summary>
-        public List<HitLighting> HitLightingObjects { get; private set; }
+        public List<HitLighting> HitLightingObjects { get; private set; } = null!;
 
         /// <summary>
         ///     The health bar for the stage.
         /// </summary>
-        public HealthBar HealthBar { get; private set; }
+        public HealthBar HealthBar { get; private set; } = null!;
 
         /// <summary>
         ///     Displays the name of the song.
         /// </summary>
-        private SongInformation SongInfo { get; set; }
+        private SongInformation SongInfo { get; set; } = null!;
 
         /// <summary>
         ///     Displays last place/elimination alerts for battle royale
         /// </summary>
-        private BattleRoyaleAlert BattleRoyaleAlert { get; set; }
+        private BattleRoyaleAlert BattleRoyaleAlert { get; set; } = null!;
 
         /// <summary>
         ///     Make a quicker and shorter reference to the game skin
@@ -157,7 +157,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
 
         /// <summary>
         /// </summary>
-        private BattleRoyalePlayerEliminated BattleRoyalePlayerEliminated { get; set; }
+        private BattleRoyalePlayerEliminated BattleRoyalePlayerEliminated { get; set; } = null!;
 
         /// <summary>
         ///     Ctor

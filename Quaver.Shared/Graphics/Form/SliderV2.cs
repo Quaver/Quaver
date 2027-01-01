@@ -18,11 +18,11 @@ namespace Quaver.Shared.Graphics.Form
 {
     public class SliderV2 : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         private BindableFloat BindedValue { get; }
 
-        private BindableInt IntegerValue { get; set; }
+        private BindableInt IntegerValue { get; set; } = null!;
 
         private float IntegerDisplayScale { get; set; }
 

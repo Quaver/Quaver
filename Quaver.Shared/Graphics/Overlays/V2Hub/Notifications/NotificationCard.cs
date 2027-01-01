@@ -40,7 +40,7 @@ public class NotificationCard : Container
 
     private float TitleRightPadding { get; }
 
-    private NotificationInfo Item { get; set; }
+    private NotificationInfo Item { get; set; } = null!;
 
     private Sprite Bar { get; }
 
@@ -62,7 +62,7 @@ public class NotificationCard : Container
 
     public Container Footer { get; }
 
-    public event Action<NotificationInfo, object, EventArgs> Clicked;
+    public event Action<NotificationInfo, object, EventArgs>? Clicked;
 
     public bool IsCardHovered => Row.IsHovered;
 

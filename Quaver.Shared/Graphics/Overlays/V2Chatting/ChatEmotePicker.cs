@@ -29,7 +29,7 @@ internal sealed class ChatEmotePicker : Sprite
 
     private List<IDisposable> TooltipRegistrations { get; } = new();
 
-    public event Action<string> EmoteSelected;
+    public event Action<string>? EmoteSelected;
 
     public ChatEmotePicker(ChatEmoteAtlas atlas, SkinV2ChatEmotesConfig config)
     {

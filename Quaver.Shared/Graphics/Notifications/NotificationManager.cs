@@ -68,17 +68,17 @@ namespace Quaver.Shared.Graphics.Notifications
         /// <summary>
         ///     Event invoked when a notification has been missed by the user
         /// </summary>
-        public static event EventHandler<NotificationMissedEventArgs> NotificationMissed;
+        public static event EventHandler<NotificationMissedEventArgs>? NotificationMissed;
 
         /// <summary>
         ///     Invoked when a queued notification becomes visible.
         /// </summary>
-        public static event Action<NotificationInfo> NotificationShown;
+        public static event Action<NotificationInfo>? NotificationShown;
 
         /// <summary>
         ///     Invoked when a shown notification is clicked and removed from the new feed.
         /// </summary>
-        public static event Action<NotificationInfo> NotificationViewed;
+        public static event Action<NotificationInfo>? NotificationViewed;
 
         /// <summary>
         ///     Whether the pointer is currently over an on-screen notification.

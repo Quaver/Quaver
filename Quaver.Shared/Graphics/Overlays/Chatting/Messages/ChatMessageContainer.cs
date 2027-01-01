@@ -21,11 +21,11 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
 
         /// <summary>
         /// </summary>
-        public ChannelTopicHeader TopicHeader { get; private set; }
+        public ChannelTopicHeader TopicHeader { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public ChatTextboxContainer TextboxContainer { get; private set; }
+        public ChatTextboxContainer TextboxContainer { get; private set; } = null!;
 
         /// <summary>
         ///     Contains the message scroll containers for each channel

@@ -9,6 +9,6 @@ namespace Quaver.Shared.Online.API.Playlists
         public int Status { get; set; }
 
         [JsonProperty("map_ids")]
-        public List<int> MapIds { get; set; }
+        public List<int> MapIds { get; set; } = null!;
     }
 }

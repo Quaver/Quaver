@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal bool CanInteractWithPointer => CanInteract && CanHandlePointerInput() && IsHovered();
         private SpriteTextPlus EmptyState { get; }
 
-        internal event Action Scrolled;
+        internal event Action? Scrolled;
 
         internal PlaylistList(SkinStoreV2Lease skin, SkinV2SelectionListConfig config, SkinV2SelectionPlaylistConfig playlistConfig, RoundedTextureCache coverCache,
             Func<bool> canHandleInput, Func<bool> canHandlePointerInput, Action<Playlist> openPlaylist, Action<Playlist> showMenu)

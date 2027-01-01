@@ -29,10 +29,10 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     public string Author => "WilliamQiufeng";
     public string Description { get; set; } = LocalizationManager.Get("Screen_Editor_KeybindEditorDescription");
     public bool IsBuiltIn { get; set; } = true;
-    public string Directory { get; set; }
+    public string Directory { get; set; } = null!;
     public bool IsWorkshop { get; set; }
 
-    private GenericKeyState PreviousKeyState { get; set; }
+    private GenericKeyState PreviousKeyState { get; set; } = null!;
 
     /// <summary>
     /// </summary>
@@ -46,7 +46,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     ///     The current value of <see cref="RebindingKeybind"/> will be changed to the next keybind
     ///     for the <see cref="SelectedAction"/>.
     /// </summary>
-    private Keybind RebindingKeybind { get; set; }
+    private Keybind RebindingKeybind { get; set; } = null!;
 
     private readonly Keybind _emptyKeybind = new(Keys.None);
 
@@ -57,7 +57,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     ///     If null, don't apply this filter.
     ///     Otherwise only actions with this keybind will be shown.
     /// </summary>
-    private Keybind SearchKeybind { get; set; }
+    private Keybind SearchKeybind { get; set; } = null!;
 
     /// <summary>
     /// </summary>
@@ -68,7 +68,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     ///     If null, use Screen.InputManager.InputConfig.Keybinds
     ///     Otherwise use this
     /// </summary>
-    private List<KeyValuePair<EditorKeybindActions, KeybindList>> ShownInputConfigKeybinds { get; set; }
+    private List<KeyValuePair<EditorKeybindActions, KeybindList>> ShownInputConfigKeybinds { get; set; } = null!;
 
     /// <summary>
     ///     When the input system get reset, we need to know this.

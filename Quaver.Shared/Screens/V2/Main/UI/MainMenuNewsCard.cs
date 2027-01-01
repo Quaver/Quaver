@@ -21,7 +21,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
     /// </summary>
     internal sealed class MainMenuNewsCard : Container
     {
-        private static APIResponseNewsFeed CachedNews { get; set; }
+        private static APIResponseNewsFeed CachedNews { get; set; } = null!;
 
         private SkinV2MainNewsConfig Config { get; }
 
@@ -37,7 +37,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
 
         private IDisposable TitleTooltipRegistration { get; }
 
-        private string PostUrl { get; set; }
+        private string PostUrl { get; set; } = null!;
 
         private string FullTitle { get; set; }
 

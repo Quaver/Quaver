@@ -66,7 +66,7 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///    The online client that connects to the Quaver servers.
         /// </summary>
-        private static OnlineClient _client;
+        private static OnlineClient _client = null!;
         public static OnlineClient Client
         {
             get => _client;
@@ -112,17 +112,17 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The user client for self (the current client.)
         /// </summary>
-        public static User Self { get; private set; }
+        public static User Self { get; private set; } = null!;
 
         /// <summary>
         ///     The active profile accent color of the logged-in user.
         /// </summary>
-        public static string SelfAccentColor { get; private set; }
+        public static string SelfAccentColor { get; private set; } = null!;
 
         /// <summary>
         ///     Dictionary containing all of the currently online users.
         /// </summary>
-        public static Dictionary<int, User> OnlineUsers { get; private set; }
+        public static Dictionary<int, User> OnlineUsers { get; private set; } = null!;
 
         /// <summary>
         ///     Whether the server has sent the initial online-user roster for the current connection.
@@ -133,17 +133,17 @@ namespace Quaver.Shared.Online
         ///     Dictionary containing all the currently available multiplayer games.
         ///     game_hash:game
         /// </summary>
-        public static Dictionary<string, MultiplayerGame> MultiplayerGames { get; private set; }
+        public static Dictionary<string, MultiplayerGame> MultiplayerGames { get; private set; } = null!;
 
         /// <summary>
         ///     The current multiplayer game the player is in
         /// </summary>
-        public static MultiplayerGame CurrentGame { get; private set; }
+        public static MultiplayerGame CurrentGame { get; private set; } = null!;
 
         /// <summary>
         ///     The active listening party the user is in
         /// </summary>
-        public static ListeningParty ListeningParty { get; private set; }
+        public static ListeningParty ListeningParty { get; private set; } = null!;
 
         /// <summary>
         ///     The players who the client is currently spectating
@@ -181,7 +181,7 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The user's friends list
         /// </summary>
-        public static List<int> FriendsList { get; private set; }
+        public static List<int> FriendsList { get; private set; } = null!;
 
         /// <summary>
         ///     Returns if the user is currently wanting to fetch the realtime leaderboards (currently unused)
@@ -194,7 +194,7 @@ namespace Quaver.Shared.Online
         ///     Event invoked when the user's friends list has changed
         ///     (user added/removed)
         /// </summary>
-        public static event EventHandler<FriendsListUserChangedEventArgs> FriendsListUserChanged;
+        public static event EventHandler<FriendsListUserChangedEventArgs>? FriendsListUserChanged;
 
         /// <summary>
         ///     List of currently available song requests
@@ -203,7 +203,7 @@ namespace Quaver.Shared.Online
 
         /// <summary>
         /// </summary>
-        public static string TwitchUsername { get; private set; }
+        public static string TwitchUsername { get; private set; } = null!;
 
         /// <summary>
         ///     Logs into the Quaver server.
@@ -598,7 +598,7 @@ namespace Quaver.Shared.Online
             }
         }
 
-        internal static event Action<Map> OnlineGradeChanged;
+        internal static event Action<Map>? OnlineGradeChanged;
 
         internal static bool TryUpdateOnlineGrade(Map map, Grade grade)
         {

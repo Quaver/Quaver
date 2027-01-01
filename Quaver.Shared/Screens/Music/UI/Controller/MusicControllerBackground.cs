@@ -14,11 +14,11 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
     {
         /// <summary>
         /// </summary>
-        protected Sprite Background { get; set; }
+        protected Sprite Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        protected Sprite Darkness { get; set; }
+        protected Sprite Darkness { get; set; } = null!;
 
         /// <summary>
         /// </summary>

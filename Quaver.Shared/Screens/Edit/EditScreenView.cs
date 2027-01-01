@@ -49,15 +49,15 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorPlayfield Playfield { get; set; }
+        public EditorPlayfield Playfield { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorPlayfield UnEditablePlayfield { get; set; }
+        private EditorPlayfield UnEditablePlayfield { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -65,19 +65,19 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        internal EditorPanelDetails Details { get; set; }
+        internal EditorPanelDetails Details { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal EditorPanelCompositionTools CompositionTools { get; set; }
+        internal EditorPanelCompositionTools CompositionTools { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal EditorPanelHitsounds Hitsounds { get; set; }
+        internal EditorPanelHitsounds Hitsounds { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorPanelLayers Layers { get; private set; }
+        public EditorPanelLayers Layers { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -85,15 +85,15 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        private EditorRectangleSelector Selector { get; set; }
+        private EditorRectangleSelector Selector { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal EditorMapPreview MapPreview { get; set; }
+        internal EditorMapPreview MapPreview { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorAutoModPanelContainer AutoMod { get; private set; }
+        public EditorAutoModPanelContainer AutoMod { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

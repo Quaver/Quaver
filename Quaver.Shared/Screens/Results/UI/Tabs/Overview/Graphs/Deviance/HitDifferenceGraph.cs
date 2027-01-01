@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Deviance
 
         /// <summary>
         /// </summary>
-        private ResultHitDifferenceGraph Graph { get; set; }
+        private ResultHitDifferenceGraph Graph { get; set; } = null!;
 
         /// <summary>
         /// </summary>

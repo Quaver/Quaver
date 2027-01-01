@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
         /// </summary>
         private EditorPlayfieldScrollGraphCache ScrollGraph { get; }
 
-        private List<DrawableEditorLine> Lines { get; set; }
+        private List<DrawableEditorLine> Lines { get; set; } = null!;
 
         /// <summary>
         ///     Bookmark lines own globally registered buttons and subscribed text drawables, unlike ordinary timing
@@ -54,11 +54,11 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
         /// <summary>
         ///     The lines that are visible and ready to be drawn to the screen
         /// </summary>
-        private List<DrawableEditorLine> LinePool { get; set; }
+        private List<DrawableEditorLine> LinePool { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableEditorLinePreview PreviewLine { get; set; }
+        private DrawableEditorLinePreview PreviewLine { get; set; } = null!;
 
         /// <summary>
         ///     The index of the last object that was added to the pool

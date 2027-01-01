@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
     internal sealed class LeaderboardRowsView : IDisposable
     {
         private SkinV2SelectionLeaderboardConfig Config { get; }
-        private SharedTextAtlas TextAtlasValue { get; set; }
+        private SharedTextAtlas TextAtlasValue { get; set; } = null!;
 
         internal SharedTextAtlas TextAtlas => TextAtlasValue ?? throw new InvalidOperationException("Leaderboard text was requested before scores were assigned.");
 

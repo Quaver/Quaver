@@ -37,7 +37,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Footer
 
         /// <summary>
         /// </summary>
-        private LoadingWheelText SubmittingScore { get; set; }
+        private LoadingWheelText SubmittingScore { get; set; } = null!;
 
         /// <summary>
         /// </summary>

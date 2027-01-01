@@ -40,7 +40,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         internal SpriteTextPlus EmptyText { get; }
         private bool ShowingPreviewEmpty { get; set; }
-        private string LastClickedId { get; set; }
+        private string LastClickedId { get; set; } = null!;
         private long LastClickTime { get; set; }
         private Vector2 LastClickPosition { get; set; }
         private float LastClickScrollY { get; set; }

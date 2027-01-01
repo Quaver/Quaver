@@ -27,11 +27,11 @@ namespace Quaver.Shared.Screens.Music
 
         /// <summary>
         /// </summary>
-        public Bindable<string> CurrentSearchQuery { get; set; }
+        public Bindable<string> CurrentSearchQuery { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Bindable<List<Mapset>> AvailableSongs { get; set; }
+        public Bindable<List<Mapset>> AvailableSongs { get; set; } = null!;
 
         /// <summary>
         /// </summary>

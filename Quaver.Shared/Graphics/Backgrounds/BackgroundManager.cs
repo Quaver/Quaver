@@ -22,13 +22,13 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     The background image sprite to use.
         /// </summary>
-        public static BackgroundImage Background { get; private set; }
+        public static BackgroundImage Background { get; private set; } = null!;
 
         /// <summary>
         ///     When a background is loaded, this'll be emitted, this is mainly for
         ///     song select thumbnails to know when they should fade back in.
         /// </summary>
-        public static event EventHandler<BackgroundLoadedEventArgs> Loaded;
+        public static event EventHandler<BackgroundLoadedEventArgs>? Loaded;
 
         /// <summary>
         ///     The amount of times a load request was made, used to prevent multi-threading

@@ -20,12 +20,12 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
         /// <summary>
         ///    The amount of matches
         /// </summary>
-        public SpriteTextPlus TextCount { get; private set; }
+        public SpriteTextPlus TextCount { get; private set; } = null!;
 
         /// <summary>
         ///     The text that displays "Matches Found"
         /// </summary>
-        public SpriteTextPlus TextMatchesFound { get; private set; }
+        public SpriteTextPlus TextMatchesFound { get; private set; } = null!;
 
         /// <summary>
         ///     The amount of space between <see cref="TextCount"/> and <see cref="TextSpacing"/>

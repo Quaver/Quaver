@@ -25,7 +25,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Notifications
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoNotifications { get; set; }
+        private SpriteTextPlus NoNotifications { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

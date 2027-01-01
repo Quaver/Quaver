@@ -183,11 +183,11 @@ namespace Quaver.Shared.Screens.Downloading
 
         /// <summary>
         /// </summary>
-        public TaskHandler<int, int> SearchTask { get; private set; }
+        public TaskHandler<int, int> SearchTask { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<DownloadableMapset> PreviousPageMapsets { get; set; }
+        private List<DownloadableMapset> PreviousPageMapsets { get; set; } = null!;
 
         /// <summary>
         ///    Cached audio tracks for the song previews
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// <summary>
         ///     The previous search query for the screen
         /// </summary>
-        public static string PreviousSearchQuery { get; set; }
+        public static string PreviousSearchQuery { get; set; } = null!;
 
         /// <summary>
         ///     If the download screen has recommended difficulty before

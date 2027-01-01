@@ -35,32 +35,32 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// <summary>
         ///     Displays "LEADERBOARD"
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         ///     Allows the user to select between different leaderboard types
         /// </summary>
-        private LeaderboardTypeDropdown TypeDropdown { get; set; }
+        private LeaderboardTypeDropdown TypeDropdown { get; set; } = null!;
 
         /// <summary>
         ///     The background for <see cref="ScoresContainer"/>
         /// </summary>
-        public Sprite ScoresContainerBackground { get; private set; }
+        public Sprite ScoresContainerBackground { get; private set; } = null!;
 
         /// <summary>
         ///     Displays the scores of the leaderboard
         /// </summary>
-        public LeaderboardScoresContainer ScoresContainer { get; set; }
+        public LeaderboardScoresContainer ScoresContainer { get; set; } = null!;
 
         /// <summary>
         ///     A header above the user's personal best score
         /// </summary>
-        private SpriteTextPlus PersonalBestHeader { get; set; }
+        private SpriteTextPlus PersonalBestHeader { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's personal best score for the leaderboard section
         /// </summary>
-        private LeaderboardPersonalBestScore PersonalBestScore { get; set; }
+        private LeaderboardPersonalBestScore PersonalBestScore { get; set; } = null!;
 
         /// <summary>
         ///     Task that's ran when fetching for leaderboard scores
@@ -70,12 +70,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// <summary>
         ///     Trophy symbol that shows what the user's PB rank is
         /// </summary>
-        private Sprite PersonalBestTrophy { get; set; }
+        private Sprite PersonalBestTrophy { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's personal best rank
         /// </summary>
-        private SpriteTextPlus PersonalBestRank { get; set; }
+        private SpriteTextPlus PersonalBestRank { get; set; } = null!;
 
         /// <summary>
         /// </summary>

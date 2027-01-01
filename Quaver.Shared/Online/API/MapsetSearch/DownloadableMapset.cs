@@ -15,25 +15,25 @@ namespace Quaver.Shared.Online.API.MapsetSearch
         public int CreatorId { get; set; }
 
         [JsonProperty("creator_username")]
-        public string CreatorUsername { get; set; }
+        public string CreatorUsername { get; set; } = null!;
 
         [JsonProperty("artist")]
-        public string Artist { get; set; }
+        public string Artist { get; set; } = null!;
 
         [JsonProperty("title")]
-        public string Title { get; set; }
+        public string Title { get; set; } = null!;
 
         [JsonProperty("source")]
-        public string Source { get; set; }
+        public string Source { get; set; } = null!;
 
         [JsonProperty("tags")]
-        public string Tags { get; set; }
+        public string Tags { get; set; } = null!;
 
         [JsonProperty("description")]
-        public string Description { get; set; }
+        public string Description { get; set; } = null!;
 
         [JsonProperty("maps")]
-        public List<DownloadableMap> Maps { get; set; }
+        public List<DownloadableMap> Maps { get; set; } = null!;
 
         /// <summary>
         ///     Whether or not we already have the set downloaded

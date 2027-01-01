@@ -17,7 +17,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.HitObjects
         /// <summary>
         ///     The info of this particular HitObject from the map file.
         /// </summary>
-        public HitObjectInfo Info { get; set; }
+        public HitObjectInfo Info { get; set; } = null!;
 
         /// <summary>
         ///     Destroys the HitObject

@@ -396,7 +396,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         {
             private Bindable<T> OwnedValue { get; }
 
-            public Action Cleanup { get; set; }
+            public Action Cleanup { get; set; } = null!;
 
             public OwnedDropdown(float width, Bindable<T> value, IReadOnlyList<DropdownEntry<T>> entries, WobbleFontStore font, SkinV2DropdownConfig config, Container host) : base(width, value, entries, font, config, host) => OwnedValue = value;
 

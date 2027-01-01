@@ -63,17 +63,17 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// <summary>
         ///     The actual HitObject sprite.
         /// </summary>
-        public Sprite HitObjectSprite { get; private set; }
+        public Sprite HitObjectSprite { get; private set; } = null!;
 
         /// <summary>
         ///     The hold body sprite for long notes.
         /// </summary>
-        public AnimatableSprite LongNoteBodySprite { get; private set; }
+        public AnimatableSprite LongNoteBodySprite { get; private set; } = null!;
 
         /// <summary>
         ///     The hold end sprite for long notes.
         /// </summary>
-        public Sprite LongNoteEndSprite { get; private set; }
+        public Sprite LongNoteEndSprite { get; private set; } = null!;
 
         /// <summary>
         ///     General Position for hitting. Calculated from Hit Body Height and Hit Position Offset
@@ -103,12 +103,12 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// <summary>
         ///     The hit representing the press of this object.
         /// </summary>
-        private DrawableReplayHit PressHit { get; set; }
+        private DrawableReplayHit PressHit { get; set; } = null!;
 
         /// <summary>
         ///     The hit representing the release of this object.
         /// </summary>
-        private DrawableReplayHit ReleaseHit { get; set; }
+        private DrawableReplayHit ReleaseHit { get; set; } = null!;
 
         /// <summary>
         ///     Current size of the LN body sprite.

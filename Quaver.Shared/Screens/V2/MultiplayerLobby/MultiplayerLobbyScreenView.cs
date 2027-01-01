@@ -35,25 +35,25 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
         private MultiplayerLobbyScreen LobbyScreen => (MultiplayerLobbyScreen) Screen;
 
         private Color BackgroundClearColor { get; set; }
-        private NavigationBar Background { get; set; }
-        private Container SafeArea { get; set; }
-        private ScreenNavigation Navigation { get; set; }
-        private MultiplayerLobbySearchPanel SearchPanel { get; set; }
-        private MultiplayerLobbyMatchInfoPanel MatchInfoPanel { get; set; }
-        private MultiplayerGameList GameList { get; set; }
-        private MultiplayerLobbyRightClickOptions RightClickOptions { get; set; }
+        private NavigationBar Background { get; set; } = null!;
+        private Container SafeArea { get; set; } = null!;
+        private ScreenNavigation Navigation { get; set; } = null!;
+        private MultiplayerLobbySearchPanel SearchPanel { get; set; } = null!;
+        private MultiplayerLobbyMatchInfoPanel MatchInfoPanel { get; set; } = null!;
+        private MultiplayerGameList GameList { get; set; } = null!;
+        private MultiplayerLobbyRightClickOptions RightClickOptions { get; set; } = null!;
         private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
         private Dictionary<Sprite, (string AnchorId, RectangleF TargetRect, RectangleF SafeRect, Vector2 SpriteSize)> CustomPlacementState { get; } = new();
         private float? LiveMatchInfoPanelWidth { get; set; }
 
-        private Container ContentRoot { get; set; }
-        private Container DropdownOverlay { get; set; }
+        private Container ContentRoot { get; set; } = null!;
+        private Container DropdownOverlay { get; set; } = null!;
 
         private int LastGamesRevision { get; set; } = -1;
         private float LastWindowWidth { get; set; } = -1;
         private float LastWindowHeight { get; set; } = -1;
-        private MultiplayerGame EditorSelectedGame { get; set; }
-        private string SelectedEditorTargetId { get; set; }
+        private MultiplayerGame EditorSelectedGame { get; set; } = null!;
+        private string SelectedEditorTargetId { get; set; } = null!;
 
         private List<SkinEditorTarget> editorTargets = new List<SkinEditorTarget>();
 

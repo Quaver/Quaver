@@ -27,7 +27,7 @@ public class UserRow : PoolableSprite<User>
 
     private const double ProfilePrefetchDelay = 125;
 
-    private RoundedButton Row {get; set;}
+    private RoundedButton Row {get; set;} = null!;
     private FlexContainer Layout { get; set; }
     private FlexContainer DetailsLayout { get; set; }
     private FlexContainer UserInfoLayout { get; set; }
@@ -35,27 +35,27 @@ public class UserRow : PoolableSprite<User>
 
     /// <summary>
     /// </summary>
-    private SpriteAlphaMaskBlend Avatar { get; set; }
+    private SpriteAlphaMaskBlend Avatar { get; set; } = null!;
 
     /// <summary>
     /// </summary>
-    private Sprite Flag { get; set; }
+    private Sprite Flag { get; set; } = null!;
 
     /// <summary>
     /// </summary>
-    private SpriteTextPlus Clan { get; set; }
+    private SpriteTextPlus Clan { get; set; } = null!;
 
     /// <summary>
     /// </summary>
-    private SpriteTextPlus Username { get; set; }
+    private SpriteTextPlus Username { get; set; } = null!;
 
     /// <summary>
     /// </summary>
-    private MarqueeSpriteText Status { get; set; }
+    private MarqueeSpriteText Status { get; set; } = null!;
 
     /// <summary>
     /// </summary>
-    private Sprite OnlineStatusIcon { get; set; }
+    private Sprite OnlineStatusIcon { get; set; } = null!;
 
     private bool PreviewMode { get; }
 
@@ -67,7 +67,7 @@ public class UserRow : PoolableSprite<User>
 
     private int PrefetchedUserId { get; set; } = -1;
 
-    public event Action<User, RectangleF> OnClick;
+    public event Action<User, RectangleF>? OnClick;
     
     public UserRow(PoolableScrollContainer<User> container, User item, int index, Color rowBackgroundColor, bool previewMode = false, float? width = null) 
         : base(container, item, index)

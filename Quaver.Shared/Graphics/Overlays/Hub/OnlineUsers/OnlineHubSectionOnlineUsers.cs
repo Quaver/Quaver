@@ -23,15 +23,15 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers
 
         /// <summary>
         /// </summary>
-        private OnlineHubOnlineUsersFilterPanel FilterPanel { get; set; }
+        private OnlineHubOnlineUsersFilterPanel FilterPanel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private OnlineUserContainer UserContainer { get; set; }
+        private OnlineUserContainer UserContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus UserCount { get; set; }
+        private SpriteTextPlus UserCount { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

@@ -89,11 +89,11 @@ namespace Quaver.Shared.Scripting
 
         private static readonly Type[] s_types = typeof(ImGui).Assembly.GetTypes();
 
-        private static Action<IEditorAction, HistoryType, bool> s_events;
+        private static Action<IEditorAction, HistoryType, bool> s_events = null!;
 
         /// <summary>
         /// </summary>
-        protected Script WorkingScript { get; private set; }
+        protected Script WorkingScript { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -111,7 +111,7 @@ namespace Quaver.Shared.Scripting
         // <summary>
         // Gets or sets the name of the plugin
         // </summary>
-        public string Name { get; }
+        public string Name { get; } = null!;
 
         /// <summary>
         /// Determines whether the first draw call has been made.
@@ -131,15 +131,15 @@ namespace Quaver.Shared.Scripting
 
         private int Version { get; set; }
 
-        private string LastErrorMessage { get; set; }
+        private string LastErrorMessage { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private string ScriptText { get; set; }
+        private string ScriptText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FileSystemWatcher Watcher { get; }
+        private FileSystemWatcher Watcher { get; } = null!;
 
         private List<Action<IEditorAction, HistoryType, bool>> Events { get; } = new();
 

@@ -35,13 +35,13 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Sprite StatusIcon { get; }
 
-        private Texture2D CurrentAvatarSource { get; set; }
+        private Texture2D CurrentAvatarSource { get; set; } = null!;
 
         private bool LastConnected { get; set; }
 
-        private object LastUser { get; set; }
+        private object LastUser { get; set; } = null!;
 
-        private string LastUsername { get; set; }
+        private string LastUsername { get; set; } = null!;
 
         private float LastWidth { get; set; }
 

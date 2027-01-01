@@ -36,11 +36,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Node root = new Node(string.Empty, string.Empty);
         private readonly Dictionary<string, string> parents = new Dictionary<string, string>(StringComparer.Ordinal);
         private IReadOnlyList<SkinEditorSurface> surfaces = Array.Empty<SkinEditorSurface>();
-        private string activeSurfaceId;
+        private string activeSurfaceId = null!;
 
         public bool IsOpen { get; private set; }
 
-        public string SelectedTargetId { get; set; }
+        public string SelectedTargetId { get; set; } = null!;
 
         public Rectangle WindowBounds { get; private set; }
 

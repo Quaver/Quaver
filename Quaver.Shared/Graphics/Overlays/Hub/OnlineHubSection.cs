@@ -27,11 +27,11 @@ namespace Quaver.Shared.Graphics.Overlays.Hub
 
         /// <summary>
         /// </summary>
-        public Sprite Container { get; set; }
+        public Sprite Container { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public IconButton Icon { get; private set; }
+        public IconButton Icon { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

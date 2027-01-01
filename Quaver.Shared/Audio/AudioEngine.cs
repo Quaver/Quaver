@@ -26,12 +26,12 @@ namespace Quaver.Shared.Audio
         /// <summary>
         ///     The AudioTrack for the currently selected map.
         /// </summary>
-        public static IAudioTrack Track { get; internal set; }
+        public static IAudioTrack Track { get; internal set; } = null!;
 
         /// <summary>
         ///     The map the loaded AudioTrack is for.
         /// </summary>
-        public static Map Map { get; set; }
+        public static Map Map { get; set; } = null!;
 
         /// <summary>
         ///     Cancellation token to prevent multiple audio tracks playing at once

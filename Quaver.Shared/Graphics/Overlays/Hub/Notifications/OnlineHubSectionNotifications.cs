@@ -17,11 +17,11 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Notifications
 
         /// <summary>
         /// </summary>
-        private NotificationScrollContainer ScrollContainer { get; set; }
+        private NotificationScrollContainer ScrollContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton ClearButton { get; set; }
+        private IconTextButton ClearButton { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

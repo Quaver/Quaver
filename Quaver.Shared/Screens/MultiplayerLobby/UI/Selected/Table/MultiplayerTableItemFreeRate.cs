@@ -36,7 +36,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
     {
         /// <summary>
         /// </summary>
-        private Bindable<MultiplayerGame> Game { get; }
+        private Bindable<MultiplayerGame> Game { get; } = null!;
 
         /// <summary>
         /// </summary>

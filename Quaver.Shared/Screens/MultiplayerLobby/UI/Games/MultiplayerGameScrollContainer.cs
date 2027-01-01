@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoGamesFound { get; set; }
+        private SpriteTextPlus NoGamesFound { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -11,37 +11,37 @@ namespace Quaver.Shared.Online.API.News
         public int Code { get; set; }
 
         [JsonProperty("items")]
-        public List<NewsFeedItem> Items { get; set; }
+        public List<NewsFeedItem> Items { get; set; } = null!;
 
         [JsonIgnore]
-        public Texture2D RecentPostBanner { get; set; }
+        public Texture2D RecentPostBanner { get; set; } = null!;
     }
 
     public class NewsFeedItem
     {
         [JsonProperty("id")]
-        public string Id { get; set; }
+        public string Id { get; set; } = null!;
 
         [JsonProperty("title")]
-        public string Title { get; set; }
+        public string Title { get; set; } = null!;
 
         [JsonProperty("author")]
-        public string Author { get; set; }
+        public string Author { get; set; } = null!;
 
         [JsonProperty("short_text")]
-        public string ShortText { get; set; }
+        public string ShortText { get; set; } = null!;
 
         [JsonProperty("url")]
-        public string Url { get; set; }
+        public string Url { get; set; } = null!;
 
         [JsonProperty("image")]
-        public string Image { get; set; }
+        public string Image { get; set; } = null!;
 
         [JsonProperty("ingame_thumbnail")]
-        public string IngameThumbnail { get; set; }
+        public string IngameThumbnail { get; set; } = null!;
 
         [JsonProperty("website_v2_thumbnail")]
-        public string WebsiteThumbnail { get; set; }
+        public string WebsiteThumbnail { get; set; } = null!;
 
         [JsonProperty("date_published")]
         public DateTime DatePublished { get; set; }

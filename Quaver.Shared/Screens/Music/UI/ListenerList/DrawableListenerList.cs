@@ -18,23 +18,23 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
     {
         /// <summary>
         /// </summary>
-        private Sprite HeaderBackground { get; set; }
+        private Sprite HeaderBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton HeaderText { get; set; }
+        private IconTextButton HeaderText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ListenerCount { get; set; }
+        private SpriteTextPlus ListenerCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite DividerLine { get; set; }
+        private Sprite DividerLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ListenerListScrollContainer UserContainer { get; set; }
+        private ListenerListScrollContainer UserContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -30,19 +30,19 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         public int? LabelKeyCount { get; }
 
-        public string TooltipName { get; private set; }
+        public string TooltipName { get; private set; } = null!;
 
         public Func<Container, Drawable> ControlFactory { get; }
 
-        public Func<string> ReadPresetValue { get; private set; }
+        public Func<string> ReadPresetValue { get; private set; } = null!;
 
-        public Func<string, bool> IsPresetValueValid { get; private set; }
+        public Func<string, bool> IsPresetValueValid { get; private set; } = null!;
 
-        public Func<string, bool> TryApplyPresetValue { get; private set; }
+        public Func<string, bool> TryApplyPresetValue { get; private set; } = null!;
 
         public GlobalKeybindActions? PresetKeybindAction { get; private set; }
 
-        public Func<List<Bindable<GenericKey>>> PresetKeyLayout { get; private set; }
+        public Func<List<Bindable<GenericKey>>> PresetKeyLayout { get; private set; } = null!;
 
         public OptionsDefinition(string id, OptionCategory category, string sectionName, string labelName, int? labelKeyCount = null, Func<Container, Drawable> controlFactory = null!)
         {

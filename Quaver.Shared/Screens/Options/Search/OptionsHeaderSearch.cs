@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Options.Search
 
         /// <summary>
         /// </summary>
-        private Sprite SearchIcon { get; set; }
+        private Sprite SearchIcon { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

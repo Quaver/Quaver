@@ -45,23 +45,23 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
 
         /// <summary>
         /// </summary>
-        private EditorDetailsPanelKeyValue ObjectCount { get; set; }
+        private EditorDetailsPanelKeyValue ObjectCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorDetailsPanelKeyValue BeatSnapText { get; set; }
+        private EditorDetailsPanelKeyValue BeatSnapText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorDetailsPanelKeyValue PlaybackSpeed { get; set; }
+        private EditorDetailsPanelKeyValue PlaybackSpeed { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorDetailsPanelKeyValue DifficultyRating { get; set; }
+        private EditorDetailsPanelKeyValue DifficultyRating { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorDetailsPanelKeyValue Bpm { get; set; }
+        private EditorDetailsPanelKeyValue Bpm { get; set; } = null!;
 
         /// <summary>
         /// </summary>

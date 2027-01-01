@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.Multi
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -51,31 +51,31 @@ namespace Quaver.Shared.Screens.Multi
 
         /// <summary>
         /// </summary>
-        private MultiplayerMatchSettings MatchSettings { get; set; }
+        private MultiplayerMatchSettings MatchSettings { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LeaderboardContainer Leaderboard { get; set; }
+        private LeaderboardContainer Leaderboard { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ModifierSelectorContainer Modifiers { get; set; }
+        private ModifierSelectorContainer Modifiers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SelectMapPreviewContainer MapPreview { get; set; }
+        private SelectMapPreviewContainer MapPreview { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LocalProfileContainer Profile { get; set; }
+        private LocalProfileContainer Profile { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerPlayerList PlayerList { get; set; }
+        private MultiplayerPlayerList PlayerList { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerChatBox Chat { get; set; }
+        private MultiplayerChatBox Chat { get; set; } = null!;
 
         /// <summary>
         /// </summary>

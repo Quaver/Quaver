@@ -67,38 +67,38 @@ namespace Quaver.Shared.Screens.Results
         /// <summary>
         ///     The gameplay screen if <see cref="ScreenType"/> is Gameplay.
         /// </summary>
-        public GameplayScreen Gameplay { get; }
+        public GameplayScreen Gameplay { get; } = null!;
 
         /// <summary>
         ///     The local/online score if <see cref="ScreenType"/> is Score.
         /// </summary>
-        public Score Score { get; }
+        public Score Score { get; } = null!;
 
         private Grade SubmittedOnlineGrade { get; set; } = Grade.None;
 
         /// <summary>
         ///     The replay of the score if <see cref="ScreenType"/> is Replay.
         /// </summary>
-        public Replay Replay { get; private set; }
+        public Replay Replay { get; private set; } = null!;
 
         /// <summary>
         ///     Active multiplayer game for this results screen if one exists
         /// </summary>
-        public MultiplayerGame MultiplayerGame { get; }
+        public MultiplayerGame MultiplayerGame { get; } = null!;
 
         /// <summary>
         ///     Players on team 1 in the multiplayer game
         /// </summary>
-        public List<ScoreProcessor> MultiplayerTeam1Users { get; }
+        public List<ScoreProcessor> MultiplayerTeam1Users { get; } = null!;
 
         /// <summary>
         ///     Players on team 2 in the multiplayer game
         /// </summary>
-        public List<ScoreProcessor> MultiplayerTeam2Users { get; }
+        public List<ScoreProcessor> MultiplayerTeam2Users { get; } = null!;
 
         /// <summary>
         /// </summary>
-        public Bindable<ScoreProcessor> Processor { get; private set; }
+        public Bindable<ScoreProcessor> Processor { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -125,7 +125,7 @@ namespace Quaver.Shared.Screens.Results
         /// <summary>
         ///     Audio channel to play the applause sound
         /// </summary>
-        public AudioSampleChannel ApplauseChannel { get; }
+        public AudioSampleChannel ApplauseChannel { get; } = null!;
 
         private GlobalInputScopeToken GlobalInputToken { get; }
 

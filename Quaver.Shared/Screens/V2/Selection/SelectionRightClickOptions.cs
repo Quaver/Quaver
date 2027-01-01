@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private SelectionScreen Screen { get; }
         private Container OverlayHost { get; }
         private SkinV2DropdownConfig Style { get; }
-        private V2DropdownBase CurrentMenu { get; set; }
+        private V2DropdownBase CurrentMenu { get; set; } = null!;
 
         internal SelectionRightClickOptions(SelectionScreen screen, Container overlayHost)
         {

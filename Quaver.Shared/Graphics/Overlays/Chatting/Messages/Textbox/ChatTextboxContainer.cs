@@ -17,11 +17,11 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Textbox
 
         /// <summary>
         /// </summary>
-        private OnlineChatTextbox ChatTextbox { get; set; }
+        private OnlineChatTextbox ChatTextbox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton EmojiButton { get; set; }
+        private IconButton EmojiButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>

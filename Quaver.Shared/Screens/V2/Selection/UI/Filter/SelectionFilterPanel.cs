@@ -46,9 +46,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private V2Dropdown<GameMode> KeymodeDropdown { get; }
         private RoundedButton ExpandButton { get; }
         private FlexContainer DifficultyRange { get; }
-        private V2FilterNumericTextbox MinimumDifficultyInput { get; set; }
-        private V2FilterRangeSlider DifficultySlider { get; set; }
-        private V2FilterNumericTextbox MaximumDifficultyInput { get; set; }
+        private V2FilterNumericTextbox MinimumDifficultyInput { get; set; } = null!;
+        private V2FilterRangeSlider DifficultySlider { get; set; } = null!;
+        private V2FilterNumericTextbox MaximumDifficultyInput { get; set; } = null!;
         private V2Dropdown<SelectionMapOriginFilter> GameDropdown { get; }
         private V2Dropdown<OrderMapsetsBy> SortDropdown { get; }
         private V2Dropdown<OrderPlaylistsBy> PlaylistSortDropdown { get; }

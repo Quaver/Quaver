@@ -29,27 +29,27 @@ namespace Quaver.Shared.Screens.Importing
     {
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Banner { get; set; }
+        private Sprite Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus PleaseWaitText { get; set; }
+        private SpriteTextPlus PleaseWaitText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ProgressBar ImportProgressBar { get; set; }
+        private ProgressBar ImportProgressBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Status { get; private set; }
+        public SpriteTextPlus Status { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Details { get; set; }
+        private SpriteTextPlus Details { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -61,11 +61,11 @@ namespace Quaver.Shared.Screens.Importing
 
         /// <summary>
         /// </summary>
-        private MenuAudioVisualizer VisualizerTop { get; set; }
+        private MenuAudioVisualizer VisualizerTop { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuAudioVisualizer VisualizerBottom { get; set; }
+        private MenuAudioVisualizer VisualizerBottom { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

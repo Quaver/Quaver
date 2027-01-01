@@ -12,7 +12,7 @@ namespace Quaver.Shared.Graphics.Dialogs
     {
         /// <summary>
         /// </summary>
-        protected Textbox Textbox { get; set; }
+        protected Textbox Textbox { get; set; } = null!;
 
         /// <summary>
         ///     The action to be performed when the user submits the text.

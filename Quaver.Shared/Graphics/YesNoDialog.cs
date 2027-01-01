@@ -36,23 +36,23 @@ namespace Quaver.Shared.Graphics
 
         /// <summary>
         /// </summary>
-        public Sprite Panel { get; private set; }
+        public Sprite Panel { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        protected Sprite Banner { get; set; }
+        protected Sprite Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Blackness { get; set; }
+        private Sprite Blackness { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Header { get; private set; }
+        public SpriteTextPlus Header { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Confirmation { get; private set; }
+        public SpriteTextPlus Confirmation { get; private set; } = null!;
 
         /// <summary>
         ///     The color used for confirmatory/affirmative actions (e.g. sure, save, create).
@@ -66,11 +66,11 @@ namespace Quaver.Shared.Graphics
 
         /// <summary>
         /// </summary>
-        public RoundedButton YesButton { get; protected set; }
+        public RoundedButton YesButton { get; protected set; } = null!;
 
         /// <summary>
         /// </summary>
-        public RoundedButton NoButton { get; protected set; }
+        public RoundedButton NoButton { get; protected set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -82,7 +82,7 @@ namespace Quaver.Shared.Graphics
 
         /// <summary>
         /// </summary>
-        protected Func<bool> ValidateBeforeClosing { get; set; }
+        protected Func<bool> ValidateBeforeClosing { get; set; } = null!;
 
         /// <summary>
         ///     If true, it'll call the yes action upon pressing enter and close the dialog.

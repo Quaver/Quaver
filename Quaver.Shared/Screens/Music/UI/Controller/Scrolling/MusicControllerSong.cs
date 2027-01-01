@@ -55,11 +55,11 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BottomLine { get; set; }
+        private Sprite BottomLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>

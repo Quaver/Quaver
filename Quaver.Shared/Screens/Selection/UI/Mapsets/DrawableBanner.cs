@@ -32,11 +32,11 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
 
         /// <summary>
         /// </summary>
-        private DrawableMapset Mapset { get; set; }
+        private DrawableMapset Mapset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Playlist Playlist { get; set; }
+        private Playlist Playlist { get; set; } = null!;
 
         /// <summary>
         /// </summary>

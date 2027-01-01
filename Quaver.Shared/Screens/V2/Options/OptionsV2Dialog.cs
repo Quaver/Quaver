@@ -57,29 +57,29 @@ namespace Quaver.Shared.Screens.V2.Options
 
         /// <summary>
         /// </summary>
-        private Sprite Panel { get; set; }
-        private FlexContainer Layout { get; set; }
+        private Sprite Panel { get; set; } = null!;
+        private FlexContainer Layout { get; set; } = null!;
 
         // Left content
 
         /// <summary>
         /// Placeholder component that keep the layout in place when growing / shrinking the Icon List
         /// </summary>
-        private FlexContainer IconListContainer;
+        private FlexContainer IconListContainer = null!;
         /// <summary>
         /// Component that handle the section displayed when the Icon List is shrunk
         /// </summary>
-        private HorizontalClippingContainer SectionListClip;
-        private ScrollContainer SectionListScroll;
-        private FlexContainer SectionListLayout;
+        private HorizontalClippingContainer SectionListClip = null!;
+        private ScrollContainer SectionListScroll = null!;
+        private FlexContainer SectionListLayout = null!;
         /// <summary>
         /// Component that will actually grow / shrink when clicking on the IconToggle button
         /// </summary>
-        private NineSliceSprite IconList;
+        private NineSliceSprite IconList = null!;
         private readonly Dictionary<OptionCategory, RoundedButton> CategoryIcons = new Dictionary<OptionCategory, RoundedButton>();
-        private RoundedButton IconRecentSearch;
-        private SpriteTextPlus IconRecentSearchText;
-        private RoundedButton IconToggle;
+        private RoundedButton IconRecentSearch = null!;
+        private SpriteTextPlus IconRecentSearchText = null!;
+        private RoundedButton IconToggle = null!;
         private bool IsIconListExpanded;
         internal bool IsCategorySidebarExpanded => IsIconListExpanded;
 
@@ -88,26 +88,26 @@ namespace Quaver.Shared.Screens.V2.Options
         private readonly Dictionary<(OptionCategory Category, string Name), RoundedButton> CategorySectionButtons = new Dictionary<(OptionCategory, string), RoundedButton>();
         private readonly List<(OptionCategory Category, string Name, FlexContainer Header, List<OptionsRow> Rows)> SectionStarts = new();
 
-        private FlexContainer MainMenuLayout { get; set; }
-        private FlexContainer HeaderMenuLayout { get; set; }
-        private FlexContainer MenuColumnsLayout { get; set; }
-        private FlexContainer MenuLayout { get; set; }
+        private FlexContainer MainMenuLayout { get; set; } = null!;
+        private FlexContainer HeaderMenuLayout { get; set; } = null!;
+        private FlexContainer MenuColumnsLayout { get; set; } = null!;
+        private FlexContainer MenuLayout { get; set; } = null!;
 
         // Right content
-        private V2FilterSearchTextbox SearchBox;
+        private V2FilterSearchTextbox SearchBox = null!;
         private Bindable<string> SearchQuery { get; } = new Bindable<string>(string.Empty);
         private bool IsSearching => !string.IsNullOrWhiteSpace(SearchQuery.Value);
-        private V2Dropdown<Guid> PressetDropdown { get; set; }
+        private V2Dropdown<Guid> PressetDropdown { get; set; } = null!;
         private Bindable<Guid> SelectedPresetId { get; } = new Bindable<Guid>(Guid.Empty);
         private IReadOnlyDictionary<Guid, OptionsPreset> LoadedPresets { get; set; } = new Dictionary<Guid, OptionsPreset>();
         private Guid AppliedPresetId { get; set; } = Guid.Empty;
-        private FlexContainer MainContentLayout { get; set; }
-        private FlexContainer HeaderContentLayout { get; set; }
-        private FlexContainer ContentLayout { get; set; }
-        private Sprite ContentBackground { get; set; }
-        private HorizontalClippingContainer OptionsScrollClip { get; set; }
-        private ScrollContainer OptionsScroll { get; set; }
-        private FlexContainer OptionsRows { get; set; }
+        private FlexContainer MainContentLayout { get; set; } = null!;
+        private FlexContainer HeaderContentLayout { get; set; } = null!;
+        private FlexContainer ContentLayout { get; set; } = null!;
+        private Sprite ContentBackground { get; set; } = null!;
+        private HorizontalClippingContainer OptionsScrollClip { get; set; } = null!;
+        private ScrollContainer OptionsScroll { get; set; } = null!;
+        private FlexContainer OptionsRows { get; set; } = null!;
 
         public OptionsV2Dialog() : this(null!, null!, false)
         {

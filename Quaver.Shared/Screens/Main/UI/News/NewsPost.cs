@@ -24,25 +24,25 @@ namespace Quaver.Shared.Screens.Main.UI.News
     {
         /// <summary>
         /// </summary>
-        private static APIResponseNewsFeed NewsPosts { get; set; }
+        private static APIResponseNewsFeed NewsPosts { get; set; } = null!;
 
-        private LoadingWheel Wheel { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private Container Container { get; set; }
+        private LoadingWheel Wheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Banner { get; set; }
+        private Container Container { get; set; } = null!;
 
-        private SpriteTextPlus Title { get; set; }
+        /// <summary>
+        /// </summary>
+        private Sprite Banner { get; set; } = null!;
 
-        private SpriteTextPlus PublishedTime { get; set; }
+        private SpriteTextPlus Title { get; set; } = null!;
 
-        private SpriteTextPlus ShortText { get; set; }
+        private SpriteTextPlus PublishedTime { get; set; } = null!;
 
-        private Sprite HoverEffect { get; set; }
+        private SpriteTextPlus ShortText { get; set; } = null!;
+
+        private Sprite HoverEffect { get; set; } = null!;
 
         public NewsPost() : base(UserInterface.BlankBox)
         {

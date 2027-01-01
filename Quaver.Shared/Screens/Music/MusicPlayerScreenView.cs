@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.Music
         /// <summary>
         ///     The main menu background.
         /// </summary>
-        public BackgroundImage Background { get; set; }
+        public BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Music
 
         /// <summary>
         /// </summary>
-        private MusicControllerContainer ControllerContainer { get; set; }
+        private MusicControllerContainer ControllerContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -56,7 +56,7 @@ namespace Quaver.Shared.Screens.Music
 
         /// <summary>
         /// </summary>
-        private MusicControllerSongContainer SongContainer { get; set; }
+        private MusicControllerSongContainer SongContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -64,7 +64,7 @@ namespace Quaver.Shared.Screens.Music
 
         /// <summary>
         /// </summary>
-        private MusicPlayerSidebar Sidebar { get; set; }
+        private MusicPlayerSidebar Sidebar { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

@@ -22,7 +22,7 @@ namespace Quaver.Shared.Modifiers.Mods
 
         public bool ChangesMapObjects { get; set; }
 
-        public ModIdentifier[] IncompatibleMods { get; set; }
+        public ModIdentifier[] IncompatibleMods { get; set; } = null!;
 
         public Color ModColor { get; } = ColorHelper.HexToColor("#F2C94C");
 

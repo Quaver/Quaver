@@ -44,9 +44,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Action StartSelectedMap { get; }
         private Action<SelectionListEntry> ShowMenu { get; }
         private List<Mapset> Mapsets { get; set; } = new();
-        private Map SelectedMap { get; set; }
-        private Mapset SelectedMapset { get; set; }
-        private Mapset ExpandedMapset { get; set; }
+        private Map SelectedMap { get; set; } = null!;
+        private Mapset SelectedMapset { get; set; } = null!;
+        private Mapset ExpandedMapset { get; set; } = null!;
         private Dictionary<Mapset, MapsetExpansion> Expansions { get; } = new();
         private Dictionary<Mapset, int> MapsetIndices { get; } = new();
         private List<SelectionListEntry> VisibleEntries { get; } = new();
@@ -106,7 +106,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SkinV2Fill SingleDifficultyPill { get; }
         internal MapsetPillFills Pills { get; }
 
-        internal event Action Scrolled;
+        internal event Action? Scrolled;
 
         internal MapsetList(SkinStoreV2Lease skin, SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig,
             SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleDifficultyConfig,
@@ -1081,7 +1081,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             public int MapsetIndex { get; }
             public float TargetHeight { get; }
             public float Height { get; set; }
-            public Animation Animation { get; set; }
+            public Animation Animation { get; set; } = null!;
 
             public MapsetExpansion(int mapsetIndex, float targetHeight, Container parent, Color backgroundColor, float cornerRadius)
             {

@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Theater
         /// <summary>
         ///     Invoked when a replay has been loaded
         /// </summary>
-        public event EventHandler<ReplayLoadedEventArgs> ReplayLoaded;
+        public event EventHandler<ReplayLoadedEventArgs>? ReplayLoaded;
 
         /// <summary>
         /// </summary>

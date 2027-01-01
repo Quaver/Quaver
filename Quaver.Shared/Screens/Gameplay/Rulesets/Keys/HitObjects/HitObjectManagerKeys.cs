@@ -74,40 +74,40 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         ///     Pools of reusable GameplayHitObjectKeys's for drawing hitobjects on screen.
         ///     One pool for each lane.
         /// </summary>
-        public List<ConcurrentBag<GameplayHitObjectKeys>> HitObjectPools { get; private set; }
+        public List<ConcurrentBag<GameplayHitObjectKeys>> HitObjectPools { get; private set; } = null!;
 
         /// <summary>
         ///     Used for constructing <see cref="HitObjectQueueLanes"/>
         /// </summary>
-        public List<NoteControllerKeys> HitObjectInfos { get; private set; }
+        public List<NoteControllerKeys> HitObjectInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Hitobject info queues used for input and scoring.
         ///     One queue for each lane.
         /// </summary>
-        public List<Queue<NoteControllerKeys>> HitObjectQueueLanes { get; set; }
+        public List<Queue<NoteControllerKeys>> HitObjectQueueLanes { get; set; } = null!;
 
         /// <summary>
         ///     Hitobject info queues used for input and scoring.
         ///     One queue for each lane.
         /// </summary>
-        public List<Queue<NoteControllerKeys>> MineLanes { get; set; }
+        public List<Queue<NoteControllerKeys>> MineLanes { get; set; } = null!;
 
         /// <summary>
         ///     Queues for held long notes used for input and scoring.
         ///     One queue for each lane.
         /// </summary>
-        public List<Queue<NoteControllerKeys>> HeldLongNoteLanes { get; private set; }
+        public List<Queue<NoteControllerKeys>> HeldLongNoteLanes { get; private set; } = null!;
 
         /// <summary>
         ///      All hitobjects that are currently rendered on screen.
         /// </summary>
-        public HashSet<NoteControllerKeys> RenderedHitObjectInfos { get; private set; }
+        public HashSet<NoteControllerKeys> RenderedHitObjectInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Used by <see cref="UpdateHitObjects"/> to avoid instantiating a new hash set every update
         /// </summary>
-        public HashSet<NoteControllerKeys> InRangeHitObjectInfos { get; private set; }
+        public HashSet<NoteControllerKeys> InRangeHitObjectInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Loose upper bound of the number of hitobjects on screen at one time.
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         ///
         ///     Set to null when not applicable (e.g. outside of a replay).
         /// </summary>
-        public Dictionary<HitObjectInfo, List<HitStat>> HitStats { get; private set; }
+        public Dictionary<HitObjectInfo, List<HitStat>> HitStats { get; private set; } = null!;
 
         /// <summary>
         ///     Note alpha when showing hits.

@@ -66,12 +66,12 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     The currently active panel on the left side of the screen
         /// </summary>
-        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; }
+        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = null!;
 
         /// <summary>
         ///     The currently active scroll container on the right-side of the screen
         /// </summary>
-        public Bindable<SelectScrollContainerType> ActiveScrollContainer { get; private set; }
+        public Bindable<SelectScrollContainerType> ActiveScrollContainer { get; private set; } = null!;
 
         SelectScrollContainerType ISelectionScreenState.ActiveScrollContainer => ActiveScrollContainer.Value;
 
@@ -99,7 +99,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     Invoked when a random mapset has been selected
         /// </summary>
-        public static event EventHandler<RandomMapsetSelectedEventArgs> RandomMapsetSelected;
+        public static event EventHandler<RandomMapsetSelectedEventArgs>? RandomMapsetSelected;
 
         /// <summary>
         ///     If the user is currently exporting a mapset
@@ -109,7 +109,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     Keeps track of if the user is play testing in the map preview
         /// </summary>
-        public Bindable<bool> IsPlayTestingInPreview { get; private set; }
+        public Bindable<bool> IsPlayTestingInPreview { get; private set; } = null!;
 
         private GlobalInputScopeToken GlobalInputToken { get; }
 

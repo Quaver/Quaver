@@ -21,7 +21,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
     {
         private Container OverlayHost { get; }
         private SkinV2DropdownConfig Style { get; }
-        private V2DropdownBase CurrentMenu { get; set; }
+        private V2DropdownBase CurrentMenu { get; set; } = null!;
 
         internal MultiplayerLobbyRightClickOptions(Container overlayHost, SkinV2DropdownConfig sharedDropdownConfig)
         {

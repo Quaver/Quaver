@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Results
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -45,15 +45,15 @@ namespace Quaver.Shared.Screens.Results
 
         /// <summary>
         /// </summary>
-        private ResultsScreenHeader ScreenHeader { get; set; }
+        private ResultsScreenHeader ScreenHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsOverviewTab OverviewTab { get; set; }
+        private ResultsOverviewTab OverviewTab { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsMultiplayerTab MultiplayerTab { get; set; }
+        private ResultsMultiplayerTab MultiplayerTab { get; set; } = null!;
 
         /// <summary>
         ///     The width of the screen content

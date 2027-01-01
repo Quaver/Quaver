@@ -40,14 +40,14 @@ namespace Quaver.Shared.Screens.V2.Selection
         private SkinV2Config RootConfig { get; set; }
         private SkinV2SelectionConfig Config => RootConfig.Screens.Selection;
         private Color BackgroundClearColor { get; set; }
-        private Container ContentRoot { get; set; }
-        private ScreenNavigation Navigation { get; set; }
-        private NavigationBar Background { get; set; }
-        private Container SafeArea { get; set; }
-        private Container DropdownOverlay { get; set; }
-        private SelectionRightClickOptions RightClickOptions { get; set; }
-        private Panel LeftPanel { get; set; }
-        private Container RightPanel { get; set; }
+        private Container ContentRoot { get; set; } = null!;
+        private ScreenNavigation Navigation { get; set; } = null!;
+        private NavigationBar Background { get; set; } = null!;
+        private Container SafeArea { get; set; } = null!;
+        private Container DropdownOverlay { get; set; } = null!;
+        private SelectionRightClickOptions RightClickOptions { get; set; } = null!;
+        private Panel LeftPanel { get; set; } = null!;
+        private Container RightPanel { get; set; } = null!;
         private const string LeaderboardTabAnchorId = "selection-tab-leaderboard";
         private const string PersonalBestTabAnchorId = "selection-tab-personal-best";
         private const string ModifiersTabAnchorId = "selection-tab-modifiers";
@@ -176,21 +176,21 @@ namespace Quaver.Shared.Screens.V2.Selection
             SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
             SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
         }
-        private SelectionFilterPanel FilterPanel { get; set; }
-        private Container ListRegion { get; set; }
-        private RoundedTextureCache PlaylistCoverCache { get; set; }
-        private Container MapsetHost { get; set; }
-        private PlaylistList PlaylistList { get; set; }
-        private PlaylistCard PlaylistHeader { get; set; }
-        private MapsetList List { get; set; }
+        private SelectionFilterPanel FilterPanel { get; set; } = null!;
+        private Container ListRegion { get; set; } = null!;
+        private RoundedTextureCache PlaylistCoverCache { get; set; } = null!;
+        private Container MapsetHost { get; set; } = null!;
+        private PlaylistList PlaylistList { get; set; } = null!;
+        private PlaylistCard PlaylistHeader { get; set; } = null!;
+        private MapsetList List { get; set; } = null!;
         private bool MapsetRefreshTransitionActive { get; set; }
         private bool MapsetRefreshReady { get; set; }
-        private SpriteTextPlus EmptyState { get; set; }
+        private SpriteTextPlus EmptyState { get; set; } = null!;
         private float LastWidth { get; set; } = -1;
         private float LastHeight { get; set; } = -1;
         private bool Destroyed { get; set; }
         private bool EditorLayoutActive { get; set; }
-        private Mapset CollapsedSelectionTarget { get; set; }
+        private Mapset CollapsedSelectionTarget { get; set; } = null!;
         private List<SkinEditorTarget> Targets { get; set; } = new();
 
         public Container PreviewRoot { get; }

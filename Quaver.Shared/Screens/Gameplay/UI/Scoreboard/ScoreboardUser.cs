@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <summary>
         ///     Parent scoreboard
         /// </summary>
-        public Scoreboard Scoreboard { get; set; }
+        public Scoreboard Scoreboard { get; set; } = null!;
 
         /// <summary>
         ///     Reference to the gameplay screen.
@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         ///     The list of order judgements the user has gotten, so we can calculate their score
         ///     as the user plays the map.
         /// </summary>
-        public List<Judgement> Judgements { get; set; }
+        public List<Judgement> Judgements { get; set; } = null!;
 
         /// <summary>
         ///     The avatar for the user.
@@ -118,7 +118,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <summary>
         ///     Reference to the score
         /// </summary>
-        public Score LocalScore { get; }
+        public Score LocalScore { get; } = null!;
 
         /// <summary>
         ///     If the particular user has quit the game

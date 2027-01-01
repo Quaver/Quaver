@@ -34,7 +34,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -56,11 +56,11 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus OfflineNotice { get; set; }
+        private SpriteTextPlus OfflineNotice { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -170,37 +170,37 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
 
         /// <summary>
         /// </summary>
-        public Sprite BorderLeft { get; private set; }
+        public Sprite BorderLeft { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BorderRight { get; set; }
+        private Sprite BorderRight { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<Sprite> DividerLines { get; set; }
+        private List<Sprite> DividerLines { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HitPositionLine { get; set; }
+        private Sprite HitPositionLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public ImageButton Button { get; private set; }
+        public ImageButton Button { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<EditorHitObjectKeys> HitObjects { get; set; }
+        private List<EditorHitObjectKeys> HitObjects { get; set; } = null!;
 
         /// <summary>
         ///     A dictionary of the hitobjects for quick lookup
         /// </summary>
-        private Dictionary<HitObjectInfo, EditorHitObjectKeys> HitObjectMap { get; set; }
+        private Dictionary<HitObjectInfo, EditorHitObjectKeys> HitObjectMap { get; set; } = null!;
 
         /// <summary>
         ///     The objects that are currently visible and ready to be drawn to the screen
         /// </summary>
-        private List<EditorHitObjectKeys> HitObjectPool { get; set; }
+        private List<EditorHitObjectKeys> HitObjectPool { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -221,43 +221,43 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
 
         /// <summary>
         /// </summary>
-        private EditorPlayfieldTimeline Timeline { get; set; }
+        private EditorPlayfieldTimeline Timeline { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TaskHandler<int, EditorPlayfieldWaveform> WaveformLoadTask { get; set; }
+        private TaskHandler<int, EditorPlayfieldWaveform> WaveformLoadTask { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TaskHandler<int, EditorPlayfieldSpectrogram> SpectrogramLoadTask { get; set; }
+        private TaskHandler<int, EditorPlayfieldSpectrogram> SpectrogramLoadTask { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorPlayfieldWaveform Waveform { get; set; }
+        public EditorPlayfieldWaveform Waveform { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorPlayfieldSpectrogram Spectrogram { get; set; }
+        public EditorPlayfieldSpectrogram Spectrogram { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LoadingWheelText LoadingWaveform { get; set; }
+        private LoadingWheelText LoadingWaveform { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LoadingWheelText LoadingSpectrogram { get; set; }
+        private LoadingWheelText LoadingSpectrogram { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorPlayfieldLineContainer LineContainer { get; set; }
+        private EditorPlayfieldLineContainer LineContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DifficultySeekBar SeekBar { get; set; }
+        private DifficultySeekBar SeekBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorPlayfieldZoom Zoom { get; set; }
+        private EditorPlayfieldZoom Zoom { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -266,7 +266,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <summary>
         ///     The long note that is currently being dragged
         /// </summary>
-        private EditorHitObjectKeys LongNoteInDrag { get; set; }
+        private EditorHitObjectKeys LongNoteInDrag { get; set; } = null!;
 
         /// <summary>
         ///     The start time of <see cref="LongNoteInDrag"/> when
@@ -292,7 +292,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield
         /// <summary>
         ///     The hitobject that is currently being dragged to move the selected objects
         /// </summary>
-        private EditorHitObjectKeys HitObjectInDrag { get; set; }
+        private EditorHitObjectKeys HitObjectInDrag { get; set; } = null!;
 
         /// <summary>
         ///     The time at which the user began dragging the notes

@@ -146,11 +146,11 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         private SpriteTextPlus ResultsText { get; }
 
-        private RoundedButton ResultsActionButton { get; }
+        private RoundedButton ResultsActionButton { get; } = null!;
 
-        private IDisposable ResultsActionTooltipRegistration { get; }
+        private IDisposable ResultsActionTooltipRegistration { get; } = null!;
 
-        private RoundedButton ClearButton { get; }
+        private RoundedButton ClearButton { get; } = null!;
 
         private float ResultsTextInset { get; }
         private float ResultsActionGap { get; }
@@ -601,7 +601,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         {
             private Action<float> Dragged { get; }
             private bool IsMinimum { get; }
-            public RangeThumb OtherThumb { get; set; }
+            public RangeThumb OtherThumb { get; set; } = null!;
 
             public RangeThumb(Action<float> dragged, bool isMinimum)
             {

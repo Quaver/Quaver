@@ -21,7 +21,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
     {
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoDownloadsText { get; set; }
+        private SpriteTextPlus NoDownloadsText { get; set; } = null!;
 
         /// <summary>
         /// </summary>

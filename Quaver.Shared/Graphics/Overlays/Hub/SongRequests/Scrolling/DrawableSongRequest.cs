@@ -22,39 +22,39 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ArtistTitle { get; set; }
+        private SpriteTextPlus ArtistTitle { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Difficulty { get; set; }
+        private SpriteTextPlus Difficulty { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite CreatorDividerLine { get; set; }
+        private Sprite CreatorDividerLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite DifficultyDividerLine { get; set; }
+        private Sprite DifficultyDividerLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ByText { get; set; }
+        private SpriteTextPlus ByText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

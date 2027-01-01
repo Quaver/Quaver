@@ -85,16 +85,16 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         private Container ModifiersContent { get; }
         private Container MapViewContent { get; }
         private Bindable<bool> IsPlayTestingInPreview { get; }
-        private HorizontalClippingContainer MapPreviewClip { get; set; }
-        private SelectMapPreviewContainer MapPreviewContent { get; set; }
+        private HorizontalClippingContainer MapPreviewClip { get; set; } = null!;
+        private SelectMapPreviewContainer MapPreviewContent { get; set; } = null!;
         private SkinV2SelectionLeaderboardConfig LeaderboardConfig { get; }
         private SkinV2SelectionPersonalBestConfig PersonalBestConfig { get; }
         private SkinV2DropdownConfig DropdownStyle { get; }
         private SkinV2SelectionModifiersConfig ModifiersConfig { get; }
         private Container OverlayHost { get; }
         private Action<Score> ShowScoreMenu { get; }
-        private LeaderboardPanel LeaderboardPanel { get; set; }
-        private ModifiersPanel ModifiersPanel { get; set; }
+        private LeaderboardPanel LeaderboardPanel { get; set; } = null!;
+        private ModifiersPanel ModifiersPanel { get; set; } = null!;
 
         internal Drawable HeaderAnchor => Header;
         internal Drawable ContentAnchor => Content;

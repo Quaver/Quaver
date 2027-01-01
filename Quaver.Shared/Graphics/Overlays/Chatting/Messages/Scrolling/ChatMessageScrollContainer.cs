@@ -62,7 +62,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingIcon { get; set; }
+        private LoadingWheel LoadingIcon { get; set; } = null!;
 
         /// <summary>
         ///     Chat messages that are apart of the message history queue
@@ -112,7 +112,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <summary>
         ///     Last visibility state applied by the chat overlay.

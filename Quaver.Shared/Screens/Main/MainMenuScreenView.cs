@@ -42,27 +42,27 @@ namespace Quaver.Shared.Screens.Main
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite MenuLogoBackground { get; set; }
+        private Sprite MenuLogoBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Logo { get; set; }
+        private Sprite Logo { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuTipContainer TipsContainer { get; set; }
+        private MenuTipContainer TipsContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private NavigationButtonContainer NavigationButtonContainer { get; set; }
+        private NavigationButtonContainer NavigationButtonContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private NewsPost News { get; set; }
+        private NewsPost News { get; set; } = null!;
 
         /// <summary>
         ///     The amount of padding from the top of the screen where top components are positioned

@@ -22,16 +22,16 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoPersonalBestScore { get; set; }
+        private SpriteTextPlus NoPersonalBestScore { get; set; } = null!;
 
         /// <summary>
         ///     The displayed score
         /// </summary>
-        private DrawableLeaderboardScore Score { get; set; }
+        private DrawableLeaderboardScore Score { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -38,15 +38,15 @@ namespace Quaver.Shared.Screens.Options
 
         /// <summary>
         /// </summary>
-        private OptionsHeader Header { get; set; }
+        private OptionsHeader Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private OptionsSidebar Sidebar { get; set; }
+        private OptionsSidebar Sidebar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private OptionsContent Content { get; set; }
+        private OptionsContent Content { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -58,7 +58,7 @@ namespace Quaver.Shared.Screens.Options
 
         /// <summary>
         /// </summary>
-        private Dictionary<OptionsSection, OptionsContentContainer> ContentContainers { get; set; }
+        private Dictionary<OptionsSection, OptionsContentContainer> ContentContainers { get; set; } = null!;
 
         /// <summary>
         ///     Whether or not an option is currently focused

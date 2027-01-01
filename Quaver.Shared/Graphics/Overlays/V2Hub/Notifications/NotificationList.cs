@@ -9,9 +9,9 @@ namespace Quaver.Shared.Graphics.Overlays.V2Hub.Notifications;
 
 public class NotificationList : PoolableScrollContainer<NotificationInfo>
 {
-    private float[] ItemOffsets { get; set; }
+    private float[] ItemOffsets { get; set; } = null!;
 
-    public event Action<NotificationInfo> OnRowClicked;
+    public event Action<NotificationInfo>? OnRowClicked;
 
     public NotificationList(List<NotificationInfo> availableItems, int poolSize, int poolStartingIndex, ScalableVector2 size, ScalableVector2 contentSize, bool startFromBottom = false) : base(availableItems, poolSize, poolStartingIndex, size, contentSize, startFromBottom)
     {

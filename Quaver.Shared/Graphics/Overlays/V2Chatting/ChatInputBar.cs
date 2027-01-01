@@ -39,7 +39,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         public bool CanType => ActiveChannel.Value != null && !IsMuted() && !IsWriteRestricted(ActiveChannel.Value);
 
-        public event EventHandler EmotePickerRequested;
+        public event EventHandler? EmotePickerRequested;
 
         public ChatInputBar(Bindable<ChatChannel> activeChannel, ScalableVector2 size, SkinV2ChatInputConfig config, ChatEmoteAtlas atlas, SkinV2ChatEmotesConfig emoteConfig)
             : base(size, FontManager.GetWobbleFont(config.Font), config.FontSize, string.Empty, LocalizationManager.Get("Chat_SendAMessage"))

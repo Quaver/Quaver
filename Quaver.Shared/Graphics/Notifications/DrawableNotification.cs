@@ -32,17 +32,17 @@ namespace Quaver.Shared.Graphics.Notifications
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
-        private OnScreenNotificationV2 Card { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private Sprite Icon { get; set; }
+        private OnScreenNotificationV2 Card { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Text { get; set; }
+        private Sprite Icon { get; set; } = null!;
+
+        /// <summary>
+        /// </summary>
+        private SpriteTextPlus Text { get; set; } = null!;
 
         /// <summary>
         ///     The amount of time the notification has been inactive (not hovered)

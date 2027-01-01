@@ -42,7 +42,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private readonly Streak[] _streaks = new Streak[StreakCount];
         private readonly Color _primaryColor;
         private readonly Color _secondaryColor;
-        private Texture2D _streakTexture;
+        private Texture2D _streakTexture = null!;
         private Rectangle _drawRect;
 
         public BackgroundStreakRainSystem(Color primaryColor, Color secondaryColor)

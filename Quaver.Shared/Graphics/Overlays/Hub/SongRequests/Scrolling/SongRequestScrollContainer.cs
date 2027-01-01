@@ -22,12 +22,12 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
     {
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoRequests { get; set; }
+        private SpriteTextPlus NoRequests { get; set; } = null!;
 
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

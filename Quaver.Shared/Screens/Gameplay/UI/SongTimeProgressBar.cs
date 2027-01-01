@@ -28,12 +28,12 @@ namespace Quaver.Shared.Screens.Gameplay.UI
         /// <summary>
         ///     The display for the current time.
         /// </summary>
-        public NumberDisplay CurrentTime { get; }
+        public NumberDisplay CurrentTime { get; } = null!;
 
         /// <summary>
         ///     The display for the time left.
         /// </summary>
-        public GameplayNumberDisplay TimeLeft { get; }
+        public GameplayNumberDisplay TimeLeft { get; } = null!;
 
         /// <summary>
         ///    The time the number display was last updated.

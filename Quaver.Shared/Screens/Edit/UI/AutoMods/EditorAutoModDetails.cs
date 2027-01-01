@@ -22,13 +22,13 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
     {
         private EditorAutoModPanel Panel { get; }
 
-        private TextKeyValue Difficulty { get; set; }
+        private TextKeyValue Difficulty { get; set; } = null!;
 
-        private TextKeyValue Mode { get; set; }
+        private TextKeyValue Mode { get; set; } = null!;
 
         private TextKeyValue Status { get; set; }
 
-        private IconButton RefreshMapButton { get; set; }
+        private IconButton RefreshMapButton { get; set; } = null!;
 
         private AutoModMapset AutoMod => Panel.AutoMod.Value;
 

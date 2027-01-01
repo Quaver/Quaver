@@ -18,19 +18,19 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
     {
         /// <summary>
         /// </summary>
-        private ButtonText ReadyUp { get; set; }
+        private ButtonText ReadyUp { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ButtonText SelectMap { get; set; }
+        private ButtonText SelectMap { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ButtonText SelectModifiers { get; set; }
+        private ButtonText SelectModifiers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ButtonText ChangeTeam { get; set; }
+        private ButtonText ChangeTeam { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

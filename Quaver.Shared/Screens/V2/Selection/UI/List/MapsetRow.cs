@@ -60,12 +60,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Sprite PartialBanner { get; }
         private Container PartialBannerStatsHost { get; }
         private SingleDifficultyRowContent SingleDifficultyContent { get; }
-        private Texture2D BannerSource { get; set; }
+        private Texture2D BannerSource { get; set; } = null!;
         private double TimeSinceBannerBound { get; set; }
         private bool BannerRequested { get; set; }
         private bool BannerEnabled { get; set; }
         private bool BoundSingleDifficultyLayout { get; set; }
-        private Texture2D BoundPartialBannerSource { get; set; }
+        private Texture2D BoundPartialBannerSource { get; set; } = null!;
         private bool ShowsBanner => List.Config.ShowBanners && !List.HasCustomMapsetImage;
         private bool ShowsPartialBanner => ShowsBanner && List.UsesPartialBannerRows;
 

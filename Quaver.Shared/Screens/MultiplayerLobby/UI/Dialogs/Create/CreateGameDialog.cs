@@ -38,11 +38,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs.Create
 
         /// <summary>
         /// </summary>
-        private MaxPlayersDropdown MaxPlayers { get; set; }
+        private MaxPlayersDropdown MaxPlayers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private CreateGameRulesetDropdown Ruleset { get; set; }
+        private CreateGameRulesetDropdown Ruleset { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

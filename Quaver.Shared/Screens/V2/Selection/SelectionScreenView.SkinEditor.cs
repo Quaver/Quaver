@@ -18,7 +18,7 @@ namespace Quaver.Shared.Screens.V2.Selection
     {
         private (OrderMapsetsBy Sort, GroupMapsetsBy Group, Playlist Playlist, SelectContainerPanel Panel,
             Map Map, bool Theater, Score[] Scores) BeforeEditor;
-        private string SelectedEditorTargetId { get; set; }
+        private string SelectedEditorTargetId { get; set; } = null!;
 
         public void ApplySkinEditorPreview(SkinV2Config config)
         {

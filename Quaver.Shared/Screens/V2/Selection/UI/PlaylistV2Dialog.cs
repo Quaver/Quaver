@@ -24,12 +24,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI
 {
     internal sealed class PlaylistV2Dialog : ModalDialog
     {
-        private Playlist Playlist { get; }
+        private Playlist Playlist { get; } = null!;
         private RoundedTextureCache CoverCache { get; }
         private Sprite Cover { get; }
         private SpriteTextPlus ImageHint { get; }
-        private Texture2D PreviewImage { get; set; }
-        private string BannerPath { get; set; }
+        private Texture2D PreviewImage { get; set; } = null!;
+        private string BannerPath { get; set; } = null!;
 
         internal PlaylistV2Dialog(Playlist? playlist = null)
             : base(playlist == null ? "Create Playlist" : "Edit Playlist", "Drag a PNG or JPG image onto this window to set the playlist cover.")

@@ -19,7 +19,7 @@ namespace Quaver.Shared.Graphics.Form
 {
     public class InputRecorderV2 : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         // Global
         private GlobalInputConfig GlobalInputConfig => ((QuaverGame) GameBase.Game).InputManager.InputConfig;
@@ -29,17 +29,17 @@ namespace Quaver.Shared.Graphics.Form
         public bool Focused { get; private set; }
 
         // Layouts
-        private RoundedButton RecorderButton { get; set; }
-        private FlexContainer Layout { get; set; }
-        private FlexItemOptions RecorderLayoutOptions { get; set; }
-        private SpriteTextPlus ModLabel { get; set; }
+        private RoundedButton RecorderButton { get; set; } = null!;
+        private FlexContainer Layout { get; set; } = null!;
+        private FlexItemOptions RecorderLayoutOptions { get; set; } = null!;
+        private SpriteTextPlus ModLabel { get; set; } = null!;
         private Color ValueColor { get; set; } = ColorHelper.HexToColor("#8CAFEA");
 
         // GlobalKeybindActions specific
         private GlobalKeybindActions? Action { get; }
-        private Bindable<bool> FreeModEnabled { get; set; }
+        private Bindable<bool> FreeModEnabled { get; set; } = null!;
         private bool IsSyncingFreeModToggle { get; set; }
-        private FlexContainer ModLayout { get; set; }
+        private FlexContainer ModLayout { get; set; } = null!;
 
         /// <summary>
         /// Input recorded for options using more than one keybinds
@@ -350,7 +350,7 @@ namespace Quaver.Shared.Graphics.Form
             FreeModEnabled?.Dispose();
         }
 
-        private GlobalInputScopeToken BlockGlobalInputToken { get; set; }
+        private GlobalInputScopeToken BlockGlobalInputToken { get; set; } = null!;
         private class BlockGlobalInputScopeToken : GlobalInputScopeToken
         {
             public override GlobalInputScope Scope => GlobalInputScope.Options;

@@ -25,12 +25,12 @@ namespace Quaver.Shared.Graphics.Menu.Border
         /// <summary>
         ///     The line displayed at the top of the footer
         /// </summary>
-        public Sprite ForegroundLine { get; private set; }
+        public Sprite ForegroundLine { get; private set; } = null!;
 
         /// <summary>
         ///     The line that animates within <see cref="ForegroundLine"/>
         /// </summary>
-        public Sprite AnimatedLine { get; private set; }
+        public Sprite AnimatedLine { get; private set; } = null!;
 
         /// <summary>
         ///     The items that are aligned from left to right of the footer

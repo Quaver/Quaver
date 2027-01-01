@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Dialogs
 
         /// <summary>
         /// </summary>
-        private MultiplayerPlayerOptions Options { get; set; }
+        private MultiplayerPlayerOptions Options { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

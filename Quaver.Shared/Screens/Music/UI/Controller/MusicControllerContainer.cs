@@ -27,39 +27,39 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
 
         /// <summary>
         /// </summary>
-        private MusicControllerBackground Background { get; set; }
+        private MusicControllerBackground Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Title { get; set; }
+        private SpriteTextPlus Title { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Artist { get; set; }
+        private SpriteTextPlus Artist { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxProgressBar ProgressBar { get; set; }
+        private JukeboxProgressBar ProgressBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxPlayPauseButton PlayPauseButton { get; set; }
+        private JukeboxPlayPauseButton PlayPauseButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxBackwardsButton BackwardsButton { get; set; }
+        private JukeboxBackwardsButton BackwardsButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JukeboxForwardsButton ForwardsButton { get; set; }
+        private JukeboxForwardsButton ForwardsButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus CurrentTime { get; set; }
+        private SpriteTextPlus CurrentTime { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus TimeLeft { get; set; }
+        private SpriteTextPlus TimeLeft { get; set; } = null!;
 
         /// <summary>
         /// </summary>

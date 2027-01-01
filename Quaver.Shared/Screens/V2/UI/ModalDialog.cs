@@ -41,22 +41,22 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private readonly List<RoundedButton> Buttons = new List<RoundedButton>();
 
-        private FlexContainer ModalLayout { get; set; }
-        private Sprite Banner { get; set; }
-        private Sprite Panel { get; set; }
-        private FlexContainer FormLayout { get; set; }
-        private FlexContainer ButtonsLayout { get; set; }
+        private FlexContainer ModalLayout { get; set; } = null!;
+        private Sprite Banner { get; set; } = null!;
+        private Sprite Panel { get; set; } = null!;
+        private FlexContainer FormLayout { get; set; } = null!;
+        private FlexContainer ButtonsLayout { get; set; } = null!;
 
         private int FormItemCount { get; set; }
         private float FormItemsHeight { get; set; }
         private bool Closing { get; set; }
         protected bool IsClosing => Closing;
-        private Textbox PendingInitialFocus { get; set; }
+        private Textbox PendingInitialFocus { get; set; } = null!;
         private bool ClosedCallbackInvoked { get; set; }
         private bool TrackingCurrentMapBanner { get; set; }
-        private Texture2D OwnedBannerTexture { get; set; }
+        private Texture2D OwnedBannerTexture { get; set; } = null!;
         private long BannerRequestVersion { get; set; }
-        private string LoadedBannerDirectory { get; set; }
+        private string LoadedBannerDirectory { get; set; } = null!;
         protected float FormWidth => FormLayout.Width;
         protected Vector2 BannerSize => new Vector2(Config.Width, Config.BannerHeight);
 

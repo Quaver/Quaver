@@ -50,53 +50,53 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
 
         /// <summary>
         /// </summary>
-        private Sprite ContentContainer { get; set; }
+        private Sprite ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ContainedButton Button { get; set; }
+        private ContainedButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadableMapsetBanner Banner { get; set; }
+        private DownloadableMapsetBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ArtistTitle { get; set; }
+        private SpriteTextPlus ArtistTitle { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ByText { get; set; }
+        private SpriteTextPlus ByText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private RoundedButton RankedStatusIcon { get; set; }
+        private RoundedButton RankedStatusIcon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite GameModeIcon { get; set; }
+        private Sprite GameModeIcon { get; set; } = null!;
 
-        private SpriteTextPlus GameModeText { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private PlaylistDifficultyDisplay DifficultyRange { get; set; }
+        private SpriteTextPlus GameModeText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ProgressBar DownloadProgressBar { get; set; }
+        private PlaylistDifficultyDisplay DifficultyRange { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton DifficultyHoverInvisibleButton { get; set; }
+        private ProgressBar DownloadProgressBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MapsetDownload CurrentDownload { get; set; }
+        private ImageButton DifficultyHoverInvisibleButton { get; set; } = null!;
+
+        /// <summary>
+        /// </summary>
+        private MapsetDownload CurrentDownload { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

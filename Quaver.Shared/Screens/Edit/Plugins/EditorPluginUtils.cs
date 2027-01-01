@@ -72,7 +72,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
     public static class EditorPluginUtils
     {
         [MoonSharpVisible(false)]
-        public static EditScreen EditScreen;
+        public static EditScreen EditScreen = null!;
 
         /// <summary>
         /// </summary>

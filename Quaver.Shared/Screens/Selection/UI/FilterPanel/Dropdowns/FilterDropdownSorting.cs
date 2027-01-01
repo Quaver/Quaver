@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// <summary>
         ///     The active song select scroll container.
         /// </summary>
-        private Bindable<SelectScrollContainerType> ActiveScrollContainer { get; }
+        private Bindable<SelectScrollContainerType> ActiveScrollContainer { get; } = null!;
 
         private static List<(string Name, OrderMapsetsBy Value)> DropdownItems { get; } = new List<(string, OrderMapsetsBy)>()
         {

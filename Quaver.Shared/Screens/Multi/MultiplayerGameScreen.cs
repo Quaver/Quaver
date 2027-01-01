@@ -39,24 +39,24 @@ namespace Quaver.Shared.Screens.Multi
         /// <summary>
         ///     The current multiplayer game
         /// </summary>
-        public Bindable<MultiplayerGame> Game { get; private set; }
+        public Bindable<MultiplayerGame> Game { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active panel on the left side of the screen
         /// </summary>
-        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; }
+        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = null!;
 
         /// <summary>
         ///     Keeps track of if the user is play testing in the map preview
         /// </summary>
-        public Bindable<bool> IsPlayTestingInPreview { get; private set; }
+        public Bindable<bool> IsPlayTestingInPreview { get; private set; } = null!;
 
         /// <summary>
         ///     If true, when the screen exits, it will not exit the user out of the game
         /// </summary>
         public bool DontLeaveGameUponScreenSwitch { get; set; }
 
-        private GlobalInputScopeToken GlobalInputToken { get; set; }
+        private GlobalInputScopeToken GlobalInputToken { get; set; } = null!;
 
         private class Token(MultiplayerGameScreen screen) : GlobalInputScopeToken
         {

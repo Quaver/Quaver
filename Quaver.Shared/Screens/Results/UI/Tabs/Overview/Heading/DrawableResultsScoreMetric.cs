@@ -27,15 +27,15 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Heading
 
         /// <summary>
         /// </summary>
-        private Sprite LabelSprite { get; set; }
+        private Sprite LabelSprite { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus KeyText { get; set; }
+        private SpriteTextPlus KeyText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ValueText { get; set; }
+        private SpriteTextPlus ValueText { get; set; } = null!;
 
         /// <summary>
         /// </summary>

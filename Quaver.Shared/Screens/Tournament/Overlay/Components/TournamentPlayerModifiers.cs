@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay.Components
 
         protected TournamentPlayer Player { get; }
 
-        private List<Sprite> Icons { get; set; }
+        private List<Sprite> Icons { get; set; } = null!;
 
         public TournamentPlayerModifiers(TournamentSettingsPlayerModifiers settings, TournamentPlayer player)
         {

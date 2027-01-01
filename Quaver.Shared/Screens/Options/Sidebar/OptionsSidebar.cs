@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Options.Sidebar
 
         /// <summary>
         /// </summary>
-        private List<OptionsSidebarSectionButton> SectionButtons { get; set; }
+        private List<OptionsSidebarSectionButton> SectionButtons { get; set; } = null!;
 
         /// <summary>
         /// </summary>

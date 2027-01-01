@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// <summary>
         ///     The current mapset download instance
         /// </summary>
-        private MapsetDownload CurrentDownload { get; set; }
+        private MapsetDownload CurrentDownload { get; set; } = null!;
 
         /// <summary>
         /// </summary>

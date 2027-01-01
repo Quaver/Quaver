@@ -28,15 +28,15 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
     {
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Status { get; set; }
+        private SpriteTextPlus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private RoundedButton LoginButton { get; set; }
+        private RoundedButton LoginButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>

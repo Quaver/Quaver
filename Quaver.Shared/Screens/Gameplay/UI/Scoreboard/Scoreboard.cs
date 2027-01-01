@@ -42,22 +42,22 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <summary>
         ///     Displays the banner for the scoreboard team
         /// </summary>
-        public ScoreboardTeamBanner TeamBanner { get; }
+        public ScoreboardTeamBanner TeamBanner { get; } = null!;
 
         /// <summary>
         ///     Displays the players left/time left for battle royale
         /// </summary>
-        public ScoreboardBattleRoyaleBanner BattleRoyaleBanner { get; }
+        public ScoreboardBattleRoyaleBanner BattleRoyaleBanner { get; } = null!;
 
         /// <summary>
         ///     Displays the win count in a 1v1
         /// </summary>
-        public ScoreboardOneVsOneWins OneVsOneWinsBanner { get; }
+        public ScoreboardOneVsOneWins OneVsOneWinsBanner { get; } = null!;
 
         /// <summary>
         ///     The amount of players left in the battle royale game
         /// </summary>
-        public Bindable<int> BattleRoyalePlayersLeft { get; }
+        public Bindable<int> BattleRoyalePlayersLeft { get; } = null!;
 
         /// <summary>
         ///     Whether any user still needs to move to its current scoreboard position.

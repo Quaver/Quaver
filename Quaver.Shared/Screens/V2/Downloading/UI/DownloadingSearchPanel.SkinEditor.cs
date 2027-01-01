@@ -13,7 +13,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private List<V2DropdownBase> Dropdowns { get; } = new();
         private List<RoundedButton> Buttons { get; } = new();
         private List<RoundedButton> RankedButtons { get; } = new();
-        private Drawable DifficultySlider { get; set; }
+        private Drawable DifficultySlider { get; set; } = null!;
         internal int OpenDropdownIndex => Dropdowns.FindIndex(dropdown => dropdown.Opened);
 
         internal void OpenDropdown(int index)

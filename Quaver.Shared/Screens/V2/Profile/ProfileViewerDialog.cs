@@ -30,15 +30,15 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private ProfileViewerStyle Config { get; }
 
-        private ProfileViewerPanel Panel { get; set; }
+        private ProfileViewerPanel Panel { get; set; } = null!;
 
         private ScrollContainer PreventScroll { get; }
 
-        private HorizontalClippingContainer RevealClip { get; set; }
+        private HorizontalClippingContainer RevealClip { get; set; } = null!;
 
         private Task<ProfileViewerData> DataTask { get; }
 
-        private ProfileViewerData Data { get; set; }
+        private ProfileViewerData Data { get; set; } = null!;
 
         private RectangleF? Anchor { get; }
 

@@ -88,25 +88,25 @@ namespace Quaver.Shared
         /// <summary>
         ///     The volume controller for the game.
         /// </summary>
-        public VolumeControl VolumeController { get; private set; }
+        public VolumeControl VolumeController { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public OnlineHub OnlineHub { get; private set; }
+        public OnlineHub OnlineHub { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public OnlineChat OnlineChat { get; private set; }
+        public OnlineChat OnlineChat { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public FpsCounter Fps { get; private set; }
+        public FpsCounter Fps { get; private set; } = null!;
 
         /// <summary>
         ///     The current activated screen.
         /// </summary>
-        public QuaverScreen CurrentScreen { get; set; }
+        public QuaverScreen CurrentScreen { get; set; } = null!;
 
         private readonly GlobalInputScopeToken _token;
 

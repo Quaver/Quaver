@@ -16,18 +16,20 @@ namespace Quaver.Shared.Screens.Tests.FilterPanel
     {
         public override ScreenView View { get; protected set; }
 
-        public Bindable<List<Mapset>> AvailableMapsets { get; private set; }
+        public Bindable<List<Mapset>> AvailableMapsets { get; private set; } = null!;
 
-        public Bindable<string> CurrentSearchQuery { get; private set; }
+        public Bindable<string> CurrentSearchQuery { get; private set; } = null!;
 
         public FilterPanelTestScreen()
         {
+            View = null!;
             Setup();
             SetView(false);
         }
 
         public FilterPanelTestScreen(bool customScreenView)
         {
+            View = null!;
             Setup();
             SetView(customScreenView);
         }

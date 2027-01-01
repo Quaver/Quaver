@@ -29,31 +29,31 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableMapTextDifficultyRating Rating { get; set; }
+        private DrawableMapTextDifficultyRating Rating { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private CachedDifficultyBarDisplay BarDisplay { get; set; }
+        private CachedDifficultyBarDisplay BarDisplay { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ByText { get; set; }
+        private SpriteTextPlus ByText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite OnlineGrade { get; set; }
+        private Sprite OnlineGrade { get; set; } = null!;
 
         /// <summary>
         ///     The amount of spacing between the panel and first value

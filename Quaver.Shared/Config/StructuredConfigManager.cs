@@ -17,7 +17,7 @@ public static class StructuredConfigManager
     /// <summary>
     ///     These are all values that should never ben
     /// </summary>
-    private static string _gameDirectory;
+    private static string _gameDirectory = null!;
 
     [StructuredPropertyIgnore] private static string ConfigPath => _gameDirectory + "/quaver.structcfg.json";
 
@@ -43,7 +43,7 @@ public static class StructuredConfigManager
     [StructuredPropertyIgnore]
     private static long LastWrite { get; set; }
 
-    internal static Bindable<WindowStates> WindowStates { get; private set; }
+    internal static Bindable<WindowStates> WindowStates { get; private set; } = null!;
 
     /// <summary>
     ///     Reads a Bindable<T>. Works on all types.

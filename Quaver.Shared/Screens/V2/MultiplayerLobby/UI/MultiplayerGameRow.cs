@@ -57,8 +57,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         private WobbleFontStore RowFont { get; }
         private Texture2D Banner { get; set; }
-        private Texture2D BoundPartialBanner { get; set; }
-        private string RequestedBannerKey { get; set; }
+        private Texture2D BoundPartialBanner { get; set; } = null!;
+        private string RequestedBannerKey { get; set; } = null!;
         private bool HasBannerSpace { get; set; }
         private bool ShowInProgress { get; set; }
         private bool ShowLock { get; set; }

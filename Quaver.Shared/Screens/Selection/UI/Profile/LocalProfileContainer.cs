@@ -25,11 +25,11 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BackgroundContainer { get; set; }
+        private Sprite BackgroundContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -37,23 +37,23 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
 
         /// <summary>
         /// </summary>
-        private LoadingWheel Wheel { get; set; }
+        private LoadingWheel Wheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LocalProfileBanner Banner { get; set; }
+        private LocalProfileBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LocalProfileTable Table { get; set; }
+        private LocalProfileTable Table { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ProfileSelectionDropdown Dropdown { get; set; }
+        private ProfileSelectionDropdown Dropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus StatusText { get; set; }
+        private SpriteTextPlus StatusText { get; set; } = null!;
 
         /// <summary>
         /// </summary>

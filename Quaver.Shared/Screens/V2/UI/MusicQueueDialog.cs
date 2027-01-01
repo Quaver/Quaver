@@ -28,7 +28,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Bindable<string> Query { get; } = new Bindable<string>(string.Empty);
 
-        private MusicQueuePanel Panel { get; set; }
+        private MusicQueuePanel Panel { get; set; } = null!;
 
         private bool Closing { get; set; }
 

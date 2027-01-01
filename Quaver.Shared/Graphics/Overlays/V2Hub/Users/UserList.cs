@@ -25,8 +25,8 @@ public class UserList : PoolableScrollContainer<User>
     private readonly Bindable<OnlineUserListFilter> Filter;
     private Color RowBackgroundColor { get; }
     
-    public event Action<int> ResultsCountChanged;
-    public event Action<User, RectangleF> OnRowClicked;
+    public event Action<int>? ResultsCountChanged;
+    public event Action<User, RectangleF>? OnRowClicked;
     
     private double timeSinceLastInfoRequest { get; set; } = 0;
     private double timeSinceLastStatusRequest { get; set; } = 0;

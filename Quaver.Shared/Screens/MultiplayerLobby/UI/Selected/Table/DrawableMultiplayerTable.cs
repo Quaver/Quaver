@@ -28,7 +28,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
 
         /// <summary>
         /// </summary>
-        private Sprite ScrollbarBackground { get; set; }
+        private Sprite ScrollbarBackground { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

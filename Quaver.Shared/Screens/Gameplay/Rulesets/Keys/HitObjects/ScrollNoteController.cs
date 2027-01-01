@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         ///
         ///     Used for computing the earliest and latest visible position of this LN.
         /// </summary>
-        public List<SVDirectionChange> SVDirectionChanges { get; protected set; }
+        public List<SVDirectionChange> SVDirectionChanges { get; protected set; } = null!;
 
         /// <summary>
         ///     Constructor

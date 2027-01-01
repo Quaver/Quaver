@@ -38,7 +38,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private readonly int[] _trailCounts = new int[EmitterCount];
         private readonly Color _primaryColor;
         private readonly Color _secondaryColor;
-        private Texture2D _glowTexture;
+        private Texture2D _glowTexture = null!;
         private Rectangle _drawRect;
 
         public BackgroundRibbonTrailSystem(Color primaryColor, Color secondaryColor)

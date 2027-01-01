@@ -60,10 +60,10 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public override QuaverScreenType Type { get; } = QuaverScreenType.Select;
 
-        internal List<Mapset> AvailableMapsets { get; private set; }
+        internal List<Mapset> AvailableMapsets { get; private set; } = null!;
         internal List<Playlist> AvailablePlaylists { get; private set; } = new();
-        internal Playlist OpenedPlaylist { get; private set; }
-        private static Playlist PreviousOpenedPlaylist { get; set; }
+        internal Playlist OpenedPlaylist { get; private set; } = null!;
+        private static Playlist PreviousOpenedPlaylist { get; set; } = null!;
         internal bool UsesSingleDifficultyRows => MapsetHelper.IsSingleDifficultyOrder(ConfigManager.SelectOrderMapsetsBy.Value);
         private static string PreviousSearchQuery { get; set; } = string.Empty;
         private static string PreviousPlaylistSearchQuery { get; set; } = string.Empty;
@@ -76,7 +76,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal Bindable<bool> IsPlayTestingInPreview { get; } = new(false);
         private Bindable<GameMode> UnfilteredGameMode { get; } = new((GameMode) 0);
 
-        internal event Action<bool> LibraryChanged;
+        internal event Action<bool>? LibraryChanged;
 
         public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = new Bindable<SelectContainerPanel>(SelectContainerPanel.Leaderboard);
 
@@ -103,9 +103,9 @@ namespace Quaver.Shared.Screens.V2.Selection
         private bool Destroyed { get; set; }
         private bool SuppressSelectedPlaylistRefresh { get; set; }
         private bool SuppressSearchQueryRefresh { get; set; }
-        private NavigationBar SelectionBackground { get; set; }
-        private SkinV2SelectionBackgroundConfig BackgroundConfig { get; set; }
-        private Map RequestedBackgroundMap { get; set; }
+        private NavigationBar SelectionBackground { get; set; } = null!;
+        private SkinV2SelectionBackgroundConfig BackgroundConfig { get; set; } = null!;
+        private Map RequestedBackgroundMap { get; set; } = null!;
 
         protected override ISkinV2EditorHost SkinEditorHost => (SelectionScreenView)View;
 

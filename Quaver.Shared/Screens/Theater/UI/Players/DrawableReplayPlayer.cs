@@ -20,23 +20,23 @@ namespace Quaver.Shared.Screens.Theater.UI.Players
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus PlayerName { get; set; }
+        private SpriteTextPlus PlayerName { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Mods { get; set; }
+        private SpriteTextPlus Mods { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus PerformanceRating { get; set; }
+        private SpriteTextPlus PerformanceRating { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Accuracy { get; set; }
+        private SpriteTextPlus Accuracy { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Judgements { get; set; }
+        private SpriteTextPlus Judgements { get; set; } = null!;
 
         /// <summary>
         /// </summary>

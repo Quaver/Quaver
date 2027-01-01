@@ -16,9 +16,9 @@ namespace Quaver.Shared.Skinning.Menus
 
         public Color? ButtonTextHoveredColor { get; private set; }
 
-        public Texture2D Background { get; private set; }
+        public Texture2D Background { get; private set; } = null!;
 
-        public Texture2D BackgroundFooter { get; private set; }
+        public Texture2D BackgroundFooter { get; private set; } = null!;
 
         public SkinMenuBorder(SkinStore store, IniData config) : base(store, config)
         {

@@ -50,31 +50,31 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs
 
         /// <summary>
         /// </summary>
-        private Container FooterContainer { get; set; }
+        private Container FooterContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsOverviewFooter Footer { get; set; }
+        private ResultsOverviewFooter Footer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Container ContentContainer { get; set; }
+        private Container ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Container LeftContainer { get; set; }
+        private Container LeftContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Container RightContainer { get; set; }
+        private Container RightContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite GraphContainer { get; set; }
+        private Sprite GraphContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsJudgementGraph JudgementGraph { get; set; }
+        private ResultsJudgementGraph JudgementGraph { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -86,15 +86,15 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs
 
         /// <summary>
         /// </summary>
-        private TextKeyValue Mean { get; set; }
+        private TextKeyValue Mean { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue StandardDeviation { get; set; }
+        private TextKeyValue StandardDeviation { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue MineMiss { get; set; }
+        private TextKeyValue MineMiss { get; set; } = null!;
 
         /// <summary>
         /// </summary>
