@@ -211,7 +211,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (_icons == null || _icons.Length == 0)
                 return;
 
-            var sb = GameBase.Game.SpriteBatch;
             var h = WindowManager.VirtualScreen.Y;
             var w = WindowManager.VirtualScreen.X;
             var topCull = -_iconBaseSize - WrapMargin;
@@ -244,10 +243,11 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     continue;
                 
                 var texture = _icons[f.IconIndex];
-                var origin = new Vector2(texture.Width / 2f, texture.Height / 2f);
                 var scale = drawSize / Math.Max(texture.Width, texture.Height);
-                var position = new Vector2(f.X, f.Y);
-                sb.Draw(texture, position, null, f.Color * alpha, f.Rotation, origin, scale, SpriteEffects.None, 0f);
+                var size = new Vector2(texture.Width, texture.Height) * scale;
+                var origin = size * 0.5f;
+                var bounds = new MonoGame.Extended.RectangleF(f.X - origin.X, f.Y - origin.Y, size.X, size.Y);
+                DrawLocalRegion(texture, bounds, null, f.Color * alpha, rotation: f.Rotation, origin: origin);
             }
         }
 
