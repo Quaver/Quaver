@@ -43,7 +43,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private readonly Color _primaryColor;
         private readonly Color _secondaryColor;
         private Texture2D _streakTexture;
-        private Rectangle _drawRect;
+        private MonoGame.Extended.RectangleF _drawRect;
 
         public BackgroundStreakRainSystem(Color primaryColor, Color secondaryColor)
         {
@@ -163,8 +163,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (!Visible)
                 return;
 
-            var sb = GameBase.Game.SpriteBatch;
-
             for (var i = 0; i < _streaks.Length; i++)
             {
                 var s = _streaks[i];
@@ -175,7 +173,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 _drawRect.Width = (int)Math.Ceiling(s.Length);
                 _drawRect.Height = (int)Math.Ceiling(s.Thickness);
 
-                sb.Draw(_streakTexture, _drawRect, null, s.Color * s.Alpha, angle, Vector2.Zero, SpriteEffects.None, 0f);
+                DrawLocalRegion(_streakTexture, _drawRect, null, s.Color * s.Alpha, rotation: angle);
             }
         }
 

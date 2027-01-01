@@ -39,7 +39,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private readonly Color _primaryColor;
         private readonly Color _secondaryColor;
         private Texture2D _glowTexture;
-        private Rectangle _drawRect;
+        private MonoGame.Extended.RectangleF _drawRect;
 
         public BackgroundRibbonTrailSystem(Color primaryColor, Color secondaryColor)
         {
@@ -170,8 +170,6 @@ namespace Quaver.Shared.Graphics.Backgrounds
             if (!Visible)
                 return;
 
-            var sb = GameBase.Game.SpriteBatch;
-
             for (var e = 0; e < _emitters.Length; e++)
             {
                 var count = _trailCounts[e];
@@ -192,7 +190,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     _drawRect.Y = (int)px.Y - half;
                     _drawRect.Width = s;
                     _drawRect.Height = s;
-                    sb.Draw(_glowTexture, _drawRect, color * alpha);
+                    DrawLocalRegion(_glowTexture, _drawRect, null, color * alpha);
                 }
             }
         }
