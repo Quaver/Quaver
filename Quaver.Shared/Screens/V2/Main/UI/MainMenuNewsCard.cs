@@ -6,6 +6,7 @@ using Quaver.Shared.Helpers;
 using Quaver.Shared.Online.API.News;
 using Quaver.Shared.Scheduling;
 using Quaver.Shared.Screens.V2.Main;
+using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -166,6 +167,9 @@ namespace Quaver.Shared.Screens.V2.Main.UI
 
         private void OpenPost()
         {
+            if (SkinEditorController.PreviewActive)
+                return;
+
             if (!string.IsNullOrWhiteSpace(PostUrl))
                 BrowserHelper.OpenURL(PostUrl);
         }
