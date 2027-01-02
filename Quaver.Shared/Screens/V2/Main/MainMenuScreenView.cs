@@ -800,46 +800,64 @@ namespace Quaver.Shared.Screens.V2.Main
             SafeArea.Position = new ScalableVector2(0, NavigationBarHeight);
             SafeArea.Size = new ScalableVector2(width, Math.Max(1, height - NavigationBarHeight * 2));
 
+            const float buttonHorizontalPadding = 32f;
+            const float iconLabelSpacing = 8f;
+            var minLabelButtonWidth = ActionButtons.Count == 0
+                ? SkinV2MainActionsConfig.MinButtonWidth
+                : ActionButtons.Max(button => MathF.Ceiling(
+                    (button.Icon?.Width ?? 0f) +
+                    (button.Icon != null && button.Label != null ? iconLabelSpacing : 0f) +
+                    (button.Label?.Width ?? 0f) +
+                    buttonHorizontalPadding));
+            var minButtonWidth = Math.Max(SkinV2MainActionsConfig.MinButtonWidth, minLabelButtonWidth);
+            var buttonWidth = Math.Min(contentWidth,
+                MathHelper.Clamp(Config.Actions.ButtonWidth, minButtonWidth, SkinV2MainActionsConfig.MaxButtonWidth));
+            var buttonHeight = MathHelper.Clamp(Config.Actions.ButtonHeight,
+                SkinV2MainActionsConfig.MinButtonHeight, SkinV2MainActionsConfig.MaxButtonHeight);
+
             var vertical = Config.Actions.Layout == SkinV2MainActionsLayout.Vertical;
-            var fourColumns = contentWidth >= Config.Actions.FourColumnBreakpoint;
-            var columns = vertical ? 1 : fourColumns ? 4 : 2;
+            int columns;
+            if (vertical)
+                columns = 1;
+            else if (ActionButtons.Count * buttonWidth +
+                     Math.Max(0, ActionButtons.Count - 1) * Config.Actions.Gap <= contentWidth)
+                columns = ActionButtons.Count;
+            else if (2 * buttonWidth + Config.Actions.Gap <= contentWidth)
+                columns = 2;
+            else
+                columns = 1;
             ActionColumns = columns;
 
-            float actionWidth;
-            float actionRowHeight;
-            float basis;
-            if (vertical)
-            {
-                actionWidth = Math.Min(contentWidth, Config.Actions.ButtonWidth);
-                actionRowHeight = ActionButtons.Count * Config.Actions.ButtonHeight +
-                                  Math.Max(0, ActionButtons.Count - 1) * Config.Actions.RowGap;
-                basis = Config.Actions.ButtonHeight;
-            }
-            else
-            {
-                actionWidth = Math.Min(contentWidth, fourColumns ? contentWidth :
-                    Math.Max(Config.Layout.MinimumContentWidth, contentWidth - Config.Actions.TwoColumnMargin));
-                basis = (actionWidth - Config.Actions.Gap * (columns - 1)) / columns;
-                actionRowHeight = fourColumns ? Config.Actions.SingleRowHeight : Config.Actions.WrappedRowHeight;
-            }
+            var rows = Math.Max(1, (ActionButtons.Count + columns - 1) / columns);
+            var actionWidth = vertical
+                ? buttonWidth
+                : Math.Min(contentWidth,
+                    columns * buttonWidth + Math.Max(0, columns - 1) * Config.Actions.Gap + (columns > 1 ? 0.5f : 0f));
+            var actionRowHeight = rows * buttonHeight + Math.Max(0, rows - 1) * Config.Actions.RowGap;
 
             ActionRow.Direction = vertical ? FlexDirection.Column : FlexDirection.Row;
-            ActionRow.Wrap = vertical ? FlexWrap.NoWrap : FlexWrap.Wrap;
+            ActionRow.Wrap = !vertical && rows > 1 ? FlexWrap.Wrap : FlexWrap.NoWrap;
             ActionRow.Rotation = MathHelper.ToRadians(Config.Actions.RotationDegrees);
             ActionRow.Size = new ScalableVector2(actionWidth, actionRowHeight);
+            foreach (var button in ActionButtons)
+                button.Size = new ScalableVector2(buttonWidth, buttonHeight);
             foreach (var options in ActionOptions)
             {
-                options.Basis = basis;
-                options.Grow = vertical ? 0 : 1;
+                options.Basis = vertical ? buttonHeight : buttonWidth;
+                options.Grow = 0;
+                options.Shrink = vertical ? 0 : 1;
             }
 
             var logoTexture = Logo.Image;
             var logoScale = MathHelper.Clamp(Config.Logo.Scale, SkinV2MainLogoConfig.MinScale, SkinV2MainLogoConfig.MaxScale);
-            var logoWidth = logoScale * Math.Min(logoTexture.Width,
+            var baseLogoWidth = Math.Min(logoTexture.Width,
                 Math.Max(Config.Logo.MinimumWidth,
                     Math.Min(contentWidth - Config.Logo.HorizontalMargin, width * Config.Logo.ViewportWidthRatio)));
+            var logoWidth = logoScale * baseLogoWidth;
             var logoHeight = logoWidth * logoTexture.Height / logoTexture.Width;
-            var maxLogoHeight = Math.Max(1, contentHeight - Config.Layout.RowGap - actionRowHeight);
+            var minLogoHeight = Math.Min(contentHeight,
+                baseLogoWidth * SkinV2MainLogoConfig.MinScale * logoTexture.Height / logoTexture.Width);
+            var maxLogoHeight = Math.Max(minLogoHeight, contentHeight - Config.Layout.RowGap - actionRowHeight);
             if (logoHeight > maxLogoHeight)
             {
                 logoWidth *= maxLogoHeight / logoHeight;
