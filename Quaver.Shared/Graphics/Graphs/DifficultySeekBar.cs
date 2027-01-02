@@ -184,7 +184,8 @@ namespace Quaver.Shared.Graphics.Graphs
             }
             else if (!KeyboardManager.IsAltDown() && IsHovered &&
                     (game?.CurrentScreen?.Type == QuaverScreenType.Select ||
-                     game?.CurrentScreen?.Type == QuaverScreenType.Multiplayer))
+                     game?.CurrentScreen?.Type == QuaverScreenType.Multiplayer ||
+                     game?.CurrentScreen?.Type == QuaverScreenType.Download))
             {
                 if (MouseManager.IsScrollingUp(ConfigManager.InvertEditorScrolling.Value))
                     SeekInDirection(Direction.Forward);

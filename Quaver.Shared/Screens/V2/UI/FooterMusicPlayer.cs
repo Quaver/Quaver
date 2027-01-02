@@ -58,6 +58,18 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Action SelectionNext { get; set; } = null!;
 
+        private Func<IAudioTrack?>? ExternalGetTrack { get; set; }
+
+        private Action? ExternalTogglePlayback { get; set; }
+
+        private Func<double, bool>? ExternalSeek { get; set; }
+
+        private Action? ExternalPrevious { get; set; }
+
+        private Action? ExternalNext { get; set; }
+
+        private bool HasExternalPlayback => ExternalGetTrack != null;
+
         private bool ShowsBanner => Expanded && Config.ShowBanner;
 
         private float ControlsLeftInset => Config.ControlsLeftInset;
@@ -185,7 +197,9 @@ namespace Quaver.Shared.Screens.V2.UI
                 new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight),
                 () =>
                 {
-                    if (SelectionMode)
+                    if (HasExternalPlayback)
+                        ExternalPrevious?.Invoke();
+                    else if (SelectionMode)
                         SelectionPrevious?.Invoke();
                     else
                         Playback.Previous();
@@ -193,14 +207,22 @@ namespace Quaver.Shared.Screens.V2.UI
 
             PlayIcon = skin.LoadTexture(Config.Icons.Play, UserInterface.JukeboxPlayButtonV2);
             PauseIcon = skin.LoadTexture(Config.Icons.Pause, UserInterface.JukeboxPauseButtonV2);
-            PlayButton = CreateIconButton(PlayIcon, new Vector2(Config.PlayPauseIconWidth, Config.PlayPauseIconHeight), Playback.TogglePlayback);
+            PlayButton = CreateIconButton(PlayIcon, new Vector2(Config.PlayPauseIconWidth, Config.PlayPauseIconHeight), () =>
+            {
+                if (HasExternalPlayback)
+                    ExternalTogglePlayback?.Invoke();
+                else
+                    Playback.TogglePlayback();
+            });
             PlayButton.CornerRadius = Config.ButtonSize / 2f;
 
             var next = CreateIconButton(skin.LoadTexture(Config.Icons.Next, UserInterface.JukeboxForwardButton),
                 new Vector2(Config.PreviousNextIconWidth, Config.PreviousNextIconHeight),
                 () =>
                 {
-                    if (SelectionMode)
+                    if (HasExternalPlayback)
+                        ExternalNext?.Invoke();
+                    else if (SelectionMode)
                         SelectionNext?.Invoke();
                     else
                         Playback.Next();
@@ -485,6 +507,32 @@ namespace Quaver.Shared.Screens.V2.UI
             SelectionNext = next;
         }
 
+        public void SetExternalPlayback(Func<IAudioTrack?> getTrack, Action togglePlayback,
+            Func<double, bool> seek, Action previous, Action next)
+        {
+            ExternalGetTrack = getTrack;
+            ExternalTogglePlayback = togglePlayback;
+            ExternalSeek = seek;
+            ExternalPrevious = previous;
+            ExternalNext = next;
+            LastTrack = null!;
+            LastProgressWidth = -1;
+        }
+
+        public void ClearExternalPlayback()
+        {
+            ExternalGetTrack = null;
+            ExternalTogglePlayback = null;
+            ExternalSeek = null;
+            ExternalPrevious = null;
+            ExternalNext = null;
+            LastTrack = null!;
+            LastProgressWidth = -1;
+        }
+
+        private IAudioTrack? GetActiveTrack() =>
+            ExternalGetTrack != null ? ExternalGetTrack() : AudioEngine.Track;
+
         public void ResetInteractionState()
         {
             foreach (var control in Controls.Children)
@@ -622,7 +670,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void UpdatePlaybackState(GameTime gameTime)
         {
-            var track = AudioEngine.Track;
+            var track = GetActiveTrack();
             var validTrack = track != null && !track.IsDisposed;
             var position = validTrack ? Math.Max(0, track!.Position) : 0;
             var length = validTrack ? Math.Max(0, track!.Length) : 0;
@@ -707,7 +755,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void SeekFromMouse(bool finalSeek = false)
         {
-            var track = AudioEngine.Track;
+            var track = GetActiveTrack();
             if (SeekBlockedForDrag || track == null || track.IsDisposed || track.Length <= 0 || ProgressButton.AbsoluteSize.X <= 0)
                 return;
 
@@ -720,7 +768,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 return;
             }
 
-            if (Playback.Seek(progress))
+            if (ExternalSeek != null ? ExternalSeek(progress) : Playback.Seek(progress))
             {
                 LastSeekTime = seekTime;
                 DraggedProgress = progress;

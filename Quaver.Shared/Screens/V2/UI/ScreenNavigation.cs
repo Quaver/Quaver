@@ -20,6 +20,7 @@ using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble;
+using Wobble.Audio.Tracks;
 using Wobble.Graphics;
 using Wobble.Graphics.Animations;
 using Wobble.Graphics.Buttons;
@@ -148,6 +149,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Action LobbyCreateGameAction { get; set; } = null!;
 
+        private Action DownloadBackAction { get; set; } = null!;
+
         private List<DelayedButtonReveal> DelayedButtonReveals { get; } =
             new List<DelayedButtonReveal>();
 
@@ -187,7 +190,7 @@ namespace Quaver.Shared.Screens.V2.UI
             MusicPlayerConfig = rootConfig.Shared.MusicPlayer;
             Size = new ScalableVector2(WindowManager.Width, WindowManager.Height);
 
-            MusicPlayback = new MusicPlaybackController(() => HasMusicPlayer);
+            MusicPlayback = new MusicPlaybackController(() => HasMusicPlayer && CurrentFooterLayout != FooterLayout.Download);
 
             TopBar = CreateBar(Alignment.TopLeft, Config.Bar);
             BottomBar = CreateBar(Alignment.BotLeft, Config.Footer);
@@ -288,6 +291,21 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             SetFooter(null!);
             BottomBar.Visible = false;
+        }
+
+        public void ShowDownloadFooter(Action backAction, Action previousAction, Action nextAction,
+            Func<IAudioTrack?> getTrack, Action togglePlayback, Func<double, bool> seek)
+        {
+            ShowBuiltInFooter(FooterLayout.Download, FooterLayout.Download, false, layout =>
+            {
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Back, "Screen_Selection_Back", () => DownloadBackAction?.Invoke()));
+                layout.AddRoundedButton(NavigationBarRegion.Left,
+                    CreateFooterActionButtonOptions(GlobalIcon.Options, "Screen_Main_Options", () => DialogManager.Show(new OptionsV2Dialog())));
+            });
+
+            DownloadBackAction = backAction;
+            MusicPlayer?.SetExternalPlayback(getTrack, togglePlayback, seek, previousAction, nextAction);
         }
 
         public void ShowMainFooter()
@@ -497,7 +515,8 @@ namespace Quaver.Shared.Screens.V2.UI
         {
             ResizeToWindow();
             EnsureOnlineHubSubscription();
-            MusicPlayback.Update(gameTime);
+            if (CurrentFooterLayout != FooterLayout.Download)
+                MusicPlayback.Update(gameTime);
             HandleVolumeShortcut();
             if (AccountDropdownOpen && MouseManager.IsUniqueClick(MouseButton.Left) && !ProfileButton.IsHovered &&
                 GameBase.Game is QuaverGame game &&
@@ -526,6 +545,7 @@ namespace Quaver.Shared.Screens.V2.UI
             LobbyBackAction = null!;
             LobbyQuickMatchAction = null!;
             LobbyCreateGameAction = null!;
+            DownloadBackAction = null!;
 
             foreach (var entry in ApplicationButtons.Values)
                 entry.TooltipRegistration?.Dispose();
@@ -915,10 +935,12 @@ namespace Quaver.Shared.Screens.V2.UI
             LobbyBackAction = null!;
             LobbyQuickMatchAction = null!;
             LobbyCreateGameAction = null!;
+            DownloadBackAction = null!;
             MusicPlayer?.ResetInteractionState();
             MusicPlayer?.SetExpanded(false);
             MusicPlayer?.SetSelectionMode(false);
             MusicPlayer?.SetSelectionActions(null!, null!);
+            MusicPlayer?.ClearExternalPlayback();
             foreach (var button in FooterButtons)
             {
                 NavigationButtons.Remove(button);
@@ -970,7 +992,8 @@ namespace Quaver.Shared.Screens.V2.UI
             MusicPlayer.ApplyWidth(width);
             MusicPlayerHost.Width = width + (showStats ? GetSelectionStatsWidth(selection) : 0);
             layout.Add(MusicPlayerHost, NavigationBarRegion.Center);
-            MusicPlayback.EnsureDefaultTrack();
+            if (footerLayout != FooterLayout.Download)
+                MusicPlayback.EnsureDefaultTrack();
         }
 
         private float GetSelectionStatsWidth(bool selection) => selection
@@ -1288,6 +1311,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Selection,
             SelectionPlaylist,
             MultiplayerLobby,
+            Download,
             Custom
         }
 

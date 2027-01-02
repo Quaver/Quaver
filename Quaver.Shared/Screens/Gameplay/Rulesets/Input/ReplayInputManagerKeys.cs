@@ -237,25 +237,31 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
             if (frame == -1)
                 return;
 
-            CurrentFrame = frame - 1;
+            // Start on the first frame at or after `time` and sync held key state directly
+            // from the preceding frame so stale presses before the seek point can't consume
+            // upcoming notes as early misses.
+            CurrentFrame = frame + 1;
 
-            if (CurrentFrame < 0)
-                CurrentFrame = 0;
-
-            // Reset the replay input state to one frame prior
             UniquePresses.Clear();
             UniqueReleases.Clear();
             Presses.Clear();
+
+            var activeLanes = Replay.KeyPressStateToLanes(Replay.Frames[frame].Keys);
 
             for (var i = 0; i < KeyCount; i++)
             {
                 UniquePresses.Add(false);
                 UniqueReleases.Add(false);
-                Presses.Add(false);
+                Presses.Add(activeLanes.Contains(i));
             }
 
             var im = Screen.Ruleset.InputManager as KeysInputManager;
-            im?.BindingStore.ForEach(x => x.Pressed = false);
+            if (im != null)
+            {
+                for (var i = 0; i < im.BindingStore.Count; i++)
+                    im.BindingStore[i].Pressed = i < Presses.Count && Presses[i];
+            }
+
             Screen.Ruleset.InputManager.HandleInput(0);
 
             CurrentVirtualReplayStat = -1;

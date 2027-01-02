@@ -18,7 +18,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!active)
                 TypeDropdown.CloseImmediately();
             UpdateDifficultyList();
-            ShowTab(ShowingLeaderboard || !InfoTab.Visible);
+            MapPreviewContent?.SetEditorPreview(active);
+            if (ShowingMapPreview)
+                ShowMapPreview();
+            else
+                ShowTab(ShowingLeaderboard || !InfoTab.Visible);
             RequestScores();
         }
 
@@ -46,6 +50,10 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 {
                     panel + "SelectedButtonColor", panel + "UnselectedButtonColor", panel + "TextColor"
                 }, InfoTab, LeaderboardTab) { ParentId = "download-panel" },
+                new("download-map-preview-button", "Map Preview Button", new[]
+                {
+                    panel + "SelectedButtonColor", panel + "UnselectedButtonColor"
+                }, MapViewButton) { ParentId = "download-panel" },
                 SkinEditorTarget.Group("download-leaderboard", "Leaderboard", "download-panel", () => ShowTab(true)),
                 new("download-type", "Leaderboard dropdown", new[]
                 {
