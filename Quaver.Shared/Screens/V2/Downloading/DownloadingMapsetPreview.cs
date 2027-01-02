@@ -14,7 +14,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
     internal sealed class DownloadingMapsetPreview : IDisposable
     {
         private const int CacheSize = 8;
-        private const int SelectionDelayMilliseconds = 250;
+        internal const int SelectionDelayMilliseconds = 250;
 
         private static readonly HttpClient HttpClient = new()
         {
@@ -29,7 +29,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
         private IAudioTrack? Current { get; set; }
         private CancellationTokenSource? LoadCts { get; set; }
         private int SelectedId { get; set; }
+        private int FailedMapsetId { get; set; }
         private int Generation { get; set; }
+        private bool IsPausedByUser { get; set; }
         private bool IsDisposed { get; set; }
 
         internal void Select(int mapsetId)
@@ -42,6 +44,8 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 StopCurrent();
                 CancelPendingLoad();
                 SelectedId = mapsetId;
+                FailedMapsetId = 0;
+                IsPausedByUser = false;
                 var generation = ++Generation;
                 if (mapsetId <= 0)
                     return;
@@ -69,12 +73,106 @@ namespace Quaver.Shared.Screens.V2.Downloading
             }
         }
 
+        internal (IAudioTrack? Track, bool Failed) GetTrackState(int mapsetId)
+        {
+            lock (SyncRoot)
+            {
+                if (IsDisposed || mapsetId <= 0 || SelectedId != mapsetId)
+                    return (null, false);
+
+                if (Current is { IsDisposed: false })
+                    return (Current, false);
+
+                return (null, FailedMapsetId == mapsetId);
+            }
+        }
+
+        internal IAudioTrack? GetCurrentTrack()
+        {
+            lock (SyncRoot)
+                return !IsDisposed && Current is { IsDisposed: false } ? Current : null;
+        }
+
+        internal void Update()
+        {
+            lock (SyncRoot)
+            {
+                if (IsDisposed || IsPausedByUser || Current is not { IsDisposed: false } track)
+                    return;
+
+                if (track.HasPlayed && track.IsStopped)
+                {
+                    try
+                    {
+                        track.Seek(0);
+                        track.Play();
+                    }
+                    catch (Exception exception)
+                    {
+                        Logger.Error(exception, LogType.Network);
+                    }
+                }
+            }
+        }
+
+        internal void TogglePause()
+        {
+            lock (SyncRoot)
+            {
+                if (IsDisposed || Current is not { IsDisposed: false } track)
+                    return;
+
+                try
+                {
+                    if (track.IsPlaying)
+                    {
+                        IsPausedByUser = true;
+                        track.Pause();
+                    }
+                    else
+                    {
+                        IsPausedByUser = false;
+                        if (track.IsStopped || (track.Length > 0 && track.Position >= track.Length - 20))
+                            track.Seek(0);
+                        track.Play();
+                    }
+                }
+                catch (Exception exception)
+                {
+                    Logger.Error(exception, LogType.Network);
+                }
+            }
+        }
+
+        internal bool Seek(double normalizedPosition)
+        {
+            lock (SyncRoot)
+            {
+                if (IsDisposed || Current is not { IsDisposed: false } track || track.Length <= 0)
+                    return false;
+
+                try
+                {
+                    var target = Math.Clamp(normalizedPosition, 0, 1) * track.Length;
+                    track.Seek(target);
+                    return true;
+                }
+                catch (Exception exception)
+                {
+                    Logger.Error(exception, LogType.Network);
+                    return false;
+                }
+            }
+        }
+
         internal void Stop()
         {
             lock (SyncRoot)
             {
                 ++Generation;
                 SelectedId = 0;
+                FailedMapsetId = 0;
+                IsPausedByUser = false;
                 CancelPendingLoad();
                 StopCurrent();
             }
@@ -96,7 +194,10 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
                     filePath = await DownloadPreviewFileAsync(mapsetId, token).ConfigureAwait(false);
                     if (string.IsNullOrEmpty(filePath))
+                    {
+                        MarkFailed(mapsetId, generation, token);
                         return;
+                    }
 
                     lock (SyncRoot)
                     {
@@ -114,6 +215,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
                             track = null;
                             TryDeleteFile(filePath);
                             filePath = null;
+                            FailedMapsetId = mapsetId;
                             return;
                         }
 
@@ -154,7 +256,17 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 }
 
                 TryDeleteFile(filePath);
+                MarkFailed(mapsetId, generation, cts.Token);
                 Logger.Error(exception, LogType.Network);
+            }
+        }
+
+        private void MarkFailed(int mapsetId, int generation, CancellationToken token)
+        {
+            lock (SyncRoot)
+            {
+                if (!IsStaleUnlocked(mapsetId, generation, token))
+                    FailedMapsetId = mapsetId;
             }
         }
 

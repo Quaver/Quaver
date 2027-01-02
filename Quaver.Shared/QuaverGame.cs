@@ -779,6 +779,18 @@ namespace Quaver.Shared
                 case QuaverScreenType.Gameplay:
                 case QuaverScreenType.Theatre:
                     break;
+                case QuaverScreenType.Download:
+                    if (CurrentScreen is Screens.V2.Downloading.DownloadingScreen downloadScreen)
+                    {
+                        var track = downloadScreen.GetCurrentPreviewTrack();
+                        if (track != null && !track.IsDisposed)
+                        {
+                            var wasPlaying = track.IsPlaying;
+                            downloadScreen.TogglePreviewPause();
+                            NotificationManager.Show(NotificationLevel.Info, wasPlaying ? "Music Paused" : "Music Unpaused");
+                        }
+                    }
+                    break;
                 default:
                     // Pause/Unpause music
                     if (AudioEngine.Track != null && !AudioEngine.Track.IsDisposed)

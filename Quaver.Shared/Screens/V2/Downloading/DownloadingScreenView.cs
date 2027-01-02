@@ -49,6 +49,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         private const string LeaderboardTabAnchorId = "download-tab-leaderboard";
         private const string DifficultyListTabAnchorId = "download-tab-difficulties";
+        private const string MapViewTabAnchorId = "download-tab-map-view";
 
         private List<(SkinV2CustomImageConfig Config, Sprite Sprite)> CustomElements { get; set; } = new();
 
@@ -103,11 +104,15 @@ namespace Quaver.Shared.Screens.V2.Downloading
                     targets.Add((LeaderboardTabAnchorId, "Leaderboard", LeaderboardPanel.LeaderboardAnchor));
                 if (LeaderboardPanel.DifficultyListAnchor != null)
                     targets.Add((DifficultyListTabAnchorId, "Difficulty List", LeaderboardPanel.DifficultyListAnchor));
+                if (LeaderboardPanel.MapViewAnchor != null)
+                    targets.Add((MapViewTabAnchorId, "Map View", LeaderboardPanel.MapViewAnchor));
             }
             if (MapsetList != null)
                 targets.Add(("download-mapsets", LocalizationManager.Get("Screen_Download_Mapsets"), MapsetList));
             if (Navigation?.TopBarAnchor != null)
                 targets.Add(("nav-top-bar", "Top Bar", Navigation.TopBarAnchor));
+            if (Navigation?.BottomBarAnchor != null)
+                targets.Add(("nav-bottom-bar", "Bottom Bar", Navigation.BottomBarAnchor));
             return targets;
         }
 
@@ -120,6 +125,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
                     break;
                 case DifficultyListTabAnchorId:
                     LeaderboardPanel?.ShowTab(false);
+                    break;
+                case MapViewTabAnchorId:
+                    LeaderboardPanel?.ShowMapPreview();
                     break;
                 default:
                     return;
@@ -187,6 +195,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         {
             if (EditorRoot.Visible || !GameBase.Game.IsActive || DialogManager.Dialogs.Count > 0 ||
                 V2DropdownRegistry.HasActiveDropdown || SearchPanel.HasFocusedFilter ||
+                LeaderboardPanel.IsMapPreviewSeekBarHovered ||
                 KeyboardManager.IsAltDown() ||
                 ((DownloadingScreen) Screen).SearchState.ActiveTab.Value != DownloadSearchTab.Mapsets)
                 return;
@@ -224,12 +233,16 @@ namespace Quaver.Shared.Screens.V2.Downloading
         {
             var dropdown = SearchPanel.OpenDropdownIndex;
             var leaderboard = LeaderboardPanel.ShowingLeaderboard;
+            var mapPreview = LeaderboardPanel.ShowingMapPreview;
             var leaderboardDropdown = LeaderboardPanel.TypeDropdown.Opened;
             RootConfig = config;
             Navigation = null;
             BuildContent();
-            LeaderboardPanel.ShowTab(leaderboard);
-            if (leaderboardDropdown)
+            if (mapPreview)
+                LeaderboardPanel.ShowMapPreview();
+            else
+                LeaderboardPanel.ShowTab(leaderboard);
+            if (!mapPreview && leaderboardDropdown)
                 LeaderboardPanel.TypeDropdown.Open();
             else if (dropdown >= 0)
                 SearchPanel.OpenDropdown(dropdown);
@@ -294,11 +307,11 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 Parent = SafeArea,
                 Position = new ScalableVector2(0, 0)
             };
-            LeaderboardPanel = new DownloadingLeaderboardPanel(Skin, Config, DropdownOverlay)
+            var screen = (DownloadingScreen) Screen;
+            LeaderboardPanel = new DownloadingLeaderboardPanel(Skin, Config, DropdownOverlay, screen.GetPreviewTrackState, screen.ActiveLeftPanel)
             {
                 Parent = SafeArea
             };
-            var screen = (DownloadingScreen) Screen;
             MapsetList = new DownloadingMapsetList(Skin, Config.MapsetList, Config.MapsetRow,
                 screen.MapsetSearch.RequestNextPage,
                 screen.MapsetSearch.Start,
@@ -365,10 +378,17 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 GetCustomAnchorTargetMap(), RevealCustomAnchorTarget));
         }
 
-        private static void ConfigureNavigation(ScreenNavigation navigation)
+        private void ConfigureNavigation(ScreenNavigation navigation)
         {
+            var screen = (DownloadingScreen) Screen;
             navigation.ShowApplicationTopBar(QuaverScreenType.Download);
-            navigation.HideFooterForDownload();
+            navigation.ShowDownloadFooter(
+                screen.ExitToPreviousScreen,
+                () => MapsetList?.MoveSelection(-1),
+                () => MapsetList?.MoveSelection(1),
+                screen.GetCurrentPreviewTrack,
+                screen.TogglePreviewPause,
+                screen.SeekPreview);
         }
 
         private void AddNavigationTargets(ScreenNavigation navigation)
@@ -399,7 +419,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 NavigationBarHeight + Config.Layout.TopPadding);
             SafeArea.Size = new ScalableVector2(
                 Math.Max(1, width - horizontalPadding * 2),
-                Math.Max(1, height - NavigationBarHeight - Config.Layout.TopPadding - Config.Layout.MapsetListBottomPadding));
+                Math.Max(1, height - NavigationBarHeight * 2 - Config.Layout.TopPadding - Config.Layout.MapsetListBottomPadding));
 
             SearchPanel.Position = new ScalableVector2(0, 0);
             SearchPanel.Width = SafeArea.Width;

@@ -5,6 +5,7 @@ using System.Threading;
 using Microsoft.Xna.Framework;
 using Quaver.Server.Client;
 using Quaver.Server.Client.Structures;
+using Quaver.Shared.Assets;
 using Quaver.Shared.Database.Scores;
 using Quaver.Shared.Graphics;
 using Quaver.Shared.Graphics.Form.Dropdowns;
@@ -12,11 +13,13 @@ using Quaver.Shared.Helpers;
 using Quaver.Shared.Online;
 using Quaver.Shared.Online.API.MapsetSearch;
 using Quaver.Shared.Screens.Selection;
+using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard;
 using Quaver.Shared.Screens.V2.UI;
 using Quaver.Shared.Skinning.V2;
+using Wobble.Audio.Tracks;
 using Wobble.Bindables;
 using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
@@ -36,16 +39,28 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     {
         private sealed record ScoreQuery(DownloadableMap Map, LeaderboardType Type);
 
+        private const float MapViewButtonSize = 40;
+        private const float MapPreviewPlayfieldOffsetY = -20;
+        private const float MapPreviewSeekBarOffsetX = -11;
+
         private SkinV2SelectionLeftPanelConfig PanelConfig { get; }
         private SkinV2SelectionLeaderboardConfig LeaderboardConfig { get; }
+        private Func<int, (IAudioTrack? Track, bool Failed)> GetTrackState { get; }
+        private Bindable<SelectContainerPanel> ActiveLeftPanel { get; }
         private Container Header { get; }
         private Container Content { get; }
+        private SkinV2FillSprite ContentBackground { get; }
+        private Container MapViewContent { get; }
+        private HorizontalClippingContainer? MapPreviewClip { get; set; }
+        private DownloadingMapPreviewContainer? MapPreviewContent { get; set; }
         internal Drawable HeaderAnchor => Header;
         internal Drawable ContentAnchor => Content;
         internal Drawable LeaderboardAnchor => Scores;
         internal Drawable DifficultyListAnchor => InfoList;
+        internal Drawable MapViewAnchor => MapViewContent;
         private RoundedButton InfoTab { get; }
         private RoundedButton LeaderboardTab { get; }
+        private RoundedButton MapViewButton { get; }
         internal V2Dropdown<LeaderboardType> TypeDropdown { get; }
         private Bindable<LeaderboardType> SelectedType { get; } = new(LeaderboardType.Global);
         private LeaderboardList Scores { get; }
@@ -56,17 +71,30 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private DownloadableMap? SelectedMap { get; set; }
         private ScoreQuery? CurrentQuery { get; set; }
         internal bool ShowingLeaderboard { get; set; } = true;
+        internal bool ShowingMapPreview { get; private set; }
+        private bool PreviousShowingLeaderboard { get; set; } = true;
         private bool IsActive { get; set; }
 
-        internal DownloadingLeaderboardPanel(SkinStoreV2Lease skin, SkinV2DownloadingConfig config, Container overlayHost)
+        internal bool IsMapPreviewSeekBarHovered =>
+            ShowingMapPreview &&
+            MapPreviewClip?.Visible == true &&
+            MapPreviewClip.IsHovered() &&
+            MapPreviewContent?.IsSeekBarHovered == true;
+
+        internal DownloadingLeaderboardPanel(SkinStoreV2Lease skin, SkinV2DownloadingConfig config,
+            Container overlayHost, Func<int, (IAudioTrack? Track, bool Failed)> getTrackState,
+            Bindable<SelectContainerPanel> activeLeftPanel)
         {
             PanelConfig = config.LeftPanel;
             LeaderboardConfig = config.Leaderboard;
+            GetTrackState = getTrackState;
+            ActiveLeftPanel = activeLeftPanel;
             Size = new ScalableVector2(600, 1);
             Visible = false;
 
-            Header = CreateSurface(SkinV2FillRenderer.Resolve(skin, PanelConfig.Header));
-            Content = CreateSurface(SkinV2FillRenderer.Resolve(skin, PanelConfig.Content));
+            Header = CreateSurface(SkinV2FillRenderer.Resolve(skin, PanelConfig.Header), out _);
+            Content = CreateSurface(SkinV2FillRenderer.Resolve(skin, PanelConfig.Content), out var contentBackground);
+            ContentBackground = contentBackground;
 
             InfoTab = CreateTab("Difficulty List", () => ShowTab(false));
             InfoTab.Visible = false;
@@ -74,6 +102,17 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             InfoTab.IsClickable = false;
             InfoTab.IsInteractionEnabled = false;
             LeaderboardTab = CreateTab("Leaderboard", () => ShowTab(true));
+
+            MapViewButton = new RoundedButton((sender, args) => ToggleMapPreview())
+            {
+                Parent = Header,
+                Alignment = Alignment.MidRight,
+                X = -PanelConfig.Padding,
+                Size = new ScalableVector2(MapViewButtonSize, MapViewButtonSize),
+                CornerRadius = PanelConfig.CornerRadius,
+                PerformHoverFade = true
+            };
+            MapViewButton.SetIcon(GlobalIcons.Get(GlobalIcon.ViewMap), new Vector2(MapViewButtonSize, MapViewButtonSize));
 
             var dropdownStyle = config.LeaderboardDropdown;
             var leaderboardTypes = new[]
@@ -106,6 +145,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Parent = Content,
                 Visible = false
             };
+            MapViewContent = new Container
+            {
+                Parent = Content,
+                Visible = false,
+                UpdateWhenInvisible = false
+            };
             FetchTask = new TaskHandler<ScoreQuery, List<Score>>(FetchScores);
             FetchTask.OnCompleted += OnFetchedScores;
             SelectedType.ValueChanged += OnTypeChanged;
@@ -127,7 +172,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                           ?? mapset?.Maps?.OrderBy(map => map.DifficultyRating).FirstOrDefault();
             
             UpdateDifficultyList();
-            ShowTab(EditorPreview || sameMapset ? ShowingLeaderboard : !InfoTab.Visible);
+            if (ShowingMapPreview)
+            {
+                ShowMapPreview();
+                MapPreviewContent?.SetMap(SelectedMap);
+            }
+            else
+            {
+                ShowTab(EditorPreview || sameMapset ? ShowingLeaderboard : !InfoTab.Visible);
+            }
 
             if (!sameMapset || previousMapId != SelectedMap?.Id || previousMapMd5 != SelectedMap?.Md5)
                 RequestScores();
@@ -158,8 +211,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             IsActive = active;
             Visible = active;
             UpdateWhenInvisible = active;
-            Scores.SetActive(active && ShowingLeaderboard);
-            InfoList.SetActive(active && !ShowingLeaderboard);
+            Scores.SetActive(active && ShowingLeaderboard && !ShowingMapPreview);
+            InfoList.SetActive(active && !ShowingLeaderboard && !ShowingMapPreview);
+            MapPreviewContent?.SetActive(active && ShowingMapPreview);
+            ActiveLeftPanel.Value = active && ShowingMapPreview
+                ? SelectContainerPanel.MapPreview
+                : SelectContainerPanel.Leaderboard;
             if (active)
                 RequestScores();
             else
@@ -169,12 +226,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             }
         }
 
-        private Container CreateSurface(SkinV2Fill fill)
+        private Container CreateSurface(SkinV2Fill fill, out SkinV2FillSprite background)
         {
             var surface = new Container { Parent = this };
             var radius = PanelConfig.CornerRadius;
             var corner = (int) Math.Ceiling(radius);
-            var background = new SkinV2FillSprite
+            background = new SkinV2FillSprite
             {
                 Parent = surface,
                 UsePreviousSpriteBatchOptions = true
@@ -205,10 +262,93 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (SelectedMap?.Id != map.Id)
             {
                 SelectedMap = map;
+                MapPreviewContent?.SetMap(SelectedMap);
                 RequestScores();
             }
 
             ShowTab(true);
+        }
+
+        internal void ToggleMapPreview()
+        {
+            if (ShowingMapPreview)
+                ShowTab(PreviousShowingLeaderboard);
+            else
+                ShowMapPreview();
+        }
+
+        internal void ShowMapPreview()
+        {
+            if (!ShowingMapPreview)
+                PreviousShowingLeaderboard = ShowingLeaderboard;
+
+            ShowingMapPreview = true;
+            ActiveLeftPanel.Value = IsActive ? SelectContainerPanel.MapPreview : SelectContainerPanel.Leaderboard;
+            EnsureMapPreviewPanel();
+            TypeDropdown.CloseImmediately();
+
+            InfoTab.Tint = SkinV2Color.Parse(PanelConfig.UnselectedButtonColor);
+            LeaderboardTab.Tint = SkinV2Color.Parse(PanelConfig.UnselectedButtonColor);
+            LeaderboardTab.Visible = true;
+            LeaderboardTab.UpdateWhenInvisible = true;
+            LeaderboardTab.IsClickable = true;
+            LeaderboardTab.IsInteractionEnabled = true;
+
+            MapViewButton.Tint = SkinV2Color.Parse(PanelConfig.SelectedButtonColor);
+
+            ContentBackground.Visible = false;
+            ContentBackground.UpdateWhenInvisible = false;
+
+            InfoList.Visible = false;
+            InfoList.UpdateWhenInvisible = false;
+            InfoList.SetActive(false);
+
+            Scores.Visible = false;
+            Scores.UpdateWhenInvisible = false;
+            Scores.SetActive(false);
+
+            LoadingWheel.Visible = false;
+            TypeDropdown.Visible = false;
+            TypeDropdown.UpdateWhenInvisible = false;
+
+            MapViewContent.Visible = true;
+            MapViewContent.UpdateWhenInvisible = true;
+            if (MapPreviewClip != null)
+            {
+                MapPreviewClip.Visible = true;
+                MapPreviewClip.UpdateWhenInvisible = true;
+            }
+            if (MapPreviewContent != null)
+            {
+                MapPreviewContent.Visible = true;
+                MapPreviewContent.UpdateWhenInvisible = true;
+                MapPreviewContent.SetEditorPreview(EditorPreview);
+                MapPreviewContent.SetMap(SelectedMap);
+                MapPreviewContent.SetActive(IsActive);
+            }
+
+            LayoutPanel();
+        }
+
+        private void EnsureMapPreviewPanel()
+        {
+            if (MapPreviewContent != null)
+                return;
+
+            MapPreviewClip = new HorizontalClippingContainer
+            {
+                Parent = MapViewContent,
+                Size = Content.Size
+            };
+
+            MapPreviewContent = new DownloadingMapPreviewContainer(
+                (int) Math.Max(1, Content.Height), GetTrackState,
+                MapPreviewPlayfieldOffsetY, MapPreviewSeekBarOffsetX)
+            {
+                Parent = MapPreviewClip,
+                Size = Content.Size,
+                X = -49
+            };
         }
 
         internal void ShowTab(bool leaderboard)
@@ -216,7 +356,29 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!EditorPreview && Mapset?.Maps?.Count <= 1)
                 leaderboard = true;
 
+            ShowingMapPreview = false;
+            ActiveLeftPanel.Value = SelectContainerPanel.Leaderboard;
             ShowingLeaderboard = leaderboard;
+            PreviousShowingLeaderboard = leaderboard;
+
+            MapViewButton.Tint = SkinV2Color.Parse(PanelConfig.UnselectedButtonColor);
+            ContentBackground.Visible = true;
+            ContentBackground.UpdateWhenInvisible = true;
+
+            MapViewContent.Visible = false;
+            MapViewContent.UpdateWhenInvisible = false;
+            if (MapPreviewClip != null)
+            {
+                MapPreviewClip.Visible = false;
+                MapPreviewClip.UpdateWhenInvisible = false;
+            }
+            if (MapPreviewContent != null)
+            {
+                MapPreviewContent.Visible = false;
+                MapPreviewContent.UpdateWhenInvisible = false;
+                MapPreviewContent.SetActive(false);
+            }
+
             InfoTab.Tint = SkinV2Color.Parse(leaderboard ? PanelConfig.UnselectedButtonColor : PanelConfig.SelectedButtonColor);
             LeaderboardTab.Tint = SkinV2Color.Parse(leaderboard ? PanelConfig.SelectedButtonColor : PanelConfig.UnselectedButtonColor);
             LeaderboardTab.Visible = !leaderboard;
@@ -240,7 +402,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             
             if (!leaderboard)
                 TypeDropdown.CloseImmediately();
-            
+
+            LayoutPanel();
         }
 
         private void RequestScores()
@@ -350,12 +513,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (Header == null || Content == null || Scores == null)
                 return;
 
-            var gap = PanelConfig.Gap;
+            var gap = ShowingMapPreview ? 0 : PanelConfig.Gap;
             Header.Size = new ScalableVector2(Width, PanelConfig.HeaderHeight);
             Content.Position = new ScalableVector2(0, Header.Height + gap);
             Content.Size = new ScalableVector2(Width,
                 Math.Max(1, Height - Content.Y));
 
+            MapViewButton.X = -PanelConfig.Padding;
             InfoTab.Position = new ScalableVector2(PanelConfig.Padding, (Header.Height - InfoTab.Height) / 2f);
             var leaderboardX = InfoTab.Visible ? InfoTab.X + InfoTab.Width + PanelConfig.ButtonGap : PanelConfig.Padding;
             LeaderboardTab.Position = new ScalableVector2(leaderboardX, InfoTab.Y);
@@ -379,6 +543,12 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             InfoList.ApplySize(new ScalableVector2(
                 Math.Max(1, Width - LeaderboardConfig.Padding * 2),
                 Math.Max(1, Content.Height - LeaderboardConfig.Padding * 2)));
+
+            MapViewContent.Size = Content.Size;
+            if (MapPreviewClip != null)
+                MapPreviewClip.Size = Content.Size;
+            if (MapPreviewContent != null)
+                MapPreviewContent.Size = Content.Size;
         }
 
         public override void Destroy()
@@ -388,6 +558,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             
             SelectedType.ValueChanged -= OnTypeChanged;
             OnlineManager.Status.ValueChanged -= OnConnectionStatusChanged;
+            MapPreviewContent?.Destroy();
             
             base.Destroy();
         }

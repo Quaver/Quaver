@@ -65,17 +65,29 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
         public void HandleInput(double dt)
         {
             // Handle Replay Input Manager if necessary.
-            // - Grab the previous replay frame that we're on and update the replay's input manager to see if we have any updated frames.
-            // - If the current and previous frames are the same, we don't have to do anything.
+            // - Drain all replay frames whose timestamp is already due so dense maps (or paced FPS / VRR)
+            //   don't fall behind processing only one frame per update tick.
             if (Ruleset.Screen.InReplayMode)
             {
-                var previousReplayFrame = ReplayInputManager.CurrentFrame;
-                ReplayInputManager?.HandleInput();
+                while (ReplayInputManager != null)
+                {
+                    var previousReplayFrame = ReplayInputManager.CurrentFrame;
+                    ReplayInputManager.HandleInput();
 
-                if (previousReplayFrame == ReplayInputManager.CurrentFrame)
-                    return;
+                    if (ReplayInputManager.CurrentFrame <= previousReplayFrame)
+                        break;
+
+                    ProcessKeyStates();
+                }
+
+                return;
             }
 
+            ProcessKeyStates();
+        }
+
+        private void ProcessKeyStates()
+        {
             // Handle Key States
             for (var lane = 0; lane < BindingStore.Count; lane++)
             {

@@ -5,17 +5,21 @@ using Quaver.Server.Client.Objects;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Online;
 using Quaver.Shared.Online.API.MapsetSearch;
+using Quaver.Shared.Screens.Selection.UI;
 using Quaver.Shared.Screens.V2.SkinEditor;
 using Quaver.Shared.Skinning;
 using Wobble;
+using Wobble.Bindables;
 using Wobble.Graphics.UI.Dialogs;
 using Wobble.Input;
 
 namespace Quaver.Shared.Screens.V2.Downloading
 {
-    internal sealed class DownloadingScreen : SkinV2Screen
+    internal sealed class DownloadingScreen : SkinV2Screen, IHasLeftPanel
     {
         public override QuaverScreenType Type { get; } = QuaverScreenType.Download;
+
+        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = new(SelectContainerPanel.Leaderboard);
 
         internal DownloadingSearchState SearchState { get; } = new DownloadingSearchState();
 
@@ -52,6 +56,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 ExitToPreviousScreen();
 
             MapsetSearch.Update(gameTime);
+            Preview.Update();
             base.Update(gameTime);
         }
 
@@ -69,7 +74,16 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         internal void PreviewMapset(DownloadableMapset mapset) => Preview.Select(mapset?.Id ?? 0);
 
-        private void ExitToPreviousScreen()
+        internal (Wobble.Audio.Tracks.IAudioTrack? Track, bool Failed) GetPreviewTrackState(int mapsetId) =>
+            Preview.GetTrackState(mapsetId);
+
+        internal Wobble.Audio.Tracks.IAudioTrack? GetCurrentPreviewTrack() => Preview.GetCurrentTrack();
+
+        internal void TogglePreviewPause() => Preview.TogglePause();
+
+        internal bool SeekPreview(double normalizedPosition) => Preview.Seek(normalizedPosition);
+
+        internal void ExitToPreviousScreen()
         {
             switch (PreviousScreen)
             {
