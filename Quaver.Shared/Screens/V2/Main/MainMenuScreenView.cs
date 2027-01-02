@@ -302,11 +302,18 @@ namespace Quaver.Shared.Screens.V2.Main
                 Config.News.BottomOffset = SkinV2MainNewsConfig.DefaultBottomOffset;
             }
 
-            News = new MainMenuNewsCard(Config.News.MaximumWidth, Skin, Config.News)
+            var newsWidth = MathHelper.Clamp(Config.News.MaximumWidth,
+                SkinV2MainNewsConfig.MinMaximumWidth, SkinV2MainNewsConfig.MaxMaximumWidth);
+            News = new MainMenuNewsCard(newsWidth, Skin, Config.News)
             {
                 Parent = SafeArea
             };
-            Config.News.Placement.Apply(News);
+            News.SizeChanged += (sender, args) =>
+            {
+                if (SafeArea != null && !SafeArea.IsDisposed && !News.IsDisposed)
+                    Config.News.Placement.ApplyClamped(News, new Vector2(SafeArea.Width, SafeArea.Height));
+            };
+            Config.News.Placement.ApplyClamped(News, new Vector2(SafeArea.Width, SafeArea.Height));
 
             CustomElements = SkinV2CustomElements.Build(Skin, SafeArea, Config.CustomElements);
 
@@ -344,12 +351,13 @@ namespace Quaver.Shared.Screens.V2.Main
                 {
                     PlacementPath = "Screens.Main.News.Placement",
                     AnchorContainer = SafeArea,
+                    KeepWithinAnchorContainer = true,
                     Resize = new SkinEditorResizeBinding
                     {
                         PropertyPath = "Screens.Main.News.MaximumWidth",
                         Axis = SkinEditorResizeAxis.Width,
-                        MinValue = 320f,
-                        MaxValue = 1200f,
+                        MinValue = SkinV2MainNewsConfig.MinMaximumWidth,
+                        MaxValue = SkinV2MainNewsConfig.MaxMaximumWidth,
                         ApplyLive = (drawable, width) =>
                         {
                             if (drawable is MainMenuNewsCard card)
@@ -870,9 +878,12 @@ namespace Quaver.Shared.Screens.V2.Main
             var actionBaseOffsetY = Config.Actions.Placement.Anchor == Alignment.MidCenter
                 ? (Config.Layout.RowGap + actionRowHeight) / 2f
                 : 0;
+            var targetNewsWidth = MathHelper.Clamp(Config.News.MaximumWidth,
+                SkinV2MainNewsConfig.MinMaximumWidth, SkinV2MainNewsConfig.MaxMaximumWidth);
+            News.ApplyWidth(Math.Min(targetNewsWidth, contentWidth - Config.News.HorizontalMargin));
             Config.Logo.Placement.ApplyClamped(Logo, new Vector2(SafeArea.Width, SafeArea.Height), 0, logoBaseOffsetY);
             Config.Actions.Placement.Apply(ActionRow, 0, actionBaseOffsetY);
-            Config.News.Placement.Apply(News);
+            Config.News.Placement.ApplyClamped(News, new Vector2(SafeArea.Width, SafeArea.Height));
             var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
             {
                 (ActionRow, Config.Actions.Placement),
@@ -888,7 +899,6 @@ namespace Quaver.Shared.Screens.V2.Main
                 SafeArea.Children.Add(Logo);
             }
 
-            News.ApplyWidth(Math.Min(Config.News.MaximumWidth, contentWidth - Config.News.HorizontalMargin));
             ActionRow.RefreshLayout();
             RefreshCustomElementPlacements();
             UpdateEditorLayout();

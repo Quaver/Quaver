@@ -104,7 +104,8 @@ namespace Quaver.Shared.Screens.V2.Main.UI
 
         public void ApplyWidth(float width)
         {
-            width = Math.Max(Config.MinimumWidth, width);
+            var minWidth = Math.Max(Config.MinimumWidth, SkinV2MainNewsConfig.MinMaximumWidth);
+            width = MathHelper.Clamp(width, minWidth, SkinV2MainNewsConfig.MaxMaximumWidth);
             var bannerHeight = Banner.ApplyWidth(width);
 
             Size = new ScalableVector2(width, bannerHeight);

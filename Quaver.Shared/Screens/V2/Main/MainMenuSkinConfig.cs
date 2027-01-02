@@ -221,14 +221,16 @@ namespace Quaver.Shared.Screens.V2.Main
     {
         public const float DefaultBottomOffset = -127;
         public const float DefaultOffsetY = -57;
+        public const float MinMaximumWidth = 420f;
+        public const float MaxMaximumWidth = 570f;
 
         [Required, ConfigEditable]
         public SkinV2PlacementConfig Placement { get; set; } =
             new SkinV2PlacementConfig(Alignment.BotCenter, 0, DefaultOffsetY);
 
-        [Range(320, 1200)]
+        [Range(MinMaximumWidth, MaxMaximumWidth)]
         [ConfigEditable]
-        public float MaximumWidth { get; set; } = 570;
+        public float MaximumWidth { get; set; } = MaxMaximumWidth;
 
         [Range(1, 8192)]
         public float MinimumWidth { get; set; } = 320;
