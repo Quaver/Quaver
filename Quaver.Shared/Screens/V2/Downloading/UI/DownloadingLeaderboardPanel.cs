@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using Microsoft.Xna.Framework;
+using Quaver.Shared.Config;
 using Quaver.Server.Client;
 using Quaver.Server.Client.Structures;
 using Quaver.Shared.Assets;
@@ -18,6 +19,7 @@ using Quaver.Shared.Screens.Selection.UI.Leaderboard;
 using Quaver.Shared.Screens.V2.Selection;
 using Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard;
 using Quaver.Shared.Screens.V2.UI;
+using Quaver.Shared.Skinning;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Audio.Tracks;
 using Wobble.Bindables;
@@ -25,6 +27,7 @@ using Wobble.Graphics;
 using Wobble.Graphics.Buttons;
 using Wobble.Graphics.Shaders;
 using Wobble.Graphics.Sprites;
+using Wobble.Graphics.Sprites.Text;
 using Wobble.Scheduling;
 using Wobble.Logging;
 using Wobble.Managers;
@@ -42,6 +45,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private const float MapViewButtonSize = 40;
         private const float MapPreviewPlayfieldOffsetY = -20;
         private const float MapPreviewSeekBarOffsetX = -11;
+        private const float SvWarningMargin = 10;
+        private const float SvWarningPaddingX = 12;
+        private const float SvWarningPaddingY = 8;
+        private const float SvWarningIconWidth = 24;
+        private const float SvWarningIconHeight = 21;
+        private const float SvWarningIconGap = 10;
+        private const float SvWarningLineGap = 2;
+        private const string SvWarningTitle = "Contains Scroll Velocities (SV)";
+        private const string SvWarningBody = "Not shown in preview. May contain rapid movements or visual patterns.";
 
         private SkinV2SelectionLeftPanelConfig PanelConfig { get; }
         private SkinV2SelectionLeaderboardConfig LeaderboardConfig { get; }
@@ -53,6 +65,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private Container MapViewContent { get; }
         private HorizontalClippingContainer? MapPreviewClip { get; set; }
         private DownloadingMapPreviewContainer? MapPreviewContent { get; set; }
+        private Container? SvWarningBanner { get; set; }
+        private NineSliceSprite? SvWarningBackground { get; set; }
+        private Sprite? SvWarningIcon { get; set; }
+        private SpriteTextPlus? SvWarningTitleText { get; set; }
+        private SpriteTextPlus? SvWarningBodyText { get; set; }
         internal Drawable HeaderAnchor => Header;
         internal Drawable ContentAnchor => Content;
         internal Drawable LeaderboardAnchor => Scores;
@@ -349,6 +366,95 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Size = Content.Size,
                 X = -49
             };
+            MapPreviewContent.PreviewStateChanged += OnMapPreviewStateChanged;
+
+            var radius = PanelConfig.CornerRadius;
+            var corner = (int) Math.Ceiling(radius);
+            SvWarningBanner = new Container
+            {
+                Parent = MapViewContent,
+                Visible = false,
+                UpdateWhenInvisible = false
+            };
+
+            SvWarningBackground = new NineSliceSprite
+            {
+                Parent = SvWarningBanner,
+                Image = RoundedRectTextureCache.Get(corner * 2 + 2, corner * 2 + 2, radius),
+                Margins = new SliceMargins(corner),
+                Tint = ColorHelper.HexToColor("#181E25"),
+                Alpha = 0.9f
+            };
+
+            SvWarningIcon = new Sprite
+            {
+                Parent = SvWarningBanner,
+                Image = SkinManager.Skin.EpilepsyWarningIcon,
+                Size = new ScalableVector2(SvWarningIconWidth, SvWarningIconHeight)
+            };
+
+            var font = FontManager.GetWobbleFont(Fonts.InterSemiBold);
+            SvWarningTitleText = new SpriteTextPlus(font, SvWarningTitle, 15)
+            {
+                Parent = SvWarningBanner,
+                Tint = new Color(255, 209, 67)
+            };
+
+            SvWarningBodyText = new SpriteTextPlus(font, SvWarningBody, 13)
+            {
+                Parent = SvWarningBanner,
+                Tint = ColorHelper.HexToColor("#E2E8F0")
+            };
+        }
+
+        private void OnMapPreviewStateChanged() => LayoutSvWarning();
+
+        private void LayoutSvWarning()
+        {
+            if (SvWarningBanner == null || SvWarningBackground == null || SvWarningIcon == null ||
+                SvWarningTitleText == null || SvWarningBodyText == null)
+                return;
+
+            if (!ShowingMapPreview || MapPreviewContent == null || !MapPreviewContent.HasScrollVelocities)
+            {
+                SvWarningBanner.Visible = false;
+                return;
+            }
+
+            SvWarningIcon.Image = SkinManager.Skin.EpilepsyWarningIcon;
+
+            var areaWidth = MapPreviewContent.HasVisibleSeekBar
+                ? Math.Min(MapViewContent.Width, MapPreviewContent.SeekBarLeftInParent)
+                : MapViewContent.Width;
+            var maxBannerWidth = Math.Min(
+                Math.Max(1, MapViewContent.Width - SvWarningMargin * 2),
+                Math.Max(140, areaWidth - SvWarningMargin * 2));
+            var maxTextWidth = Math.Max(80, maxBannerWidth - SvWarningPaddingX * 2 - SvWarningIconWidth - SvWarningIconGap);
+
+            SvWarningTitleText.MaxWidth = maxTextWidth;
+            SvWarningBodyText.MaxWidth = maxTextWidth;
+
+            var textWidth = Math.Max(SvWarningTitleText.Width, SvWarningBodyText.Width);
+            var bannerWidth = Math.Min(maxBannerWidth, textWidth + SvWarningPaddingX * 2 + SvWarningIconWidth + SvWarningIconGap);
+            var textHeight = SvWarningTitleText.Height + SvWarningLineGap + SvWarningBodyText.Height;
+            var bannerHeight = Math.Max(SvWarningIconHeight, textHeight) + SvWarningPaddingY * 2;
+
+            var bannerX = Math.Clamp((areaWidth - bannerWidth) / 2f, SvWarningMargin,
+                Math.Max(SvWarningMargin, MapViewContent.Width - bannerWidth - SvWarningMargin));
+            var bannerY = MapPreviewContent.PreviewScrollDirection == ScrollDirection.Up
+                ? Math.Max(SvWarningMargin, MapViewContent.Height - bannerHeight - SvWarningMargin)
+                : SvWarningMargin;
+
+            SvWarningBanner.Size = new ScalableVector2(bannerWidth, bannerHeight);
+            SvWarningBanner.Position = new ScalableVector2(bannerX, bannerY);
+            SvWarningBackground.Size = SvWarningBanner.Size;
+            SvWarningIcon.Position = new ScalableVector2(SvWarningPaddingX, (bannerHeight - SvWarningIconHeight) / 2f);
+
+            var textX = SvWarningPaddingX + SvWarningIconWidth + SvWarningIconGap;
+            var textStartY = (bannerHeight - textHeight) / 2f;
+            SvWarningTitleText.Position = new ScalableVector2(textX, textStartY);
+            SvWarningBodyText.Position = new ScalableVector2(textX, textStartY + SvWarningTitleText.Height + SvWarningLineGap);
+            SvWarningBanner.Visible = true;
         }
 
         internal void ShowTab(bool leaderboard)
@@ -549,6 +655,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 MapPreviewClip.Size = Content.Size;
             if (MapPreviewContent != null)
                 MapPreviewContent.Size = Content.Size;
+            LayoutSvWarning();
         }
 
         public override void Destroy()
@@ -558,7 +665,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             
             SelectedType.ValueChanged -= OnTypeChanged;
             OnlineManager.Status.ValueChanged -= OnConnectionStatusChanged;
-            MapPreviewContent?.Destroy();
+            if (MapPreviewContent != null)
+            {
+                MapPreviewContent.PreviewStateChanged -= OnMapPreviewStateChanged;
+                MapPreviewContent.Destroy();
+            }
             
             base.Destroy();
         }

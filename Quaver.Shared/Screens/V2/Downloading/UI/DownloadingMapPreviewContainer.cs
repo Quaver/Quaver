@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using Force.DeepCloner;
@@ -8,7 +7,6 @@ using Microsoft.Xna.Framework;
 using Quaver.API.Enums;
 using Quaver.API.Maps;
 using Quaver.API.Replays;
-using Quaver.Server.Client;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Audio;
 using Quaver.Shared.Config;
@@ -18,6 +16,7 @@ using Quaver.Shared.Graphics;
 using Quaver.Shared.Graphics.Graphs;
 using Quaver.Shared.Graphics.Menu.Border;
 using Quaver.Shared.Helpers;
+using Quaver.Shared.Online;
 using Quaver.Shared.Online.API.MapsetSearch;
 using Quaver.Shared.Screens.Gameplay;
 using Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield;
@@ -40,14 +39,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
     /// </summary>
     internal sealed class DownloadingMapPreviewContainer : Sprite
     {
-        private const string PreviewEndpointFormat = "/v2/download/map/{0}/preview";
         private const int FetchDelayMilliseconds = DownloadingMapsetPreview.SelectionDelayMilliseconds;
         private const int QuaCacheSize = 12;
-
-        private static readonly HttpClient HttpClient = new()
-        {
-            Timeout = TimeSpan.FromSeconds(10)
-        };
 
         private static readonly object CacheLock = new();
         private static readonly Dictionary<int, Qua> QuaCache = new();
@@ -77,6 +70,22 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private static bool IsCurrentScreenExiting =>
             (GameBase.Game as QuaverGame)?.CurrentScreen?.Exiting ?? false;
+
+        internal event Action? PreviewStateChanged;
+
+        internal bool HasScrollVelocities =>
+            !IsEditorPreview && LoadedError == null && HasScrollVelocityTag(LoadedQua);
+
+        internal ScrollDirection PreviewScrollDirection =>
+            LoadedQua != null ? ConfigManager.ScrollDirections[LoadedQua.Mode].Value : ScrollDirection.Down;
+
+        internal bool HasVisibleSeekBar =>
+            SeekBar is { IsDisposed: false, Visible: true };
+
+        internal float SeekBarLeftInParent =>
+            HasVisibleSeekBar
+                ? X + Width + SeekBar!.X - SeekBar.Width
+                : X + Width;
 
         internal bool IsSeekBarHovered =>
             IsPreviewActive &&
@@ -135,11 +144,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 HideWheel();
                 ShowStatus(IsEditorPreview ? "Map Preview" : "Select a map to preview");
+                NotifyPreviewStateChanged();
                 return;
             }
 
             if (IsPreviewActive && !IsEditorPreview)
                 StartLoadingTarget();
+
+            NotifyPreviewStateChanged();
         }
 
         internal void SetActive(bool active)
@@ -191,12 +203,18 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 SetTrack(null);
                 HideWheel();
                 ShowStatus("Map Preview");
+                NotifyPreviewStateChanged();
             }
             else if (IsPreviewActive)
             {
                 HideStatus();
                 if (TargetMap != null && LoadedQua == null && LoadedError == null)
                     StartLoadingTarget();
+                NotifyPreviewStateChanged();
+            }
+            else
+            {
+                NotifyPreviewStateChanged();
             }
         }
 
@@ -288,6 +306,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             {
                 HideWheel();
                 ShowStatus("Preview unavailable");
+                NotifyPreviewStateChanged();
                 return;
             }
 
@@ -296,6 +315,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 LoadedQua = cachedQua;
                 LoadedQuaMapId = map.Id;
                 LoadedError = null;
+                NotifyPreviewStateChanged();
                 return;
             }
 
@@ -320,21 +340,19 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     if (token.IsCancellationRequested)
                         return;
 
-                    var url = $"{OnlineClient.API_ENDPOINT}{string.Format(PreviewEndpointFormat, map.Id)}";
-                    using var response = await HttpClient.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, token)
-                        .ConfigureAwait(false);
-
-                    if (!response.IsSuccessStatusCode)
+                    var client = OnlineManager.Client;
+                    if (client == null)
                     {
                         ApplyFetchResult(map.Id, generation, null, "Preview unavailable");
                         return;
                     }
 
-                    var bytes = await response.Content.ReadAsByteArrayAsync(token).ConfigureAwait(false);
+                    var bytes = await client.DownloadMapPreviewAsync(map.Id, token)
+                        .ConfigureAwait(false);
                     if (token.IsCancellationRequested)
                         return;
 
-                    if (bytes.Length == 0)
+                    if (bytes == null || bytes.Length == 0)
                     {
                         ApplyFetchResult(map.Id, generation, null, "Preview unavailable");
                         return;
@@ -376,6 +394,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     HideWheel();
                     ShowStatus(error);
                 }
+
+                NotifyPreviewStateChanged();
             });
 
         private void BuildGameplayScreen(DownloadableMap map, Qua sourceQua, IAudioTrack track)
@@ -539,6 +559,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 SeekBar.X += SkinManager.Skin.Keys[qua.Mode].ScratchLaneSize / 4f;
 
             playfield.Container.X += 2;
+            NotifyPreviewStateChanged();
         }
 
         private void OnSkinLoaded(object? sender, SkinReloadedEventArgs e)
@@ -553,6 +574,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                     DestroyLoadedGameplayScreen();
                     SeekBar?.Destroy();
                     SeekBar = null;
+                    NotifyPreviewStateChanged();
                 }
             });
         }
@@ -688,6 +710,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         }
 
         private void HideStatus() => StatusText.Visible = false;
+
+        private void NotifyPreviewStateChanged() => PreviewStateChanged?.Invoke();
+
+        private static bool HasScrollVelocityTag(Qua? qua) =>
+            string.Equals(qua?.Tags?.Trim(), "1", StringComparison.Ordinal);
 
         private static bool TryGetCachedQua(int mapId, out Qua qua)
         {
