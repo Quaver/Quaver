@@ -800,15 +800,13 @@ namespace Quaver.Shared.Screens.V2.Main
             SafeArea.Position = new ScalableVector2(0, NavigationBarHeight);
             SafeArea.Size = new ScalableVector2(width, Math.Max(1, height - NavigationBarHeight * 2));
 
-            const float buttonHorizontalPadding = 32f;
-            const float iconLabelSpacing = 8f;
             var minLabelButtonWidth = ActionButtons.Count == 0
                 ? SkinV2MainActionsConfig.MinButtonWidth
                 : ActionButtons.Max(button => MathF.Ceiling(
                     (button.Icon?.Width ?? 0f) +
-                    (button.Icon != null && button.Label != null ? iconLabelSpacing : 0f) +
+                    (button.Icon != null && button.Label != null ? MainActionButton.IconLabelSpacing : 0f) +
                     (button.Label?.Width ?? 0f) +
-                    buttonHorizontalPadding));
+                    MainActionButton.HorizontalPadding * 2f));
             var minButtonWidth = Math.Max(SkinV2MainActionsConfig.MinButtonWidth, minLabelButtonWidth);
             var buttonWidth = Math.Min(contentWidth,
                 MathHelper.Clamp(Config.Actions.ButtonWidth, minButtonWidth, SkinV2MainActionsConfig.MaxButtonWidth));
@@ -939,6 +937,9 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private sealed class MainActionButton : RoundedButton
         {
+            public const float HorizontalPadding = 16f;
+            public const float IconLabelSpacing = 8f;
+
             private RoundedButton Indicator { get; }
 
             private bool isSelected;
@@ -994,8 +995,36 @@ namespace Quaver.Shared.Screens.V2.Main
                 };
             }
 
+            public override void Update(GameTime gameTime)
+            {
+                base.Update(gameTime);
+                ApplyTextAlignment();
+            }
+
             protected override bool IsMouseInClickArea() =>
                 SkinEditorOverlay.ContainsScreenPoint(this, MouseManager.CurrentState.Position);
+
+            private void ApplyTextAlignment()
+            {
+                if (Icon == null || Label == null)
+                    return;
+
+                var totalWidth = Icon.Width + IconLabelSpacing + Label.Width;
+                var maxOffset = Math.Max(0f, (Width - totalWidth) / 2f - HorizontalPadding);
+                var groupCenterX = Config.TextAlignment switch
+                {
+                    SkinV2MainActionsTextAlignment.Left => -maxOffset,
+                    SkinV2MainActionsTextAlignment.Right => maxOffset,
+                    _ => 0f
+                };
+
+                var iconX = groupCenterX - totalWidth / 2f + Icon.Width / 2f;
+                var labelX = iconX + Icon.Width / 2f + IconLabelSpacing + Label.Width / 2f;
+                if (Math.Abs(Icon.X - iconX) > 0.001f)
+                    Icon.X = iconX;
+                if (Math.Abs(Label.X - labelX) > 0.001f)
+                    Label.X = labelX;
+            }
 
             private void UpdateVisualState()
             {

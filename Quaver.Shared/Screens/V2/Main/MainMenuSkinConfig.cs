@@ -128,6 +128,13 @@ namespace Quaver.Shared.Screens.V2.Main
         Vertical
     }
 
+    public enum SkinV2MainActionsTextAlignment
+    {
+        Left,
+        Center,
+        Right
+    }
+
     public sealed class SkinV2MainActionsConfig
     {
         public const float MinButtonWidth = 260f;
@@ -140,6 +147,9 @@ namespace Quaver.Shared.Screens.V2.Main
 
         [ConfigEditable, EnumDataType(typeof(SkinV2MainActionsLayout))]
         public SkinV2MainActionsLayout Layout { get; set; } = SkinV2MainActionsLayout.Horizontal;
+
+        [ConfigEditable, EnumDataType(typeof(SkinV2MainActionsTextAlignment))]
+        public SkinV2MainActionsTextAlignment TextAlignment { get; set; } = SkinV2MainActionsTextAlignment.Center;
 
         [ConfigEditable, Range(-180, 180)]
         public float RotationDegrees { get; set; }
