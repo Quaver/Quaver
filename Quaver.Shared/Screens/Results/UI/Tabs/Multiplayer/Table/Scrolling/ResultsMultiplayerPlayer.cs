@@ -44,23 +44,23 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BottomLine { get; set; }
+        private Sprite BottomLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Rank { get; set; }
+        private SpriteTextPlus Rank { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -173,13 +173,13 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table.Scrolling
             if (SteamManager.UserAvatars.TryGetValue(steamId, out texture))
                 return texture;
 
-            return null;
+            return null!;
         }
 
         /// <summary>
         ///     Applies an asynchronously loaded avatar if this pooled row still represents that Steam user.
         /// </summary>
-        private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             AddScheduledUpdate(() =>
             {

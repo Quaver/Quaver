@@ -29,11 +29,11 @@ namespace Quaver.Shared.Screens.Results.UI.Header
 
         /// <summary>
         /// </summary>
-        private ResultsScreenHeaderBackground Background { get; set; }
+        private ResultsScreenHeaderBackground Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsScreenHeaderContentContainer Container { get; set; }
+        private ResultsScreenHeaderContentContainer Container { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header
 
         /// <summary>
         /// </summary>
-        private Sprite DarknessFilter { get; set; }
+        private Sprite DarknessFilter { get; set; } = null!;
 
         /// <summary>
         /// </summary>

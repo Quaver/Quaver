@@ -7,11 +7,11 @@ using Wobble.Bindables;
 namespace Quaver.Shared.Bindables;
 
 public class BindableSortedList<T> : BindableList<T> where T : IStartTime {
-    public BindableSortedList(List<T> defaultVal, EventHandler<BindableValueChangedEventArgs<List<T>>> action = null) : base(defaultVal, action)
+    public BindableSortedList(List<T> defaultVal, EventHandler<BindableValueChangedEventArgs<List<T>>>? action = null) : base(defaultVal, action)
     {
     }
 
-    public BindableSortedList(string name, List<T> defaultVal, EventHandler<BindableValueChangedEventArgs<List<T>>> action = null) : base(name, defaultVal, action)
+    public BindableSortedList(string name, List<T> defaultVal, EventHandler<BindableValueChangedEventArgs<List<T>>>? action = null) : base(name, defaultVal, action)
     {
     }
 

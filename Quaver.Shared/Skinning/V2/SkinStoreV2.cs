@@ -145,11 +145,11 @@ namespace Quaver.Shared.Skinning.V2
             if (editedConfig?.Screens != null)
             {
                 var validationErrors = new List<string>();
-                ValidateCustomElements(editedConfig.Screens.Main?.CustomElements, "Screens.Main.CustomElements", validationErrors);
-                ValidateCustomElements(editedConfig.Screens.Selection?.CustomElements, "Screens.Selection.CustomElements", validationErrors);
-                ValidateCustomElements(editedConfig.Screens.Downloading?.CustomElements, "Screens.Downloading.CustomElements", validationErrors);
-                ValidateCustomElements(editedConfig.Screens.MultiplayerLobby?.CustomElements, "Screens.MultiplayerLobby.CustomElements", validationErrors);
-                ValidateCustomElements(editedConfig.Screens.Importing?.CustomElements, "Screens.Importing.CustomElements", validationErrors);
+                ValidateCustomElements((editedConfig.Screens.Main?.CustomElements)!, "Screens.Main.CustomElements", validationErrors);
+                ValidateCustomElements((editedConfig.Screens.Selection?.CustomElements)!, "Screens.Selection.CustomElements", validationErrors);
+                ValidateCustomElements((editedConfig.Screens.Downloading?.CustomElements)!, "Screens.Downloading.CustomElements", validationErrors);
+                ValidateCustomElements((editedConfig.Screens.MultiplayerLobby?.CustomElements)!, "Screens.MultiplayerLobby.CustomElements", validationErrors);
+                ValidateCustomElements((editedConfig.Screens.Importing?.CustomElements)!, "Screens.Importing.CustomElements", validationErrors);
                 if (validationErrors.Count > 0)
                 {
                     errors = validationErrors.AsReadOnly();
@@ -157,7 +157,7 @@ namespace Quaver.Shared.Skinning.V2
                 }
             }
 
-            return Source.TrySaveMain(editedConfig, out errors);
+            return Source.TrySaveMain(editedConfig!, out errors);
         }
 
         private static void ValidateCustomElements(
@@ -220,12 +220,12 @@ namespace Quaver.Shared.Skinning.V2
 
             if (!TryResolveTexturePath(relativePath, out var fullPath, out var reason))
             {
-                WarnAndFallback(relativePath, reason, fallback);
+                WarnAndFallback(relativePath, reason, fallback!);
                 return WrapFallbackTexture(fallback);
             }
 
             if (!SkinV2ImageDecoder.IsWebpPath(fullPath))
-                return WrapFallbackTexture(LoadTexture(relativePath, fallback));
+                return WrapFallbackTexture(LoadTexture(relativePath, fallback!));
 
             lock (sync)
             {
@@ -247,7 +247,7 @@ namespace Quaver.Shared.Skinning.V2
 
             if (!File.Exists(fullPath))
             {
-                WarnAndFallback(relativePath, "the file does not exist", fallback);
+                WarnAndFallback(relativePath, "the file does not exist", fallback!);
                 return WrapFallbackTexture(fallback);
             }
 
@@ -256,7 +256,7 @@ namespace Quaver.Shared.Skinning.V2
                 TryGetFileStamp(fullPath, out var stamp);
                 if (!SkinV2ImageDecoder.TryLoadAnimatedWebpFile(fullPath, out var decoded, out var streamingSource, out var initialFramePixels, out var error))
                 {
-                    WarnAndFallback(relativePath, error, fallback);
+                    WarnAndFallback(relativePath, error, fallback!);
                     return WrapFallbackTexture(fallback);
                 }
 
@@ -270,7 +270,7 @@ namespace Quaver.Shared.Skinning.V2
                 if (!decoded.IsAnimated)
                 {
                     var texture = CreateTextureFromDecodedAtlas(decoded.Atlases[0]);
-                    var cached = CacheTexture(fullPath, texture, fallback);
+                    var cached = CacheTexture(fullPath, texture, fallback!);
                     lock (sync)
                     {
                         if (!disposed)
@@ -285,7 +285,7 @@ namespace Quaver.Shared.Skinning.V2
             }
             catch (Exception e)
             {
-                WarnAndFallback(relativePath, e.Message, fallback);
+                WarnAndFallback(relativePath, e.Message, fallback!);
                 return WrapFallbackTexture(fallback);
             }
         }
@@ -459,8 +459,8 @@ namespace Quaver.Shared.Skinning.V2
 
         private bool TryResolveTexturePath(string relativePath, out string fullPath, out string reason)
         {
-            fullPath = null;
-            reason = null;
+            fullPath = null!;
+            reason = null!;
             try
             {
                 if (Path.IsPathRooted(relativePath) || Uri.TryCreate(relativePath, UriKind.Absolute, out _))
@@ -612,7 +612,7 @@ namespace Quaver.Shared.Skinning.V2
         public void Dispose()
         {
             ClearGradients();
-            var oldStore = Interlocked.Exchange(ref store, null);
+            var oldStore = Interlocked.Exchange(ref store, null!);
             oldStore?.Release();
         }
     }

@@ -21,15 +21,15 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Description { get; set; }
+        private SpriteTextPlus Description { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton CloseButton { get; set; }
+        private IconButton CloseButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -124,6 +124,6 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e) => SetText();
+        private void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e) => SetText();
     }
 }

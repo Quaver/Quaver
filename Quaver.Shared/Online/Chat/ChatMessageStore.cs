@@ -45,7 +45,7 @@ namespace Quaver.Shared.Online.Chat
         /// <summary>
         ///     The client subscribed when the store was created.
         /// </summary>
-        private OnlineClient Client { get; }
+        private OnlineClient Client { get; } = null!;
 
         /// <summary>
         ///     Retrieves the initial history without blocking rendering.
@@ -216,7 +216,7 @@ namespace Quaver.Shared.Online.Chat
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHistoryRequestCompleted(object sender, TaskCompleteEventArgs<int, List<ChatMessage>> e)
+        private void OnHistoryRequestCompleted(object? sender, TaskCompleteEventArgs<int, List<ChatMessage>> e)
         {
             lock (MessageLock)
             {
@@ -237,7 +237,7 @@ namespace Quaver.Shared.Online.Chat
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMessageQueued(object sender, MessageQueuedEventArgs e)
+        private void OnMessageQueued(object? sender, MessageQueuedEventArgs e)
         {
             lock (MessageLock)
                 AddMessage(e.Message);
@@ -248,7 +248,7 @@ namespace Quaver.Shared.Online.Chat
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, ConnectionStatusChangedEventArgs e)
+        private void OnConnectionStatusChanged(object? sender, ConnectionStatusChangedEventArgs e)
         {
             RequestHistoryTask.Cancel();
 
@@ -270,7 +270,7 @@ namespace Quaver.Shared.Online.Chat
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnChannelClosed(object sender, ChannelClosedEventArgs e) => Remove(e.Channel);
+        private void OnChannelClosed(object? sender, ChannelClosedEventArgs e) => Remove(e.Channel);
 
         /// <summary>
         ///     Adds a unique message to the canonical channel history.

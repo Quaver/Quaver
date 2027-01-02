@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI
         /// <summary>
         ///     Current Button selected
         /// </summary>
-        private ImageButton Selected { get; set; }
+        private ImageButton Selected { get; set; } = null!;
 
         /// <summary>
         ///     Current Selected index for selected button

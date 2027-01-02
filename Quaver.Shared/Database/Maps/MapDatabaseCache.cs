@@ -385,7 +385,7 @@ namespace Quaver.Shared.Database.Maps
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Runtime);
-                return null;
+                return null!;
             }
         }
 
@@ -487,9 +487,9 @@ namespace Quaver.Shared.Database.Maps
                         var mapset = oldMap.Mapset;
                         var index = mapset?.Maps.IndexOf(oldMap) ?? -1;
 
-                        if (index >= 0 && MapManager.Mapsets.Contains(mapset))
+                        if (index >= 0 && MapManager.Mapsets.Contains(mapset!))
                         {
-                            mapset.Maps[index] = map;
+                            mapset!.Maps[index] = map;
                             if (mapset.PreferredMap == oldMap)
                                 mapset.PreferredMap = map;
                             updatedMapsets.Add(mapset);
@@ -526,7 +526,7 @@ namespace Quaver.Shared.Database.Maps
                     {
                         var selectedMapset = MapManager.Mapsets.Find(x => x.Maps.Any(y => y.Md5Checksum == selected.Md5Checksum));
                         if (selectedMapset != null)
-                            MapManager.Selected.Value = selectedMapset.Maps.Find(x => x.Md5Checksum == selected.Md5Checksum);
+                            MapManager.Selected.Value = selectedMapset.Maps.Find(x => x.Md5Checksum == selected.Md5Checksum)!;
                     }
                 }
                 else if (updatedMapsets.Count > 0)

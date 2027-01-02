@@ -60,7 +60,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal RoundedButton BpmPill { get; }
         private WobbleFontStore RowFont { get; }
         private Texture2D Banner { get; set; }
-        private Texture2D BoundPartialBanner { get; set; }
+        private Texture2D BoundPartialBanner { get; set; } = null!;
         private int RequestedBannerId { get; set; }
         private bool HasMetadata { get; set; }
         private bool HasBannerSpace { get; set; }
@@ -201,14 +201,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         public override void UpdateContent(DownloadableMapset item, int index)
         {
             var changed = Item?.Id != item?.Id;
-            Item = item;
+            Item = item!;
             Index = index;
             if (changed)
             {
                 Banner = UserInterface.DefaultBanner;
                 RequestedBannerId = 0;
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
                 RowButton.ResetInteractionState();
                 ProgressFill.Visible = false;
                 BannerStatsHost.Visible = false;
@@ -222,7 +222,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             UpdatePills();
             ResizeToList();
-            Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
             UpdatePartialBanner();
         }
 
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 Y <= -List.ContentContainer.Y + List.Height)
                 RequestBanner(Item.Id);
 
-            Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
             UpdatePartialBanner();
             BannerStatsHost.Visible = HasMetadata && HasBannerSpace && PartialBanner.Visible &&
                                      PartialBanner.Width >= BannerPills.Width + Config.BannerStatInset * 2 &&
@@ -266,14 +266,14 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!visible)
                 return;
 
-            var modes = maps.Select(map => map.GameMode).Distinct().ToList();
+            var modes = maps!.Select(map => map.GameMode).Distinct().ToList();
             var modeText = string.Join("/", modes.Select(mode => ModeHelper.ToShortHand(mode)));
             ModeFill.Apply(modes.Count == 1 ? List.Pills.ForMode(modes[0]) : List.Pills.MixedKeys);
             SetPill(ModePill, modeText, Config.PillFontSize,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
-            var status = maps.Max(map => map.RankedStatus);
-            var clanRanked = maps.Any(map => map.IsClanRanked);
+            var status = maps!.Max(map => map.RankedStatus);
+            var clanRanked = maps!.Any(map => map.IsClanRanked);
             var statusKey = clanRanked ? "Screen_Download_Ranked" : status switch
             {
                 RankedStatus.Ranked => "Screen_Download_Ranked",
@@ -286,11 +286,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             SetPill(StatusPill, LocalizationManager.Get(statusKey).ToUpperInvariant(), Config.PillFontSize,
                 Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
-            SetPill(CountPill, maps.Count.ToString("N0"),
+            SetPill(CountPill, maps!.Count.ToString("N0"),
                 Config.PillFontSize, Config.PillMinimumWidth, Config.PillHorizontalPadding);
 
-            var minimumDifficulty = maps.Min(map => map.DifficultyRating);
-            var maximumDifficulty = maps.Max(map => map.DifficultyRating);
+            var minimumDifficulty = maps!.Min(map => map.DifficultyRating);
+            var maximumDifficulty = maps!.Max(map => map.DifficultyRating);
             MinimumDifficulty.Text = minimumDifficulty.ToString("0.00");
             MaximumDifficulty.Text = maximumDifficulty.ToString("0.00");
             MinimumDifficulty.Tint = ColorHelper.DifficultyToColor((float) minimumDifficulty);
@@ -376,7 +376,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 LayoutContent();
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             Surface.Size = size;
             RowButton.Size = size;
@@ -406,7 +406,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 if (BoundPartialBanner != null)
                 {
                     List.PartialBannerCache.Unbind(PartialBanner);
-                    BoundPartialBanner = null;
+                    BoundPartialBanner = null!;
                 }
                 return;
             }
@@ -454,7 +454,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 (DifficultyPill.Height - MaximumDifficulty.Height) / 2f);
         }
 
-        private void OnRowClicked(object sender, EventArgs args) => List.HandleRowClick(Item);
+        private void OnRowClicked(object? sender, EventArgs args) => List.HandleRowClick(Item);
 
         private void LayoutContent()
         {
@@ -479,7 +479,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (!HasBannerSpace && BoundPartialBanner != null)
             {
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
             }
             if (!HasBannerSpace)
             {
@@ -534,7 +534,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                         return;
 
                     Banner = task.Result ?? UserInterface.DefaultBanner;
-                    Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+                    Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
                     UpdatePartialBanner();
                 });
             });

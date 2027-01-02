@@ -19,7 +19,7 @@ namespace Quaver.Shared.Graphics.Form
 {
     public class InputRecorderV2 : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         // Global
         private GlobalInputConfig GlobalInputConfig => ((QuaverGame) GameBase.Game).InputManager.InputConfig;
@@ -29,17 +29,17 @@ namespace Quaver.Shared.Graphics.Form
         public bool Focused { get; private set; }
 
         // Layouts
-        private RoundedButton RecorderButton { get; set; }
-        private FlexContainer Layout { get; set; }
-        private FlexItemOptions RecorderLayoutOptions { get; set; }
-        private SpriteTextPlus ModLabel { get; set; }
+        private RoundedButton RecorderButton { get; set; } = null!;
+        private FlexContainer Layout { get; set; } = null!;
+        private FlexItemOptions RecorderLayoutOptions { get; set; } = null!;
+        private SpriteTextPlus ModLabel { get; set; } = null!;
         private Color ValueColor { get; set; } = ColorHelper.HexToColor("#8CAFEA");
 
         // GlobalKeybindActions specific
         private GlobalKeybindActions? Action { get; }
-        private Bindable<bool> FreeModEnabled { get; set; }
+        private Bindable<bool> FreeModEnabled { get; set; } = null!;
         private bool IsSyncingFreeModToggle { get; set; }
-        private FlexContainer ModLayout { get; set; }
+        private FlexContainer ModLayout { get; set; } = null!;
 
         /// <summary>
         /// Input recorded for options using more than one keybinds
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Graphics.Form
             if (!waitForInputClear)
             {
                 BlockGlobalInputToken?.Dispose();
-                BlockGlobalInputToken = null;
+                BlockGlobalInputToken = null!;
             }
 
             ShowBoundKeys();
@@ -170,7 +170,7 @@ namespace Quaver.Shared.Graphics.Form
                 return;
 
             BlockGlobalInputToken.Dispose();
-            BlockGlobalInputToken = null;
+            BlockGlobalInputToken = null!;
         }
 
         private void HandleKeySelect()
@@ -230,9 +230,9 @@ namespace Quaver.Shared.Graphics.Form
         private Keybind CurrentKeybind()
         {
             if (!Action.HasValue)
-                return null;
+                return null!;
 
-            return GlobalInputConfig.GetOrDefault(Action.Value).FirstOrDefault(keybind => !keybind.Equals(Keybind.None));
+            return GlobalInputConfig.GetOrDefault(Action.Value).FirstOrDefault(keybind => !keybind.Equals(Keybind.None))!;
         }
 
         private void ShowBoundKeys()
@@ -274,7 +274,7 @@ namespace Quaver.Shared.Graphics.Form
             Layout.RefreshLayout();
         }
 
-        private void OnRecorderClicked(object sender, EventArgs e)
+        private void OnRecorderClicked(object? sender, EventArgs e)
         {
             QueuedKeys.Clear();
             Focused = true;
@@ -288,14 +288,14 @@ namespace Quaver.Shared.Graphics.Form
             else
                 ShowText(LocalizationManager.Get("Screen_Options_PressKeys", BindedKeys.Count), Color.Crimson);
         }
-        private void OnRecorderClickedOutside(object sender, EventArgs e)
+        private void OnRecorderClickedOutside(object? sender, EventArgs e)
         {
             if (!Focused)
                 return;
 
             ClearFocusedState();
         }
-        private void OnModChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnModChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (IsSyncingFreeModToggle)
                 return;
@@ -316,7 +316,7 @@ namespace Quaver.Shared.Graphics.Form
             IsSyncingFreeModToggle = false;
         }
 
-        private void SaveGlobalKeybind(GenericKey key, bool includeFree, IEnumerable<KeyModifiers> existingModifiers = null)
+        private void SaveGlobalKeybind(GenericKey key, bool includeFree, IEnumerable<KeyModifiers>? existingModifiers = null)
         {
             var modifiers = existingModifiers?.ToHashSet() ?? new HashSet<KeyModifiers>();
 
@@ -326,7 +326,7 @@ namespace Quaver.Shared.Graphics.Form
                 modifiers.Remove(KeyModifiers.Free);
 
             var keybinds = new KeybindList(new Keybind(modifiers, key));
-            var changed = !GlobalInputConfig.GetOrDefault(Action.Value).SetEquals(keybinds);
+            var changed = !GlobalInputConfig.GetOrDefault(Action!.Value).SetEquals(keybinds);
             GlobalInputConfig.SetKeybindsForAction(Action.Value, keybinds);
             GlobalInputConfig.SaveToConfig();
             if (changed)
@@ -350,7 +350,7 @@ namespace Quaver.Shared.Graphics.Form
             FreeModEnabled?.Dispose();
         }
 
-        private GlobalInputScopeToken BlockGlobalInputToken { get; set; }
+        private GlobalInputScopeToken BlockGlobalInputToken { get; set; } = null!;
         private class BlockGlobalInputScopeToken : GlobalInputScopeToken
         {
             public override GlobalInputScope Scope => GlobalInputScope.Options;

@@ -42,7 +42,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Buttons
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnClicked(object sender, EventArgs e)
+        private static void OnClicked(object? sender, EventArgs e)
         {
             if (GameBase.Game is QuaverGame game)
                 game.ToggleOnlineHub();

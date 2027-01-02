@@ -22,13 +22,13 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
     {
         private EditorAutoModPanel Panel { get; }
 
-        private TextKeyValue Difficulty { get; set; }
+        private TextKeyValue Difficulty { get; set; } = null!;
 
-        private TextKeyValue Mode { get; set; }
+        private TextKeyValue Mode { get; set; } = null!;
 
         private TextKeyValue Status { get; set; }
 
-        private IconButton RefreshMapButton { get; set; }
+        private IconButton RefreshMapButton { get; set; } = null!;
 
         private AutoModMapset AutoMod => Panel.AutoMod.Value;
 
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             CreateTextDifficulty();
             CreateTextMode();
             CreateTextStatus();
-            Height = Status.Y + Status.Height + SpacingY;
+            Height = Status!.Y + Status.Height + SpacingY;
             CreateRefreshMapButton();
 
             Panel.AutoMod.ValueChanged += OnAutoModUpdated;
@@ -146,7 +146,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             Status.Value.Tint = ColorHelper.HexToColor("#5EFF75");
         }
 
-        private void OnAutoModUpdated(object sender, BindableValueChangedEventArgs<AutoModMapset> e)
+        private void OnAutoModUpdated(object? sender, BindableValueChangedEventArgs<AutoModMapset> e)
             => UpdateStatus();
     }
 }

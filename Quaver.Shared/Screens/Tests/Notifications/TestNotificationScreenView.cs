@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.Tests.Notifications
     {
         public TestNotificationScreenView(Screen screen) : base(screen)
         {
-            var error = new DrawableNotification(null,
+            var error = new DrawableNotification(null!,
                 new NotificationInfo(NotificationLevel.Error, "This is an error notification", true), -1)
             {
                 Parent = Container,
@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Tests.Notifications
                 Y = 200
             };
 
-            new DrawableNotification(null,
+            new DrawableNotification(null!,
                 new NotificationInfo(NotificationLevel.Info,
                     "This is an information notification\nWould you like to receive info?", false), -1)
             {
@@ -28,7 +28,7 @@ namespace Quaver.Shared.Screens.Tests.Notifications
                 Y = 100
             };
 
-            new DrawableNotification(null,
+            new DrawableNotification(null!,
                 new NotificationInfo(NotificationLevel.Success, "Success notification!", false), -1)
             {
                 Parent = Container,
@@ -36,7 +36,7 @@ namespace Quaver.Shared.Screens.Tests.Notifications
                 Y = 200
             };
 
-            new DrawableNotification(null,
+            new DrawableNotification(null!,
                 new NotificationInfo(NotificationLevel.Warning, "Danger!", false), -1)
             {
                 Parent = Container,

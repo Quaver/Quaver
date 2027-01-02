@@ -12,7 +12,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             CreateDialog = () =>
             {
                 NotificationManager.Show(NotificationLevel.Warning, "Use the \"!mp maxlength\" command to change this setting!");
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnMaxSongLengthChanged += OnMaxSongLengthChanged;
@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnMaxSongLengthChanged(object sender, MaxSongLengthChangedEventArgs e)
+        private void OnMaxSongLengthChanged(object? sender, MaxSongLengthChangedEventArgs e)
             => Value.Text = ToString(e.Seconds);
 
         public static string ToString(int seconds)

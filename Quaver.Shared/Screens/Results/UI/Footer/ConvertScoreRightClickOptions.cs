@@ -123,7 +123,7 @@ namespace Quaver.Shared.Screens.Results.UI.Footer
             current.Okay == preset.Okay &&
             current.Miss == preset.Miss;
 
-        private void OnProcessorChanged(object sender, BindableValueChangedEventArgs<ScoreProcessor> e) =>
+        private void OnProcessorChanged(object? sender, BindableValueChangedEventArgs<ScoreProcessor> e) =>
             SetVisibleCheck();
     }
 }

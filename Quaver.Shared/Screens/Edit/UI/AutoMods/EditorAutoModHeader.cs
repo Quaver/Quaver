@@ -17,11 +17,11 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
     {
         private EditorAutoModPanel Panel { get; }
 
-        private Sprite Gear { get; set; }
+        private Sprite Gear { get; set; } = null!;
 
-        private SpriteTextPlus Text { get; set; }
+        private SpriteTextPlus Text { get; set; } = null!;
 
-        private IconButton CloseButton { get; set; }
+        private IconButton CloseButton { get; set; } = null!;
 
         public EditorAutoModHeader(EditorAutoModPanel panel)
         {

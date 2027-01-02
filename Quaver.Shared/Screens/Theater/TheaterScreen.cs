@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Theater
         /// <summary>
         ///     Invoked when a replay has been loaded
         /// </summary>
-        public event EventHandler<ReplayLoadedEventArgs> ReplayLoaded;
+        public event EventHandler<ReplayLoadedEventArgs>? ReplayLoaded;
 
         /// <summary>
         /// </summary>
@@ -59,7 +59,7 @@ namespace Quaver.Shared.Screens.Theater
         public override void Destroy()
         {
             GameBase.Game.Window.FileDropped -= OnFileDropped;
-            ReplayLoaded = null;
+            ReplayLoaded = null!;
 
             base.Destroy();
         }
@@ -82,7 +82,7 @@ namespace Quaver.Shared.Screens.Theater
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFileDropped(object sender, string e)
+        private void OnFileDropped(object? sender, string e)
         {
             if (Replays.Count >= 16)
             {

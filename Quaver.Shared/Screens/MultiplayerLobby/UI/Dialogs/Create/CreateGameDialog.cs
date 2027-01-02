@@ -38,11 +38,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs.Create
 
         /// <summary>
         /// </summary>
-        private MaxPlayersDropdown MaxPlayers { get; set; }
+        private MaxPlayersDropdown MaxPlayers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private CreateGameRulesetDropdown Ruleset { get; set; }
+        private CreateGameRulesetDropdown Ruleset { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -60,8 +60,8 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs.Create
 
             TabControl = new TextboxTabControl(new List<Textbox>
             {
-                Name.Textbox,
-                Password.Textbox
+                Name!.Textbox,
+                Password!.Textbox
             })
             {
                 Parent = this
@@ -229,7 +229,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Dialogs.Create
         /// </summary>
         private void CreateGame()
         {
-            DialogManager.Show(new JoinGameDialog(null, null, true));
+            DialogManager.Show(new JoinGameDialog(null!, null!, true));
 
             ThreadScheduler.Run(() =>
             {

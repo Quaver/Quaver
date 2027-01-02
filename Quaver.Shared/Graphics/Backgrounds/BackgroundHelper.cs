@@ -40,27 +40,27 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     The current background that we're working with.
         /// </summary>
-        public static BackgroundImage Background { get; private set; }
+        public static BackgroundImage Background { get; private set; } = null!;
 
         /// <summary>
         ///     The currently loaded raw background texture.
         /// </summary>
-        public static Texture2D RawTexture { get; private set; }
+        public static Texture2D RawTexture { get; private set; } = null!;
 
         /// <summary>
         ///     The file path used to load <see cref="RawTexture"/>.
         /// </summary>
-        private static string RawTexturePath { get; set; }
+        private static string RawTexturePath { get; set; } = null!;
 
         /// <summary>
         ///     The individual map this background is for.
         /// </summary>
-        public static Map Map { get; private set; }
+        public static Map Map { get; private set; } = null!;
 
         /// <summary>
         ///     Cancellation token to stop the existing background load tasks
         /// </summary>
-        private static CancellationTokenSource Source { get; set; }
+        private static CancellationTokenSource Source { get; set; } = null!;
 
         /// <summary>
         ///     Mapset Banners to use throughout song select
@@ -95,17 +95,12 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     Event invoked when a new background has been loaded
         /// </summary>
-        public static event EventHandler<BackgroundLoadedEventArgs> Loaded;
-
-        /// <summary>
-        ///     Event invoked when a new background has been blurred
-        /// </summary>
-        public static event EventHandler<BackgroundBlurredEventArgs> Blurred;
+        public static event EventHandler<BackgroundLoadedEventArgs>? Loaded;
 
         /// <summary>
         ///     Event invoked when a new mapset banner has loaded
         /// </summary>
-        public static event EventHandler<BannerLoadedEventArgs> BannerLoaded;
+        public static event EventHandler<BannerLoadedEventArgs>? BannerLoaded;
 
         /// <summary>
         ///     Initializes the background helper for the entire game.
@@ -175,7 +170,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     });
                 }
             }
-            catch (OperationCanceledException e)
+            catch (OperationCanceledException)
             {
                 // ignored
             }
@@ -405,7 +400,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     return path + extension;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -461,7 +456,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         internal static byte[] CreateBannerPixels(string path, int width, int height)
         {
             if (string.IsNullOrWhiteSpace(path) || width <= 0 || height <= 0)
-                return null;
+                return null!;
 
             try
             {
@@ -470,7 +465,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                 using (var paint = new SKPaint { IsAntialias = true })
                 {
                     if (source == null || surface == null || source.Width <= 0 || source.Height <= 0)
-                        return null;
+                        return null!;
 
                     // Resize source banner to requested ratio if found
                     var targetRatio = width / (float) height;
@@ -500,7 +495,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
                     {
                         var dstInfo = new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Unpremul);
                         if (!surface.ReadPixels(dstInfo, handle.AddrOfPinnedObject(), width * 4, 0, 0))
-                            return null;
+                            return null!;
                     }
                     finally
                     {
@@ -513,7 +508,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Runtime);
-                return null;
+                return null!;
             }
         }
 

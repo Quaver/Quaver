@@ -64,59 +64,59 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     The map's background.
         /// </summary>
-        public BackgroundImage Background { get; private set; }
+        public BackgroundImage Background { get; private set; } = null!;
 
         /// <summary>
         ///     The progress bar that displays the current song time.
         /// </summary>
-        public SongTimeProgressBar ProgressBar { get; private set; }
+        public SongTimeProgressBar ProgressBar { get; private set; } = null!;
 
         /// <summary>
         ///     The display for the user's score.
         /// </summary>
-        public GameplayNumberDisplay ScoreDisplay { get; private set; }
+        public GameplayNumberDisplay ScoreDisplay { get; private set; } = null!;
 
         /// <summary>
         ///     The display for the user's rating.
         /// </summary>
-        public GameplayNumberDisplay RatingDisplay { get; private set; }
+        public GameplayNumberDisplay RatingDisplay { get; private set; } = null!;
 
         /// <summary>
         ///     The display for the user's accuracy
         /// </summary>
-        public GameplayNumberDisplay AccuracyDisplay { get; private set; }
+        public GameplayNumberDisplay AccuracyDisplay { get; private set; } = null!;
 
         /// <summary>
         ///     The keys per second display.
         /// </summary>
-        public KeysPerSecond KpsDisplay { get; private set; }
+        public KeysPerSecond KpsDisplay { get; private set; } = null!;
 
         /// <summary>
         ///     Displays the current judgement counts.
         /// </summary>
-        public JudgementCounter JudgementCounter { get; private set; }
+        public JudgementCounter JudgementCounter { get; private set; } = null!;
 
         /// <summary>
         ///     Displays the user's current grade.
         /// </summary>
-        public GradeDisplay GradeDisplay { get; private set; }
+        public GradeDisplay GradeDisplay { get; private set; } = null!;
 
         /// <summary>
         ///     The scoreboard on the left side of the screern
         ///     (normal OR red team)
         ///     The scoreboard
         /// </summary>
-        public Scoreboard ScoreboardLeft { get; set; }
+        public Scoreboard ScoreboardLeft { get; set; } = null!;
 
         /// <summary>
         ///     The scoreboard on the right side of the screen
         /// </summary>
-        public Scoreboard ScoreboardRight { get; set; }
+        public Scoreboard ScoreboardRight { get; set; } = null!;
 
         /// <summary>
         ///     The epilepsy warning
         /// </summary>
-        public EpilepsyWarning EpilepsyWarning { get; set; }
+        public EpilepsyWarning EpilepsyWarning { get; set; } = null!;
 
         /// <summary>
         ///     The display to skip the map.
@@ -131,11 +131,11 @@ namespace Quaver.Shared.Screens.Gameplay
         /// <summary>
         ///     The pause overlay for the screen.
         /// </summary>
-        public PauseScreen PauseScreen { get; set; }
+        public PauseScreen PauseScreen { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ComboAlert ComboAlert { get; set; }
+        private ComboAlert ComboAlert { get; set; } = null!;
 
         /// <summary>
         ///     Determines if the transitioner is currently fading on play restart.
@@ -171,11 +171,11 @@ namespace Quaver.Shared.Screens.Gameplay
 
         /// <summary>
         /// </summary>
-        private OffsetCalibratorTip Tip { get; set; }
+        private OffsetCalibratorTip Tip { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerEndGameWaitTime MultiplayerEndTime { get; set; }
+        private MultiplayerEndGameWaitTime MultiplayerEndTime { get; set; } = null!;
 
         /// <summary>
         ///     If true, the game will stop waiting for new scoreboard users
@@ -184,15 +184,15 @@ namespace Quaver.Shared.Screens.Gameplay
 
         /// <summary>
         /// </summary>
-        private BattleRoyaleBackgroundAlerter BattleRoyaleBackgroundAlerter { get; }
+        private BattleRoyaleBackgroundAlerter BattleRoyaleBackgroundAlerter { get; } = null!;
 
         /// <summary>
         /// </summary>
-        public ScoreboardUser SelfScoreboard { get; private set; }
+        public ScoreboardUser SelfScoreboard { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpectatorDialog SpectatorDialog { get; set; }
+        private SpectatorDialog SpectatorDialog { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -200,7 +200,7 @@ namespace Quaver.Shared.Screens.Gameplay
 
         /// <summary>
         /// </summary>
-        private ReplayController ReplayController { get; }
+        private ReplayController ReplayController { get; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -309,7 +309,7 @@ namespace Quaver.Shared.Screens.Gameplay
             if (!Screen.IsSongSelectPreview && MapManager.Selected.Value.LocalOffset != 0)
             {
                 NotificationManager.Show(NotificationLevel.Info, $"The local audio offset for this map is: {MapManager.Selected.Value.LocalOffset} ms",
-                    null, true);
+                    null!, true);
             }
 
             if (Screen.IsCalibratingOffset)
@@ -530,8 +530,8 @@ namespace Quaver.Shared.Screens.Gameplay
             var selfAvatar = ConfigManager.Username.Value == scoreboardName ? SteamManager.GetAvatarOrUnknown(SteamUser.GetSteamID().m_SteamID)
                 : UserInterface.UnknownAvatar;
 
-            SelfScoreboard = new ScoreboardUser(Screen, ScoreboardUserType.Self, scoreboardName, null, selfAvatar,
-                ModManager.Mods, null, RatingProcessor)
+            SelfScoreboard = new ScoreboardUser(Screen, ScoreboardUserType.Self, scoreboardName, null!, selfAvatar,
+                ModManager.Mods, null!, RatingProcessor)
             {
                 Parent = Container,
                 Alignment = Alignment.MidLeft
@@ -632,18 +632,18 @@ namespace Quaver.Shared.Screens.Gameplay
                     if (OnlineManager.CurrentGame != null &&
                         OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team && OnlineManager.GetTeam(user.LocalScore.PlayerId) == MultiplayerTeam.Blue)
                     {
-                        user.Scoreboard = ScoreboardRight;
+                        user.Scoreboard = ScoreboardRight!;
                         user.X = WindowManager.Width;
                     }
                     else
                     {
-                        user.Scoreboard = ScoreboardLeft;
+                        user.Scoreboard = ScoreboardLeft!;
                     }
 
                     user.SetImage();
 
                     var processor = user.Processor as ScoreProcessorKeys;
-                    processor.Accuracy = (float)mapScores[i].Accuracy;
+                    processor!.Accuracy = (float)mapScores[i].Accuracy;
                     processor.MaxCombo = mapScores[i].MaxCombo;
                     processor.Score = mapScores[i].TotalScore;
                     processor.PlayerName = mapScores[i].Name;
@@ -678,11 +678,11 @@ namespace Quaver.Shared.Screens.Gameplay
                     if (OnlineManager.CurrentGame != null &&
                         OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team && OnlineManager.GetTeam(user.LocalScore.PlayerId) == MultiplayerTeam.Blue)
                     {
-                        user.Scoreboard = ScoreboardRight;
+                        user.Scoreboard = ScoreboardRight!;
                     }
                     else
                     {
-                        user.Scoreboard = ScoreboardLeft;
+                        user.Scoreboard = ScoreboardLeft!;
                     }
 
                     user.SetImage();
@@ -699,15 +699,15 @@ namespace Quaver.Shared.Screens.Gameplay
                 if (OnlineManager.CurrentGame != null && OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team &&
                     OnlineManager.GetTeam(user.LocalScore.PlayerId) == MultiplayerTeam.Blue)
                 {
-                    ScoreboardRight.Users.Add(user);
+                    ScoreboardRight!.Users.Add(user);
                 }
                 else
                 {
-                    ScoreboardLeft.Users.Add(user);
+                    ScoreboardLeft!.Users!.Add(user);
                 }
             }
 
-            ScoreboardLeft.SetTargetYPositions();
+            ScoreboardLeft!.SetTargetYPositions();
             ScoreboardRight?.SetTargetYPositions();
 
             // Re-change the transitioner and pause screen's parent so that they appear on top of the scoreboard
@@ -812,7 +812,7 @@ namespace Quaver.Shared.Screens.Gameplay
                         OnlineManager.Client?.FinishMultiplayerGameSession();
                         ResultsScreenLoadInitiated = true;
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
                         // ignored
                     }
@@ -908,7 +908,7 @@ namespace Quaver.Shared.Screens.Gameplay
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameEnded(object sender, GameEndedEventArgs e)
+        private void OnGameEnded(object? sender, GameEndedEventArgs e)
         {
             var manager = (HitObjectManagerKeys)Screen.Ruleset.HitObjectManager;
 

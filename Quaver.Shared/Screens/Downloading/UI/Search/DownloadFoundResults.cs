@@ -18,12 +18,12 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
         /// <summary>
         ///    The amount of maps there are
         /// </summary>
-        public SpriteTextPlus TextCount { get; private set; }
+        public SpriteTextPlus TextCount { get; private set; } = null!;
 
         /// <summary>
         ///     The text that displays "Maps Found"
         /// </summary>
-        public SpriteTextPlus TextMapsFound { get; private set; }
+        public SpriteTextPlus TextMapsFound { get; private set; } = null!;
 
         /// <summary>
         ///     The amount of space between <see cref="TextCount"/> and <see cref="TextSpacing"/>
@@ -98,14 +98,14 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<DownloadableMapset>> e)
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<DownloadableMapset>> e)
             => UpdateText();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultipleItemsAdded(object sender, BindableListMultipleItemsAddedEventArgs<DownloadableMapset> e)
+        private void OnMultipleItemsAdded(object? sender, BindableListMultipleItemsAddedEventArgs<DownloadableMapset> e)
             => UpdateText();
     }
 }

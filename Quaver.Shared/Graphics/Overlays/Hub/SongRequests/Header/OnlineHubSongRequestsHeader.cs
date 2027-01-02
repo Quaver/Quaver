@@ -11,11 +11,11 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Header
     {
         /// <summary>
         /// </summary>
-        private ConnectTwitchButton ConnectTwitch { get; set; }
+        private ConnectTwitchButton ConnectTwitch { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DisplayAlertsCheckbox DisplayAlerts { get; set; }
+        private DisplayAlertsCheckbox DisplayAlerts { get; set; } = null!;
 
         /// <summary>
         /// </summary>

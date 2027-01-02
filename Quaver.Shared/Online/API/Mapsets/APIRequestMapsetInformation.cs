@@ -31,7 +31,7 @@ namespace Quaver.Shared.Online.API.Mapsets
             var json = JObject.Parse(response.Content);
 
             var responseParsed = JsonConvert.DeserializeObject<MapsetInformationResponse>(json.ToString());
-            responseParsed.Status = (int) response.StatusCode;
+            responseParsed!.Status = (int) response.StatusCode;
 
             return responseParsed;
         }

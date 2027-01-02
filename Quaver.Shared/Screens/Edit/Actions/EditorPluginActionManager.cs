@@ -327,7 +327,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
 
         public void Destroy()
         {
-            ActionManager = null;
+            ActionManager = null!;
         }
     }
 }

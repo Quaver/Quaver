@@ -44,9 +44,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Action StartSelectedMap { get; }
         private Action<SelectionListEntry> ShowMenu { get; }
         private List<Mapset> Mapsets { get; set; } = new();
-        private Map SelectedMap { get; set; }
-        private Mapset SelectedMapset { get; set; }
-        private Mapset ExpandedMapset { get; set; }
+        private Map SelectedMap { get; set; } = null!;
+        private Mapset SelectedMapset { get; set; } = null!;
+        private Mapset ExpandedMapset { get; set; } = null!;
         private Dictionary<Mapset, MapsetExpansion> Expansions { get; } = new();
         private Dictionary<Mapset, int> MapsetIndices { get; } = new();
         private List<SelectionListEntry> VisibleEntries { get; } = new();
@@ -106,7 +106,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal SkinV2Fill SingleDifficultyPill { get; }
         internal MapsetPillFills Pills { get; }
 
-        internal event Action Scrolled;
+        internal event Action? Scrolled;
 
         internal MapsetList(SkinStoreV2Lease skin, SkinV2SelectionListConfig config, SkinV2SelectionMapsetRowConfig mapsetConfig,
             SkinV2SelectionRowConfig difficultyConfig, SkinV2SelectionSingleDifficultyConfig singleDifficultyConfig,
@@ -199,7 +199,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             return new ViewState(ExpandedMapset, ContentContainer.Y, banners, bannerLastUsed, BannerUseCounter);
         }
 
-        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState viewState = null)
+        internal void Initialize(ScalableVector2 viewportSize, List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState? viewState = null)
         {
             if (IsInitialized)
                 throw new InvalidOperationException("The mapset list has already been initialized.");
@@ -209,7 +209,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             IsInitialized = true;
         }
 
-        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState viewState = null)
+        internal void SetMapsets(List<Mapset> mapsets, Map selected, bool usesSingleDifficultyRows, ViewState? viewState = null)
         {
             if (viewState != null)
             {
@@ -230,7 +230,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SelectedMap = selected;
             SelectedMapset = FindMapset(selected);
             ClearExpansions();
-            ExpandedMapset = null;
+            ExpandedMapset = null!;
             MapsetIndices.Clear();
             AvailableItems = new List<SelectionListEntry>(mapsets.Count);
             for (var i = 0; i < mapsets.Count; i++)
@@ -286,7 +286,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             SelectedMap = selected;
             SelectedMapset = mapset;
             if (!UsesSingleDifficultyRows && ExpandedMapset != targetExpandedMapset)
-                SetExpandedMapset(targetExpandedMapset);
+                SetExpandedMapset(targetExpandedMapset!);
 
             if (animate && previousExpandedMapset != ExpandedMapset && targetIndex >= 0)
             {
@@ -339,17 +339,17 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         internal Texture2D GetCachedBanner(Mapset mapset)
         {
             if (mapset == null || string.IsNullOrEmpty(mapset.Directory))
-                return null;
+                return null!;
 
             var key = new BannerKey(mapset.Directory, MapsetImageWidth, MapsetImageHeight, PrefersMapsetBanner);
             if (!MapsetBanners.TryGetValue(key, out var banner))
-                return null;
+                return null!;
 
             if (banner == null || banner.IsDisposed)
             {
                 MapsetBanners.Remove(key);
                 MapsetBannerLastUsed.Remove(key);
-                return null;
+                return null!;
             }
 
             MapsetBannerLastUsed[key] = ++BannerUseCounter;
@@ -379,7 +379,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 }
             }
 
-            return null;
+            return null!;
         }
 
         private void OnBannerLoaded(Texture2D banner, Mapset mapset, int width, int height, bool preferMapsetBanner)
@@ -477,7 +477,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             });
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args) => AddScheduledUpdate(() =>
+        private void OnModsChanged(object? sender, ModsChangedEventArgs args) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -485,7 +485,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (UsesSingleDifficultyRows)
                 UpdateDifficultyStatWidths(Mapsets.SelectMany(mapset => mapset.Maps), true);
             else
-                UpdateDifficultyStatWidths(ExpandedMapset?.Maps, false);
+                UpdateDifficultyStatWidths(ExpandedMapset?.Maps!, false);
 
             foreach (var row in MapsetRows)
             {
@@ -713,7 +713,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ContentContainer.Height = Math.Max(Height, TopContentInset + contentHeight);
         }
 
-        private Mapset FindMapset(Map selected) => selected == null ? null : Mapsets.Find(set => set.Maps.Contains(selected));
+        private Mapset FindMapset(Map selected) => (selected == null ? null : Mapsets.Find(set => set.Maps.Contains(selected)))!;
 
         private int FindMapsetIndex(Mapset mapset) => mapset != null && MapsetIndices.TryGetValue(mapset, out var index) ? index : -1;
 
@@ -727,7 +727,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             ClearExpansions();
             ExpandedMapset = mapset;
-            UpdateDifficultyStatWidths(mapset?.Maps, false);
+            UpdateDifficultyStatWidths(mapset?.Maps!, false);
 
             if (mapset != null)
             {
@@ -738,7 +738,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                     Height = animate ? 0 : targetHeight,
                     Animation = animate
                         ? new Animation(AnimationProperty.Height, Easing.OutCubic, 0, targetHeight, ExpansionAnimationMilliseconds)
-                        : null
+                        : null!
                 });
             }
 
@@ -769,7 +769,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (expansion.Animation.Done)
             {
                 expansion.Height = expansion.Animation.End;
-                expansion.Animation = null;
+                expansion.Animation = null!;
             }
 
             RecalculateContainerHeight();
@@ -835,7 +835,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = y;
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             if (IsInitialized && !IsDisposed && ContentContainer.Parent == ContentViewport)
                 RefreshPool();
@@ -929,7 +929,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
             ActiveRows.Clear();
             for (var i = 0; i < VisibleEntries.Count; i++)
-                ActiveRows.Add(null);
+                ActiveRows.Add(null!);
 
             // Preserve rows already bound to the same entry so width and selection animations keep running
             for (var i = 0; i < VisibleEntries.Count; i++)
@@ -1015,7 +1015,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 return row;
             }
 
-            return null;
+            return null!;
         }
 
         private static T TakeFirst<T>(List<T> rows)
@@ -1081,7 +1081,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             public int MapsetIndex { get; }
             public float TargetHeight { get; }
             public float Height { get; set; }
-            public Animation Animation { get; set; }
+            public Animation Animation { get; set; } = null!;
 
             public MapsetExpansion(int mapsetIndex, float targetHeight, Container parent, Color backgroundColor, float cornerRadius)
             {

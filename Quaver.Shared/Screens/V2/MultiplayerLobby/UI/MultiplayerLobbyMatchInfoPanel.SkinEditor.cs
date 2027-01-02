@@ -11,11 +11,11 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         {
             const string info = "Screens.MultiplayerLobby.MatchInfo.";
             var rows = new SkinEditorRows<DetailRow>("lobby-match-content",
-                () => DetailsScroll.IsHovered()
+                () => (DetailsScroll.IsHovered()
                     ? DetailRows.FirstOrDefault(row => row.Visible && row.IsHovered())
-                    : null,
+                    : null)!,
                 () => DetailRows.FirstOrDefault(row =>
-                    row.Visible && row.ScreenRectangle.Intersects(DetailsScroll.ScreenRectangle)));
+                    row.Visible && row.ScreenRectangle.Intersects(DetailsScroll.ScreenRectangle))!);
 
             return new SkinEditorTarget[]
             {

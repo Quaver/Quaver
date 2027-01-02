@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Music.UI.Sidebar.Playlists
                     return;
 
                 ConfigManager.SelectGroupMapsetsBy.Value = Item == null ? GroupMapsetsBy.None : GroupMapsetsBy.Playlists;
-                PlaylistManager.Selected.Value = Item;
+                PlaylistManager.Selected.Value = Item!;
             })
             {
                 Parent = this,

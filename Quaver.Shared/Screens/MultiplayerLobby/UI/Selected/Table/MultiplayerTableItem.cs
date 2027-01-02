@@ -19,11 +19,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        public virtual Drawable Selector { get; set; }
+        public virtual Drawable Selector { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public virtual Action ClickAction { get; protected set; }
+        public virtual Action ClickAction { get; protected set; } = null!;
 
         /// <summary>
         ///     If true, the item will update its content in <see cref="DrawableMultiplayerTableItem"/>

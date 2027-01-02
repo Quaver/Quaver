@@ -87,7 +87,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI
             bumpTimer.Stopped += LerpY;
         }
 
-        private void LerpY(object sender, EventArgs e)
+        private void LerpY(object? sender, EventArgs e)
         {
             var t = 1 - bumpTimer.TimeRemaining / bumpTime;
             Y = EasingFunctions.EaseOutExpo(bumpY, OriginalPosY, (float)t);

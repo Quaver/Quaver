@@ -12,7 +12,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
 {
     public sealed class EditorModifierMenuDialog : DialogScreen
     {
-        private ModifierSelectorContainer Modifiers { get; set; }
+        private ModifierSelectorContainer Modifiers { get; set; } = null!;
 
         private Bindable<SelectContainerPanel> Bindable { get; } = new Bindable<SelectContainerPanel>(SelectContainerPanel.Modifiers);
 

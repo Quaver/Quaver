@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings
                     }
                 }
 
-                return new FetchedScoreStore(scores, scores?.Count != 0 ? scores?.First() : null);
+                return new FetchedScoreStore(scores, (scores?.Count != 0 ? scores?.First() : null)!);
             }
             catch (Exception e)
             {

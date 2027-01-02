@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.Layers.Move
 
         public List<HitObjectInfo> HitObjects { get; }
 
-        public List<int> OriginalLayers { get; private set; }
+        public List<int> OriginalLayers { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

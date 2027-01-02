@@ -42,7 +42,7 @@ namespace Quaver.Shared.Converters.StepMania
                     // and sets the appropriate background file to use.
                     if (string.IsNullOrEmpty(qua.BackgroundFile))
                     {
-                        foreach (var f in Directory.GetFiles(Path.GetDirectoryName(file)))
+                        foreach (var f in Directory.GetFiles(Path.GetDirectoryName(file)!))
                         {
                             var fileName = f.ToLower();
 

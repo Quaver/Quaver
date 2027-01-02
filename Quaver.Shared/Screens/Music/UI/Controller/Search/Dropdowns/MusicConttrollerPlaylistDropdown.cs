@@ -17,7 +17,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search.Dropdowns
             {
                 if (args.Index == 0)
                 {
-                    PlaylistManager.Selected.Value = null;
+                    PlaylistManager.Selected.Value = null!;
 
                     if (ConfigManager.SelectGroupMapsetsBy != null)
                         ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.None;

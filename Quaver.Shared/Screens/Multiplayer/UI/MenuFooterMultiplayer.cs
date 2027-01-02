@@ -18,19 +18,19 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
     {
         /// <summary>
         /// </summary>
-        private ButtonText ReadyUp { get; set; }
+        private ButtonText ReadyUp { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ButtonText SelectMap { get; set; }
+        private ButtonText SelectMap { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ButtonText SelectModifiers { get; set; }
+        private ButtonText SelectModifiers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ButtonText ChangeTeam { get; set; }
+        private ButtonText ChangeTeam { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -159,7 +159,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameHostChanged(object sender, GameHostChangedEventArgs e)
+        private void OnGameHostChanged(object? sender, GameHostChangedEventArgs e)
         {
             if (e.UserId == OnlineManager.Self.OnlineUser.Id)
             {
@@ -189,7 +189,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlayerReady(object sender, PlayerReadyEventArgs e)
+        private void OnPlayerReady(object? sender, PlayerReadyEventArgs e)
         {
             if (e.UserId != OnlineManager.Self.OnlineUser.Id || OnlineManager.CurrentGame.Host == OnlineManager.Self.OnlineUser)
                 return;
@@ -202,7 +202,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlayerNotReady(object sender, PlayerNotReadyEventArgs e)
+        private void OnPlayerNotReady(object? sender, PlayerNotReadyEventArgs e)
         {
             if (e.UserId != OnlineManager.Self.OnlineUser.Id || OnlineManager.CurrentGame.Host == OnlineManager.Self.OnlineUser)
                 return;
@@ -215,7 +215,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnCountdownStart(object sender, StartCountdownEventArgs e)
+        private void OnCountdownStart(object? sender, StartCountdownEventArgs e)
         {
             if (OnlineManager.CurrentGame.Host != OnlineManager.Self.OnlineUser)
                 return;
@@ -228,7 +228,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnCountdownStop(object sender, StopCountdownEventArgs e)
+        private void OnCountdownStop(object? sender, StopCountdownEventArgs e)
         {
             if (OnlineManager.CurrentGame.Host != OnlineManager.Self.OnlineUser)
                 return;
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerNoMap(object sender, PlayerGameNoMapEventArgs e)
+        private void OnGamePlayerNoMap(object? sender, PlayerGameNoMapEventArgs e)
         {
             if (e.UserId != OnlineManager.Self.OnlineUser.Id)
                 return;
@@ -257,14 +257,17 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameRulesetChanged(object sender, RulesetChangedEventArgs e)
+        private void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e)
         {
+            // Team ruleset is no longer supported.
+            /*
             if (e.Ruleset == MultiplayerGameRuleset.Team)
             {
-                if (!RightAligned.Contains(ChangeTeam)) ;
-                RightAligned.Add(ChangeTeam);
+                if (!RightAligned.Contains(ChangeTeam))
+                    RightAligned.Add(ChangeTeam);
             }
             else
+            */
             {
                 RightAligned.Remove(ChangeTeam);
                 ChangeTeam.Parent = null;
@@ -278,7 +281,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        private void OnFreeModTypeChanged(object sender, FreeModTypeChangedEventArgs e)
+        private void OnFreeModTypeChanged(object? sender, FreeModTypeChangedEventArgs e)
         {
             OnlineManager.CurrentGame.FreeModType = e.Type;
 

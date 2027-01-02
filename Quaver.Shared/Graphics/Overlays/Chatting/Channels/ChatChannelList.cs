@@ -25,19 +25,19 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels
 
         /// <summary>
         /// </summary>
-        public ImageButton HeaderBackground { get; private set; }
+        public ImageButton HeaderBackground { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus HeaderText { get; set; }
+        private SpriteTextPlus HeaderText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JoinChatButton JoinChatButton { get; set; }
+        private JoinChatButton JoinChatButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public ChatChannelScrollContainer ChannelContainer { get; private set; }
+        public ChatChannelScrollContainer ChannelContainer { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

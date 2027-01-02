@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
             base.Destroy();
         }
 
-        private void OnFileDropped(object sender, string e)
+        private void OnFileDropped(object? sender, string e)
         {
             var file = e.ToLower();
 

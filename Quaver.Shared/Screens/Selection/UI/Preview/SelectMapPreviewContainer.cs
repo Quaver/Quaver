@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
         /// <summary>
         /// </summary>
-        private LoadingWheel Wheel { get; set; }
+        private LoadingWheel Wheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -56,12 +56,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// <summary>
         ///     The gameplay screen instance that is currently loaded.
         /// </summary>
-        protected GameplayScreen LoadedGameplayScreen { get; private set; }
+        protected GameplayScreen LoadedGameplayScreen { get; private set; } = null!;
 
         /// <summary>
         ///     Tells the user to press tab to toggle autoplay
         /// </summary>
-        private SpriteTextPlus TestPlayPrompt { get; set; }
+        private SpriteTextPlus TestPlayPrompt { get; set; } = null!;
 
         /// <summary>
         ///     If true, it will never display the autoplay toggle more than once
@@ -81,12 +81,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// <summary>
         ///     The audio track in the previous frame, so the replay can be seeked back if it changes
         /// </summary>
-        private IAudioTrack TrackInPreviousFrame { get; set; }
+        private IAudioTrack TrackInPreviousFrame { get; set; } = null!;
 
         /// <summary>
         ///     The custom audio track for this container
         /// </summary>
-        private IAudioTrack Track { get; set; }
+        private IAudioTrack Track { get; set; } = null!;
 
         /// <summary>
         ///     The Qua that'll be used if one is passed in through the constructor
@@ -95,7 +95,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
         /// <summary>
         /// </summary>
-        private DifficultySeekBar SeekBar { get; set; }
+        private DifficultySeekBar SeekBar { get; set; } = null!;
 
         internal bool IsSeekBarHovered =>
             ActiveLeftPanel.Value == SelectContainerPanel.MapPreview &&
@@ -126,7 +126,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
         /// <summary>
         /// </summary>
-        public SelectMapPreviewContainer(Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel, int height, IAudioTrack track = null, Qua qua = null, float playfieldOffsetY = 0, float seekBarOffsetX = 0)
+        public SelectMapPreviewContainer(Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel, int height, IAudioTrack track = null!, Qua qua = null!, float playfieldOffsetY = 0, float seekBarOffsetX = 0)
         {
             IsPlayTesting = isPlayTesting;
             ActiveLeftPanel = activeLeftPanel;
@@ -176,7 +176,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
 
             ModManager.ModsChanged -= OnModsChanged;
 
-            SetTrack(null);
+            SetTrack(null!);
 
             LoadGameplayScreenTask?.Dispose();
             DestroyLoadedGameplayScreen();
@@ -229,7 +229,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
                 var autoplay = Replay.GeneratePerfectReplayKeys(new Replay(qua.Mode, "Autoplay", 0, map.Md5Checksum), qua);
 
                 var gameplay = new GameplayScreen(qua, map.Md5Checksum, new List<Score>(), autoplay, true, 0,
-                    false, null, null, true);
+                    false, null!, null!, true);
 
                 gameplay.HandleReplaySeeking();
 
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Runtime);
-                return null;
+                return null!;
             }
         }
 
@@ -249,7 +249,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLoadedGameplayScreen(object sender, TaskCompleteEventArgs<Map, GameplayScreen> e)
+        private void OnLoadedGameplayScreen(object? sender, TaskCompleteEventArgs<Map, GameplayScreen> e)
         {
             if (e.Result == null)
                 return;
@@ -352,12 +352,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (LoadedGameplayScreen != null)
             {
                 if (e.OldValue != null)
-                    e.OldValue.Qua = null;
+                    e.OldValue.Qua = null!;
 
                 DestroyLoadedGameplayScreen();
 
@@ -373,7 +373,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         {
             if (IsCurrentScreenExiting)
             {
-                SetTrack(null);
+                SetTrack(null!);
                 return;
             }
 
@@ -416,7 +416,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
+        private void OnLeftPanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
         {
             if (LoadedGameplayScreen != null)
                 LoadedGameplayScreen.IsSongSelectPreviewDisplayed = e.Value == SelectContainerPanel.MapPreview;
@@ -446,7 +446,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSkinLoaded(object sender, SkinReloadedEventArgs e) => RunLoadTask();
+        private void OnSkinLoaded(object? sender, SkinReloadedEventArgs e) => RunLoadTask();
 
         /// <summary>
         /// </summary>
@@ -465,7 +465,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             var changedModsIsNone = e.ChangedMods.HasFlag(ModIdentifier.None);
 
@@ -476,7 +476,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             {
                 ScheduleUpdate(() =>
                 {
-                    CreateSeekBar(LoadedGameplayScreen?.Map, (GameplayPlayfieldKeys)LoadedGameplayScreen?.Ruleset?.Playfield, false);
+                    CreateSeekBar((LoadedGameplayScreen?.Map)!, (GameplayPlayfieldKeys)(LoadedGameplayScreen?.Ruleset?.Playfield)!, false);
                 });
             }
 
@@ -615,7 +615,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
             if (screen == null)
                 return;
 
-            LoadedGameplayScreen = null;
+            LoadedGameplayScreen = null!;
             TestPlayPrompt.Parent = null;
 
             if (screen.Ruleset?.Playfield?.Container != null)
@@ -645,7 +645,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Preview
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e)
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e)
         {
             if (IsDisposed || IsCurrentScreenExiting || !ReferenceEquals(sender, Track))
                 return;

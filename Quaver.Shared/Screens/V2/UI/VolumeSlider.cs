@@ -121,7 +121,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Value.Value = (int) Math.Round(Value.MinValue + amount * (Value.MaxValue - Value.MinValue));
         }
 
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<int> args) => UpdateFill();
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<int> args) => UpdateFill();
 
         private void UpdateFill()
         {

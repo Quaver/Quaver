@@ -21,13 +21,13 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
     {
         public sealed override int HEIGHT { get; } = 50;
 
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
-        private SpriteTextPlus IssueText { get; set; }
+        private SpriteTextPlus IssueText { get; set; } = null!;
 
-        private Sprite BottomLine { get; set; }
+        private Sprite BottomLine { get; set; } = null!;
 
-        private ImageButton Icon { get; set; }
+        private ImageButton Icon { get; set; } = null!;
 
         private Color DefaultColor { get; } = ColorHelper.HexToColor("#242424");
 

@@ -35,32 +35,32 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// <summary>
         ///     Displays "LEADERBOARD"
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         ///     Allows the user to select between different leaderboard types
         /// </summary>
-        private LeaderboardTypeDropdown TypeDropdown { get; set; }
+        private LeaderboardTypeDropdown TypeDropdown { get; set; } = null!;
 
         /// <summary>
         ///     The background for <see cref="ScoresContainer"/>
         /// </summary>
-        public Sprite ScoresContainerBackground { get; private set; }
+        public Sprite ScoresContainerBackground { get; private set; } = null!;
 
         /// <summary>
         ///     Displays the scores of the leaderboard
         /// </summary>
-        public LeaderboardScoresContainer ScoresContainer { get; set; }
+        public LeaderboardScoresContainer ScoresContainer { get; set; } = null!;
 
         /// <summary>
         ///     A header above the user's personal best score
         /// </summary>
-        private SpriteTextPlus PersonalBestHeader { get; set; }
+        private SpriteTextPlus PersonalBestHeader { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's personal best score for the leaderboard section
         /// </summary>
-        private LeaderboardPersonalBestScore PersonalBestScore { get; set; }
+        private LeaderboardPersonalBestScore PersonalBestScore { get; set; } = null!;
 
         /// <summary>
         ///     Task that's ran when fetching for leaderboard scores
@@ -70,12 +70,12 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// <summary>
         ///     Trophy symbol that shows what the user's PB rank is
         /// </summary>
-        private Sprite PersonalBestTrophy { get; set; }
+        private Sprite PersonalBestTrophy { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's personal best rank
         /// </summary>
-        private SpriteTextPlus PersonalBestRank { get; set; }
+        private SpriteTextPlus PersonalBestRank { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -258,7 +258,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
                 MapManager.Selected.Value.NeedsOnlineUpdate = false;
 
             StopLoading();
-            FetchScoreTask.Run(MapManager.Selected.Value, 400);
+            FetchScoreTask.Run(MapManager.Selected.Value!, 400);
             StartLoading();
         }
 
@@ -319,7 +319,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFetchedScores(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
+        private void OnFetchedScores(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
         {
             Logger.Debug($"Fetched {e.Result.Scores?.Count} {ConfigManager.LeaderboardSection?.Value} scores for map: {e.Input} | " +
                          $"Has PB: {e.Result.PersonalBest != null}", LogType.Runtime);
@@ -359,7 +359,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             ScheduleUpdate(() =>
             {
@@ -375,14 +375,14 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> e) => FetchScores();
+        private void OnLeaderboardSectionChanged(object? sender, BindableValueChangedEventArgs<LeaderboardType> e) => FetchScores();
 
         /// <summary>
         ///     Called when the user changes the option to display failed local scores
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayFailedLocalScoresChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplayFailedLocalScoresChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (ConfigManager.LeaderboardSection == null || ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 return;
@@ -395,7 +395,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             if (ConfigManager.LeaderboardSection == null ||
                 ConfigManager.LeaderboardSection.Value != LeaderboardType.Mods && ConfigManager.LeaderboardSection.Value != LeaderboardType.Rate)
@@ -443,7 +443,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value != ConnectionStatus.Connected || ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
                 return;
@@ -457,7 +457,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoreDeleted(object sender, ScoreDeletedEventArgs e)
+        private void OnScoreDeleted(object? sender, ScoreDeletedEventArgs e)
         {
             if (ConfigManager.LeaderboardSection == null || ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 return;
@@ -470,7 +470,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard
          /// </summary>
          /// <param name="sender"></param>
          /// <param name="e"></param>
-        private void OnMapLocalScoresDeleted(object sender, LocalScoresDeletedEventArgs e)
+        private void OnMapLocalScoresDeleted(object? sender, LocalScoresDeletedEventArgs e)
         {
             if (ConfigManager.LeaderboardSection == null || ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 return;

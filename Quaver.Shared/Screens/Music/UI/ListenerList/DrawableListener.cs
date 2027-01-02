@@ -31,27 +31,27 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HostCrown { get; set; }
+        private Sprite HostCrown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite MissingSongIcon { get; set; }
+        private Sprite MissingSongIcon { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -253,7 +253,7 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong) Item.SteamId)
                 return;
@@ -267,7 +267,7 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserInfoReceived(object sender, UserInfoEventArgs e)
+        private void OnUserInfoReceived(object? sender, UserInfoEventArgs e)
         {
             if (e.Users.All(x => x.Id != Item.Id))
                 return;
@@ -279,19 +279,19 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHostChanged(object sender, ListeningPartyChangeHostEventArgs e) => UpdateContent(Item, Index);
+        private void OnHostChanged(object? sender, ListeningPartyChangeHostEventArgs e) => UpdateContent(Item, Index);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => UpdateContent(Item, Index);
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => UpdateContent(Item, Index);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyUserMissingSong(object sender, ListeningPartyUserMissingSongEventArgs e)
+        private void OnListeningPartyUserMissingSong(object? sender, ListeningPartyUserMissingSongEventArgs e)
         {
             if (Item.Id != e.UserId)
                 return;
@@ -303,7 +303,7 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyUserHasSong(object sender, ListeningPartyUserHasSongEventArgs e)
+        private void OnListeningPartyUserHasSong(object? sender, ListeningPartyUserHasSongEventArgs e)
         {
             if (Item.Id != e.UserId)
                 return;
@@ -315,6 +315,6 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyStateUpdate(object sender, ListeningPartyStateUpdateEventArgs e) => UpdateContent(Item, Index);
+        private void OnListeningPartyStateUpdate(object? sender, ListeningPartyStateUpdateEventArgs e) => UpdateContent(Item, Index);
     }
 }

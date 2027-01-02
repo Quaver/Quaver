@@ -42,22 +42,22 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <summary>
         ///     Displays the banner for the scoreboard team
         /// </summary>
-        public ScoreboardTeamBanner TeamBanner { get; }
+        public ScoreboardTeamBanner TeamBanner { get; } = null!;
 
         /// <summary>
         ///     Displays the players left/time left for battle royale
         /// </summary>
-        public ScoreboardBattleRoyaleBanner BattleRoyaleBanner { get; }
+        public ScoreboardBattleRoyaleBanner BattleRoyaleBanner { get; } = null!;
 
         /// <summary>
         ///     Displays the win count in a 1v1
         /// </summary>
-        public ScoreboardOneVsOneWins OneVsOneWinsBanner { get; }
+        public ScoreboardOneVsOneWins OneVsOneWinsBanner { get; } = null!;
 
         /// <summary>
         ///     The amount of players left in the battle royale game
         /// </summary>
-        public Bindable<int> BattleRoyalePlayersLeft { get; }
+        public Bindable<int> BattleRoyalePlayersLeft { get; } = null!;
 
         /// <summary>
         ///     Whether any user still needs to move to its current scoreboard position.
@@ -76,7 +76,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         {
             Type = type;
             Team = team;
-            Users = users?.ToList();
+            Users = users?.ToList()!;
 
             if (OnlineManager.CurrentGame != null)
             {
@@ -121,7 +121,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
                 };*/
             }
 
-            Users = users.OrderBy(x => x.Processor.Health <= 0).ThenByDescending(x => x.RatingProcessor.CalculateRating(x.Processor.Accuracy)).ToList();
+            Users = users!.OrderBy(x => x.Processor.Health <= 0).ThenByDescending(x => x.RatingProcessor.CalculateRating(x.Processor.Accuracy)).ToList();
             SetTargetYPositions();
 
             Users.ForEach(x =>
@@ -154,12 +154,12 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnGameJudgements(object sender, GameJudgementsEventArgs e)
+        private void OnGameJudgements(object? sender, GameJudgementsEventArgs e)
         {
             if (OnlineManager.CurrentGame != null && OnlineManager.IsSpectatingSomeone)
                 return;
 
-            ScoreboardUser user = null;
+            ScoreboardUser? user = null;
 
             foreach (var u in Users)
             {
@@ -190,9 +190,9 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnPlayerBattleRoyaleEliminated(object sender, PlayerBattleRoyaleEliminatedEventArgs e)
+        private void OnPlayerBattleRoyaleEliminated(object? sender, PlayerBattleRoyaleEliminatedEventArgs e)
         {
-            ScoreboardUser user = null;
+            ScoreboardUser? user = null;
 
             foreach (var u in Users)
             {
@@ -327,7 +327,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
 
             if (Users.First().Processor.MultiplayerProcessor != null)
             {
-               users = Users?
+               users = Users
                     .OrderBy(x => x.HasQuit)
                     .ThenBy(x => x.Processor?.MultiplayerProcessor?.IsEliminated)
                     .ThenBy(x => x.Processor?.MultiplayerProcessor?.IsRegeneratingHealth)
@@ -337,7 +337,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             }
             else
             {
-                users = Users?
+                users = Users
                     .OrderBy(x => x.Processor?.Health <= 0)
                     .ThenByDescending(x => x?.CalculateRating())
                     .ThenByDescending(x => x?.Processor.Accuracy)
@@ -372,7 +372,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
                             : 4 * -users[i].Height / 2f + 60);
 
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
                         // ignored
                     }

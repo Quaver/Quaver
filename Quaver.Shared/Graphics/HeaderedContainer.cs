@@ -31,7 +31,7 @@ namespace Quaver.Shared.Graphics
         /// <summary>
         ///     The content of
         /// </summary>
-        protected Sprite Content { get; set; }
+        protected Sprite Content { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

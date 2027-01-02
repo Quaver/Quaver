@@ -146,18 +146,18 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
 
         private SpriteTextPlus ResultsText { get; }
 
-        private RoundedButton ResultsActionButton { get; }
+        private RoundedButton ResultsActionButton { get; } = null!;
 
-        private IDisposable ResultsActionTooltipRegistration { get; }
+        private IDisposable ResultsActionTooltipRegistration { get; } = null!;
 
-        private RoundedButton ClearButton { get; }
+        private RoundedButton ClearButton { get; } = null!;
 
         private float ResultsTextInset { get; }
         private float ResultsActionGap { get; }
         private float IconSize { get; }
 
         public V2FilterSearchTextbox(Bindable<string> query, string placeholder, WobbleFontStore font, int fontSize, V2FilterFieldStyle style, 
-            float width, bool showClearButton = false, Action resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10, string resultsActionTooltip = null)
+            float width, bool showClearButton = false, Action? resultsAction = null, float resultsActionIconSize = 0, float resultsActionGap = 10, string? resultsActionTooltip = null)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize, query.Value, placeholder)
         {
             Query = query;
@@ -350,7 +350,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
                 Query.Value = value;
         }
 
-        private void OnBoundQueryChanged(object sender, BindableValueChangedEventArgs<string> args)
+        private void OnBoundQueryChanged(object? sender, BindableValueChangedEventArgs<string> args)
         {
             var value = args.Value ?? string.Empty;
             if (RawText != value)
@@ -380,7 +380,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         public V2FilterNumericTextbox(BindableFloat value, string placeholder,
             WobbleFontStore font, int fontSize, V2FilterFieldStyle style, float width,
             string format = "0.##", bool showInitialValue = false,
-            Func<float, float> normalize = null, Func<float, bool> showInfinity = null, Func<float, Color> valueColor = null)
+            Func<float, float> normalize = null!, Func<float, bool> showInfinity = null!, Func<float, Color> valueColor = null!)
             : base(new ScalableVector2(width, style.Height), font, style, fontSize,
                 showInitialValue ? FormatValue(value.Value, format, showInfinity) : string.Empty,
                 placeholder)
@@ -438,7 +438,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             SetFormattedText(Value.Value);
         }
 
-        private void OnBoundValueChanged(object sender, BindableValueChangedEventArgs<float> args)
+        private void OnBoundValueChanged(object? sender, BindableValueChangedEventArgs<float> args)
         {
             if (HasValue || ShowInfinity != null)
                 SetFormattedText(args.Value);
@@ -572,7 +572,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
             Maximum.Value = Math.Max(value, Minimum.Value + MinimumSeparation);
         }
 
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<float> args) =>
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<float> args) =>
             RefreshPositions();
 
         private void RefreshPositions()
@@ -601,7 +601,7 @@ namespace Quaver.Shared.Screens.V2.UI.Filters
         {
             private Action<float> Dragged { get; }
             private bool IsMinimum { get; }
-            public RangeThumb OtherThumb { get; set; }
+            public RangeThumb OtherThumb { get; set; } = null!;
 
             public RangeThumb(Action<float> dragged, bool isMinimum)
             {

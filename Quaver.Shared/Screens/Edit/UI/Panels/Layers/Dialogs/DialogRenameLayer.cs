@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers.Dialogs
 
         private Qua WorkingMap { get; }
 
-        protected Textbox Textbox { get; set; }
+        protected Textbox Textbox { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

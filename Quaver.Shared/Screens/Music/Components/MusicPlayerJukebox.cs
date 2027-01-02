@@ -55,7 +55,7 @@ namespace Quaver.Shared.Screens.Music.Components
 
         /// <summary>
         /// </summary>
-        public MusicPlayerJukebox(Bindable<List<Mapset>> availableSongs, Func<bool> isActive = null, Func<bool> canAutoAdvance = null)
+        public MusicPlayerJukebox(Bindable<List<Mapset>> availableSongs, Func<bool>? isActive = null, Func<bool>? canAutoAdvance = null)
         {
             AvailableSongs = availableSongs;
             IsActive = isActive ?? (() => true);
@@ -252,7 +252,7 @@ namespace Quaver.Shared.Screens.Music.Components
 
                     OnlineManager.UpdateListeningPartyState(ListeningPartyAction.ChangeSong);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     Logger.Error($"Track for map: could not be loaded.", LogType.Runtime);
                 }
@@ -280,7 +280,7 @@ namespace Quaver.Shared.Screens.Music.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (!IsActive())
                 return;
@@ -301,9 +301,9 @@ namespace Quaver.Shared.Screens.Music.Components
                     }
                 }
 
-                if (!TrackListQueue.Contains(e.Value))
+                if (!TrackListQueue.Contains(e.Value!))
                 {
-                    TrackListQueue.Add(e.Value);
+                    TrackListQueue.Add(e.Value!);
                     TrackListQueuePosition = TrackListQueue.Count - 1;
                 }
 
@@ -322,7 +322,7 @@ namespace Quaver.Shared.Screens.Music.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyStateUpdate(object sender, ListeningPartyStateUpdateEventArgs e)
+        private void OnListeningPartyStateUpdate(object? sender, ListeningPartyStateUpdateEventArgs e)
         {
             SetRichPresence();
 
@@ -418,12 +418,12 @@ namespace Quaver.Shared.Screens.Music.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnlisteningPartyFellowJoined(object sender, ListeningPartyFellowJoinedEventArgs e) => SetRichPresence();
+        private void OnlisteningPartyFellowJoined(object? sender, ListeningPartyFellowJoinedEventArgs e) => SetRichPresence();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyFellowLeft(object sender, ListeningPartyFellowLeftEventArgs e) => SetRichPresence();
+        private void OnListeningPartyFellowLeft(object? sender, ListeningPartyFellowLeftEventArgs e) => SetRichPresence();
     }
 }

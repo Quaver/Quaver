@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents.Tabs
 
         /// <summary>
         /// </summary>
-        public ImageButton Button { get; private set; }
+        public ImageButton Button { get; private set; } = null!;
 
         /// <summary>
         ///     The color when <see cref="ActiveTab"/> is <see cref="Type"/>

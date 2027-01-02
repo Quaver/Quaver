@@ -22,12 +22,12 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
     {
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoRequests { get; set; }
+        private SpriteTextPlus NoRequests { get; set; } = null!;
 
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -162,7 +162,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSongRequestReceived(object sender, SongRequestEventArgs e)
+        private void OnSongRequestReceived(object? sender, SongRequestEventArgs e)
         {
             AddObjectToBottom(e.Request, false);
         }
@@ -171,7 +171,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value == ConnectionStatus.Connected)
                 SubscribeToEvents();

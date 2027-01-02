@@ -29,7 +29,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbyFilterPanelBanner Banner { get; set; }
+        private MultiplayerLobbyFilterPanelBanner Banner { get; set; } = null!;
 
         /// <summary>
         ///     Items that are aligned from right to left
@@ -38,27 +38,27 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbyRulesetDropdown Ruleset { get; set; }
+        private MultiplayerLobbyRulesetDropdown Ruleset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbyModeDropdown Mode { get; set; }
+        private MultiplayerLobbyModeDropdown Mode { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbyMapDropdown Map { get; set; }
+        private MultiplayerLobbyMapDropdown Map { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbyVisibilityDropdown Visibility { get; set; }
+        private MultiplayerLobbyVisibilityDropdown Visibility { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbySearchBox SearchBox { get; set; }
+        private MultiplayerLobbySearchBox SearchBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MultiplayerLobbyGamesFound GamesFound { get; set; }
+        private MultiplayerLobbyGamesFound GamesFound { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -228,7 +228,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
                 var games = OnlineManager.MultiplayerGames?.Values?.ToList() ?? new List<MultiplayerGame>();
                 games = games?.FindAll(x => GameMeetsFilterRequirements(x, SearchQuery.Value));
 
-                VisibleGames.Value = games;
+                VisibleGames.Value = games!;
             }
         }
 
@@ -353,35 +353,35 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRulesetChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyRuleset> e)
+        private void OnRulesetChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyRuleset> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameModeChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyGameMode> e)
+        private void OnGameModeChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyGameMode> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapStatusChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyMapStatus> e)
+        private void OnMapStatusChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyMapStatus> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRoomVisibilityChanged(object sender, BindableValueChangedEventArgs<MultiplayerLobbyRoomVisibility> e)
+        private void OnRoomVisibilityChanged(object? sender, BindableValueChangedEventArgs<MultiplayerLobbyRoomVisibility> e)
             => StartFilterTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> e)
             => StartFilterTask();
     }
 }

@@ -51,7 +51,7 @@ namespace Quaver.Shared.Modifiers
         /// <summary>
         ///     Event emitted when mods have changed.
         /// </summary>
-        public static event EventHandler<ModsChangedEventArgs> ModsChanged;
+        public static event EventHandler<ModsChangedEventArgs>? ModsChanged;
 
         /// <summary>
         ///     Adds a gameplayModifier to our list, getting rid of any incompatible mods that are currently in there.
@@ -92,7 +92,7 @@ namespace Quaver.Shared.Modifiers
         public static List<IGameplayModifier> IdentifierToModifier(ModIdentifier modIdentifier)
         {
             if (modIdentifier == 0 || modIdentifier == ModIdentifier.None)
-                return null;
+                return null!;
 
             var mods = new List<IGameplayModifier>();
 
@@ -204,14 +204,14 @@ namespace Quaver.Shared.Modifiers
                 var removedMod = CurrentModifiersList.Find(x => x.ModIdentifier == modIdentifier);
 
                 // Remove the Mod
-                CurrentModifiersList.Remove(removedMod);
+                CurrentModifiersList.Remove(removedMod!);
 
                 if (updateMultiplayerMods)
                     UpdateMultiplayerMods();
 
                 ModsChanged?.Invoke(typeof(ModManager), new ModsChangedEventArgs(ModChangeType.Removal, Mods, modIdentifier));
 
-                Logger.Debug($"Removed mod: {removedMod.ModIdentifier}.", LogType.Runtime, false);
+                Logger.Debug($"Removed mod: {removedMod!.ModIdentifier}.", LogType.Runtime, false);
             }
             catch (Exception e)
             {
@@ -302,7 +302,7 @@ namespace Quaver.Shared.Modifiers
                 if (AudioEngine.Track != null && !AudioEngine.Track.IsDisposed)
                     AudioEngine.Track.Rate = ModHelper.GetRateFromMods(Mods);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored.
             }

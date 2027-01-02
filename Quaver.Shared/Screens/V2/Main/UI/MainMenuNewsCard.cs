@@ -21,7 +21,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
     /// </summary>
     internal sealed class MainMenuNewsCard : Container
     {
-        private static APIResponseNewsFeed CachedNews { get; set; }
+        private static APIResponseNewsFeed CachedNews { get; set; } = null!;
 
         private SkinV2MainNewsConfig Config { get; }
 
@@ -37,7 +37,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
 
         private IDisposable TitleTooltipRegistration { get; }
 
-        private string PostUrl { get; set; }
+        private string PostUrl { get; set; } = null!;
 
         private string FullTitle { get; set; }
 
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
                     if (news != null)
                         CachedNews = news;
 
-                    Initialize(news);
+                    Initialize(news!);
                 });
             });
         }
@@ -144,7 +144,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
             {
                 FullTitle = LocalizationManager.Get("Screen_Main_NewsUnavailable");
                 Banner.Content.Image = FallbackImage;
-                PostUrl = null;
+                PostUrl = null!;
                 Card.IsClickable = false;
                 ApplyWidth(Width);
                 ApplyTitle();
@@ -152,7 +152,7 @@ namespace Quaver.Shared.Screens.V2.Main.UI
             }
 
             FullTitle = post.Title;
-            Banner.Content.Image = response.RecentPostBanner ?? FallbackImage;
+            Banner.Content.Image = response!.RecentPostBanner ?? FallbackImage;
             PostUrl = post.Url;
             Card.IsClickable = !string.IsNullOrWhiteSpace(PostUrl);
             ApplyWidth(Width);

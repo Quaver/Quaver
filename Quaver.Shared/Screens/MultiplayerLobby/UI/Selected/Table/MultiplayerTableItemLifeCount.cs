@@ -18,7 +18,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
 
         public override string GetValue() => SelectedGame.Value.Lives.ToString();
 
-        private void OnLifeCountChanged(object sender, LivesChangedEventArgs e) => NeedsStateUpdate = true;
+        private void OnLifeCountChanged(object? sender, LivesChangedEventArgs e) => NeedsStateUpdate = true;
 
         public override void Dispose()
         {

@@ -39,13 +39,13 @@ namespace Quaver.Shared.Screens.Tests.DrawableLeaderboardScores
             };
 
             // ReSharper disable twice ObjectCreationAsStatement
-            new DrawableLeaderboardScore(null, score, 0, false)
+            new DrawableLeaderboardScore(null!, score, 0, false)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter
             };
 
-            new DrawableLeaderboardScore(null, score, 0, true)
+            new DrawableLeaderboardScore(null!, score, 0, true)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter,

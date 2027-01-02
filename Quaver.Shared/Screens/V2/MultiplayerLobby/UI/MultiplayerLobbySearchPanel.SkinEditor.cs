@@ -21,14 +21,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         {
             const string filter = "Screens.MultiplayerLobby.FilterStyle.";
             const string dropdown = "Screens.MultiplayerLobby.Dropdown.";
-            V2DropdownBase OpenMenu() => Dropdowns.FirstOrDefault(item => item.Opened);
+            V2DropdownBase OpenMenu() => Dropdowns.FirstOrDefault(item => item.Opened)!;
 
             SkinEditorTarget Controls(string id, string label, IEnumerable<Drawable> controls, params string[] paths) =>
                 new(id, label, paths)
                 {
                     ParentId = "lobby-search",
-                    PreviewHitTest = () => controls.FirstOrDefault(control => control.IsHovered()),
-                    SelectedSurface = () => controls.FirstOrDefault()
+                    PreviewHitTest = () => controls.FirstOrDefault(control => control.IsHovered())!,
+                    SelectedSurface = () => controls.FirstOrDefault()!
                 };
 
             return new SkinEditorTarget[]
@@ -51,8 +51,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 }, () => (OpenMenu() ?? Dropdowns.FirstOrDefault())?.Open())
                 {
                     ParentId = "lobby-dropdown",
-                    PreviewHitTest = () => OpenMenu()?.EditorMenuSurface,
-                    SelectedSurface = () => OpenMenu()?.EditorMenuSurface
+                    PreviewHitTest = () => (OpenMenu()?.EditorMenuSurface)!,
+                    SelectedSurface = () => (OpenMenu()?.EditorMenuSurface)!
                 }
             };
         }

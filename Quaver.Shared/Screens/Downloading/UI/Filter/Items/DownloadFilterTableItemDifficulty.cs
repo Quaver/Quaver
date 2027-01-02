@@ -51,7 +51,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter.Items
     {
         /// <summary>
         /// </summary>
-        private string PreviousRawText { get; set; }
+        private string PreviousRawText { get; set; } = null!;
 
         /// <summary>
         /// </summary>

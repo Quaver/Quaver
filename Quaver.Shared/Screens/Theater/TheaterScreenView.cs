@@ -18,23 +18,23 @@ namespace Quaver.Shared.Screens.Theater
     {
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuBorder Header { get; set; }
+        private MenuBorder Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuBorder Footer { get; set; }
+        private MenuBorder Footer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ExperimentalNotice { get; set; }
+        private SpriteTextPlus ExperimentalNotice { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus DragReplaysText { get; set; }
+        private SpriteTextPlus DragReplaysText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Theater
 
         /// <summary>
         /// </summary>
-        private void CreateFooter() => Footer = new TheaterFooter(Screen as TheaterScreen)
+        private void CreateFooter() => Footer = new TheaterFooter((Screen as TheaterScreen)!)
         {
             Parent = Container,
             Alignment = Alignment.BotLeft
@@ -129,7 +129,7 @@ namespace Quaver.Shared.Screens.Theater
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnReplayLoaded(object sender, ReplayLoadedEventArgs e)
+        private void OnReplayLoaded(object? sender, ReplayLoadedEventArgs e)
         {
             var player = new DrawableReplayPlayer(e.Replay)
             {

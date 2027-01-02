@@ -9,11 +9,11 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Filter
     {
         /// <summary>
         /// </summary>
-        private OnlineHubOnlineUserSearchBox SearchBox { get; set; }
+        private OnlineHubOnlineUserSearchBox SearchBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public OnlineHubOnlineUsersFilterDropdown FilterDropdown { get; private set; }
+        public OnlineHubOnlineUsersFilterDropdown FilterDropdown { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

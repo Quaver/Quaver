@@ -19,11 +19,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
 
         /// <summary>
         /// </summary>
-        private SelectedGamePanelMatchBanner Banner { get; set; }
+        private SelectedGamePanelMatchBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableMultiplayerTable Table { get; set; }
+        private DrawableMultiplayerTable Table { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -85,7 +85,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> e)
+        private void OnSelectedGameChanged(object? sender, BindableValueChangedEventArgs<MultiplayerGame> e)
             => UpdateState();
     }
 }

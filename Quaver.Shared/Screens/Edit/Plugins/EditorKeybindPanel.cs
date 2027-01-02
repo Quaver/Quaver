@@ -29,10 +29,10 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     public string Author => "WilliamQiufeng";
     public string Description { get; set; } = LocalizationManager.Get("Screen_Editor_KeybindEditorDescription");
     public bool IsBuiltIn { get; set; } = true;
-    public string Directory { get; set; }
+    public string Directory { get; set; } = null!;
     public bool IsWorkshop { get; set; }
 
-    private GenericKeyState PreviousKeyState { get; set; }
+    private GenericKeyState PreviousKeyState { get; set; } = null!;
 
     /// <summary>
     /// </summary>
@@ -46,7 +46,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     ///     The current value of <see cref="RebindingKeybind"/> will be changed to the next keybind
     ///     for the <see cref="SelectedAction"/>.
     /// </summary>
-    private Keybind RebindingKeybind { get; set; }
+    private Keybind RebindingKeybind { get; set; } = null!;
 
     private readonly Keybind _emptyKeybind = new(Keys.None);
 
@@ -57,7 +57,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     ///     If null, don't apply this filter.
     ///     Otherwise only actions with this keybind will be shown.
     /// </summary>
-    private Keybind SearchKeybind { get; set; }
+    private Keybind SearchKeybind { get; set; } = null!;
 
     /// <summary>
     /// </summary>
@@ -68,7 +68,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     ///     If null, use Screen.InputManager.InputConfig.Keybinds
     ///     Otherwise use this
     /// </summary>
-    private List<KeyValuePair<EditorKeybindActions, KeybindList>> ShownInputConfigKeybinds { get; set; }
+    private List<KeyValuePair<EditorKeybindActions, KeybindList>> ShownInputConfigKeybinds { get; set; } = null!;
 
     /// <summary>
     ///     When the input system get reset, we need to know this.
@@ -105,7 +105,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
 
         if (LastInputConfigVersion != Screen.InputManager.InputConfig.Version)
         {
-            SearchKeybind = null;
+            SearchKeybind = null!;
             _searchQuery = "";
             FindConflictingKeybinds();
         }
@@ -152,7 +152,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
             inputConfigKeybind.Remove(RebindingKeybind);
             inputConfigKeybind.Add(keys.First());
             FlushConfig();
-            RebindingKeybind = null;
+            RebindingKeybind = null!;
         }
     }
 
@@ -178,7 +178,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
             {
                 ImGui.TableSetupColumn(LocalizationManager.Get("Screen_Editor_Keys"));
                 ImGui.TableHeadersRow();
-                var keybinds = inputConfig.GetOrDefault(SelectedAction.Value).ToList();
+                var keybinds = inputConfig.GetOrDefault(SelectedAction!.Value).ToList();
                 if (Equals(RebindingKeybind, _emptyKeybind))
                     keybinds.Add(_emptyKeybind);
                 foreach (var keybind in keybinds)
@@ -265,7 +265,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
     {
         if (string.IsNullOrWhiteSpace(_searchQuery) && SearchKeybind == null)
         {
-            ShownInputConfigKeybinds = null;
+            ShownInputConfigKeybinds = null!;
             return;
         }
 
@@ -359,9 +359,9 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
         if (ImGui.InputTextWithHint("##SearchKeybind", LocalizationManager.Get("Screen_Editor_SearchKeybind"),
                 ref str, 20, flags))
         {
-            SearchKeybind = string.IsNullOrWhiteSpace(str) || !Keybind.TryParse(str, out var newSearchKeybind)
+            SearchKeybind = (string.IsNullOrWhiteSpace(str) || !Keybind.TryParse(str, out var newSearchKeybind)
                 ? null
-                : newSearchKeybind;
+                : newSearchKeybind)!;
             ApplyFilter();
         }
 
@@ -380,7 +380,7 @@ public class EditorKeybindPanel : SpriteImGui, IEditorPlugin
         ImGui.SameLine();
         if (ImGui.Button(LocalizationManager.Get("Screen_Editor_Clear")))
         {
-            SearchKeybind = null;
+            SearchKeybind = null!;
             ApplyFilter();
         }
 

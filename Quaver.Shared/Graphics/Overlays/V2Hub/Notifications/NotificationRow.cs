@@ -31,15 +31,15 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
 
     private NotificationCard Card { get; set; }
 
-    private FlexContainer ActionsLayout { get; set; }
+    private FlexContainer ActionsLayout { get; set; } = null!;
 
-    private ViewportRoundedButton AcceptButton { get; set; }
+    private ViewportRoundedButton AcceptButton { get; set; } = null!;
 
-    private ViewportRoundedButton DenyButton { get; set; }
+    private ViewportRoundedButton DenyButton { get; set; } = null!;
 
-    private ViewportRoundedButton CloseButton { get; set; }
+    private ViewportRoundedButton CloseButton { get; set; } = null!;
 
-    public event Action<NotificationInfo> OnClick;
+    public event Action<NotificationInfo>? OnClick;
 
     public bool IsCardHovered => Card.IsCardHovered || CloseButton.IsHovered;
 
@@ -51,7 +51,7 @@ public class NotificationRow : PoolableSprite<NotificationInfo>
         if (container == null)
             Alpha = 0;
 
-        Card = new NotificationCard(item, Width, true, container, container == null, TitleRightPadding)
+        Card = new NotificationCard(item, Width, true, container!, container == null, TitleRightPadding)
         {
             Parent = this
         };

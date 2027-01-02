@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private Container OverlayHost { get; }
 
-        private V2FilterSearchTextbox SearchBox { get; set; }
+        private V2FilterSearchTextbox SearchBox { get; set; } = null!;
 
         private List<V2FilterTextbox> Textboxes { get; } = new List<V2FilterTextbox>();
 
@@ -49,11 +49,11 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private List<V2DropdownBase> ExtraDropdowns { get; } = new List<V2DropdownBase>();
 
-        private Container LayoutRoot { get; set; }
+        private Container LayoutRoot { get; set; } = null!;
 
-        private FlexContainer TopRow { get; set; }
+        private FlexContainer TopRow { get; set; } = null!;
 
-        private FlexContainer ExtraRow { get; set; }
+        private FlexContainer ExtraRow { get; set; } = null!;
 
         private bool LayoutDirty { get; set; }
 
@@ -71,7 +71,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
         private List<float> ExtraRowItemBases { get; } = new List<float>();
 
-        private FlexItemOptions SearchItemOptions { get; set; }
+        private FlexItemOptions SearchItemOptions { get; set; } = null!;
 
         private int TopRowLineCount { get; set; } = 1;
 
@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             Textboxes.Clear();
             TopRowItemBases.Clear();
             ExtraRowItemBases.Clear();
-            SearchItemOptions = null;
+            SearchItemOptions = null!;
             LayoutRoot = new Container
             {
                 Parent = this,
@@ -167,7 +167,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             else
             {
                 BuildPlaylistTopRow();
-                ExtraRow = null;
+                ExtraRow = null!;
             }
 
             TopRow.DrawOrder = 10;
@@ -321,7 +321,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         }
 
         private void AddSearchBox(FlexContainer parent, Bindable<string> query, string placeholderKey,
-            Action searchHelp = null, float? preferredWidth = null)
+            Action searchHelp = null!, float? preferredWidth = null)
         {
             var searchWidth = preferredWidth ?? Config.Field.SearchWidth;
             SearchBox = new V2FilterSearchTextbox(query, LocalizationManager.Get(placeholderKey), FieldFont,
@@ -602,13 +602,13 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private float GetTabsWidth() =>
             ActualTabsWidth > 0 ? ActualTabsWidth : Config.Button.MapsetsTabWidth + Config.Button.PlaylistsTabWidth;
 
-        private void OnTabChanged(object sender, BindableValueChangedEventArgs<DownloadSearchTab> args) =>
+        private void OnTabChanged(object? sender, BindableValueChangedEventArgs<DownloadSearchTab> args) =>
             LayoutDirty = true;
 
-        private void OnOwnedChanged(object sender, BindableValueChangedEventArgs<bool> args) =>
+        private void OnOwnedChanged(object? sender, BindableValueChangedEventArgs<bool> args) =>
             LayoutDirty = true;
 
-        private void OnMapsetRankedChanged(object sender, BindableValueChangedEventArgs<DownloadSearchRankedStatuses> args) => 
+        private void OnMapsetRankedChanged(object? sender, BindableValueChangedEventArgs<DownloadSearchRankedStatuses> args) => 
             LayoutDirty = true;
 
         private void AddFixed(FlexContainer parent, Drawable child, float basis)

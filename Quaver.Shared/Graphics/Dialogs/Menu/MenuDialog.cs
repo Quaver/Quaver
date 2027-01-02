@@ -17,7 +17,7 @@ namespace Quaver.Shared.Graphics.Dialogs.Menu
     {
         /// <summary>
         /// </summary>
-        private MenuDialogBox DialogBox { get; set; }
+        private MenuDialogBox DialogBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -72,7 +72,7 @@ namespace Quaver.Shared.Graphics.Dialogs.Menu
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (!RectangleF.Contains(DialogBox.ScreenRectangle, MouseManager.CurrentState.Position))
                 DialogManager.Dismiss(this);

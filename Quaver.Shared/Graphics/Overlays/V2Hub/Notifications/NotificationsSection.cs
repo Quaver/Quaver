@@ -28,14 +28,14 @@ public class NotificationsSection : Container
 
     private FlexContainer Layout { get; set; }
 
-    private RoundedButton RecentNotification { get; set; }
-    private RoundedButton AllNotification { get; set; }
-    private RoundedButton ClearButton { get; set; }
+    private RoundedButton RecentNotification { get; set; } = null!;
+    private RoundedButton AllNotification { get; set; } = null!;
+    private RoundedButton ClearButton { get; set; } = null!;
 
-    private NotificationList Scroll { get; set; }
-    private SpriteTextPlus EmptyMessage { get; set; }
+    private NotificationList Scroll { get; set; } = null!;
+    private SpriteTextPlus EmptyMessage { get; set; } = null!;
     public NotificationFeed CurrentFeed { get; set; }
-    internal Sprite Header { get; private set; }
+    internal Sprite Header { get; private set; } = null!;
 
     public NotificationsSection(ScalableVector2 size, SkinStoreV2Lease skin, SkinV2Config rootConfig, bool previewMode = false)
     {
@@ -51,7 +51,7 @@ public class NotificationsSection : Container
         NotificationManager.NotificationShown += OnNotificationShown;
         NotificationManager.NotificationViewed += OnNotificationViewed;
 
-        Layout.RefreshLayout();
+        Layout!.RefreshLayout();
     }
 
     private void CreateLayout()
@@ -171,7 +171,7 @@ public class NotificationsSection : Container
         EmptyMessage.Visible = Scroll.AvailableItems.Count == 0;
     }
 
-    private void OnNotificationMissed(object sender, NotificationMissedEventArgs e)
+    private void OnNotificationMissed(object? sender, NotificationMissedEventArgs e)
     {
         if (!PreviewMode && Visible && GameBase.Game is QuaverGame game)
             game.OnlineHub?.MarkSectionAsRead(OnlineHubSectionType.Notifications);

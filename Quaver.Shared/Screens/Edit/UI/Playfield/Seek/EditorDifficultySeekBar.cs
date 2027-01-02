@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Seek
         private EditorActionManager ActionManager { get; set; }
 
         public EditorDifficultySeekBar(EditorActionManager actionManager, Qua map, ModIdentifier mods, ScalableVector2 size,
-            int maxBars = 120, int barSize = 3, IAudioTrack track = null, bool alignRightToLeft = false, float barWidthScale = 1)
+            int maxBars = 120, int barSize = 3, IAudioTrack? track = null, bool alignRightToLeft = false, float barWidthScale = 1)
             : base(map, mods, size, maxBars, barSize, track, alignRightToLeft, barWidthScale, cacheBars: true)
         {
             ActionManager = actionManager;
@@ -53,27 +53,27 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Seek
             ActionManager.HitObjectBatchRemoved -= OnHitObjectBatchRemoved;
             ActionManager.LongNoteResized -= OnLongNoteResized;
             base.Destroy();
-            ActionManager = null;
+            ActionManager = null!;
         }
 
         public void Refresh() => ScheduleCreateBars();
 
-        private void OnHitObjectPlaced(object sender, EditorHitObjectPlacedEventArgs e) => Refresh();
+        private void OnHitObjectPlaced(object? sender, EditorHitObjectPlacedEventArgs e) => Refresh();
 
-        private void OnHitObjectRemoved(object sender, EditorHitObjectRemovedEventArgs e) => Refresh();
+        private void OnHitObjectRemoved(object? sender, EditorHitObjectRemovedEventArgs e) => Refresh();
 
-        private void OnHitObjectsMoved(object sender, EditorHitObjectsMovedEventArgs e) => Refresh();
+        private void OnHitObjectsMoved(object? sender, EditorHitObjectsMovedEventArgs e) => Refresh();
 
-        private void OnHitObjectsFlipped(object sender, EditorHitObjectsFlippedEventArgs e) => Refresh();
+        private void OnHitObjectsFlipped(object? sender, EditorHitObjectsFlippedEventArgs e) => Refresh();
 
-        private void OnLanesSwapped(object sender, EditorLanesSwappedEventArgs e) => Refresh();
+        private void OnLanesSwapped(object? sender, EditorLanesSwappedEventArgs e) => Refresh();
 
-        private void OnHitObjectsReversed(object sender, EditorHitObjectsReversedEventArgs e) => Refresh();
+        private void OnHitObjectsReversed(object? sender, EditorHitObjectsReversedEventArgs e) => Refresh();
 
-        private void OnHitObjectBatchPlaced(object sender, EditorHitObjectBatchPlacedEventArgs e) => Refresh();
+        private void OnHitObjectBatchPlaced(object? sender, EditorHitObjectBatchPlacedEventArgs e) => Refresh();
 
-        private void OnHitObjectBatchRemoved(object sender, EditorHitObjectBatchRemovedEventArgs e) => Refresh();
+        private void OnHitObjectBatchRemoved(object? sender, EditorHitObjectBatchRemovedEventArgs e) => Refresh();
 
-        private void OnLongNoteResized(object sender, EditorLongNoteResizedEventArgs e) => Refresh();
+        private void OnLongNoteResized(object? sender, EditorLongNoteResizedEventArgs e) => Refresh();
     }
 }

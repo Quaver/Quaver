@@ -35,19 +35,19 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers
 
         /// <summary>
         /// </summary>
-        private Sprite ScrollbarBackground { get; set; }
+        private Sprite ScrollbarBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite ButtonBackground { get; set; }
+        private Sprite ButtonBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton ResetModifiersButton { get; set; }
+        private ImageButton ResetModifiersButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton ClosePanelButton { get; set; }
+        private ImageButton ClosePanelButton { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

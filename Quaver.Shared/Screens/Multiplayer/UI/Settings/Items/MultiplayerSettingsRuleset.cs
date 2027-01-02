@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameRulesetChanged(object sender, RulesetChangedEventArgs e)
+        private void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e)
             => Value.Text = e.Ruleset.ToString().Replace("_", " ");
     }
 }

@@ -30,13 +30,13 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
         ///     The bookmark that's currently being edited. If none is provided in the constructor,
         ///     then the purpose of the dialog will be to add a new one.
         /// </summary>
-        private BookmarkInfo EditingBookmark { get; }
+        private BookmarkInfo EditingBookmark { get; } = null!;
 
-        protected Textbox Textbox { get; set; }
+        protected Textbox Textbox { get; set; } = null!;
 
-        private RoundedButton ColorButton { get; set; }
+        private RoundedButton ColorButton { get; set; } = null!;
 
-        private Sprite ColorSwatch { get; set; }
+        private Sprite ColorSwatch { get; set; } = null!;
 
         private Color BookmarkColor { get; set; }
 
@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
         {
             ActionManager = manager;
             Track = track;
-            EditingBookmark = editingBookmark;
+            EditingBookmark = editingBookmark!;
             BookmarkColor = EditingBookmark == null
                 ? Color.Yellow
                 : ColorHelper.ToXnaColor(EditingBookmark.GetColor());

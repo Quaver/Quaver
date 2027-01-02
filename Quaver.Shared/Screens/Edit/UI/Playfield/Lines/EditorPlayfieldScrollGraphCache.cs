@@ -28,7 +28,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
         private readonly EditorPlayfield _playfield;
         private readonly Qua _map;
 
-        private RenderTarget2D _renderTarget;
+        private RenderTarget2D _renderTarget = null!;
         private double _cacheStartTime;
         private double _cacheEndTime;
         private float _cacheHeight;
@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Lines
             if (_renderTarget != null && !_renderTarget.IsDisposed)
                 _renderTarget.Dispose();
 
-            _renderTarget = null;
+            _renderTarget = null!;
         }
 
         private void ObserveCacheInputs()

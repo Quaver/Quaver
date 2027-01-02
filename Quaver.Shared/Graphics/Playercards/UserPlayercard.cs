@@ -30,51 +30,51 @@ namespace Quaver.Shared.Graphics.Playercards
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ClanTag Clan { get; set; }
+        private ClanTag Clan { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Status { get; set; }
+        private SpriteTextPlus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public IconButton ModeButton { get; private set; }
+        public IconButton ModeButton { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public RoundedButton LogoutButton { get; private set; }
+        public RoundedButton LogoutButton { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public RoundedButton ViewProfileButton { get; private set; }
+        public RoundedButton ViewProfileButton { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public RoundedButton ViewClanButton { get; private set; }
+        public RoundedButton ViewClanButton { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue GlobalRanking { get; set; }
+        private TextKeyValue GlobalRanking { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue OverallRating { get; set; }
+        private TextKeyValue OverallRating { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue OverallAccuracy { get; set; }
+        private TextKeyValue OverallAccuracy { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -139,7 +139,7 @@ namespace Quaver.Shared.Graphics.Playercards
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value == ConnectionStatus.Connected)
             {
@@ -470,7 +470,7 @@ namespace Quaver.Shared.Graphics.Playercards
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnLoginSuccess(object sender, LoginReplyEventArgs e)
+        private void OnLoginSuccess(object? sender, LoginReplyEventArgs e)
         {
             User = e.Self;
             UpdateState();
@@ -502,6 +502,6 @@ namespace Quaver.Shared.Graphics.Playercards
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserStatusReceived(object sender, UserStatusEventArgs e) => UpdateState();
+        private void OnUserStatusReceived(object? sender, UserStatusEventArgs e) => UpdateState();
     }
 }

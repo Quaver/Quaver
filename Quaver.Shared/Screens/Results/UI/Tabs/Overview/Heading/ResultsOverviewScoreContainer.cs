@@ -45,7 +45,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Heading
         protected virtual void SetItems()
         {
             var rating = new RatingProcessorKeys(Map.LoadQua().SolveDifficulty(Processor.Value.Mods, true).OverallDifficulty);
-            var accuracy = Processor.Value?.StandardizedProcessor?.Accuracy ?? Processor.Value.Accuracy;
+            var accuracy = Processor.Value?.StandardizedProcessor?.Accuracy ?? Processor.Value!.Accuracy;
 
             Items.AddRange(new []
             {

@@ -44,35 +44,35 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
 
         /// <summary>
         /// </summary>
-        private DownloadSearchBox SearchBox { get; set; }
+        private DownloadSearchBox SearchBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadSortByDropdown SortByDropdown { get; set; }
+        private DownloadSortByDropdown SortByDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadSortOrderDropdown SortOrderDropdown { get; set; }
+        private DownloadSortOrderDropdown SortOrderDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadModeDropdown ModeDropdown { get; set; }
+        private DownloadModeDropdown ModeDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadStatusDropdown StatusDropdown { get; set; }
+        private DownloadStatusDropdown StatusDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadDifficultyDropdown DifficultyDropdown { get; set; }
+        private DownloadDifficultyDropdown DifficultyDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadFoundResults FoundResults { get; set; }
+        private DownloadFoundResults FoundResults { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadPanelBanner Banner { get; set; }
+        private DownloadPanelBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>

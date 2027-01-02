@@ -25,7 +25,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private Color MessageColor { get; }
 
-        private ChatMessageStore MessageStore { get; set; }
+        private ChatMessageStore MessageStore { get; set; } = null!;
 
         private List<ChatMessage> Messages { get; } = new List<ChatMessage>();
 
@@ -51,7 +51,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private float PreviousHeight { get; set; } = -1;
 
-        public event Action<User, RectangleF> SenderMenuRequested;
+        public event Action<User, RectangleF>? SenderMenuRequested;
 
         public ChatMessageList(Bindable<ChatChannel> activeChannel, ScalableVector2 size, Color messageColor) : base(size, size)
         {
@@ -134,7 +134,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private void ChangeChannel(ChatChannel channel)
         {
-            MessageStore = channel == null ? null : ChatMessageStore.GetOrCreate(channel);
+            MessageStore = (channel == null ? null : ChatMessageStore.GetOrCreate(channel))!;
             LoadingWheel.Visible = false;
             AppliedStoreGeneration = -1;
             AppliedStoreVersion = -1;
@@ -328,15 +328,15 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         private void OnSenderMenuRequested(User user, RectangleF anchor) => SenderMenuRequested?.Invoke(user, anchor);
 
-        private void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e) => ChangeChannel(e.Value);
-        private void OnChatCensorToggled(object sender, BindableValueChangedEventArgs<bool> e) => ReflowRows(true);
+        private void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e) => ChangeChannel(e.Value);
+        private void OnChatCensorToggled(object? sender, BindableValueChangedEventArgs<bool> e) => ReflowRows(true);
 
         public override void Destroy()
         {
             ActiveChannel.ValueChanged -= OnActiveChannelChanged;
             ConfigManager.ChatCensorEnabled.ValueChanged -= OnChatCensorToggled;
             ClearDisplayedMessages();
-            SenderMenuRequested = null;
+            SenderMenuRequested = null!;
             base.Destroy();
         }
     }

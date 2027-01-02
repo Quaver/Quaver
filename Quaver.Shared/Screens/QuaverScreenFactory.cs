@@ -46,9 +46,9 @@ namespace Quaver.Shared.Screens
             MusicPlayer = () => new MusicPlayerScreen(),
             Theater = () => new TheaterScreen(),
             Importing = (multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport) =>
-                new ImportingScreen(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport),
+                new ImportingScreen(multiplayerScreen!, fromSelect, fullSync, selectMapIdAfterImport),
             MapLoading = (scores, replay, spectatorClient) =>
-                new MapLoadingScreen(scores, replay, spectatorClient),
+                new MapLoadingScreen(scores, replay!, spectatorClient!),
             MultiplayerGame = () => new MultiplayerGameScreen(),
             Multiplayer = (game, playTrackOnFirstUpdate) =>
                 new MultiplayerScreen(game, playTrackOnFirstUpdate),

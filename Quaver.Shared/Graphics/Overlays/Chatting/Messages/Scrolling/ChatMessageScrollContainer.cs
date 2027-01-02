@@ -62,7 +62,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingIcon { get; set; }
+        private LoadingWheel LoadingIcon { get; set; } = null!;
 
         /// <summary>
         ///     Chat messages that are apart of the message history queue
@@ -112,7 +112,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <summary>
         ///     Last visibility state applied by the chat overlay.
@@ -159,7 +159,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
             InputEnabled = GraphicsHelper.RectangleContains(ScreenRectangle, MouseManager.CurrentState.Position)
                            && !KeyboardManager.CurrentState.IsKeyDown(Keys.LeftAlt)
                            && !KeyboardManager.CurrentState.IsKeyDown(Keys.RightAlt)
-                           && !OnlineChat.Instance.IsJoinChannelDialogOpen();
+                           && !OnlineChat.Instance!.IsJoinChannelDialogOpen();
 
             SynchronizeMessageStore();
             FlushMessageHistoryQueue();
@@ -599,7 +599,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
             ActiveRightClickOptions.Visible = false;
             ActiveRightClickOptions.Parent = null;
             ActiveRightClickOptions.Destroy();
-            ActiveRightClickOptions = null;
+            ActiveRightClickOptions = null!;
         }
 
     }

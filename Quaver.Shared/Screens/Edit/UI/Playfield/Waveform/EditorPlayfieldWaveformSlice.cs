@@ -62,9 +62,9 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Waveform
         public override void Destroy()
         {
             _sliceSprite?.Destroy();
-            _sliceSprite = null;
+            _sliceSprite = null!;
             _sliceTexture?.Dispose();
-            _sliceTexture = null;
+            _sliceTexture = null!;
             base.Destroy();
         }
     }

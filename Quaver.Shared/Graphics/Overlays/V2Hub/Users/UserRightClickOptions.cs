@@ -27,7 +27,7 @@ public sealed class UserRightClickOptions : V2Dropdown<UserMenuAction>
 {
     private User User { get; }
 
-    public UserRightClickOptions(User user, float width, SkinV2DropdownConfig config, Container overlayHost, ISet<UserMenuAction> excludedActions = null)
+    public UserRightClickOptions(User user, float width, SkinV2DropdownConfig config, Container overlayHost, ISet<UserMenuAction> excludedActions = null!)
         : base(width, GetOptions(user, excludedActions), FontManager.GetWobbleFont(config.Font), config, overlayHost)
     {
         User = user;
@@ -97,7 +97,7 @@ public sealed class UserRightClickOptions : V2Dropdown<UserMenuAction>
         return options;
     }
 
-    private void OnOptionSelected(object sender, DropdownOptionEventArgs<UserMenuAction> e) => PerformAction(User, e.Option.Value);
+    private void OnOptionSelected(object? sender, DropdownOptionEventArgs<UserMenuAction> e) => PerformAction(User, e.Option.Value);
 
     public static bool PerformAction(User user, UserMenuAction action)
     {
@@ -109,9 +109,13 @@ public sealed class UserRightClickOptions : V2Dropdown<UserMenuAction>
         if (action != UserMenuAction.ViewProfile &&
             action != UserMenuAction.ViewClan &&
             action != UserMenuAction.SteamProfile &&
-            action != UserMenuAction.Chat &&
-            !OnlineManager.OnlineUsers.TryGetValue(id, out user))
-            return false;
+            action != UserMenuAction.Chat)
+        {
+            if (!OnlineManager.OnlineUsers.TryGetValue(id, out var onlineUser))
+                return false;
+
+            user = onlineUser;
+        }
 
         switch (action)
         {

@@ -112,10 +112,10 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             RecalculateContainerHeight();
         });
 
-        private void OnAutoModUpdated(object sender, BindableValueChangedEventArgs<AutoModMapset> e)
+        private void OnAutoModUpdated(object? sender, BindableValueChangedEventArgs<AutoModMapset> e)
             => Refresh();
 
-        private void OnFilterCategoryChanged(object sender, BindableValueChangedEventArgs<AutoModIssueCategory> e)
+        private void OnFilterCategoryChanged(object? sender, BindableValueChangedEventArgs<AutoModIssueCategory> e)
             => Refresh();
     }
 }

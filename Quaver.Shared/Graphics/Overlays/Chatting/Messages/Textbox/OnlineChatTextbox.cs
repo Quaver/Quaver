@@ -111,7 +111,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Textbox
                     return;
 
                 ActiveChannel.Value?.QueueMessage(message);
-                OnlineManager.Client?.SendMessage(ActiveChannel.Value.Name, message.Message);
+                OnlineManager.Client?.SendMessage(ActiveChannel.Value!.Name, message.Message);
             };
         }
 

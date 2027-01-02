@@ -19,27 +19,27 @@ namespace Quaver.Shared.Graphics.Online.Username
         /// <summary>
         ///     The containing box for the dialog.
         /// </summary>
-        private Sprite ContainingBox { get; set; }
+        private Sprite ContainingBox { get; set; } = null!;
 
         /// <summary>
         ///     The header text to create a username.
         /// </summary>
-        private SpriteText Header { get; set; }
+        private SpriteText Header { get; set; } = null!;
 
         /// <summary>
         ///     The text content of the dialog which displays the requirements for usernames.
         /// </summary>
-        private SpriteText TextContent { get; set; }
+        private SpriteText TextContent { get; set; } = null!;
 
         /// <summary>
         ///     Second line for text content.
         /// </summary>
-        private SpriteText TextContent2 { get; set; }
+        private SpriteText TextContent2 { get; set; } = null!;
 
         /// <summary>
         ///     The textbox to enter a username.
         /// </summary>
-        private UsernameSelectionTextbox Textbox { get; set; }
+        private UsernameSelectionTextbox Textbox { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

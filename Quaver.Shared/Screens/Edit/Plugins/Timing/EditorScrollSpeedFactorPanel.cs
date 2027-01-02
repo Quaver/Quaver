@@ -45,7 +45,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         /// </summary>
         public bool IsBuiltIn { get; set; } = true;
 
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         public bool IsWorkshop { get; set; }
 
@@ -85,7 +85,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         ///     When not null, <see cref="SelectedScrollGroupId"/> will be set to this value next
         /// </summary>
         /// <seealso cref="SelectTimingGroup"/>
-        private string PendingSelectScrollGroupId { get; set; }
+        private string PendingSelectScrollGroupId { get; set; } = null!;
 
         /// <summary>
         ///     ImGui saves the last tab selection, so we add this to prevent selection cycling.
@@ -239,7 +239,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
             if (PendingSelectScrollGroupId != null && PendingSelectScrollGroupId != SelectedScrollGroupId)
             {
                 SelectedScrollGroupId = PendingSelectScrollGroupId;
-                PendingSelectScrollGroupId = null;
+                PendingSelectScrollGroupId = null!;
                 SelectionCooldown = true;
             }
 
@@ -569,8 +569,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                         else if (KeyboardManager.CurrentState.IsKeyDown(Keys.LeftShift) ||
                                  KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift))
                         {
-                            var min = SelectedScrollSpeedFactors.MinBy(s => s.StartTime).StartTime;
-                            var max = SelectedScrollSpeedFactors.MaxBy(s => s.StartTime).StartTime;
+                            var min = SelectedScrollSpeedFactors.MinBy(s => s.StartTime)!.StartTime;
+                            var max = SelectedScrollSpeedFactors.MaxBy(s => s.StartTime)!.StartTime;
 
                             if (ssf.StartTime < min)
                             {

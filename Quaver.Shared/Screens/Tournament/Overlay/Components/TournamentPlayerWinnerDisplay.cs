@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay.Components
         /// </summary>
         public static string Directory => TournamentOverlay.Directory;
 
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         private bool IsWinning { get; set; }
 

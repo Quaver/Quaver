@@ -74,40 +74,40 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         ///     Pools of reusable GameplayHitObjectKeys's for drawing hitobjects on screen.
         ///     One pool for each lane.
         /// </summary>
-        public List<ConcurrentBag<GameplayHitObjectKeys>> HitObjectPools { get; private set; }
+        public List<ConcurrentBag<GameplayHitObjectKeys>> HitObjectPools { get; private set; } = null!;
 
         /// <summary>
         ///     Used for constructing <see cref="HitObjectQueueLanes"/>
         /// </summary>
-        public List<NoteControllerKeys> HitObjectInfos { get; private set; }
+        public List<NoteControllerKeys> HitObjectInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Hitobject info queues used for input and scoring.
         ///     One queue for each lane.
         /// </summary>
-        public List<Queue<NoteControllerKeys>> HitObjectQueueLanes { get; set; }
+        public List<Queue<NoteControllerKeys>> HitObjectQueueLanes { get; set; } = null!;
 
         /// <summary>
         ///     Hitobject info queues used for input and scoring.
         ///     One queue for each lane.
         /// </summary>
-        public List<Queue<NoteControllerKeys>> MineLanes { get; set; }
+        public List<Queue<NoteControllerKeys>> MineLanes { get; set; } = null!;
 
         /// <summary>
         ///     Queues for held long notes used for input and scoring.
         ///     One queue for each lane.
         /// </summary>
-        public List<Queue<NoteControllerKeys>> HeldLongNoteLanes { get; private set; }
+        public List<Queue<NoteControllerKeys>> HeldLongNoteLanes { get; private set; } = null!;
 
         /// <summary>
         ///      All hitobjects that are currently rendered on screen.
         /// </summary>
-        public HashSet<NoteControllerKeys> RenderedHitObjectInfos { get; private set; }
+        public HashSet<NoteControllerKeys> RenderedHitObjectInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Used by <see cref="UpdateHitObjects"/> to avoid instantiating a new hash set every update
         /// </summary>
-        public HashSet<NoteControllerKeys> InRangeHitObjectInfos { get; private set; }
+        public HashSet<NoteControllerKeys> InRangeHitObjectInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Loose upper bound of the number of hitobjects on screen at one time.
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         ///
         ///     Set to null when not applicable (e.g. outside of a replay).
         /// </summary>
-        public Dictionary<HitObjectInfo, List<HitStat>> HitStats { get; private set; }
+        public Dictionary<HitObjectInfo, List<HitStat>> HitStats { get; private set; } = null!;
 
         /// <summary>
         ///     Note alpha when showing hits.
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         {
             get
             {
-                HitObjectInfo nextHitObject = null;
+                HitObjectInfo nextHitObject = null!;
                 foreach (var lane in HitObjectQueueLanes)
                 {
                     if (lane.Count == 0)
@@ -239,7 +239,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
                     }
                 }
 
-                return nextHitObject;
+                return nextHitObject!;
             }
         }
 
@@ -289,7 +289,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
 
             foreach (var (id, timingGroup) in Map.TimingGroups)
             {
-                if (TimingGroupControllers.TryGetValue(id, out TimingGroupControllerKeys timingGroupController))
+                if (TimingGroupControllers.TryGetValue(id, out TimingGroupControllerKeys? timingGroupController))
                     continue;
 
                 if (timingGroup is ScrollGroup scrollGroup)
@@ -495,14 +495,14 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// </summary>
         /// <param name="laneIndex"></param>
         /// <returns></returns>
-        public NoteControllerKeys GetClosestTap(int lane) => HitObjectQueueLanes[lane].Count > 0 ? HitObjectQueueLanes[lane].Peek() : null;
+        public NoteControllerKeys GetClosestTap(int lane) => HitObjectQueueLanes[lane].Count > 0 ? HitObjectQueueLanes[lane].Peek() : null!;
 
         /// <summary>
         ///     Returns the earliest active Long Note
         /// </summary>
         /// <param name="laneIndex"></param>
         /// <returns></returns>
-        public NoteControllerKeys GetClosestRelease(int lane) => HeldLongNoteLanes[lane].Count > 0 ? HeldLongNoteLanes[lane].Peek() : null;
+        public NoteControllerKeys GetClosestRelease(int lane) => HeldLongNoteLanes[lane].Count > 0 ? HeldLongNoteLanes[lane].Peek() : null!;
 
         /// <summary>
         ///     Determine which hitobjects to render and update rendered hitobjects' sprite positions.
@@ -540,7 +540,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
 
             foreach (var info in InRangeHitObjectInfos)
             {
-                GameplayHitObjectKeys hitObject;
+                GameplayHitObjectKeys? hitObject;
                 if (!HitObjectPools[info.Lane - 1].TryTake(out hitObject))
                     hitObject = new GameplayHitObjectKeys(info.Lane - 1, Ruleset, this);
 
@@ -672,7 +672,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
             var window = Ruleset.ScoreProcessor.JudgementWindow[Judgement.Okay] * Ruleset.ScoreProcessor.WindowReleaseMultiplier[Judgement.Okay];
 
             // The judgement that is given when a user completely fails to release.
-            var missedReleaseJudgement = Ruleset.ScoreProcessor.Windows.LNMissJudgement.Value;
+            var missedReleaseJudgement = Ruleset.ScoreProcessor.Windows.LNMissJudgement!.Value;
 
             // Check to see if any LN releases were missed (Counts as a good instead of a miss.)
             foreach (var lane in HeldLongNoteLanes)
@@ -815,8 +815,8 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
             Update(new GameTime());
         }
 
-        private void OnRateChanged(object sender, TrackRateChangedEventArgs e) => ForceUpdateLNSize();
+        private void OnRateChanged(object? sender, TrackRateChangedEventArgs e) => ForceUpdateLNSize();
 
-        private void OnScrollSpeedChanged(object sender, BindableValueChangedEventArgs<int> e) => ForceUpdateLNSize();
+        private void OnScrollSpeedChanged(object? sender, BindableValueChangedEventArgs<int> e) => ForceUpdateLNSize();
     }
 }

@@ -109,18 +109,18 @@ namespace Quaver.Shared.Screens.Multi.UI.Footer
             AlignRightItems();
         });
 
-        private void OnPlayerNotReady(object sender, PlayerNotReadyEventArgs e)
+        private void OnPlayerNotReady(object? sender, PlayerNotReadyEventArgs e)
         {
             //UpdateState();
         }
 
-        private void OnPlayerReady(object sender, PlayerReadyEventArgs e)
+        private void OnPlayerReady(object? sender, PlayerReadyEventArgs e)
         {
             //UpdateState();
         }
 
-        private void OnHostChanged(object sender, GameHostChangedEventArgs e) => UpdateState();
+        private void OnHostChanged(object? sender, GameHostChangedEventArgs e) => UpdateState();
 
-        private void OnRulesetChanged(object sender, RulesetChangedEventArgs e) => UpdateState();
+        private void OnRulesetChanged(object? sender, RulesetChangedEventArgs e) => UpdateState();
     }
 }

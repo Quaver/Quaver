@@ -57,8 +57,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         private WobbleFontStore RowFont { get; }
         private Texture2D Banner { get; set; }
-        private Texture2D BoundPartialBanner { get; set; }
-        private string RequestedBannerKey { get; set; }
+        private Texture2D BoundPartialBanner { get; set; } = null!;
+        private string RequestedBannerKey { get; set; } = null!;
         private bool HasBannerSpace { get; set; }
         private bool ShowInProgress { get; set; }
         private bool ShowLock { get; set; }
@@ -174,7 +174,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var bannerChanged = RequestedBannerKey != bannerKey;
             var idChanged = Item?.Id != item?.Id;
 
-            Item = item;
+            Item = item!;
             Index = index;
 
             if (idChanged)
@@ -183,9 +183,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             if (bannerChanged)
             {
                 Banner = UserInterface.DefaultBanner;
-                RequestedBannerKey = null;
+                RequestedBannerKey = null!;
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
             }
 
             if (item == null)
@@ -200,7 +200,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
             UpdatePills();
             ResizeToList();
-            Surface.Set(null, RowButton.IsHovered, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered, List.IsSelected(Item));
             UpdatePartialBanner();
         }
 
@@ -218,7 +218,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 Y <= -List.ContentContainer.Y + List.Height)
                 RequestBanner(Item, bannerKey);
 
-            Surface.Set(null, RowButton.IsHovered && canInteract, List.IsSelected(Item));
+            Surface.Set(null!, RowButton.IsHovered && canInteract, List.IsSelected(Item));
             UpdatePartialBanner();
             base.Update(gameTime);
         }
@@ -334,7 +334,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 LayoutContent();
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             Surface.Size = size;
             RowButton.Size = size;
@@ -361,7 +361,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             if (!HasBannerSpace && BoundPartialBanner != null)
             {
                 List.PartialBannerCache.Unbind(PartialBanner);
-                BoundPartialBanner = null;
+                BoundPartialBanner = null!;
             }
             if (!HasBannerSpace)
                 PartialBanner.Visible = false;
@@ -437,7 +437,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             });
         }
 
-        private void OnLocalBannerLoaded(object sender, BannerLoadedEventArgs args)
+        private void OnLocalBannerLoaded(object? sender, BannerLoadedEventArgs args)
         {
             if (IsDisposed || Item == null || args?.Mapset == null)
                 return;
@@ -467,7 +467,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                 if (BoundPartialBanner != null)
                 {
                     List.PartialBannerCache.Unbind(PartialBanner);
-                    BoundPartialBanner = null;
+                    BoundPartialBanner = null!;
                 }
                 return;
             }
@@ -483,14 +483,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private static Map FindLocalMap(MultiplayerGame game)
         {
             if (game == null)
-                return null;
+                return null!;
 
-            return (!string.IsNullOrEmpty(game.MapMd5) ? MapManager.FindMapFromMd5(game.MapMd5) : null) ??
-                   (!string.IsNullOrEmpty(game.AlternativeMd5) ? MapManager.FindMapFromMd5(game.AlternativeMd5) : null);
+            return ((!string.IsNullOrEmpty(game.MapMd5) ? MapManager.FindMapFromMd5(game.MapMd5) : null) ??
+                   (!string.IsNullOrEmpty(game.AlternativeMd5) ? MapManager.FindMapFromMd5(game.AlternativeMd5) : null))!;
         }
 
         private static string GetBannerKey(MultiplayerGame game) =>
-            game == null ? null : $"{game.MapsetId}:{game.MapMd5}:{game.AlternativeMd5}";
+            game == null ? null! : $"{game.MapsetId}:{game.MapMd5}:{game.AlternativeMd5}";
 
         internal static string GetRulesetLabel(MultiplayerGameRuleset ruleset) => ruleset switch
         {
@@ -500,9 +500,9 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             _ => ruleset.ToString()
         };
 
-        private void OnRowClicked(object sender, EventArgs args) => List.HandleRowClick(Item);
+        private void OnRowClicked(object? sender, EventArgs args) => List.HandleRowClick(Item);
 
-        private void OnRowRightClicked(object sender, EventArgs args) => List.HandleRowRightClick(Item);
+        private void OnRowRightClicked(object? sender, EventArgs args) => List.HandleRowRightClick(Item);
 
         private RoundedButton CreatePill(Drawable parent, float height) => new RoundedButton
         {

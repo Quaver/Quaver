@@ -138,7 +138,7 @@ namespace Quaver.Shared.IPC
             }
 
             MapManager.Selected.Value = map;
-            game?.CurrentScreen?.Exit(() => new EditScreen(map, AudioEngine.LoadMapAudioTrack(map), initialSelection: selection));
+            game?.CurrentScreen?.Exit(() => new EditScreen(map, AudioEngine.LoadMapAudioTrack(map), initialSelection: selection!));
         }
 
         /// <summary>
@@ -202,7 +202,7 @@ namespace Quaver.Shared.IPC
 
             var mapset = MapManager.Mapsets.Find(x => x.Maps.First().MapSetId == id);
 
-            if (SelectMapIfImported(mapset?.Maps.First()))
+            if (SelectMapIfImported(mapset?.Maps.First()!))
                 return;
 
             if (!IsConnected())

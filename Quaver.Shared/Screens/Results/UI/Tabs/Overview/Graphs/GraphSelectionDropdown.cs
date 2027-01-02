@@ -42,7 +42,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnItemSelected(object sender, DropdownClickedEventArgs e)
+        private void OnItemSelected(object? sender, DropdownClickedEventArgs e)
         {
             if (ConfigManager.ResultGraph == null)
                 return;

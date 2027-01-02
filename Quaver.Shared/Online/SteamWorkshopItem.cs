@@ -9,7 +9,7 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The current workshop  upload
         /// </summary>
-        public static SteamWorkshopItem Current { get; private set; }
+        public static SteamWorkshopItem Current { get; private set; } = null!;
 
         /// <summary>
         ///     The handle used to start making calls to upload the item
@@ -19,17 +19,17 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The title of the item.
         /// </summary>
-        public string Title { get; }
+        public string Title { get; } = null!;
 
         /// <summary>
         ///     The path to the file
         /// </summary>
-        public string PreviewFilePath { get; }
+        public string PreviewFilePath { get; } = null!;
 
         /// <summary>
         ///     The path to the skin folder
         /// </summary>
-        public string FolderPath { get; }
+        public string FolderPath { get; } = null!;
 
         /// <summary>
         ///     The file path of the text file that contains the id of the item

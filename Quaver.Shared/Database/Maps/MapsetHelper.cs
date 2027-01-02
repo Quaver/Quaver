@@ -80,7 +80,7 @@ namespace Quaver.Shared.Database.Maps
             var gameModes = musicPlayer ? new Bindable<GameMode>(0) { Value = 0 } : null;
             var orderMapsetsBy = musicPlayer ? ConfigManager.MusicPlayerOrderMapsBy : null;
 
-            return OrderMapsetsByConfigValue(searched, separateMapsets, gameModes, orderMapsetsBy);
+            return OrderMapsetsByConfigValue(searched, separateMapsets, gameModes, orderMapsetsBy!);
         }
 
         /// <summary>
@@ -256,7 +256,7 @@ namespace Quaver.Shared.Database.Maps
         /// <returns></returns>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
         internal static List<Mapset> OrderMapsetsByConfigValue(List<Mapset> mapsets, bool separateMapsets = true,
-            Bindable<GameMode> gameMode = null, Bindable<OrderMapsetsBy> orderMapsetsBy = null)
+            Bindable<GameMode>? gameMode = null, Bindable<OrderMapsetsBy> orderMapsetsBy = null!)
         {
             // Default to song select filter options
             if (gameMode == null)
@@ -419,7 +419,7 @@ namespace Quaver.Shared.Database.Maps
                     newMapsets.Add(new Mapset
                     {
                         Directory = mapset.Directory,
-                        Maps = new List<Map> { map }
+                        Maps = new List<Map> { map! }
                     });
                 }
             }
@@ -441,7 +441,7 @@ namespace Quaver.Shared.Database.Maps
                 var mapset = new Mapset
                 {
                     Directory = map?.Mapset?.Directory ?? "",
-                    Maps = new List<Map> { map }
+                    Maps = new List<Map> { map! }
                 };
 
                 mapsets.Add(mapset);
@@ -787,7 +787,7 @@ namespace Quaver.Shared.Database.Maps
         /// <param name="operation"></param>
         /// <param name="invert"></param>
         /// <returns></returns>
-        private static bool CompareValues<T>(T val1, T val2, TokenKind operation, bool invert) where T : IComparable<T>
+        private static bool CompareValues<T>(T? val1, T? val2, TokenKind operation, bool invert) where T : IComparable<T>
         {
             if (val1 == null || val2 == null)
                 return false;

@@ -44,7 +44,7 @@ namespace Quaver.Shared.Online.API.User
     public class APIResponseUserSearch
     {
         [JsonProperty("users")]
-        public List<APIResponseUserSearchUser> Users { get; set; }
+        public List<APIResponseUserSearchUser> Users { get; set; } = null!;
     }
 
     public class APIResponseUserSearchUser
@@ -53,25 +53,25 @@ namespace Quaver.Shared.Online.API.User
         public int Id { get; set; }
 
         [JsonProperty("steam_id")]
-        public string SteamId { get; set; }
+        public string SteamId { get; set; } = null!;
 
         [JsonProperty("username")]
-        public string Username { get; set; }
+        public string Username { get; set; } = null!;
 
         [JsonProperty("usergroups")]
         public UserGroups UserGroups { get; set; }
 
         [JsonProperty("country")]
-        public string Country { get; set; }
+        public string Country { get; set; } = null!;
 
         [JsonProperty("clan_id")]
-        public string ClanId { get; set; }
+        public string ClanId { get; set; } = null!;
 
         [JsonProperty("clan_tag")]
-        public string ClanTag { get; set; }
+        public string ClanTag { get; set; } = null!;
 
         [JsonProperty("clan_accent_color")]
-        public string ClanAccentColor { get; set; }
+        public string ClanAccentColor { get; set; } = null!;
 
         [JsonProperty("latest_activity")]
         public DateTime LatestActivity { get; set; }

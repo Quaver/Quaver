@@ -28,57 +28,57 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
 
         /// <summary>
         /// </summary>
-        private Sprite Background { get; set; }
+        private Sprite Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Brightness { get; set; }
+        private Sprite Brightness { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoMapHeader { get; set; }
+        private SpriteTextPlus NoMapHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoMapSubHeader { get; set; }
+        private SpriteTextPlus NoMapSubHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private RoundedButton RankedStatus { get; set; }
+        private RoundedButton RankedStatus { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Mode { get; set; }
+        private Sprite Mode { get; set; } = null!;
 
-        private SpriteTextPlus ModeText { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private PlaylistDifficultyDisplay DifficultyRange { get; set; }
+        private SpriteTextPlus ModeText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Title { get; set; }
+        private PlaylistDifficultyDisplay DifficultyRange { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Title { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataBpm Bpm { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterMetadataLength Length { get; set; }
+        private FilterMetadataBpm Bpm { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadFilterLongNotePercentage LongNotePercentage { get; set; }
+        private FilterMetadataLength Length { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadFilterMapCount MapCount { get; set; }
+        private DownloadFilterLongNotePercentage LongNotePercentage { get; set; } = null!;
+
+        /// <summary>
+        /// </summary>
+        private DownloadFilterMapCount MapCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -253,7 +253,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
         /// </summary>
         private void CreateBpm()
         {
-            Bpm = new FilterMetadataBpm(new Bindable<Map>(null))
+            Bpm = new FilterMetadataBpm(new Bindable<Map>(null!))
             {
                 Parent = this,
                 Alignment = Alignment.TopLeft,
@@ -267,7 +267,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
         /// </summary>
         private void CreateLength()
         {
-            Length = new FilterMetadataLength(new Bindable<Map>(null))
+            Length = new FilterMetadataLength(new Bindable<Map>(null!))
             {
                 Parent = this,
                 Alignment = Alignment.TopLeft,
@@ -322,7 +322,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
             var mapset = e.Value;
 

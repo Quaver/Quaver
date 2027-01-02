@@ -14,17 +14,17 @@ namespace Quaver.Shared.Online.Chat
 {
     public static class ChatSession
     {
-        public static Bindable<ChatChannel> ActiveChannel { get; } = new Bindable<ChatChannel>(null);
+        public static Bindable<ChatChannel> ActiveChannel { get; } = new Bindable<ChatChannel>(null!);
 
         public static BindableList<ChatChannel> AvailableChannels { get; } = new BindableList<ChatChannel>(new List<ChatChannel>());
 
         public static BindableList<ChatChannel> JoinedChannels { get; } = new BindableList<ChatChannel>(new List<ChatChannel>());
 
-        public static event Action<ChatChannel> ChannelUpdated;
+        public static event Action<ChatChannel>? ChannelUpdated;
 
-        public static event Action<ChatChannel, ChatMessage> DirectMessageReceived;
+        public static event Action<ChatChannel, ChatMessage>? DirectMessageReceived;
 
-        private static OnlineClient SubscribedClient { get; set; }
+        private static OnlineClient SubscribedClient { get; set; } = null!;
 
         static ChatSession()
         {
@@ -35,7 +35,7 @@ namespace Quaver.Shared.Online.Chat
                 SubscribeToOnlineEvents();
         }
 
-        private static void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e)
+        private static void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e)
         {
             if (e.Value == null)
                 return;
@@ -45,7 +45,7 @@ namespace Quaver.Shared.Online.Chat
             ChannelUpdated?.Invoke(e.Value);
         }
 
-        private static void OnConnectionStatusChanged(object sender,
+        private static void OnConnectionStatusChanged(object? sender,
             BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (e.Value != ConnectionStatus.Connected)
@@ -94,10 +94,10 @@ namespace Quaver.Shared.Online.Chat
             SubscribedClient.OnJoinedChatChannel -= OnJoinedChatChannel;
             SubscribedClient.OnLeftChatChannel -= OnLeftChatChannel;
             SubscribedClient.OnChatMessageReceived -= OnChatMessageReceived;
-            SubscribedClient = null;
+            SubscribedClient = null!;
         }
 
-        private static void OnAvailableChatChannel(object sender, AvailableChatChannelEventArgs e)
+        private static void OnAvailableChatChannel(object? sender, AvailableChatChannelEventArgs e)
         {
             if (AvailableChannels.Value.Contains(e.Channel))
                 return;
@@ -106,7 +106,7 @@ namespace Quaver.Shared.Online.Chat
             Logger.Important($"Received available chat channel: {e.Channel.Name}", LogType.Runtime);
         }
 
-        private static void OnFailedToJoinChatChannel(object sender, FailedToJoinChatChannelEventArgs e)
+        private static void OnFailedToJoinChatChannel(object? sender, FailedToJoinChatChannelEventArgs e)
         {
             var message = $"Failed to join channel: {e.Channel}";
 
@@ -114,7 +114,7 @@ namespace Quaver.Shared.Online.Chat
             Logger.Important(message, LogType.Runtime);
         }
 
-        private static void OnJoinedChatChannel(object sender, JoinedChatChannelEventArgs e)
+        private static void OnJoinedChatChannel(object? sender, JoinedChatChannelEventArgs e)
         {
             var channel = AvailableChannels.Value.Find(x => x.Name == e.Channel) ?? new ChatChannel
             {
@@ -132,7 +132,7 @@ namespace Quaver.Shared.Online.Chat
             Logger.Important($"Joined chat channel: {channel.Name} | {channel.Description}", LogType.Runtime);
         }
 
-        private static void OnLeftChatChannel(object sender, LeftChatChannelEventArgs e)
+        private static void OnLeftChatChannel(object? sender, LeftChatChannelEventArgs e)
         {
             var channel = JoinedChannels.Value.Find(x => x.Name == e.ChannelName);
             if (channel == null)
@@ -142,7 +142,7 @@ namespace Quaver.Shared.Online.Chat
             Logger.Important($"Left chat channel: {channel.Name} | {channel.Description}", LogType.Runtime);
         }
 
-        private static void OnChatMessageReceived(object sender, ChatMessageEventArgs e)
+        private static void OnChatMessageReceived(object? sender, ChatMessageEventArgs e)
         {
             if (OnlineManager.Self != null && e.Message.SenderId == OnlineManager.Self.OnlineUser.Id)
                 return;
@@ -171,7 +171,7 @@ namespace Quaver.Shared.Online.Chat
             } 
             else if(isDirectMessage)
             {
-                channel.DirectMessageUser ??= onlineUser;
+                channel!.DirectMessageUser ??= onlineUser;
             }
 
             if (channel == null)
@@ -212,7 +212,7 @@ namespace Quaver.Shared.Online.Chat
             return channel;
         }
 
-        private static void OnChannelClosed(object sender, ChannelClosedEventArgs e)
+        private static void OnChannelClosed(object? sender, ChannelClosedEventArgs e)
         {
             if (!JoinedChannels.Value.Contains(e.Channel))
                 return;
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Online.Chat
             JoinedChannels.Remove(e.Channel);
 
             if (ActiveChannel.Value == e.Channel)
-                ActiveChannel.Value = JoinedChannels.Value.Count == 0 ? null : JoinedChannels.Value[0];
+                ActiveChannel.Value = JoinedChannels.Value.Count == 0 ? null! : JoinedChannels.Value[0];
         }
 
         private static void RemoveSpecialChannels()

@@ -48,23 +48,23 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private CircleAvatar Avatar { get; set; }
+        private CircleAvatar Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ClanTag Clan { get; set; }
+        private ClanTag Clan { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Caret { get; set; }
+        private Sprite Caret { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -73,7 +73,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
         /// <summary>
         ///     Event invoked when the logged in user has been resized
         /// </summary>
-        public event EventHandler<LoggedInUserResizedEventArgs> Resized;
+        public event EventHandler<LoggedInUserResizedEventArgs>? Resized;
 
         /// <summary>
         /// </summary>
@@ -139,7 +139,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
                 ConfigManager.Username.ValueChanged -= OnUsernameChanged;
 
             OnlineManager.Status.ValueChanged -= OnOnlineStatusChanged;
-            Resized = null;
+            Resized = null!;
 
             base.Destroy();
         }
@@ -271,7 +271,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUsernameChanged(object sender, BindableValueChangedEventArgs<string> e) => UpdateText();
+        private void OnUsernameChanged(object? sender, BindableValueChangedEventArgs<string> e) => UpdateText();
 
         /// <summary>
         /// </summary>
@@ -287,7 +287,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
             => UpdateText();
 
         /// <summary>

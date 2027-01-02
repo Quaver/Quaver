@@ -63,7 +63,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private int _effectiveFlakeCount;
         private float _globalWindTime;
 
-        private readonly Texture2D[] _icons;
+        private readonly Texture2D[] _icons = null!;
         private float _iconBaseSize = 32f;
         private float _resolutionScale = 1f;
 

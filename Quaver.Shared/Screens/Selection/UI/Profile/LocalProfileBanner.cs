@@ -31,35 +31,35 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
 
         /// <summary>
         /// </summary>
-        private Sprite BackgroundImage { get; set; }
+        private Sprite BackgroundImage { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ProfileType { get; set; }
+        private SpriteTextPlus ProfileType { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton ModeButton { get; set; }
+        private IconButton ModeButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton DeleteButton { get; set; }
+        private IconButton DeleteButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton ViewScoresButton { get; set; }
+        private IconButton ViewScoresButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>

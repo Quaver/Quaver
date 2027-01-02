@@ -65,11 +65,11 @@ namespace Quaver.Shared.Screens.Importing
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
 
         /// <summary>
         /// </summary>
-        public ImportingScreen(MultiplayerScreen multiplayerScreen = null, bool fromSelect = false,
+        public ImportingScreen(MultiplayerScreen multiplayerScreen = null!, bool fromSelect = false,
             bool fullSync = false, int? selectMapIdAfterImport = null)
         {
             ComingFromSelect = fromSelect;

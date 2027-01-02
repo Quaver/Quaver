@@ -64,7 +64,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private float _updateAccumulator;
         private int _effectiveColumnCount;
         private readonly Texture2D[] _icons;
-        private Texture2D _iconAtlas;
+        private Texture2D _iconAtlas = null!;
         private readonly Rectangle[] _iconSourceRects = new Rectangle[3];
         private bool _atlasReady;
         private readonly float[] _trailAlphas = new float[MaxTrailLength];

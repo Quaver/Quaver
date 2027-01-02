@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.Bookmarks.Edit
 
         [MoonSharpVisible(false)]
         public EditorActionEditBookmark(EditorActionManager manager, Qua workingMap, BookmarkInfo bookmark,
-            string newNote, string newColorRgb = null)
+            string newNote, string? newColorRgb = null)
         {
             ActionManager = manager;
             WorkingMap = workingMap;

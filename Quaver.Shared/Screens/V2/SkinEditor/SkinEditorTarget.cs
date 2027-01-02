@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Func<T> visible;
         private readonly Action reveal;
 
-        public SkinEditorRows(string parent, Func<T> hovered, Func<T> visible, Action reveal = null)
+        public SkinEditorRows(string parent, Func<T> hovered, Func<T> visible, Action reveal = null!)
         {
             this.parent = parent;
             this.hovered = hovered;
@@ -38,8 +38,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             new SkinEditorTarget(id, label, paths)
             {
                 ParentId = parent,
-                PreviewHitTest = () => hovered() is T row ? part(row) : null,
-                SelectedSurface = () => visible() is T row ? part(row) : null,
+                PreviewHitTest = () => hovered() is T row ? part(row) : null!,
+                SelectedSurface = () => visible() is T row ? part(row) : null!,
                 RevealStep = reveal
             };
     }
@@ -52,7 +52,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
     internal sealed class SkinEditorResizeBinding
     {
-        public string PropertyPath { get; init; }
+        public string PropertyPath { get; init; } = null!;
 
         public SkinEditorResizeAxis Axis { get; init; }
 
@@ -60,9 +60,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public float MaxValue { get; init; } = 4096f;
 
-        public IReadOnlyList<SkinEditorProperty> Properties { get; init; }
+        public IReadOnlyList<SkinEditorProperty> Properties { get; init; } = null!;
 
-        public Action<Drawable, float> ApplyLive { get; init; }
+        public Action<Drawable, float> ApplyLive { get; init; } = null!;
     }
 
     internal sealed class SkinEditorTarget
@@ -71,7 +71,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public string Label { get; }
 
-        public string ParentId { get; set; }
+        public string ParentId { get; set; } = null!;
 
         public bool UseCheckboxes { get; init; }
 
@@ -83,26 +83,26 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public IReadOnlyList<Drawable> Drawables { get; }
 
-        public Func<Drawable> PreviewHitTest { get; set; }
+        public Func<Drawable> PreviewHitTest { get; set; } = null!;
 
-        public Func<Drawable> SelectedSurface { get; set; }
+        public Func<Drawable> SelectedSurface { get; set; } = null!;
 
-        public Action RevealStep { get; set; }
+        public Action RevealStep { get; set; } = null!;
 
         /// <summary>
         ///     Optional dot-separated path to a <see cref="SkinV2PlacementConfig"/> controlling this target's anchor.
         /// </summary>
-        public string PlacementPath { get; set; }
+        public string PlacementPath { get; set; } = null!;
 
         /// <summary>
         ///     Optional container whose 9-point anchor positions this target attaches to.
         /// </summary>
-        public Drawable AnchorContainer { get; set; }
+        public Drawable AnchorContainer { get; set; } = null!;
 
         /// <summary>
         ///     Optional container used when comparing sibling draw layers (defaults to <see cref="AnchorContainer"/>).
         /// </summary>
-        public Drawable LayerContainer { get; set; }
+        public Drawable LayerContainer { get; set; } = null!;
 
         /// <summary>
         ///     When true, this target is always kept above sibling elements and layer controls are hidden.
@@ -112,31 +112,31 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         /// <summary>
         ///     Optional layout-computed base offset added to the placement config for a given anchor.
         /// </summary>
-        public Func<Alignment, Microsoft.Xna.Framework.Vector2> PlacementBaseOffset { get; set; }
+        public Func<Alignment, Microsoft.Xna.Framework.Vector2> PlacementBaseOffset { get; set; } = null!;
 
         /// <summary>
         ///     Optional direct placement reference for dynamic targets (such as custom image elements).
         /// </summary>
-        public SkinV2PlacementConfig PlacementOverride { get; set; }
+        public SkinV2PlacementConfig PlacementOverride { get; set; } = null!;
 
         /// <summary>
         ///     Optional per-target inspector properties for dynamic targets not discovered from <see cref="SkinV2Config"/>.
         /// </summary>
-        public IReadOnlyList<SkinEditorProperty> CustomProperties { get; set; }
+        public IReadOnlyList<SkinEditorProperty> CustomProperties { get; set; } = null!;
 
         /// <summary>
         ///     Optional identifier indicating this target represents a removable custom element.
         /// </summary>
-        public string CustomElementId { get; set; }
+        public string CustomElementId { get; set; } = null!;
 
         /// <summary>
         ///     Optional resize binding enabling drag-to-resize handles when the editor layout is unlocked.
         /// </summary>
-        public SkinEditorResizeBinding Resize { get; set; }
+        public SkinEditorResizeBinding Resize { get; set; } = null!;
 
-        private Action Selected { get; }
+        private Action Selected { get; } = null!;
 
-        public static SkinEditorTarget Group(string id, string label, string parentId = null, Action reveal = null) =>
+        public static SkinEditorTarget Group(string id, string label, string parentId = null!, Action reveal = null!) =>
             new SkinEditorTarget(id, label, parentId, reveal);
 
         private SkinEditorTarget(string id, string label, string parentId, Action reveal)
@@ -173,7 +173,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, params Drawable[] drawables) 
-            : this(id, label, configPaths, Array.Empty<string>(), null, drawables)
+            : this(id, label, configPaths, Array.Empty<string>(), null!, drawables)
         {
         }
 
@@ -183,7 +183,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public SkinEditorTarget(string id, string label, IReadOnlyList<string> configPaths, IReadOnlyList<string> excludedConfigPaths, params Drawable[] drawables)
-            : this(id, label, configPaths, excludedConfigPaths, null, drawables)
+            : this(id, label, configPaths, excludedConfigPaths, null!, drawables)
         {
         }
 

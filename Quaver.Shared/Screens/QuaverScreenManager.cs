@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens
         /// <summary>
         ///     Task that's ran when fetching for leaderboard scores
         /// </summary>
-        private static TaskHandler<ScreenChangeRequest, QuaverScreen> ScreenLoadTask { get; set; }
+        private static TaskHandler<ScreenChangeRequest, QuaverScreen> ScreenLoadTask { get; set; } = null!;
 
         /// <summary>
         ///     Incremented on every requested screen change. If a screen finishes loading with an
@@ -74,7 +74,7 @@ namespace Quaver.Shared.Screens
             if (LastScreen == QuaverScreenType.None || switchImmediately)
             {
                 var screen = CreateScreen(newScreen);
-                var retainedElements = GetRetainedElements(game.CurrentScreen, screen);
+                var retainedElements = GetRetainedElements(game.CurrentScreen!, screen);
                 Transitioner.SetForegroundElements(GetTransitionForegroundElements(transitionMode, retainedElements));
                 ChangeScreen(screen, retainedElements, true);
                 return;
@@ -136,7 +136,7 @@ namespace Quaver.Shared.Screens
                 if (!fadeStarted)
                 {
                     var game = (QuaverGame)GameBase.Game;
-                    var retainedElements = GetRetainedElements(game.CurrentScreen, screen);
+                    var retainedElements = GetRetainedElements(game.CurrentScreen!, screen);
                     var foregroundElements = GetTransitionForegroundElements(request.TransitionMode, retainedElements);
                     Transitioner.FadeIn(foregroundElements);
                     waitStarted = Environment.TickCount64;
@@ -174,7 +174,7 @@ namespace Quaver.Shared.Screens
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="screen"></param>
-        private static void OnCompleted(object sender, TaskCompleteEventArgs<ScreenChangeRequest, QuaverScreen> e)
+        private static void OnCompleted(object? sender, TaskCompleteEventArgs<ScreenChangeRequest, QuaverScreen> e)
         {
             var game = (QuaverGame)GameBase.Game;
 
@@ -280,11 +280,11 @@ namespace Quaver.Shared.Screens
                 outgoingScreen.Type == QuaverScreenType.None ||
                 outgoingScreen.Type == QuaverScreenType.Initialization ||
                 outgoingScreen.Type == QuaverScreenType.Importing)
-                return null;
+                return null!;
 
             var device = game.GraphicsDevice;
             if (device == null || device.IsDisposed)
-                return null;
+                return null!;
 
             var width = Math.Max(1, device.PresentationParameters.BackBufferWidth);
             var height = Math.Max(1, device.PresentationParameters.BackBufferHeight);
@@ -292,7 +292,7 @@ namespace Quaver.Shared.Screens
             var previousTargets = device.GetRenderTargets();
             var previousViewport = device.Viewport;
             var previousScissor = device.ScissorRectangle;
-            RenderTarget2D target = null;
+            RenderTarget2D target = null!;
 
             try
             {
@@ -315,7 +315,7 @@ namespace Quaver.Shared.Screens
             {
                 Logger.Warning($"Failed to capture previous screen backdrop: {e.Message}", LogType.Runtime);
                 target?.Dispose();
-                return null;
+                return null!;
             }
             finally
             {

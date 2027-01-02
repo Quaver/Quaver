@@ -34,7 +34,7 @@ namespace Quaver.Shared.Screens.V2.Music.UI
 
         private MusicQueueList List { get; }
 
-        private MusicPlaybackController Playback { get; set; }
+        private MusicPlaybackController Playback { get; set; } = null!;
 
         private bool ApplyingLayout { get; set; }
 
@@ -175,10 +175,10 @@ namespace Quaver.Shared.Screens.V2.Music.UI
             Search.SetResultsText(LocalizationManager.Get("Screen_Music_SongsFound", items.Count));
         }
 
-        private void OnQueryChanged(object sender, BindableValueChangedEventArgs<string> args) =>
+        private void OnQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) =>
             RefreshItems();
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args)
         {
             if (string.IsNullOrWhiteSpace(Query.Value))
                 RefreshItems();
@@ -186,6 +186,6 @@ namespace Quaver.Shared.Screens.V2.Music.UI
                 List.RefreshSelection();
         }
 
-        private void OnAvailableSongsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> args) => RefreshItems();
+        private void OnAvailableSongsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> args) => RefreshItems();
     }
 }

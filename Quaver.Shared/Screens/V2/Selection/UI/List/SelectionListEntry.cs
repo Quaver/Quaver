@@ -8,7 +8,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
     internal readonly struct SelectionListEntry
     {
         internal Mapset Mapset { get; }
-        internal Map Difficulty { get; }
+        internal Map Difficulty { get; } = null!;
         internal bool IsDifficulty => Difficulty != null;
         internal int DifficultyIndex { get; }
 
@@ -16,7 +16,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         {
             Mapset = mapset;
             DifficultyIndex = difficultyIndex;
-            Difficulty = difficultyIndex < 0 ? null : mapset.Maps[difficultyIndex];
+            Difficulty = (difficultyIndex < 0 ? null : mapset.Maps[difficultyIndex])!;
         }
 
         internal bool HasSameItem(SelectionListEntry other) => Mapset == other.Mapset && Difficulty == other.Difficulty;

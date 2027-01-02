@@ -58,8 +58,8 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// <param name="onClick"></param>
         /// <param name="baseColor"></param>
         /// <param name="hoveredColor"></param>
-        public IconTextButton(Texture2D icon, WobbleFontStore font, string text, EventHandler onClick = null, Color? baseColor = null, Color? hoveredColor = null,
-            string localizationKey = null)
+        public IconTextButton(Texture2D icon, WobbleFontStore font, string text, EventHandler? onClick = null, Color? baseColor = null, Color? hoveredColor = null,
+            string localizationKey = null!)
             : base(WobbleAssets.WhiteBox, onClick)
         {
             LocalizationKey = localizationKey;
@@ -126,13 +126,13 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnHoverEnter(object sender, EventArgs e) => SkinManager.Skin?.SoundHover.CreateChannel().Play();
+        private static void OnHoverEnter(object? sender, EventArgs e) => SkinManager.Skin?.SoundHover.CreateChannel().Play();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnClicked(object sender, EventArgs e) => SkinManager.Skin?.SoundClick.CreateChannel().Play();
+        private static void OnClicked(object? sender, EventArgs e) => SkinManager.Skin?.SoundClick.CreateChannel().Play();
 
         /// <summary>
         /// </summary>

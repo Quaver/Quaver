@@ -43,47 +43,47 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// <summary>
         ///     Makes the leaderboard score clickable/hoverable
         /// </summary>
-        private DrawableLeaderboardScoreButton Button { get; set; }
+        private DrawableLeaderboardScoreButton Button { get; set; } = null!;
 
         /// <summary>
         ///     Displays the rank of the score
         /// </summary>
-        private SpriteTextPlus Rank { get; set; }
+        private SpriteTextPlus Rank { get; set; } = null!;
 
         /// <summary>
         ///     The grade the user achieved on the score
         /// </summary>
-        private Sprite Grade { get; set; }
+        private Sprite Grade { get; set; } = null!;
 
         /// <summary>
         ///     The user's avatar from the score
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         ///     Displays the username of the player
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's clan tag before the username
         /// </summary>
-        private ClanTag Clan { get; set; }
+        private ClanTag Clan { get; set; } = null!;
 
         /// <summary>
         ///     Displays the performance rating of the score
         /// </summary>
-        private SpriteTextPlus PerformanceRating { get; set; }
+        private SpriteTextPlus PerformanceRating { get; set; } = null!;
 
         /// <summary>
         ///     Displays the accuracy% and max combo the user achieved on the score
         /// </summary>
-        private SpriteTextPlus AccuracyMaxCombo { get; set; }
+        private SpriteTextPlus AccuracyMaxCombo { get; set; } = null!;
 
         /// <summary>
         ///     Displays the mods the player used in the play
         /// </summary>
-        private SpriteTextPlus Mods { get; set; }
+        private SpriteTextPlus Mods { get; set; } = null!;
 
         /// <summary>
         ///     The y position of the username
@@ -99,13 +99,13 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// <summary>
         ///     A sprite displayed when the score can't be beaten with the activated mods
         /// </summary>
-        private IconButton CantBeatAlert { get; set; }
+        private IconButton CantBeatAlert { get; set; } = null!;
 
         /// <summary>
         ///     Sprite displayed which tells the user what accuracy they need to achieve in order to beat the score
         ///     with their current mods
         /// </summary>
-        private IconButton RequiredAccuracyAlert { get; set; }
+        private IconButton RequiredAccuracyAlert { get; set; } = null!;
 
         /// <summary>
         ///     The x position of <see cref="PerformanceRating"/>
@@ -129,31 +129,31 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// <summary>
         ///     Tooltip that displays when hovering over <see cref="CantBeatAlert"/>
         /// </summary>
-        private IDisposable UnbeatableTooltipRegistration { get; set; }
+        private IDisposable UnbeatableTooltipRegistration { get; set; } = null!;
 
-        private IDisposable RequiredAccuracyTooltipRegistration { get; set; }
+        private IDisposable RequiredAccuracyTooltipRegistration { get; set; } = null!;
 
-        private TooltipOptions RequiredAccuracyTooltipOptions { get; set; }
+        private TooltipOptions RequiredAccuracyTooltipOptions { get; set; } = null!;
 
         /// <summary>
         ///     An icon to represent the time the score was played at
         /// </summary>
-        private Sprite Clock { get; set; }
+        private Sprite Clock { get; set; } = null!;
 
         /// <summary>
         ///     How much time ago the score was submitted
         /// </summary>
-        private SpriteTextPlus Time { get; set; }
+        private SpriteTextPlus Time { get; set; } = null!;
 
         /// <summary>
         ///     The modifiers that the player is using on the score
         /// </summary>
-        private List<DrawableModifier> Modifiers { get; set; }
+        private List<DrawableModifier> Modifiers { get; set; } = null!;
 
         /// <summary>
         ///     Displays the flag of the user
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         private bool IsScrollVisible { get; set; } = true;
 
@@ -278,7 +278,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         private void CreateButton()
         {
-            Button = new DrawableLeaderboardScoreButton(Score.Container as LeaderboardScoresContainer, WobbleAssets.WhiteBox)
+            Button = new DrawableLeaderboardScoreButton((Score.Container as LeaderboardScoresContainer)!, WobbleAssets.WhiteBox)
             {
                 Parent = this,
                 Size = Size,
@@ -805,7 +805,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong) Score.Item.SteamId)
                 return;
@@ -824,7 +824,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             AddScheduledUpdate(() =>
             {
@@ -843,7 +843,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAccuracyDisplayChanged(object sender, BindableValueChangedEventArgs<bool> e) =>
+        private void OnAccuracyDisplayChanged(object? sender, BindableValueChangedEventArgs<bool> e) =>
             AddScheduledUpdate(() => UpdateAccuracyMode(Score));
 
         /// <summary>

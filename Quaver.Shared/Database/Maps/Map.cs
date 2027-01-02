@@ -40,17 +40,17 @@ namespace Quaver.Shared.Database.Maps
         ///     The MD5 Of the file.
         /// </summary>
         [Unique]
-        public string Md5Checksum { get; set; }
+        public string Md5Checksum { get; set; } = null!;
 
         /// <summary>
         ///     The directory of the map
         /// </summary>
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         /// <summary>
         ///     The absolute path of the .qua file
         /// </summary>
-        public string Path { get; set; }
+        public string Path { get; set; } = null!;
 
         /// <summary>
         ///     The map set id of the map.
@@ -65,17 +65,17 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The song's artist
         /// </summary>
-        public string Artist { get; set; }
+        public string Artist { get; set; } = null!;
 
         /// <summary>
         ///     The song's title
         /// </summary>
-        public string Title { get; set; }
+        public string Title { get; set; } = null!;
 
         /// <summary>
         ///     The difficulty name of the map
         /// </summary>
-        public string DifficultyName { get; set; }
+        public string DifficultyName { get; set; } = null!;
 
         /// <summary>
         ///     The highest online grade that the player has gotten on the map.
@@ -95,22 +95,22 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The creator of the map.
         /// </summary>
-        public string Creator { get; set; }
+        public string Creator { get; set; } = null!;
 
         /// <summary>
         ///     The absolute path of the map's background.
         /// </summary>
-        public string BackgroundPath { get; set; }
+        public string BackgroundPath { get; set; } = null!;
 
         /// <summary>
         ///     The absolute path of the map's banner
         /// </summary>
-        public string BannerPath { get; set; }
+        public string BannerPath { get; set; } = null!;
 
         /// <summary>
         ///     The absolute path of the map's audio.
         /// </summary>
-        public string AudioPath { get; set; }
+        public string AudioPath { get; set; } = null!;
 
         /// <summary>
         ///     The audio preview time of the map
@@ -120,22 +120,22 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The description of the map
         /// </summary>
-        public string Description { get; set; }
+        public string Description { get; set; } = null!;
 
         /// <summary>
         ///     The source (album/mixtape/etc) of the map
         /// </summary>
-        public string Source { get; set; }
+        public string Source { get; set; } = null!;
 
         /// <summary>
         ///     Tags for the map
         /// </summary>
-        public string Tags { get; set; }
+        public string Tags { get; set; } = null!;
 
         /// <summary>
         ///     The genre of the song
         /// </summary>
-        public string Genre { get; set; }
+        public string Genre { get; set; } = null!;
 
         /// <summary>
         ///     The most common bpm for the map
@@ -160,7 +160,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The version of the difficulty calculator that was used in this cache
         /// </summary>
-        public string DifficultyProcessorVersion { get; set; }
+        public string DifficultyProcessorVersion { get; set; } = null!;
 
         /// <summary>
         ///     The last time the file was modified
@@ -290,19 +290,19 @@ namespace Quaver.Shared.Database.Maps
         ///     The actual parsed qua file for the map.
         /// </summary>
         [Ignore]
-        public Qua Qua { get; set; }
+        public Qua Qua { get; set; } = null!;
 
         /// <summary>
         ///     The mapset the map belongs to.
         /// </summary>
         [Ignore]
-        public Mapset Mapset { get; set; }
+        public Mapset Mapset { get; set; } = null!;
 
         /// <summary>
         ///     The scores for this map.
         /// </summary>
         [Ignore]
-        public Bindable<List<Score>> Scores { get; } = new Bindable<List<Score>>(null);
+        public Bindable<List<Score>> Scores { get; } = new Bindable<List<Score>>(null!);
 
         /// <summary>
         ///     Determines if this map is outdated and needs an update.
@@ -363,8 +363,8 @@ namespace Quaver.Shared.Database.Maps
                 {
                     map.Md5Checksum = MapsetHelper.GetMd5Checksum(path);
                     map.Directory = new DirectoryInfo(System.IO.Path.GetDirectoryName(path) ?? throw new InvalidOperationException()).Name.Replace("\\", "/");
-                    map.Path = System.IO.Path.GetFileName(path)?.Replace("\\", "/");
-                    map.LastFileWrite = File.GetLastWriteTimeUtc(map.Path);
+                    map.Path = System.IO.Path.GetFileName(path)?.Replace("\\", "/")!;
+                    map.LastFileWrite = File.GetLastWriteTimeUtc(map.Path!);
                 }
                 // ReSharper disable once EmptyGeneralCatchClause
                 catch (Exception)
@@ -410,13 +410,13 @@ namespace Quaver.Shared.Database.Maps
                     break;
                 case MapGame.Etterna:
                     var stepFile = new StepFile(Path).ToQuas();
-                    qua = stepFile.Find(x => x.DifficultyName == DifficultyName);
+                    qua = stepFile.Find(x => x.DifficultyName == DifficultyName)!;
                     break;
                 default:
                     throw new InvalidEnumArgumentException();
             }
 
-            return qua;
+            return qua!;
         }
 
         /// <summary>
@@ -590,7 +590,7 @@ namespace Quaver.Shared.Database.Maps
             {
                 Process.Start("notepad.exe", "\"" + $"{ConfigManager.SongDirectory.Value}/{Directory}/{Path}".Replace("/", "\\") + "\"");
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 NotificationManager.Show(NotificationLevel.Error, "An error occurred while opening the file.");
             }

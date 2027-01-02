@@ -56,7 +56,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <summary>
         ///     Underlying button that prevents mapsets from being clicked from inside the area
         /// </summary>
-        private ImageButton Button { get; }
+        private ImageButton Button { get; } = null!;
 
         /// <summary>
         ///     The banner that displays the current map's background
@@ -76,27 +76,27 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <summary>
         ///     The textbox to search for maps
         /// </summary>
-        public FilterPanelSearchBox SearchBox { get; private set; }
+        public FilterPanelSearchBox SearchBox { get; private set; } = null!;
 
         /// <summary>
         ///     The text that displays how many maps are available
         /// </summary>
-        private FilterPanelMapsAvailable MapsAvailable { get; set; }
+        private FilterPanelMapsAvailable MapsAvailable { get; set; } = null!;
 
         /// <summary>
         ///     The dropdown to sort maps
         /// </summary>
-        private FilterDropdownSorting SortDropdown { get; set; }
+        private FilterDropdownSorting SortDropdown { get; set; } = null!;
 
         /// <summary>
         ///     The dropdown to group maps
         /// </summary>
-        private FilterDropdownGroupBy SortGroupBy { get; set; }
+        private FilterDropdownGroupBy SortGroupBy { get; set; } = null!;
 
         /// <summary>
         ///     The dropdown to sort by mode
         /// </summary>
-        private FilterDropdownMode SortMode { get; set; }
+        private FilterDropdownMode SortMode { get; set; } = null!;
 
         /// <summary>
         ///     Task used to filter mapsets
@@ -107,7 +107,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         public SelectFilterPanel(Bindable<List<Mapset>> availableMapsets, Bindable<string> currentSearchQuery,
             Bindable<bool> isPlayTesting, Bindable<SelectContainerPanel> activeLeftPanel,
-            Bindable<SelectScrollContainerType> activeScrollContainer = null)
+            Bindable<SelectScrollContainerType> activeScrollContainer = null!)
         {
             AvailableMapsets = availableMapsets;
             CurrentSearchQuery = currentSearchQuery;
@@ -194,7 +194,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
             base.Destroy();
         }
 
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => StartFilterMapsetsTask();
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) => StartFilterMapsetsTask();
 
         /// <summary>
         ///     Creates <see cref="SortDropdown"/>
@@ -336,7 +336,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
                 }
 
                 MapManager.SelectMapFromMapset(AvailableMapsets.Value.First());
-                BackgroundHelper.Load(MapManager.Selected.Value);
+                BackgroundHelper.Load(MapManager.Selected.Value!);
             }
         }
 
@@ -344,7 +344,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectOrderMapsetsChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> e)
+        private void OnSelectOrderMapsetsChanged(object? sender, BindableValueChangedEventArgs<OrderMapsetsBy> e)
         {
             if (ConfigManager.SelectGroupMapsetsBy?.Value == GroupMapsetsBy.Playlists &&
                 ActiveScrollContainer?.Value == SelectScrollContainerType.Playlists)
@@ -359,20 +359,20 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectFilterGameModeChanged(object sender, BindableValueChangedEventArgs<GameMode> e) => StartFilterMapsetsTask();
+        private void OnSelectFilterGameModeChanged(object? sender, BindableValueChangedEventArgs<GameMode> e) => StartFilterMapsetsTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectGroupMapsetsChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> e) => StartFilterMapsetsTask();
+        private void OnSelectGroupMapsetsChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> e) => StartFilterMapsetsTask();
 
         /// <summary>
         ///     Responsible for initiating the new banner load
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             ThreadScheduler.Run(() =>
             {
@@ -398,7 +398,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             if (ConfigManager.SelectOrderMapsetsBy == null)
                 return;
@@ -418,13 +418,13 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> e) => StartFilterMapsetsTask();
+        private void OnPlaylistChanged(object? sender, BindableValueChangedEventArgs<Playlist> e) => StartFilterMapsetsTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistMapsManaged(object sender, PlaylistMapsManagedEventArgs e)
+        private void OnPlaylistMapsManaged(object? sender, PlaylistMapsManagedEventArgs e)
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists)
                 return;

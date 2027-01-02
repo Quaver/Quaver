@@ -22,36 +22,36 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation
         /// <summary>
         ///     Displays the title of the song
         /// </summary>
-        private SpriteTextPlus ArtistTitle { get; set; }
+        private SpriteTextPlus ArtistTitle { get; set; } = null!;
 
         /// <summary>
         ///     Displays the difficulty and mods
         /// </summary>
-        private SpriteTextPlus DifficultyMods { get; set; }
+        private SpriteTextPlus DifficultyMods { get; set; } = null!;
 
         /// <summary>
         ///     Displays the game mode of the current map
         /// </summary>
-        private FilterMetadataGameMode GameMode { get; set; }
+        private FilterMetadataGameMode GameMode { get; set; } = null!;
 
         /// <summary>
         ///     Displays the length of the map
         /// </summary>
-        private FilterMetadataLength Length { get; set; }
+        private FilterMetadataLength Length { get; set; } = null!;
 
         /// <summary>
         ///     Displays the BPM of the map
         /// </summary>
-        private FilterMetadataBpm Bpm { get; set; }
+        private FilterMetadataBpm Bpm { get; set; } = null!;
 
         /// <summary>
         ///     Displays the LN% of the map
         /// </summary>
-        private FilterMetadataLongNotePercentage LongNotePercentage { get; set; }
+        private FilterMetadataLongNotePercentage LongNotePercentage { get; set; } = null!;
 
-        private FilterMetadataNotesPerSecond NotesPerSecond { get; set; }
+        private FilterMetadataNotesPerSecond NotesPerSecond { get; set; } = null!;
 
-        private FilterMetadataMods Mods { get; set; }
+        private FilterMetadataMods Mods { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -185,7 +185,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => UpdateText(e.Value);
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => UpdateText(e.Value);
 
         /// <summary>
         ///     Called when the player's activated mods change.
@@ -193,14 +193,14 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => UpdateText(MapManager.Selected.Value);
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => UpdateText(MapManager.Selected.Value);
 
         /// <summary>
         ///     Called when the user changed their judgement windows
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e)
+        private void OnSelectedWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e)
             => UpdateText(MapManager.Selected.Value);
     }
 }

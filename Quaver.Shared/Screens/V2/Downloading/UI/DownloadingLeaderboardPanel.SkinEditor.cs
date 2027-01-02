@@ -32,10 +32,10 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 () => Scores.HoveredRow, () => Scores.VisibleRow);
 
             var difficulties = new SkinEditorRows<DownloadingDifficultyList.DifficultyRow>("download-difficulties",
-                () => InfoList.IsHovered() ? InfoList.Pool.OfType<DownloadingDifficultyList.DifficultyRow>()
-                    .FirstOrDefault(item => item.Visible && item.IsHovered()) : null,
+                () => (InfoList.IsHovered() ? InfoList.Pool.OfType<DownloadingDifficultyList.DifficultyRow>()
+                    .FirstOrDefault(item => item.Visible && item.IsHovered()) : null)!,
                 () => InfoList.Pool.OfType<DownloadingDifficultyList.DifficultyRow>().FirstOrDefault(item =>
-                    item.Visible && item.ScreenRectangle.Intersects(InfoList.ScreenRectangle)));
+                    item.Visible && item.ScreenRectangle.Intersects(InfoList.ScreenRectangle))!);
 
             return new SkinEditorTarget[]
             {
@@ -58,7 +58,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 }, TypeDropdown.Open)
                 {
                     ParentId = "download-type",
-                    PreviewHitTest = () => TypeDropdown.Opened ? TypeDropdown.EditorMenuSurface : null,
+                    PreviewHitTest = () => (TypeDropdown.Opened ? TypeDropdown.EditorMenuSurface : null)!,
                     SelectedSurface = () => TypeDropdown.EditorMenuSurface
                 },
                 rows.Part("download-score", "Score row", item => item.EditorSurface, scores + "RowBackground", scores + "RowHover"),

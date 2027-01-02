@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.SV.Remove
         public SliderVelocityInfo ScrollVelocity { get; }
 
         [MoonSharpVisible(false)]
-        public EditorActionRemoveScrollVelocity(EditorActionManager manager, Qua workingMap, SliderVelocityInfo sv, ScrollGroup scrollGroup = null)
+        public EditorActionRemoveScrollVelocity(EditorActionManager manager, Qua workingMap, SliderVelocityInfo sv, ScrollGroup? scrollGroup = null)
         {
             ActionManager = manager;
             WorkingMap = workingMap;

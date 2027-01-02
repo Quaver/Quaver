@@ -46,7 +46,7 @@ public sealed class SongRequestRightClickOptions : V2Dropdown<SongRequestMenuAct
         return options;
     }
 
-    private void OnOptionSelected(object sender, DropdownOptionEventArgs<SongRequestMenuAction> e)
+    private void OnOptionSelected(object? sender, DropdownOptionEventArgs<SongRequestMenuAction> e)
     {
         switch (e.Option.Value)
         {

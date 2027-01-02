@@ -22,14 +22,14 @@ namespace Quaver.Shared.Screens.Options.Sections
 
         /// <summary>
         /// </summary>
-        public event EventHandler<EventArgs> ScrolledTo;
+        public event EventHandler<EventArgs>? ScrolledTo;
 
         /// <summary>
         /// </summary>
         /// <param name="name"></param>
         /// <param name="items"></param>
         /// <param name="tooltip"></param>
-        public OptionsSubcategory(string name, List<OptionsItem> items = null, string tooltip = null)
+        public OptionsSubcategory(string name, List<OptionsItem> items = null!, string tooltip = null!)
         {
             Name = OptionsLocalization.Get(name);
             Items = items;

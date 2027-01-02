@@ -35,13 +35,13 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Sprite StatusIcon { get; }
 
-        private Texture2D CurrentAvatarSource { get; set; }
+        private Texture2D CurrentAvatarSource { get; set; } = null!;
 
         private bool LastConnected { get; set; }
 
-        private object LastUser { get; set; }
+        private object LastUser { get; set; } = null!;
 
-        private string LastUsername { get; set; }
+        private string LastUsername { get; set; } = null!;
 
         private float LastWidth { get; set; }
 
@@ -156,7 +156,7 @@ namespace Quaver.Shared.Screens.V2.UI
             Username.TruncateWithEllipsis((int) Math.Max(40, Width - usernameX - Config.UsernameRightPadding));
 
             LastConnected = connected;
-            LastUser = user;
+            LastUser = user!;
             LastUsername = username;
             LastWidth = Width;
         }
@@ -194,11 +194,11 @@ namespace Quaver.Shared.Screens.V2.UI
             });
         }
 
-        private void OnUsernameChanged(object sender, BindableValueChangedEventArgs<string> args) => UpdateProfile();
+        private void OnUsernameChanged(object? sender, BindableValueChangedEventArgs<string> args) => UpdateProfile();
 
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args) => UpdateProfile();
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args) => UpdateProfile();
 
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
         {
             if (SteamUser.GetSteamID().m_SteamID == args.SteamId)
                 AddScheduledUpdate(() =>

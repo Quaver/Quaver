@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// <summary>
         ///     The currently selected mapset
         /// </summary>
-        public Bindable<DownloadableMapset> SelectedMapset { get; } = new Bindable<DownloadableMapset>(null);
+        public Bindable<DownloadableMapset> SelectedMapset { get; } = new Bindable<DownloadableMapset>(null!);
 
         /// <summary>
         ///     The currently selected mapset
@@ -183,11 +183,11 @@ namespace Quaver.Shared.Screens.Downloading
 
         /// <summary>
         /// </summary>
-        public TaskHandler<int, int> SearchTask { get; private set; }
+        public TaskHandler<int, int> SearchTask { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<DownloadableMapset> PreviousPageMapsets { get; set; }
+        private List<DownloadableMapset> PreviousPageMapsets { get; set; } = null!;
 
         /// <summary>
         ///    Cached audio tracks for the song previews
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// <summary>
         ///     The previous search query for the screen
         /// </summary>
-        public static string PreviousSearchQuery { get; set; }
+        public static string PreviousSearchQuery { get; set; } = null!;
 
         /// <summary>
         ///     If the download screen has recommended difficulty before
@@ -306,7 +306,7 @@ namespace Quaver.Shared.Screens.Downloading
             }
         }
 
-        public void OnScreenExiting(object sender, ScreenExitingEventArgs e)
+        public void OnScreenExiting(object? sender, ScreenExitingEventArgs e)
         {
             ShouldPreviewPlay = false;
             CancelPendingPreviewLoad();
@@ -483,13 +483,13 @@ namespace Quaver.Shared.Screens.Downloading
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxPlayCountChanged(object sender, BindableValueChangedEventArgs<int> e) => StartSearchTask();
+        private void OnMaxPlayCountChanged(object? sender, BindableValueChangedEventArgs<int> e) => StartSearchTask();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinPlayCountChanged(object sender, BindableValueChangedEventArgs<int> e) => StartSearchTask();
+        private void OnMinPlayCountChanged(object? sender, BindableValueChangedEventArgs<int> e) => StartSearchTask();
 
         /// <inheritdoc />
         /// <summary>
@@ -585,15 +585,15 @@ namespace Quaver.Shared.Screens.Downloading
 
                 result.Mapsets.ForEach(x => x.IsOwned = MapDatabaseCache.FindSet(x.Id) != null);
 
-                mapsets = !DisplayOwnedMapsets.Value ? result?.Mapsets?.FindAll(x => !x.IsOwned) : result.Mapsets;
+                mapsets = (!DisplayOwnedMapsets.Value ? result?.Mapsets?.FindAll(x => !x.IsOwned) : result.Mapsets)!;
 
                 if (!DisplayOwnedMapsets.Value)
                 {
-                    List<DownloadableMapset> nextPageSets = null;
+                    List<DownloadableMapset> nextPageSets = null!;
                     const int MAX_MAPSETS_PER_PAGE = 50;
 
                     while (!DisplayOwnedMapsets.Value && (nextPageSets == null || nextPageSets?.Count == MAX_MAPSETS_PER_PAGE)
-                                                      && mapsets.Count < 10)
+                                                      && mapsets!.Count < 10)
                     {
                         Page.ChangeWithoutTrigger(Page.Value + 1);
                         nextPageSets = CreateSearchRequest(Page.Value).ExecuteRequest().Mapsets;
@@ -603,9 +603,9 @@ namespace Quaver.Shared.Screens.Downloading
                     }
                 }
 
-                mapsets = SortMapsets(mapsets);
+                mapsets = SortMapsets(mapsets!);
 
-                PreviousPageMapsets = new List<DownloadableMapset>(result?.Mapsets);
+                PreviousPageMapsets = new List<DownloadableMapset>(result!.Mapsets);
 
                 if (mapsets == null)
                 {
@@ -650,7 +650,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> e)
         {
             PreviousSearchQuery = e.Value;
             Page.Value = 0;
@@ -661,140 +661,140 @@ namespace Quaver.Shared.Screens.Downloading
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameModeChanged(object sender, BindableValueChangedEventArgs<GameMode> e) => Page.Value = 0;
+        private void OnGameModeChanged(object? sender, BindableValueChangedEventArgs<GameMode> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRankedStatusChanged(object sender, BindableValueChangedEventArgs<DownloadFilterRankedStatus> e) => Page.Value = 0;
+        private void OnRankedStatusChanged(object? sender, BindableValueChangedEventArgs<DownloadFilterRankedStatus> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxDifficultyChanged(object sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
+        private void OnMaxDifficultyChanged(object? sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinDifficultyChanged(object sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
+        private void OnMinDifficultyChanged(object? sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxBpmChanged(object sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
+        private void OnMaxBpmChanged(object? sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinBpmChanged(object sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
+        private void OnMinBpmChanged(object? sender, BindableValueChangedEventArgs<float> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxLengthChanged(object sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
+        private void OnMaxLengthChanged(object? sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinLengthChanged(object sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
+        private void OnMinLengthChanged(object? sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxLongNotePercentChanged(object sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
+        private void OnMaxLongNotePercentChanged(object? sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinLongNotePercentChanged(object sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
+        private void OnMinLongNotePercentChanged(object? sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxUploadDateChanged(object sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
+        private void OnMaxUploadDateChanged(object? sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinUploadDateChanged(object sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
+        private void OnMinUploadDateChanged(object? sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayOwnedMapsetsChanged(object sender, BindableValueChangedEventArgs<bool> e) => Page.Value = 0;
+        private void OnDisplayOwnedMapsetsChanged(object? sender, BindableValueChangedEventArgs<bool> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayExplicitMapsetsChanged(object sender, BindableValueChangedEventArgs<bool> e) => Page.Value = 0;
+        private void OnDisplayExplicitMapsetsChanged(object? sender, BindableValueChangedEventArgs<bool> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnReverseSortChanged(object sender, BindableValueChangedEventArgs<bool> e) => Page.Value = 0;
+        private void OnReverseSortChanged(object? sender, BindableValueChangedEventArgs<bool> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSortByChanged(object sender, BindableValueChangedEventArgs<DownloadSortBy> e) => Page.Value = 0;
+        private void OnSortByChanged(object? sender, BindableValueChangedEventArgs<DownloadSortBy> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinLastUpdateDateChanged(object sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
+        private void OnMinLastUpdateDateChanged(object? sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxLastUpdateDateChanged(object sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
+        private void OnMaxLastUpdateDateChanged(object? sender, BindableValueChangedEventArgs<string> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMinComboChanged(object sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
+        private void OnMinComboChanged(object? sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMaxComboChanged(object sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
+        private void OnMaxComboChanged(object? sender, BindableValueChangedEventArgs<int> e) => Page.Value = 0;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPageChanged(object sender, BindableValueChangedEventArgs<int> e) => StartSearchTask();
+        private void OnPageChanged(object? sender, BindableValueChangedEventArgs<int> e) => StartSearchTask();
 
         /// <summary>
         ///
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
             SelectedMapsetIndex = Mapsets.Value.IndexOf(SelectedMapset.Value);
             LoadAudioPreview();
         }
 
-        private void OnMapDownloaded(object sender, MapsetDownloadAddedEventArgs e)
+        private void OnMapDownloaded(object? sender, MapsetDownloadAddedEventArgs e)
         {
             e.Download.Removed += (o, args) =>
             {

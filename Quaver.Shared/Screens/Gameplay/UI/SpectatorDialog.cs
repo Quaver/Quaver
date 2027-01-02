@@ -86,7 +86,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI
             LoadingWheel.Animations.Add(new Animation(AnimationProperty.Rotation, Easing.Linear, rotation, rotation + 2 * MathF.PI, 1000));
         }
 
-        private void OnClientStatusReceived(object sender, UserStatusEventArgs e)
+        private void OnClientStatusReceived(object? sender, UserStatusEventArgs e)
         {
             if (!e.Statuses.ContainsKey(SpectatorClient.Player.OnlineUser.Id))
                 return;

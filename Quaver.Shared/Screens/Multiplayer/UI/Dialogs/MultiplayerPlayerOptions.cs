@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Dialogs
 
         /// <summary>
         /// </summary>
-        private MultiplayerPlayerOptionsContainer Container { get; set; }
+        private MultiplayerPlayerOptionsContainer Container { get; set; } = null!;
 
         /// <summary>
         /// </summary>

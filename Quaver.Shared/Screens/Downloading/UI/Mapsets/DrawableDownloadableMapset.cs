@@ -50,53 +50,53 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
 
         /// <summary>
         /// </summary>
-        private Sprite ContentContainer { get; set; }
+        private Sprite ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ContainedButton Button { get; set; }
+        private ContainedButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadableMapsetBanner Banner { get; set; }
+        private DownloadableMapsetBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ArtistTitle { get; set; }
+        private SpriteTextPlus ArtistTitle { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ByText { get; set; }
+        private SpriteTextPlus ByText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private RoundedButton RankedStatusIcon { get; set; }
+        private RoundedButton RankedStatusIcon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite GameModeIcon { get; set; }
+        private Sprite GameModeIcon { get; set; } = null!;
 
-        private SpriteTextPlus GameModeText { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private PlaylistDifficultyDisplay DifficultyRange { get; set; }
+        private SpriteTextPlus GameModeText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ProgressBar DownloadProgressBar { get; set; }
+        private PlaylistDifficultyDisplay DifficultyRange { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton DifficultyHoverInvisibleButton { get; set; }
+        private ProgressBar DownloadProgressBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MapsetDownload CurrentDownload { get; set; }
+        private ImageButton DifficultyHoverInvisibleButton { get; set; } = null!;
+
+        /// <summary>
+        /// </summary>
+        private MapsetDownload CurrentDownload { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -163,7 +163,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
             // ReSharper disable once DelegateSubtraction
             SelectedMapset.ValueChanged -= OnSelectedMapsetChanged;
             MapsetDownloadManager.DownloadAdded -= OnDownloadAdded;
-            BindCurrentDownload(null);
+            BindCurrentDownload(null!);
             base.Destroy();
         }
 
@@ -485,7 +485,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
             if (IsSelected)
                 Select();
@@ -518,7 +518,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// <param name="mapsetId"></param>
         /// <returns></returns>
         private static MapsetDownload FindCurrentDownload(int mapsetId) => MapsetDownloadManager.ManipulateCurrentDownloads(
-            downloads => downloads.FirstOrDefault(x => x.MapsetId == mapsetId));
+            downloads => downloads.FirstOrDefault(x => x.MapsetId == mapsetId)!);
 
         /// <summary>
         /// </summary>
@@ -549,7 +549,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadAdded(object sender, MapsetDownloadAddedEventArgs e)
+        private void OnDownloadAdded(object? sender, MapsetDownloadAddedEventArgs e)
         {
             if (e.Download.MapsetId == Item.Id)
                 BindCurrentDownload(e.Download);
@@ -559,13 +559,13 @@ namespace Quaver.Shared.Screens.Downloading.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadRemoved(object sender, EventArgs e) => BindCurrentDownload(null);
+        private void OnDownloadRemoved(object? sender, EventArgs e) => BindCurrentDownload(null!);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadProgressChanged(object sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
+        private void OnDownloadProgressChanged(object? sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
             => SetDownloadProgress(e.Value?.ProgressPercentage ?? 0);
 
         /// <summary>

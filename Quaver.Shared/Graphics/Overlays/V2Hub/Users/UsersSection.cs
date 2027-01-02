@@ -30,17 +30,17 @@ public class UsersSection : Container
     private SkinV2HubUsersConfig Config => HubConfig.Users;
     private bool PreviewMode { get; }
 
-    private V2FilterSearchTextbox SearchBox { get; set; }
+    private V2FilterSearchTextbox SearchBox { get; set; } = null!;
     private Bindable<string> SearchQuery { get; } = new Bindable<string>(string.Empty);
     
     private Bindable<OnlineUserListFilter> Filter => ConfigManager.OnlineUserListFilterType;
-    private V2Dropdown<OnlineUserListFilter> FilterDropdown { get; set; }
+    private V2Dropdown<OnlineUserListFilter> FilterDropdown { get; set; } = null!;
     private SkinV2DropdownConfig DropdownStyle { get; set; }
     
     private FlexContainer Layout { get; set; }
-    private UserList Scroll { get; set; }
-    private SpriteTextPlus OfflineMessage { get; set; }
-    internal Sprite Header { get; private set; }
+    private UserList Scroll { get; set; } = null!;
+    private SpriteTextPlus OfflineMessage { get; set; } = null!;
+    internal Sprite Header { get; private set; } = null!;
 
     private float HeaderHeight => SectionConfig.ControlHeight + SectionConfig.ContentPadding;
 
@@ -70,7 +70,7 @@ public class UsersSection : Container
         CreateContent();
         OnlineManager.Status.ValueChanged += OnConnectionStatusChanged;
         
-        Layout.RefreshLayout();
+        Layout!.RefreshLayout();
     }
 
     private void CreateLayout()
@@ -173,7 +173,7 @@ public class UsersSection : Container
         UpdateConnectionState();
     }
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
         {
             Scroll.RefreshUsers();
             UpdateConnectionState();

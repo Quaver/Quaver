@@ -31,55 +31,55 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
 
         /// <summary>
         /// </summary>
-        private ProgressBar SongTimeProgressBar { get; set; }
+        private ProgressBar SongTimeProgressBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite ProgressBarActiveBar { get; set; }
+        private Sprite ProgressBarActiveBar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton ProgressBarButton { get; set; }
+        private ImageButton ProgressBarButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus CurrentTime { get; set; }
+        private SpriteTextPlus CurrentTime { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus TimeLeft { get; set; }
+        private SpriteTextPlus TimeLeft { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private PausePlayButton PausePlayButton { get; set; }
+        private PausePlayButton PausePlayButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton FastForwardButton { get; set; }
+        private IconButton FastForwardButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton BackwardButton { get; set; }
+        private IconButton BackwardButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton RestartButton { get; set; }
+        private IconButton RestartButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton SkipToEndButton { get; set; }
+        private IconButton SkipToEndButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton SpeedButton { get; set; }
+        private IconButton SpeedButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton ToggleSVButton { get; set; }
+        private IconButton ToggleSVButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus F1ToHide { get; set; }
+        private SpriteTextPlus F1ToHide { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -95,11 +95,11 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
 
         /// <summary>
         /// </summary>
-        private ReplayControllerSpeed SpeedSlider { get; set; }
+        private ReplayControllerSpeed SpeedSlider { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ReplayControllerShowHits ShowHits { get; set; }
+        private ReplayControllerShowHits ShowHits { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -206,7 +206,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
 
             ProgressBarButton.Clicked += (sender, args) =>
             {
-                if (Screen == null || AudioEngine.Track.Time == 0)
+                if (Screen == null || AudioEngine.Track!.Time == 0)
                     return;
 
                 var percentage = (MouseManager.CurrentState.X - ProgressBarButton.AbsolutePosition.X) / ProgressBarButton.AbsoluteSize.X;
@@ -307,7 +307,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
                 if (AudioEngine.Track.IsPlaying == false && AudioEngine.Track.Time == 0)
                 {
                     AudioEngine.Track.Play();
-                    Screen.IsPaused = false;
+                    Screen!.IsPaused = false;
                 }
             };
         }
@@ -330,7 +330,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
                     return;
 
                 Screen?.HandleReplaySeeking(0);
-                Screen.IsPaused = false;
+                Screen!.IsPaused = false;
 
                 if (!AudioEngine.Track.IsPlaying)
                     AudioEngine.Track.Play();

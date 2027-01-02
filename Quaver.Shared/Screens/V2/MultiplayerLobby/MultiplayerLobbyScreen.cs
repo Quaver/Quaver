@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             RichPresenceHelper.UpdateRichPresence("In the menus", "Multiplayer Lobby");
         }
 
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs args)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs args)
         {
             OnlineManager.Client?.LeaveLobby();
             SkinManager.StopWatching();

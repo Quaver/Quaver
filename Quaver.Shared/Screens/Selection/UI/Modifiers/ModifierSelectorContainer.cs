@@ -22,19 +22,19 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus SubHeader { get; set; }
+        private SpriteTextPlus SubHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite ModifierSelectorBackground { get; set; }
+        private Sprite ModifierSelectorBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ModifierSelector Selector { get; set; }
+        private ModifierSelector Selector { get; set; } = null!;
 
         /// <summary>
         /// </summary>

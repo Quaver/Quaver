@@ -16,25 +16,27 @@ namespace Quaver.Shared.Screens.Tests.FilterPanel
     {
         public override ScreenView View { get; protected set; }
 
-        public Bindable<List<Mapset>> AvailableMapsets { get; private set; }
+        public Bindable<List<Mapset>> AvailableMapsets { get; private set; } = null!;
 
-        public Bindable<string> CurrentSearchQuery { get; private set; }
+        public Bindable<string> CurrentSearchQuery { get; private set; } = null!;
 
         public FilterPanelTestScreen()
         {
+            View = null!;
             Setup();
             SetView(false);
         }
 
         public FilterPanelTestScreen(bool customScreenView)
         {
+            View = null!;
             Setup();
             SetView(customScreenView);
         }
 
         private void Setup()
         {
-            CurrentSearchQuery = new Bindable<string>(null)
+            CurrentSearchQuery = new Bindable<string>(null!)
             {
                 Value = FilterPanelSearchBox.PreviousSearchTerm
             };
@@ -68,7 +70,7 @@ namespace Quaver.Shared.Screens.Tests.FilterPanel
                 MapManager.Selected.Value = MapManager.Mapsets.First().Maps.First();
             }
 
-            AvailableMapsets = new Bindable<List<Mapset>>(null)
+            AvailableMapsets = new Bindable<List<Mapset>>(null!)
             {
                 Value = MapsetHelper.OrderMapsetsByConfigValue(MapsetHelper.SearchMapsets(MapManager.Mapsets, CurrentSearchQuery.Value))
             };

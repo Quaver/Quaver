@@ -51,17 +51,17 @@ namespace Quaver.Shared.Database.Scores
         /// <summary>
         ///     The MD5 Hash of the map
         /// </summary>
-        public string MapMd5 { get; set; }
+        public string MapMd5 { get; set; } = null!;
 
         /// <summary>
         ///     The name of the player who set the score
         /// </summary>
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
 
         /// <summary>
         ///     The date and time the score was achieved
         /// </summary>
-        public string DateTime { get; set; }
+        public string DateTime { get; set; } = null!;
 
         /// <summary>
         ///     The score the player achieved
@@ -143,7 +143,7 @@ namespace Quaver.Shared.Database.Scores
         /// <summary>
         ///     String that contains the judgement breakdown
         /// </summary>
-        public string JudgementBreakdown { get; set; }
+        public string JudgementBreakdown { get; set; } = null!;
 
         /// <summary>
         ///     The amount of times paused during the score.
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Database.Scores
         /// <summary>
         ///     The version of the rating calculator that the score was played on.
         /// </summary>
-        public string RatingProcessorVersion { get; set; }
+        public string RatingProcessorVersion { get; set; } = null!;
 
         /// <summary>
         ///     The judgement windows used on the score
@@ -203,7 +203,7 @@ namespace Quaver.Shared.Database.Scores
         /// <summary>
         ///     The version of the difficulty calculator used for this score
         /// </summary>
-        public string DifficultyProcessorVersion { get; set; }
+        public string DifficultyProcessorVersion { get; set; } = null!;
 
         /// <summary>
         ///     If the score is an online score.
@@ -239,31 +239,31 @@ namespace Quaver.Shared.Database.Scores
         ///     The country of the player
         /// </summary>
         [Ignore]
-        public string Country { get; set; }
+        public string Country { get; set; } = null!;
 
         /// <summary>
         ///     The clan tag of the player
         /// </summary>
         [Ignore]
-        public string ClanTag { get; set; }
+        public string ClanTag { get; set; } = null!;
 
         /// <summary>
         ///     The clan accent color of the player
         /// </summary>
         [Ignore]
-        public string ClanAccentColor { get; set; }
+        public string ClanAccentColor { get; set; } = null!;
 
         /// <summary>
         ///     The judgements received from online for the scoreboard
         /// </summary>
         [Ignore]
-        public List<Judgement> OnlineJudgements { get; set; }
+        public List<Judgement> OnlineJudgements { get; set; } = null!;
 
         /// <summary>
         ///     Used for handling realtime rating calculations on this score.
         /// </summary>
         [Ignore]
-        public RatingProcessor RatingProcessor { get; set; }
+        public RatingProcessor RatingProcessor { get; set; } = null!;
 
         /// <summary>
         ///     Creates a local score object from a score processor.
@@ -277,7 +277,7 @@ namespace Quaver.Shared.Database.Scores
         /// <param name="windows"></param>
         /// <returns></returns>
         public static Score FromScoreProcessor(ScoreProcessor processor, string md5, string name, int scrollSpeed, int pauseCount,
-            int seed, JudgementWindows windows = null)
+            int seed, JudgementWindows? windows = null)
         {
             windows = windows ?? new JudgementWindows();
 
@@ -412,9 +412,9 @@ namespace Quaver.Shared.Database.Scores
         public Replay DownloadOnlineReplay(bool delete = true)
         {
             if (!IsOnline || !OnlineManager.Connected)
-                return null;
+                return null!;
 
-            Replay replay = null;
+            Replay replay = null!;
 
             var dir = $"{ConfigManager.DataDirectory}/Downloads";
             var path = $"{dir}/{Id}.qr";

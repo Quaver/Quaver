@@ -8,16 +8,16 @@ namespace Quaver.Shared.Skinning.Menus
 {
     public class SkinMenuResults : SkinMenu
     {
-        public Texture2D ResultsAvatarBorder { get; private set; }
-        public Texture2D ResultsAvatarMask { get; private set; }
-        public Texture2D ResultsBackgroundFilter { get; private set; }
-        public Texture2D ResultsTabSelectorBackground { get; private set; }
-        public Texture2D ResultsLabelBackground { get; private set; }
-        public Texture2D ResultsMultiplayerTeamPanel { get; private set; }
-        public Texture2D ResultsScoreContainerPanel { get; private set; }
-        public Texture2D ResultsGraphContainerPanel { get; private set; }
-        public Texture2D ResultsMultiplayerFFAPanel { get; private set; }
-        public Texture2D ResultsBackground { get; private set; }
+        public Texture2D ResultsAvatarBorder { get; private set; } = null!;
+        public Texture2D ResultsAvatarMask { get; private set; } = null!;
+        public Texture2D ResultsBackgroundFilter { get; private set; } = null!;
+        public Texture2D ResultsTabSelectorBackground { get; private set; } = null!;
+        public Texture2D ResultsLabelBackground { get; private set; } = null!;
+        public Texture2D ResultsMultiplayerTeamPanel { get; private set; } = null!;
+        public Texture2D ResultsScoreContainerPanel { get; private set; } = null!;
+        public Texture2D ResultsGraphContainerPanel { get; private set; } = null!;
+        public Texture2D ResultsMultiplayerFFAPanel { get; private set; } = null!;
+        public Texture2D ResultsBackground { get; private set; } = null!;
         public ResultsBackgroundType ResultsBackgroundType { get; private set; }
         public float? ResultsBackgroundFilterAlpha { get; private set; }
 

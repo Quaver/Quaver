@@ -57,9 +57,9 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
             get
             {
                 if (Pool.Count == 0)
-                    return null;
+                    return null!;
 
-                return Pool[Pool.Count / 2] as DrawableMapset;
+                return (Pool[Pool.Count / 2] as DrawableMapset)!;
             }
         }
 
@@ -297,21 +297,21 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => ScrollToSelected();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => ScrollToSelected();
 
         /// <summary>
         ///     Called when the list of available maps has changed
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> e) => InitializeMapsets(true);
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> e) => InitializeMapsets(true);
 
         /// <summary>
         ///     Properly sets the selected index when a random map was selected
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRandomMapsetSelected(object sender, RandomMapsetSelectedEventArgs e)
+        private void OnRandomMapsetSelected(object? sender, RandomMapsetSelectedEventArgs e)
         {
             SelectedIndex.Value = e.Index;
             ScrollToSelected(800);
@@ -341,7 +341,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapsetDeleted(object sender, MapsetDeletedEventArgs e)
+        private void OnMapsetDeleted(object? sender, MapsetDeletedEventArgs e)
         {
             if (e.Index == -1)
                 SelectedIndex.Value = 0;
@@ -366,7 +366,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
                     return item;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>

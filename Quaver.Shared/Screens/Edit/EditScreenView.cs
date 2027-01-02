@@ -49,15 +49,15 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorPlayfield Playfield { get; set; }
+        public EditorPlayfield Playfield { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private EditorPlayfield UnEditablePlayfield { get; set; }
+        private EditorPlayfield UnEditablePlayfield { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -65,19 +65,19 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        internal EditorPanelDetails Details { get; set; }
+        internal EditorPanelDetails Details { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal EditorPanelCompositionTools CompositionTools { get; set; }
+        internal EditorPanelCompositionTools CompositionTools { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal EditorPanelHitsounds Hitsounds { get; set; }
+        internal EditorPanelHitsounds Hitsounds { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorPanelLayers Layers { get; private set; }
+        public EditorPanelLayers Layers { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -85,15 +85,15 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        private EditorRectangleSelector Selector { get; set; }
+        private EditorRectangleSelector Selector { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal EditorMapPreview MapPreview { get; set; }
+        internal EditorMapPreview MapPreview { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorAutoModPanelContainer AutoMod { get; private set; }
+        public EditorAutoModPanelContainer AutoMod { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -164,7 +164,7 @@ namespace Quaver.Shared.Screens.Edit
             EditScreen.UneditableMap.ValueChanged += OnUneditableMapChanged;
             EditScreen.BackgroundBrightness.ValueChanged += OnBackgroundBrightnessChanged;
             BackgroundHelper.Loaded += OnBackgroundLoaded;
-            Footer.Parent = Container;
+            Footer!.Parent = Container;
 
             ThreadScheduler.Run(() =>
             {
@@ -339,7 +339,7 @@ namespace Quaver.Shared.Screens.Edit
             };
 
             // Reset the parent of the footer, so it draws over this playfield.
-            Footer.Parent = Container;
+            Footer!.Parent = Container;
         }
 
         /// <summary>
@@ -370,7 +370,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUneditableMapChanged(object sender, BindableValueChangedEventArgs<Qua> e)
+        private void OnUneditableMapChanged(object? sender, BindableValueChangedEventArgs<Qua> e)
         {
             Container.AddScheduledUpdate(() =>
             {
@@ -382,14 +382,14 @@ namespace Quaver.Shared.Screens.Edit
                     if (MapPreview != null)
                     {
                         MapPreview.Destroy();
-                        MapPreview = null;
+                        MapPreview = null!;
                     }
 
                     EditScreen.DisplayGameplayPreview.Value = false;
                 }
 
                 UnEditablePlayfield?.Destroy();
-                UnEditablePlayfield = null;
+                UnEditablePlayfield = null!;
 
                 if (e.Value == null)
                 {
@@ -407,7 +407,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundBrightnessChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnBackgroundBrightnessChanged(object? sender, BindableValueChangedEventArgs<int> e)
         {
             if (Background.Image == UserInterface.Triangles)
             {
@@ -423,7 +423,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <param name="gameTime"></param>
         private void DrawPlugins(GameTime gameTime)
         {
-            IEditorPlugin activatedPlugin = null;
+            IEditorPlugin activatedPlugin = null!;
 
             for (var i = 0; i < PluginDrawOrder.Count; i++)
             {
@@ -464,7 +464,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             Background.BrightnessSprite.ClearAnimations();
 
@@ -517,12 +517,12 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayGameplayPreviewChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplayGameplayPreviewChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (e.Value)
             {
                 UnEditablePlayfield?.Destroy();
-                UnEditablePlayfield = null;
+                UnEditablePlayfield = null!;
 
                 if (MapPreview == null)
                     CreateGameplayPreview();
@@ -531,7 +531,7 @@ namespace Quaver.Shared.Screens.Edit
             }
 
             MapPreview?.Destroy();
-            MapPreview = null;
+            MapPreview = null!;
             Playfield.X = 0;
         }
 
@@ -542,7 +542,7 @@ namespace Quaver.Shared.Screens.Edit
         {
             PanelContainer.Parent = Container;
             AutoMod.Parent = Container;
-            Footer.Parent = Container;
+            Footer!.Parent = Container;
         }
     }
 }

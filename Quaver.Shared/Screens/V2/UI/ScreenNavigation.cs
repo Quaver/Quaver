@@ -78,15 +78,15 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private MusicPlaybackController MusicPlayback { get; }
 
-        private Container MusicPlayerHost { get; set; }
+        private Container MusicPlayerHost { get; set; } = null!;
 
-        private FooterMusicPlayer MusicPlayer { get; set; }
+        private FooterMusicPlayer MusicPlayer { get; set; } = null!;
 
         private bool HasMusicPlayer => MusicPlayer != null && !MusicPlayer.IsDisposed && MusicPlayerHost.Parent == BottomBar;
 
-        internal Drawable VolumeDialogAnchor => HasMusicPlayer ? MusicPlayer.VolumeDialogAnchor : null;
+        internal Drawable VolumeDialogAnchor => (HasMusicPlayer ? MusicPlayer.VolumeDialogAnchor : null)!;
 
-        internal Drawable QueueDialogAnchor => HasMusicPlayer ? MusicPlayer.QueueDialogAnchor : null;
+        internal Drawable QueueDialogAnchor => (HasMusicPlayer ? MusicPlayer.QueueDialogAnchor : null)!;
 
         internal MusicPlaybackController MusicPlaybackController => MusicPlayback;
 
@@ -94,17 +94,17 @@ namespace Quaver.Shared.Screens.V2.UI
 
         internal Drawable BottomBarAnchor => BottomBar;
 
-        internal Drawable MusicPlayerAnchor => HasMusicPlayer ? MusicPlayer : null;
+        internal Drawable MusicPlayerAnchor => (HasMusicPlayer ? MusicPlayer : null)!;
 
-        internal Drawable SelectionStatsEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null;
-        internal Drawable MusicPlayerBackgroundEditorSurface => HasMusicPlayer ? MusicPlayer.BackgroundEditorSurface : null;
-        internal Drawable MusicPlayerControlsEditorSurface => HasMusicPlayer ? MusicPlayer.ControlsEditorSurface : null;
-        internal Drawable MusicPlayerTitleEditorSurface => HasMusicPlayer ? MusicPlayer.SelectionTitleEditorSurface : null;
-        internal Drawable MusicPlayerTimeEditorSurface => HasMusicPlayer ? MusicPlayer.TimeEditorSurface : null;
+        internal Drawable SelectionStatsEditorSurface => (HasMusicPlayer ? MusicPlayer.SelectionStatsEditorSurface : null)!;
+        internal Drawable MusicPlayerBackgroundEditorSurface => (HasMusicPlayer ? MusicPlayer.BackgroundEditorSurface : null)!;
+        internal Drawable MusicPlayerControlsEditorSurface => (HasMusicPlayer ? MusicPlayer.ControlsEditorSurface : null)!;
+        internal Drawable MusicPlayerTitleEditorSurface => (HasMusicPlayer ? MusicPlayer.SelectionTitleEditorSurface : null)!;
+        internal Drawable MusicPlayerTimeEditorSurface => (HasMusicPlayer ? MusicPlayer.TimeEditorSurface : null)!;
 
-        private VolumeDialog VolumeDialog { get; set; }
+        private VolumeDialog VolumeDialog { get; set; } = null!;
 
-        private MusicQueueDialog MusicQueueDialog { get; set; }
+        private MusicQueueDialog MusicQueueDialog { get; set; } = null!;
 
         private HeaderScreenNavigation HeaderControls { get; }
 
@@ -120,7 +120,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private TextureRegion HubMenuIcon { get; }
 
-        private OnlineHub SubscribedOnlineHub { get; set; }
+        private OnlineHub SubscribedOnlineHub { get; set; } = null!;
 
         private List<Drawable> NavigationButtons { get; } = new List<Drawable>();
 
@@ -134,19 +134,19 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Dictionary<FooterLayout, List<(Drawable Item, NavigationBarRegion Region)>> CachedFooters { get; } = new();
 
-        private Action SelectionBackAction { get; set; }
+        private Action SelectionBackAction { get; set; } = null!;
 
-        private Action SelectionEditAction { get; set; }
+        private Action SelectionEditAction { get; set; } = null!;
 
-        private Action SelectionPlayAction { get; set; }
-        private Action SelectionCreatePlaylistAction { get; set; }
-        private Action SelectionViewMapAction { get; set; }
+        private Action SelectionPlayAction { get; set; } = null!;
+        private Action SelectionCreatePlaylistAction { get; set; } = null!;
+        private Action SelectionViewMapAction { get; set; } = null!;
 
-        private Action LobbyBackAction { get; set; }
+        private Action LobbyBackAction { get; set; } = null!;
 
-        private Action LobbyQuickMatchAction { get; set; }
+        private Action LobbyQuickMatchAction { get; set; } = null!;
 
-        private Action LobbyCreateGameAction { get; set; }
+        private Action LobbyCreateGameAction { get; set; } = null!;
 
         private List<DelayedButtonReveal> DelayedButtonReveals { get; } =
             new List<DelayedButtonReveal>();
@@ -154,13 +154,13 @@ namespace Quaver.Shared.Screens.V2.UI
         private Dictionary<string, Texture2D> BundledLogoTextures { get; } =
             new Dictionary<string, Texture2D>();
 
-        private Sprite ApplicationLogo { get; set; }
+        private Sprite ApplicationLogo { get; set; } = null!;
 
-        private Container ApplicationLogoSlot { get; set; }
+        private Container ApplicationLogoSlot { get; set; } = null!;
 
         private bool ApplicationLogoUsesBundledAsset { get; set; }
 
-        private Container OutgoingApplicationLogoSlot { get; set; }
+        private Container OutgoingApplicationLogoSlot { get; set; } = null!;
 
         private double OutgoingApplicationLogoTimeRemaining { get; set; }
 
@@ -172,7 +172,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private string Language { get; } = ConfigManager.Language.Value;
 
-        private ScreenNavigation(SkinV2Config previewConfig = null)
+        private ScreenNavigation(SkinV2Config? previewConfig = null)
         {
             Skin = SkinManager.AcquireV2();
             var rootConfig = previewConfig ?? Skin.Config;
@@ -286,7 +286,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         public void HideFooterForDownload()
         {
-            SetFooter(null);
+            SetFooter(null!);
             BottomBar.Visible = false;
         }
 
@@ -415,7 +415,7 @@ namespace Quaver.Shared.Screens.V2.UI
             CurrentFooterLayout = FooterLayout.Custom;
         }
 
-        public static ScreenNavigation EnsureAttached(Container parent, SkinV2Config previewConfig = null)
+        public static ScreenNavigation EnsureAttached(Container parent, SkinV2Config? previewConfig = null)
         {
             if (ScreenManager.TryGetElement<ScreenNavigation>(ElementKey, out var navigation))
             {
@@ -518,14 +518,14 @@ namespace Quaver.Shared.Screens.V2.UI
                 SubscribedOnlineHub.UnreadStateChanged -= OnHubUnreadStateChanged;
 
             ProfileButton.Clicked -= OnProfileClicked;
-            SelectionBackAction = null;
-            SelectionEditAction = null;
-            SelectionPlayAction = null;
-            SelectionCreatePlaylistAction = null;
-            SelectionViewMapAction = null;
-            LobbyBackAction = null;
-            LobbyQuickMatchAction = null;
-            LobbyCreateGameAction = null;
+            SelectionBackAction = null!;
+            SelectionEditAction = null!;
+            SelectionPlayAction = null!;
+            SelectionCreatePlaylistAction = null!;
+            SelectionViewMapAction = null!;
+            LobbyBackAction = null!;
+            LobbyQuickMatchAction = null!;
+            LobbyCreateGameAction = null!;
 
             foreach (var entry in ApplicationButtons.Values)
                 entry.TooltipRegistration?.Dispose();
@@ -557,7 +557,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private RoundedButton AddIconButton(NavigationBar bar, NavigationBarRegion region,
             TextureRegion icon, string tooltip, Action action, TooltipAnchor tooltipAnchor,
-            List<Drawable> layoutItems = null)
+            List<Drawable>? layoutItems = null)
         {
             var button = bar.AddRoundedButton(region, new NavigationBarButtonOptions
             {
@@ -670,8 +670,8 @@ namespace Quaver.Shared.Screens.V2.UI
 
             OutgoingApplicationLogoSlot = ApplicationLogoSlot;
             OutgoingApplicationLogoTimeRemaining = LogoExitAnimationDuration;
-            ApplicationLogoSlot = null;
-            ApplicationLogo = null;
+            ApplicationLogoSlot = null!;
+            ApplicationLogo = null!;
             ApplicationLogoUsesBundledAsset = false;
         }
 
@@ -696,7 +696,7 @@ namespace Quaver.Shared.Screens.V2.UI
             if (OutgoingApplicationLogoSlot != null && !OutgoingApplicationLogoSlot.IsDisposed)
                 OutgoingApplicationLogoSlot.Destroy();
 
-            OutgoingApplicationLogoSlot = null;
+            OutgoingApplicationLogoSlot = null!;
             OutgoingApplicationLogoTimeRemaining = 0;
         }
 
@@ -836,7 +836,7 @@ namespace Quaver.Shared.Screens.V2.UI
                 action();
         };
 
-        private void OnProfileClicked(object sender, EventArgs args)
+        private void OnProfileClicked(object? sender, EventArgs args)
         {
             if (SkinEditorController.PreviewActive)
                 return;
@@ -900,25 +900,25 @@ namespace Quaver.Shared.Screens.V2.UI
             }
 
             TopLayoutButtons.Clear();
-            ApplicationLogo = null;
-            ApplicationLogoSlot = null;
+            ApplicationLogo = null!;
+            ApplicationLogoSlot = null!;
             ApplicationLogoUsesBundledAsset = false;
         }
 
         private void ClearFooter()
         {
-            SelectionBackAction = null;
-            SelectionEditAction = null;
-            SelectionPlayAction = null;
-            SelectionCreatePlaylistAction = null;
-            SelectionViewMapAction = null;
-            LobbyBackAction = null;
-            LobbyQuickMatchAction = null;
-            LobbyCreateGameAction = null;
+            SelectionBackAction = null!;
+            SelectionEditAction = null!;
+            SelectionPlayAction = null!;
+            SelectionCreatePlaylistAction = null!;
+            SelectionViewMapAction = null!;
+            LobbyBackAction = null!;
+            LobbyQuickMatchAction = null!;
+            LobbyCreateGameAction = null!;
             MusicPlayer?.ResetInteractionState();
             MusicPlayer?.SetExpanded(false);
             MusicPlayer?.SetSelectionMode(false);
-            MusicPlayer?.SetSelectionActions(null, null);
+            MusicPlayer?.SetSelectionActions(null!, null!);
             foreach (var button in FooterButtons)
             {
                 NavigationButtons.Remove(button);
@@ -1028,14 +1028,14 @@ namespace Quaver.Shared.Screens.V2.UI
             if (SubscribedOnlineHub != null)
                 SubscribedOnlineHub.UnreadStateChanged -= OnHubUnreadStateChanged;
 
-            SubscribedOnlineHub = onlineHub;
+            SubscribedOnlineHub = onlineHub!;
             if (SubscribedOnlineHub != null)
                 SubscribedOnlineHub.UnreadStateChanged += OnHubUnreadStateChanged;
 
             UpdateHubIcon();
         }
 
-        private void OnHubUnreadStateChanged(object sender, EventArgs args) => UpdateHubIcon();
+        private void OnHubUnreadStateChanged(object? sender, EventArgs args) => UpdateHubIcon();
 
         private void UpdateHubIcon()
         {
@@ -1171,7 +1171,7 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        public static void SetHubOverlayState(bool opened, FlexContainer controlsHost = null)
+        public static void SetHubOverlayState(bool opened, FlexContainer controlsHost = null!)
         {
             if (!ScreenManager.TryGetElement<ScreenNavigation>(ElementKey, out var navigation))
                 return;
@@ -1318,7 +1318,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private sealed class DelayedButtonReveal
         {
-            public RoundedButton Button { get; set; }
+            public RoundedButton Button { get; set; } = null!;
 
             public double TimeRemaining { get; set; }
 
@@ -1338,7 +1338,7 @@ namespace Quaver.Shared.Screens.V2.UI
             private List<(Drawable Item, NavigationBarRegion Region)> CachedItems { get; }
 
             public ScreenNavigationLayout(ScreenNavigation navigation, NavigationBar bar,
-                List<Drawable> items, TooltipAnchor tooltipAnchor, List<(Drawable Item, NavigationBarRegion Region)> cachedItems = null)
+                List<Drawable> items, TooltipAnchor tooltipAnchor, List<(Drawable Item, NavigationBarRegion Region)> cachedItems = null!)
             {
                 Navigation = navigation;
                 Bar = bar;

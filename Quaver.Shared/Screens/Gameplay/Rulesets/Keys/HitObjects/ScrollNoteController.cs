@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         ///
         ///     Used for computing the earliest and latest visible position of this LN.
         /// </summary>
-        public List<SVDirectionChange> SVDirectionChanges { get; protected set; }
+        public List<SVDirectionChange> SVDirectionChanges { get; protected set; } = null!;
 
         /// <summary>
         ///     Constructor
@@ -34,7 +34,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.HitObjects
         /// <param name="state"></param>
         /// <param name="hitObject"></param>
         public ScrollNoteController(HitObjectInfo info, TimingGroupControllerKeys timingGroupControllerKeys,
-            HitObjectState state = HitObjectState.Alive, GameplayHitObjectKeys hitObject = null)
+            HitObjectState state = HitObjectState.Alive, GameplayHitObjectKeys hitObject = null!)
             : base(info, timingGroupControllerKeys, hitObject)
         {
             Manager = timingGroupControllerKeys.Manager;

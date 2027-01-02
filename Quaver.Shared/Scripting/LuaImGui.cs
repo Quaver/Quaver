@@ -89,11 +89,11 @@ namespace Quaver.Shared.Scripting
 
         private static readonly Type[] s_types = typeof(ImGui).Assembly.GetTypes();
 
-        private static Action<IEditorAction, HistoryType, bool> s_events;
+        private static Action<IEditorAction, HistoryType, bool> s_events = null!;
 
         /// <summary>
         /// </summary>
-        protected Script WorkingScript { get; private set; }
+        protected Script WorkingScript { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -111,7 +111,7 @@ namespace Quaver.Shared.Scripting
         // <summary>
         // Gets or sets the name of the plugin
         // </summary>
-        public string Name { get; }
+        public string Name { get; } = null!;
 
         /// <summary>
         /// Determines whether the first draw call has been made.
@@ -131,15 +131,15 @@ namespace Quaver.Shared.Scripting
 
         private int Version { get; set; }
 
-        private string LastErrorMessage { get; set; }
+        private string LastErrorMessage { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private string ScriptText { get; set; }
+        private string ScriptText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FileSystemWatcher Watcher { get; }
+        private FileSystemWatcher Watcher { get; } = null!;
 
         private List<Action<IEditorAction, HistoryType, bool>> Events { get; } = new();
 
@@ -226,12 +226,12 @@ namespace Quaver.Shared.Scripting
         /// <param name="filePath"></param>
         /// <param name="isResource"></param>
         /// <param name="name"></param>
-        public LuaImGui(string filePath, bool isResource = false, string name = null)
+        public LuaImGui(string filePath, bool isResource = false, string? name = null)
             : base(false, EditorImGuiOptions.GetOptions(), ConfigManager.EditorImGuiScalePercentage.Value / 100f)
         {
             FilePath = filePath;
             IsResource = isResource;
-            Name = name ?? Path.GetFileName(Path.GetDirectoryName(FilePath));
+            Name = name ?? Path.GetFileName(Path.GetDirectoryName(FilePath))!;
 
             // ReSharper disable once VirtualMemberCallInConstructor
             State = GetStateObject();
@@ -449,7 +449,7 @@ namespace Quaver.Shared.Scripting
                 );
 
             static T ToGeneric(DynValue dyn) =>
-                typeof(T) == typeof(string) ? (T)(object)dyn.String : (T)dyn.UserData?.Object;
+                typeof(T) == typeof(string) ? (T)(object)dyn.String : (T)(dyn.UserData?.Object)!;
 
             UserData.RegisterType<InaccessibleList<T>>();
 
@@ -467,7 +467,7 @@ namespace Quaver.Shared.Scripting
                         for (var i = 1; function.Call(i)?.Tuple is { Length: >= 2 } array; i = (int)array[0].Number)
                             ret.Add(ToGeneric(array[1]));
                     else
-                        for (var i = 1; ToGeneric(x.Table?.Get(i)) is { } t; i++)
+                        for (var i = 1; ToGeneric((x.Table?.Get(i))!) is { } t; i++)
                             ret.Add(t);
 
                     return ret;
@@ -558,7 +558,7 @@ namespace Quaver.Shared.Scripting
                 bool x => x ? "true" : "false",
                 IDictionary x => Display(x),
                 ICollection x => Display(x),
-                _ => null,
+                _ => null!,
             };
 
         /// <summary>
@@ -580,7 +580,7 @@ namespace Quaver.Shared.Scripting
         /// <returns>The string representation of the parameter <paramref name="value"/>.</returns>
         private static string Display(IDictionary value)
         {
-            var elements = Iterate(value).Select(x => $"{ToSimpleDisplay(x.Key)} = {ToSimpleDisplay(x.Value)}");
+            var elements = Iterate(value).Select(x => $"{ToSimpleDisplay(x.Key)} = {ToSimpleDisplay(x.Value!)}");
             var truncated = value.Count > IterationLimit ? elements.Take(IterationLimit).Append("…") : elements;
             return $"{{ {string.Join(", ", truncated)} }}";
         }
@@ -604,10 +604,10 @@ namespace Quaver.Shared.Scripting
         /// <returns>The converted value.</returns>
         private static object ToSimpleObject(DynValue value, int depth = RecursionLimit) =>
             depth <= 0
-                ? value.ToString()
+                ? value.ToString()!
                 : value.Type switch
                 {
-                    DataType.Nil or DataType.Void => null,
+                    DataType.Nil or DataType.Void => null!,
                     DataType.Boolean => value.Boolean,
                     DataType.Number => value.Number,
                     DataType.String => value.String,
@@ -619,8 +619,8 @@ namespace Quaver.Shared.Scripting
                         value.YieldRequest.ReturnValues,
                         x => ToSimpleObject(x, depth - 1)
                     ),
-                    DataType.Function or DataType.TailCallRequest or DataType.Thread => value.ToString(),
-                    _ => null,
+                    DataType.Function or DataType.TailCallRequest or DataType.Thread => value.ToString()!,
+                    _ => null!,
                 };
 
         /// <summary>
@@ -661,7 +661,7 @@ namespace Quaver.Shared.Scripting
         /// <returns>The converted value.</returns>
         private static object UserDataToSimpleObject(object value, int depth) =>
             depth <= 0
-                ? value.ToString()
+                ? value.ToString()!
                 : value switch
                 {
                     Vector2 v => new object[] { v.X, v.Y },
@@ -684,7 +684,7 @@ namespace Quaver.Shared.Scripting
                            .GetProperties(BindingFlags.Instance | BindingFlags.Public)
                            .ToDictionary(
                                 object (x) => x.Name,
-                                x => UserDataToSimpleObject(x.GetMethod?.Invoke(value, null), depth - 1)
+                                x => UserDataToSimpleObject((x.GetMethod?.Invoke(value, null))!, depth - 1)
                             ),
                     _ => value,
                 };
@@ -700,7 +700,7 @@ namespace Quaver.Shared.Scripting
                .Method
                .GetGenericMethodDefinition()
                .MakeGenericMethod(type)
-               .Invoke(null, new object[] { null })
+               .Invoke(null, new object[] { null! })!
                 : DynValue.Nil;
 
         /// <summary>
@@ -833,7 +833,7 @@ namespace Quaver.Shared.Scripting
         private void ClearEvents()
         {
             foreach (var e in Events)
-                s_events -= e;
+                s_events = (s_events - e)!;
 
             Events.Clear(); // Lets the GC clean up delegates that won't be invoked again in case this stays in memory.
         }
@@ -904,7 +904,7 @@ namespace Quaver.Shared.Scripting
             }
 
             IsFirstDrawCall = true;
-            LastErrorMessage = null;
+            LastErrorMessage = null!;
             LastException = default;
         }
 
@@ -1145,8 +1145,8 @@ namespace Quaver.Shared.Scripting
                 if (WorkingScript.Globals[otherClosureName] is Closure otherClosure)
                     WorkingScript.Call(otherClosure);
 
-                LastErrorMessage = null;
-                return null;
+                LastErrorMessage = null!;
+                return null!;
             }
             catch (Exception e)
             {

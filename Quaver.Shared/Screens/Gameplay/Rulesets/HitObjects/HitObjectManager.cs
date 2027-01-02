@@ -74,7 +74,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.HitObjects
         /// <summary>
         ///     Plays the correct hitsounds based on the note index of the HitObjectPool.
         /// </summary>
-        public static void PlayObjectHitSounds(HitObjectInfo hitObject, SkinStore skin = null, int volume = -1)
+        public static void PlayObjectHitSounds(HitObjectInfo hitObject, SkinStore? skin = null, int volume = -1)
         {
             // Default to fallback skin if one wasn't provided
             if (skin == null)

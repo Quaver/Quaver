@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Rating
 
         /// <summary>
         /// </summary>
-        private RatingProcessor RatingProcessor { get; set; }
+        private RatingProcessor RatingProcessor { get; set; } = null!;
 
         /// <summary>
         ///     The minimum rating in the score, used for scaling the graph
@@ -60,12 +60,12 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Rating
         /// <summary>
         ///     Accuracy data points throughout the score
         /// </summary>
-        private List<(int, float, float)> DataPoints { get; set; }
+        private List<(int, float, float)> DataPoints { get; set; } = null!;
 
         /// <summary>
         ///     Accuracy data if the player hit perfectly after the fail/quit point
         /// </summary>
-        private List<(int, float, float)> MaximumPossibleHistory { get; set; }
+        private List<(int, float, float)> MaximumPossibleHistory { get; set; } = null!;
 
         /// <summary>
         ///     Downscaled container from parent container in order to fit the numbers

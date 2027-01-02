@@ -51,7 +51,7 @@ namespace Quaver.Shared.Skinning.V2
         private static readonly SkinColorAttribute ColorValidator = new SkinColorAttribute();
         private static readonly SkinAssetPathAttribute AssetPathValidator = new SkinAssetPathAttribute();
 
-        public override bool IsValid(object value)
+        public override bool IsValid(object? value)
         {
             if (value is not IReadOnlyList<SkinV2CustomImageConfig> elements)
                 return false;
@@ -99,9 +99,9 @@ namespace Quaver.Shared.Skinning.V2
         ///     (such as an out-of-range animation setting) does not discard valid sibling images.
         /// </summary>
         public static void Sanitize(
-            IList<SkinV2CustomImageConfig> elements,
-            string collectionPath = null,
-            ICollection<string> warnings = null)
+            IList<SkinV2CustomImageConfig>? elements,
+            string? collectionPath = null,
+            ICollection<string>? warnings = null)
         {
             if (elements == null || elements.Count == 0)
                 return;
@@ -160,9 +160,9 @@ namespace Quaver.Shared.Skinning.V2
                     }
 
                     element.Placement.OffsetX = SanitizeFloat(element.Placement.OffsetX, -4096f, 4096f, 0f,
-                        $"{itemPath}.Placement.OffsetX", warnings);
+                        $"{itemPath}.Placement.OffsetX", warnings!);
                     element.Placement.OffsetY = SanitizeFloat(element.Placement.OffsetY, -4096f, 4096f, 0f,
-                        $"{itemPath}.Placement.OffsetY", warnings);
+                        $"{itemPath}.Placement.OffsetY", warnings!);
                     if (element.Placement.Layer < SkinV2PlacementConfig.MinLayer ||
                         element.Placement.Layer > SkinV2PlacementConfig.MaxLayer)
                     {
@@ -172,10 +172,10 @@ namespace Quaver.Shared.Skinning.V2
                     }
                 }
 
-                element.Scale = SanitizeFloat(element.Scale, 0.05f, 10f, 1f, $"{itemPath}.Scale", warnings);
-                element.Opacity = SanitizeFloat(element.Opacity, 0f, 1f, 1f, $"{itemPath}.Opacity", warnings);
+                element.Scale = SanitizeFloat(element.Scale, 0.05f, 10f, 1f, $"{itemPath}.Scale", warnings!);
+                element.Opacity = SanitizeFloat(element.Opacity, 0f, 1f, 1f, $"{itemPath}.Opacity", warnings!);
                 element.RotationDegrees = SanitizeFloat(element.RotationDegrees, -180f, 180f, 0f,
-                    $"{itemPath}.RotationDegrees", warnings);
+                    $"{itemPath}.RotationDegrees", warnings!);
 
                 if (!colorValidator.IsValid(element.Tint))
                 {
@@ -202,7 +202,7 @@ namespace Quaver.Shared.Skinning.V2
                     }
 
                     element.Animation.Speed = SanitizeFloat(element.Animation.Speed, 0.1f, 10f, 1f,
-                        $"{itemPath}.Animation.Speed", warnings);
+                        $"{itemPath}.Animation.Speed", warnings!);
                 }
                 if (string.IsNullOrWhiteSpace(element.Id))
                     element.Id = NextAvailableId(reservedIds, ref nextIndex);
@@ -277,7 +277,7 @@ namespace Quaver.Shared.Skinning.V2
 
                 var sequence = skin.LoadAnimatedTexture(config.Image, UserInterface.NoPreviewImage);
                 var scale = Math.Clamp(config.Scale, 0.05f, 10f);
-                var width = Math.Max(1f, sequence.FrameWidth * scale);
+                var width = Math.Max(1f, sequence!.FrameWidth * scale);
                 var height = Math.Max(1f, sequence.FrameHeight * scale);
                 var tint = SkinV2Color.Parse(config.Tint);
 
@@ -479,7 +479,7 @@ namespace Quaver.Shared.Skinning.V2
         public static IEnumerable<SkinEditorTarget> CreateEditorTargets(
             IReadOnlyList<(SkinV2CustomImageConfig Config, Sprite Sprite)> entries,
             Container safeArea,
-            IReadOnlyDictionary<string, Drawable> anchorTargets = null,
+            IReadOnlyDictionary<string, Drawable>? anchorTargets = null,
             Action<string>? revealAnchorTarget = null)
         {
             if (entries == null || entries.Count == 0)
@@ -515,7 +515,7 @@ namespace Quaver.Shared.Skinning.V2
                     ? () => revealAnchorTarget(anchorId)
                     : null;
 
-                yield return new SkinEditorTarget(id, label, id, revealAction, sprite)
+                yield return new SkinEditorTarget(id, label, id, revealAction!, sprite)
                 {
                     ParentId = GroupId,
                     AnchorContainer = anchorContainer,

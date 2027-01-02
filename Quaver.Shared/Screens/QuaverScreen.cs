@@ -42,6 +42,10 @@ namespace Quaver.Shared.Screens
         public override ScreenView View { get; protected set; }
 
         /// <summary>
+        /// </summary>
+        protected QuaverScreen() => View = null!;
+
+        /// <summary>
         ///     Dictates if the screen is currently exiting.
         /// </summary>
         public bool Exiting { get; set; }
@@ -49,26 +53,26 @@ namespace Quaver.Shared.Screens
         /// <summary>
         ///     Event invoked when the screen is about to exit.
         /// </summary>
-        public event EventHandler<ScreenExitingEventArgs> ScreenExiting;
+        public event EventHandler<ScreenExitingEventArgs>? ScreenExiting;
 
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active tooltip for the screen
         /// </summary>
-        public Tooltip ActiveTooltip { get; private set; }
+        public Tooltip ActiveTooltip { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active checkbox container for the screen
         /// </summary>
-        private CheckboxContainer ActiveCheckboxContainer { get; set; }
+        private CheckboxContainer ActiveCheckboxContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public LoggedInUserDropdownBase ActiveLoggedInUserDropdown { get; private set; }
+        public LoggedInUserDropdownBase ActiveLoggedInUserDropdown { get; private set; } = null!;
 
         public override void OnActivated()
         {
@@ -124,7 +128,7 @@ namespace Quaver.Shared.Screens
             else
                 QuaverScreenManager.ScheduleScreenChange(screen, false, delay, transitionMode);
 
-            ScreenExiting = null;
+            ScreenExiting = null!;
         }
 
         /// <summary>
@@ -217,7 +221,7 @@ namespace Quaver.Shared.Screens
                 return;
 
             ActiveTooltip.Hide();
-            ActiveTooltip = null;
+            ActiveTooltip = null!;
         }
 
         /// <summary>

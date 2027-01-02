@@ -38,17 +38,17 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
 
         /// <summary>
         /// </summary>
-        private Sprite ScrollbarBackground { get; set; }
+        private Sprite ScrollbarBackground { get; set; } = null!;
 
         /// <summary>
         ///     Loading wheel displayed when scores are loading
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <summary>
         ///     Gives the user a status update
         /// </summary>
-        private SpriteTextPlus StatusText { get; set; }
+        private SpriteTextPlus StatusText { get; set; } = null!;
 
         /// <summary>
         ///     Rows detached while scores are loading, ready to be rebound by the next fetch.
@@ -74,7 +74,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// <summary>
         ///     The button to update the map to the latest version
         /// </summary>
-        private IconButton UpdateButton { get; set; }
+        private IconButton UpdateButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -327,8 +327,6 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
                 default:
                     return true;
             }
-
-            return false;
         }
 
         /// <summary>
@@ -395,7 +393,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoresRetrieved(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
+        private void OnScoresRetrieved(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
         {
             ScheduleUpdate(() =>
             {

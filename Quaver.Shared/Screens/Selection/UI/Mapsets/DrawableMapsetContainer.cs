@@ -34,32 +34,32 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// <summary>
         ///     The button/clickable area of the mapset
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         ///     Displays the map background/banner for the mapset
         /// </summary>
-        private DrawableBanner Banner { get; set; }
+        private DrawableBanner Banner { get; set; } = null!;
 
         /// <summary>
         ///     The title of the map
         /// </summary>
-        public SpriteTextPlus Title { get; private set; }
+        public SpriteTextPlus Title { get; private set; } = null!;
 
         /// <summary>
         ///     Displays the artist of the song
         /// </summary>
-        private SpriteTextPlus Artist { get; set; }
+        private SpriteTextPlus Artist { get; set; } = null!;
 
         /// <summary>
         ///     The divider line between <see cref="Artist"/> and <see cref="Creator"/>
         /// </summary>
-        private SpriteTextPlus DividerLine { get; set; }
+        private SpriteTextPlus DividerLine { get; set; } = null!;
 
         /// <summary>
         ///    Displays the creator of the map
         /// </summary>
-        private SpriteTextPlus Creator { get; set; }
+        private SpriteTextPlus Creator { get; set; } = null!;
 
         /// <summary>
         ///     The amount of x axis spacing between the artist and creator
@@ -74,32 +74,32 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// <summary>
         ///     The ranked status of the map
         /// </summary>
-        private Sprite RankedStatusSprite { get; set; }
+        private Sprite RankedStatusSprite { get; set; } = null!;
 
         /// <summary>
         ///     The game modes the mapset has
         /// </summary>
-        private Sprite GameModes { get; set; }
+        private Sprite GameModes { get; set; } = null!;
 
         /// <summary>
         ///    The game mode text
         /// </summary>
-        private SpriteTextPlus GameModeText { get; set; }
+        private SpriteTextPlus GameModeText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ByText { get; set; }
+        private SpriteTextPlus ByText { get; set; } = null!;
 
         /// <summary>
         ///     When the mapsets are sorted by difficulty/grade achieved
         ///     this will display the difficulty rating & name to make it act as an individual map
         /// </summary>
-        public SpriteTextPlus DifficultyName { get; private set; }
+        public SpriteTextPlus DifficultyName { get; private set; } = null!;
 
         /// <summary>
         ///     The highest online grade that the user has achieved
         /// </summary>
-        public Sprite OnlineGrade { get; set; }
+        public Sprite OnlineGrade { get; set; } = null!;
 
         private bool _isCached = true;
         public bool IsCached
@@ -410,7 +410,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplaySongSelectBannersChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplaySongSelectBannersChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => UpdateBannerLayout();
 
         /// <summary>

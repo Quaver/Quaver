@@ -25,8 +25,8 @@ public class UserList : PoolableScrollContainer<User>
     private readonly Bindable<OnlineUserListFilter> Filter;
     private Color RowBackgroundColor { get; }
     
-    public event Action<int> ResultsCountChanged;
-    public event Action<User, RectangleF> OnRowClicked;
+    public event Action<int>? ResultsCountChanged;
+    public event Action<User, RectangleF>? OnRowClicked;
     
     private double timeSinceLastInfoRequest { get; set; } = 0;
     private double timeSinceLastStatusRequest { get; set; } = 0;
@@ -48,7 +48,7 @@ public class UserList : PoolableScrollContainer<User>
         CreateLoadingWheel();
         CreatePool();
 
-        LoadingWheel.Visible = IsLoadingUsers;
+        LoadingWheel!.Visible = IsLoadingUsers;
         
         if (OnlineManager.Client != null)
         {
@@ -85,7 +85,7 @@ public class UserList : PoolableScrollContainer<User>
         PreviousContentContainerY = 0;
 
         CreatePool();
-        LoadingWheel.Visible = IsLoadingUsers;
+        LoadingWheel!.Visible = IsLoadingUsers;
         NotifyResultsCountChanged();
     }
 
@@ -111,12 +111,12 @@ public class UserList : PoolableScrollContainer<User>
 
     private void NotifyResultsCountChanged() => ResultsCountChanged?.Invoke(AvailableItems.Count);
     
-    private void OnSearchChanged(object sender, BindableValueChangedEventArgs<string> e) => RebuildPool();
-    private void OnFilterChanged(object sender, BindableValueChangedEventArgs<OnlineUserListFilter> e) => RebuildPool();
+    private void OnSearchChanged(object? sender, BindableValueChangedEventArgs<string> e) => RebuildPool();
+    private void OnFilterChanged(object? sender, BindableValueChangedEventArgs<OnlineUserListFilter> e) => RebuildPool();
     
-    private void OnUserConnected(object sender, UserConnectedEventArgs e) => AddScheduledUpdate(() => AddUser(e.User));
-    private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e) => AddScheduledUpdate(() => RemoveUser(e.UserId));
-    private void OnUserOnline(object sender, UsersOnlineEventArgs e) => AddScheduledUpdate(() =>
+    private void OnUserConnected(object? sender, UserConnectedEventArgs e) => AddScheduledUpdate(() => AddUser(e.User));
+    private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e) => AddScheduledUpdate(() => RemoveUser(e.UserId));
+    private void OnUserOnline(object? sender, UsersOnlineEventArgs e) => AddScheduledUpdate(() =>
     {
         e.UserIds.ForEach(id =>
         {
@@ -125,7 +125,7 @@ public class UserList : PoolableScrollContainer<User>
         });
         LoadingWheel.Visible = false;
     });
-    private void OnUserInfoRecieved(object sender, UserInfoEventArgs e) => AddScheduledUpdate(() =>
+    private void OnUserInfoRecieved(object? sender, UserInfoEventArgs e) => AddScheduledUpdate(() =>
     {
         // Handle filter for new user connecting
         e.Users.ForEach(onlineUser =>
@@ -141,7 +141,7 @@ public class UserList : PoolableScrollContainer<User>
         UpdateContent(e.Users);
     });
 
-    private void OnUserStatusReceived(object sender, UserStatusEventArgs e) => AddScheduledUpdate(() =>
+    private void OnUserStatusReceived(object? sender, UserStatusEventArgs e) => AddScheduledUpdate(() =>
     {
         foreach (var row in Pool.OfType<UserRow>())
         {
@@ -152,7 +152,7 @@ public class UserList : PoolableScrollContainer<User>
         }
     });
 
-    private void OnUserFriendsListReceived(object sender, UserFriendsListEventArgs e) => AddScheduledUpdate(() =>
+    private void OnUserFriendsListReceived(object? sender, UserFriendsListEventArgs e) => AddScheduledUpdate(() =>
     {
         if (Filter.Value != OnlineUserListFilter.Friends)
             return;
@@ -169,7 +169,7 @@ public class UserList : PoolableScrollContainer<User>
                 AddUser(friend);
         });
     });
-    private void OnFriendsListUserChanged(object sender, FriendsListUserChangedEventArgs e) => AddScheduledUpdate(() =>
+    private void OnFriendsListUserChanged(object? sender, FriendsListUserChangedEventArgs e) => AddScheduledUpdate(() =>
     {
         if (Filter.Value != OnlineUserListFilter.Friends)
             return;
@@ -187,7 +187,7 @@ public class UserList : PoolableScrollContainer<User>
     public override void Update(GameTime gameTime)
     {
         InputEnabled = IsHovered();
-        LoadingWheel.Visible = IsLoadingUsers;
+        LoadingWheel!.Visible = IsLoadingUsers;
         base.Update(gameTime);
         
         timeSinceLastInfoRequest += gameTime.ElapsedGameTime.TotalMilliseconds;

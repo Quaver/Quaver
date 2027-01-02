@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             CreateDialog = () =>
             {
                 NotificationManager.Show(NotificationLevel.Warning, "Use the \"!mp lnmin\" or \"!mp lnmax\" command to change this setting!");
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnGameLongNotePercentageChanged += OnGameLongNotePercentageChanged;
@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameLongNotePercentageChanged(object sender, LongNotePercentageChangedEventArgs e)
+        private void OnGameLongNotePercentageChanged(object? sender, LongNotePercentageChangedEventArgs e)
             => Value.Text = ToString(e.Minimum, e.Maximum);
 
         public static string ToString(int min, int max)

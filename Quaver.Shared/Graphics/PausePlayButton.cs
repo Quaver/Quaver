@@ -22,7 +22,7 @@ namespace Quaver.Shared.Graphics
         /// </summary>
         private IAudioTrack Track { get; }
 
-        public PausePlayButton(Texture2D pauseButton = null, Texture2D playButton = null, IAudioTrack track = null, bool LockButton = false)
+        public PausePlayButton(Texture2D? pauseButton = null, Texture2D? playButton = null, IAudioTrack? track = null, bool LockButton = false)
             : base(pauseButton ?? FontAwesome.Get(FontAwesomeIcon.fa_pause_symbol))
         {
             Track = track ?? AudioEngine.Track;

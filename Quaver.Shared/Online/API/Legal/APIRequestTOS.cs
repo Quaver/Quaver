@@ -13,7 +13,7 @@ namespace Quaver.Shared.Online.API.Legal
 
             var response = ExecuteApiRequest(client, request);
 
-            return string.IsNullOrEmpty(response.Content) ? null : response.Content;
+            return (string.IsNullOrEmpty(response.Content) ? null : response.Content)!;
         }
     }
 }

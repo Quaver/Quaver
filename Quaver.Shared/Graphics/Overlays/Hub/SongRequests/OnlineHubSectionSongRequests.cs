@@ -20,15 +20,15 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests
 
         /// <summary>
         /// </summary>
-        private OnlineHubSongRequestsHeader Header { get; set; }
+        private OnlineHubSongRequestsHeader Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SongRequestScrollContainer RequestContainer { get; set; }
+        private SongRequestScrollContainer RequestContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconTextButton ClearButton { get; set; }
+        private IconTextButton ClearButton { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

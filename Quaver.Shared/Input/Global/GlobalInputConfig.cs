@@ -31,7 +31,7 @@ namespace Quaver.Shared.Input.Global
 
         public delegate void ConfigUpdated();
 
-        public FrozenSet<GlobalKeybindActions> ConflictingActions { get; private set; }
+        public FrozenSet<GlobalKeybindActions> ConflictingActions { get; private set; } = null!;
 
         public GlobalInputConfig(GlobalInputConfigModel model)
         {

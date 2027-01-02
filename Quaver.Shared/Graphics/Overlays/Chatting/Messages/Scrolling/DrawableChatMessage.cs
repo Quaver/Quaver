@@ -25,12 +25,12 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
         /// <summary>
         ///     The time the message was displayed
         /// </summary>
-        private SpriteTextPlus Time { get; set; }
+        private SpriteTextPlus Time { get; set; } = null!;
 
         /// <summary>
         ///     The hover target for the message timestamp.
         /// </summary>
-        private DrawableChatMessageUsernameButton TimeButton { get; set; }
+        private DrawableChatMessageUsernameButton TimeButton { get; set; } = null!;
 
         /// <summary>
         ///     The timestamp tooltip options, updated when this pooled drawable receives a new message.
@@ -40,26 +40,26 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages.Scrolling
         /// <summary>
         ///     An icon to represent the user
         /// </summary>
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         /// <summary>
         ///     The clan tag of the user
         /// </summary>
-        private ClanTag Clan { get; set; }
+        private ClanTag Clan { get; set; } = null!;
 
         /// <summary>
         ///     The username of the user
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableChatMessageUsernameButton UsernameButton { get; set; }
+        private DrawableChatMessageUsernameButton UsernameButton { get; set; } = null!;
 
         /// <summary>
         ///     The message the user sent
         /// </summary>
-        private SpriteTextPlus Message { get; set; }
+        private SpriteTextPlus Message { get; set; } = null!;
 
         /// <summary>
         ///     The amount of padding on the x axis to use

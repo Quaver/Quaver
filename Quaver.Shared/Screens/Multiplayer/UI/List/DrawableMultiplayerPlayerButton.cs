@@ -15,7 +15,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
 {
     public class DrawableMultiplayerPlayerButton : Button
     {
-        private PlayerList Container { get; }
+        private PlayerList Container { get; } = null!;
 
         private Sprite HoverArea { get; }
 
@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// <param name="player"></param>
         public DrawableMultiplayerPlayerButton(DrawableMultiplayerPlayer player)
         {
-            Container = player.Container as PlayerList;
+            Container = (player.Container as PlayerList)!;
 
             Image = player.GetPlayerPanel();
             Size = new ScalableVector2(player.Width, player.HEIGHT * 0.90f);

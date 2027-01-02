@@ -27,22 +27,22 @@ public class HubPanel : Container
     private SkinV2HubConfig Config => RootConfig.Screens.Hub;
     private SkinV2NavigationConfig NavigationConfig => RootConfig.Shared.Navigation;
 
-    private RoundedButton NotificationButton { get; set; }
-    private RoundedButton UserButton { get; set; }
-    private RoundedButton SongRequestButton { get; set; }
+    private RoundedButton NotificationButton { get; set; } = null!;
+    private RoundedButton UserButton { get; set; } = null!;
+    private RoundedButton SongRequestButton { get; set; } = null!;
 
     public HubSection? SelectedTab { get; private set; }
     private Color SelectedSectionColor => SkinV2Color.Parse(Config.Tabs.SelectedColor);
     private Color UnselectedSectionColor => SkinV2Color.Parse(Config.Tabs.UnselectedColor);
 
-    internal Sprite NavigationHeader { get; private set; }
-    internal Sprite SectionsHeader { get; private set; }
-    internal Sprite ContentBackground { get; private set; }
+    internal Sprite NavigationHeader { get; private set; } = null!;
+    internal Sprite SectionsHeader { get; private set; } = null!;
+    internal Sprite ContentBackground { get; private set; } = null!;
     internal Drawable[] TabButtons => new Drawable[] { NotificationButton, UserButton, SongRequestButton };
 
-    public NotificationsSection NotificationsSection { get; set; }
-    internal UsersSection UserSection { get; private set; }
-    internal SongRequestsSection SongRequestsSection { get; private set; }
+    public NotificationsSection NotificationsSection { get; set; } = null!;
+    internal UsersSection UserSection { get; private set; } = null!;
+    internal SongRequestsSection SongRequestsSection { get; private set; } = null!;
 
     public HubPanel(HubSection initialSection, SkinStoreV2Lease skin, SkinV2Config rootConfig,
         bool previewMode = false)
@@ -58,7 +58,7 @@ public class HubPanel : Container
         CreateSectionsHeader();
         CreateSectionContent();
         
-        BackgroundLayout.RefreshLayout();
+        BackgroundLayout!.RefreshLayout();
         
         SelectTab(initialSection);
     }

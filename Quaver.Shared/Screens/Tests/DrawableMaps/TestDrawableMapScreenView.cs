@@ -50,13 +50,13 @@ namespace Quaver.Shared.Screens.Tests.DrawableMaps
             MapManager.Selected.Value = mapset.Maps.First();
 
             // ReSharper disable once ObjectCreationAsStatement
-            new DrawableMap(null, mapset.Maps.First(), 0)
+            new DrawableMap(null!, mapset.Maps.First(), 0)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter
             };
 
-            new DrawableMap(null, mapset.Maps[1], 1)
+            new DrawableMap(null!, mapset.Maps[1], 1)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter,

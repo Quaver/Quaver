@@ -54,9 +54,9 @@ namespace Quaver.Shared.Skinning.Menus
 
         public Color? PersonalBestRankColor { get; private set; }
 
-        public Texture2D SelectFilterPanelRight { get; private set; }
+        public Texture2D SelectFilterPanelRight { get; private set; } = null!;
 
-        public Texture2D SelectFilterPanelLeft { get; private set; }
+        public Texture2D SelectFilterPanelLeft { get; private set; } = null!;
 
         public float? RankedStatusPosOffsetX { get; private set; }
 
@@ -64,47 +64,47 @@ namespace Quaver.Shared.Skinning.Menus
 
         #region MAPSET
 
-        public Texture2D MapsetSelected { get; private set; }
+        public Texture2D MapsetSelected { get; private set; } = null!;
 
-        public Texture2D MapsetDeselected { get; private set; }
+        public Texture2D MapsetDeselected { get; private set; } = null!;
 
-        public Texture2D MapsetHovered { get; private set; }
+        public Texture2D MapsetHovered { get; private set; } = null!;
 
         #endregion
 
         #region GAME_MODE
 
-        public Texture2D GameMode4K { get; private set; }
+        public Texture2D GameMode4K { get; private set; } = null!;
 
-        public Texture2D GameMode7K { get; private set; }
+        public Texture2D GameMode7K { get; private set; } = null!;
 
-        public Texture2D GameMode4K7K { get; private set; }
+        public Texture2D GameMode4K7K { get; private set; } = null!;
 
-        public Texture2D GameModeOther { get; private set; }
+        public Texture2D GameModeOther { get; private set; } = null!;
 
         #endregion
 
         #region  RANKED_STATUS
 
-        public Texture2D StatusNotSubmitted { get; private set; }
+        public Texture2D StatusNotSubmitted { get; private set; } = null!;
 
-        public Texture2D StatusUnranked { get; private set; }
+        public Texture2D StatusUnranked { get; private set; } = null!;
 
-        public Texture2D StatusRanked { get; private set; }
+        public Texture2D StatusRanked { get; private set; } = null!;
 
-        public Texture2D StatusOsu { get; private set; }
+        public Texture2D StatusOsu { get; private set; } = null!;
 
-        public Texture2D StatusStepmania { get; private set; }
+        public Texture2D StatusStepmania { get; private set; } = null!;
 
-        public Texture2D StatusVarious { get; private set; }
+        public Texture2D StatusVarious { get; private set; } = null!;
 
         #endregion
 
         #region LEADERBOARD
 
-        public Texture2D LeaderboardPanel { get; private set; }
+        public Texture2D LeaderboardPanel { get; private set; } = null!;
 
-        public Texture2D PersonalBestPanel { get; private set; }
+        public Texture2D PersonalBestPanel { get; private set; } = null!;
 
         #endregion
 

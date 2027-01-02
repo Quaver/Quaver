@@ -36,12 +36,12 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The user's current replay that is being received.
         /// </summary>
-        public Replay Replay { get; set; }
+        public Replay Replay { get; set; } = null!;
 
         /// <summary>
         ///     The map that the user is currently playing
         /// </summary>
-        public Map Map { get; private set; }
+        public Map Map { get; private set; } = null!;
 
         /// <summary>
         ///     The list of frames for the current map/play session

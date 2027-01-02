@@ -20,19 +20,19 @@ namespace Quaver.Shared.Screens.Main.UI.Tips
     {
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Label { get; set; }
+        private SpriteTextPlus Label { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ScrollContainer ScrollingContainer { get; set; }
+        private ScrollContainer ScrollingContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus TextTip { get; set; }
+        private SpriteTextPlus TextTip { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HoverEffect { get; set; }
+        private Sprite HoverEffect { get; set; } = null!;
 
         /// <summary>\
         /// </summary>

@@ -18,7 +18,7 @@ namespace Quaver.Shared.Audio
         /// <summary>
         ///     MD5 hash of the map where the sound samples are from.
         /// </summary>
-        private static string MapMd5 { get; set; }
+        private static string MapMd5 { get; set; } = null!;
 
         /// <summary>
         ///     The cached audio samples.
@@ -155,7 +155,7 @@ namespace Quaver.Shared.Audio
             StopAll();
             Samples.ForEach(x => x.Dispose());
             Samples.Clear();
-            MapMd5 = null;
+            MapMd5 = null!;
         }
     }
 }

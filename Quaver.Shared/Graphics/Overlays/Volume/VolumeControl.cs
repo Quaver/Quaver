@@ -79,7 +79,7 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
             base.Destroy();
         }
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs e) =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e) =>
             RecalculateRectangles();
 
         /// <summary>

@@ -25,13 +25,13 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameStarted(object sender, GameStartedEventArgs e) => NeedsStateUpdate = true;
+        private void OnGameStarted(object? sender, GameStartedEventArgs e) => NeedsStateUpdate = true;
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameEnded(object sender, GameEndedEventArgs e) => NeedsStateUpdate = true;
+        private void OnGameEnded(object? sender, GameEndedEventArgs e) => NeedsStateUpdate = true;
 
         /// <inheritdoc />
         /// <summary>

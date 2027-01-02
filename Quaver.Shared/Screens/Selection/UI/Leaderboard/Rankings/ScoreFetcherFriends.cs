@@ -37,7 +37,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings
                     scores.Add(Score.FromOnlineScoreboardScore(score));
 
                 var pb = onlineScores.PersonalBest != null ? Score.FromOnlineScoreboardScore(onlineScores.PersonalBest) : null;
-                return new FetchedScoreStore(scores, pb);
+                return new FetchedScoreStore(scores, pb!);
             }
             catch (Exception e)
             {

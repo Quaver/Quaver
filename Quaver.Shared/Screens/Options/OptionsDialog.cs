@@ -12,7 +12,7 @@ namespace Quaver.Shared.Screens.Options
 {
     public sealed class OptionsDialog : DialogScreen
     {
-        private OptionsMenu Menu { get; set; }
+        private OptionsMenu Menu { get; set; } = null!;
 
         private GlobalInputScopeToken GlobalInputToken { get; }
 
@@ -95,7 +95,7 @@ namespace Quaver.Shared.Screens.Options
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs e)
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e)
         {
             Menu.Destroy();
             CreateContent();

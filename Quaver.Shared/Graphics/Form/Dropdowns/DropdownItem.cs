@@ -29,12 +29,12 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// <summary>
         ///     The text for the individual item
         /// </summary>
-        public SpriteTextPlus Text { get; private set; }
+        public SpriteTextPlus Text { get; private set; } = null!;
 
         /// <summary>
         ///     The sprite that lights up when hovered
         /// </summary>
-        private Sprite HoverSprite { get; set; }
+        private Sprite HoverSprite { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -42,7 +42,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// <param name="dropdown"></param>
         /// <param name="index"></param>
         /// <param name="image"></param>
-        public DropdownItem(Dropdown dropdown, int index, Texture2D image = null) : base(image ?? WobbleAssets.WhiteBox)
+        public DropdownItem(Dropdown dropdown, int index, Texture2D? image = null) : base(image ?? WobbleAssets.WhiteBox)
         {
             Dropdown = dropdown;
             Index = index;
@@ -106,7 +106,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHovered(object sender, EventArgs e)
+        private void OnHovered(object? sender, EventArgs e)
         {
             if (!Dropdown.Opened)
                 return;
@@ -121,7 +121,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHoverLeft(object sender, EventArgs e)
+        private void OnHoverLeft(object? sender, EventArgs e)
         {
             HoverSprite.ClearAnimations();
             HoverSprite.FadeTo(0f, Easing.Linear, 75);
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Graphics.Form.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (!Dropdown.Opened)
                 return;

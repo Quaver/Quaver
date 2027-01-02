@@ -28,17 +28,17 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
 
         public Bindable<AutoModIssueCategory> FilterCategory { get; }
 
-        public event EventHandler<EditorAutoModIssueClicked> IssueClicked;
+        public event EventHandler<EditorAutoModIssueClicked>? IssueClicked;
 
-        private EditorAutoModHeader Header { get; set; }
+        private EditorAutoModHeader Header { get; set; } = null!;
 
-        private EditorAutoModDetails Details { get; set; }
+        private EditorAutoModDetails Details { get; set; } = null!;
 
         private EditorAutoModFilterDropdown FilterDropdown { get; set; }
 
-        private TextKeyValue IssueCount { get; set; }
+        private TextKeyValue IssueCount { get; set; } = null!;
 
-        private EditorAutoModScrollPanel ScrollPanel { get; set; }
+        private EditorAutoModScrollPanel ScrollPanel { get; set; } = null!;
 
         private const int SpacingY = 16;
 
@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             CreateFilterDropdown();
             CreateScrollPanel();
 
-            FilterDropdown.Parent = this;
+            FilterDropdown!.Parent = this;
 
             AutoMod.ValueChanged += OnAutoModUpdated;
         }
@@ -75,7 +75,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
 
             FilterCategory.Dispose();
 
-            IssueClicked = null;
+            IssueClicked = null!;
 
             base.Destroy();
         }
@@ -139,7 +139,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
             ScrollPanel.RecalculateContainerHeight();
         }
 
-        private void OnAutoModUpdated(object sender, BindableValueChangedEventArgs<AutoModMapset> e)
+        private void OnAutoModUpdated(object? sender, BindableValueChangedEventArgs<AutoModMapset> e)
             => UpdateIssueCount();
     }
 }

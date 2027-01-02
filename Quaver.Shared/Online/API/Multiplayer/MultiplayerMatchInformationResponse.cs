@@ -8,8 +8,8 @@ public class MultiplayerMatchInformationResponse
     public int Status { get; set; }
 
     [JsonProperty("game")]
-    public MultiplayerGameInformationResponseGame Game { get; set; }
+    public MultiplayerGameInformationResponseGame Game { get; set; } = null!;
 
     [JsonProperty("match")]
-    public MultiplayerGameInformationResponseMatch Match { get; set; }
+    public MultiplayerGameInformationResponseMatch Match { get; set; } = null!;
 }

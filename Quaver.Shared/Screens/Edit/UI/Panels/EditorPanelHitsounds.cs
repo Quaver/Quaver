@@ -132,17 +132,17 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
             SelectedHitsounds.Value = activeHitsounds;
         }
 
-        private void OnItemAdded(object sender, BindableListItemAddedEventArgs<HitObjectInfo> e) => SetSelectedHitsounds();
+        private void OnItemAdded(object? sender, BindableListItemAddedEventArgs<HitObjectInfo> e) => SetSelectedHitsounds();
 
-        private void OnItemRemoved(object sender, BindableListItemRemovedEventArgs<HitObjectInfo> e) => SetSelectedHitsounds();
+        private void OnItemRemoved(object? sender, BindableListItemRemovedEventArgs<HitObjectInfo> e) => SetSelectedHitsounds();
 
-        private void OnMultipleItemsAdded(object sender, BindableListMultipleItemsAddedEventArgs<HitObjectInfo> e) => SetSelectedHitsounds();
+        private void OnMultipleItemsAdded(object? sender, BindableListMultipleItemsAddedEventArgs<HitObjectInfo> e) => SetSelectedHitsounds();
 
-        private void OnListCleared(object sender, BindableListClearedEventArgs e) => SetSelectedHitsounds();
+        private void OnListCleared(object? sender, BindableListClearedEventArgs e) => SetSelectedHitsounds();
 
-        private void OnHitsoundAdded(object sender, EditorHitsoundAddedEventArgs e) => SetSelectedHitsounds();
+        private void OnHitsoundAdded(object? sender, EditorHitsoundAddedEventArgs e) => SetSelectedHitsounds();
 
-        private void OnHitsoundRemoved(object sender, EditorHitSoundRemovedEventArgs e) => SetSelectedHitsounds();
+        private void OnHitsoundRemoved(object? sender, EditorHitSoundRemovedEventArgs e) => SetSelectedHitsounds();
     }
 
     public class DrawableEditorHitsound : ImageButton
@@ -165,11 +165,11 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
 
         /// <summary>
         /// </summary>
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -195,7 +195,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
             CreateLine();
 
             Alpha = 0;
-            BorderLine.Alpha = 0;
+            BorderLine!.Alpha = 0;
 
             Clicked += OnClicked;
         }
@@ -204,7 +204,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (SelectedHitObjects.Value.Count == 0)
             {

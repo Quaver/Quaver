@@ -11,7 +11,7 @@ namespace Quaver.Shared.Online.API.Mapsets
         public int Status { get; set; }
 
         [JsonProperty("mapset")]
-        public MapsetInformationResponseMap Mapset { get; set; }
+        public MapsetInformationResponseMap Mapset { get; set; } = null!;
     }
 
     public class MapsetInformationResponseMap
@@ -23,37 +23,37 @@ namespace Quaver.Shared.Online.API.Mapsets
         public int CreatorId { get; set; }
 
         [JsonProperty("creator_username")]
-        public string CreatorUsername { get; set; }
+        public string CreatorUsername { get; set; } = null!;
 
         [JsonProperty("creator_avatar_url")]
-        public string CreatorAvatarUrl { get; set; }
+        public string CreatorAvatarUrl { get; set; } = null!;
 
         [JsonProperty("artist")]
-        public string Artist { get; set; }
+        public string Artist { get; set; } = null!;
 
         [JsonProperty("title")]
-        public string Title { get; set; }
+        public string Title { get; set; } = null!;
 
         [JsonProperty("source")]
-        public string Source { get; set; }
+        public string Source { get; set; } = null!;
 
         [JsonProperty("tags")]
-        public string Tags { get; set; }
+        public string Tags { get; set; } = null!;
 
         [JsonProperty("description")]
-        public string Description { get; set; }
+        public string Description { get; set; } = null!;
 
         [JsonProperty("date_submitted")]
-        public string DateSubmitted { get; set; }
+        public string DateSubmitted { get; set; } = null!;
 
         [JsonProperty("date_last_updated")]
-        public string DateLastUpdated { get; set; }
+        public string DateLastUpdated { get; set; } = null!;
 
         [JsonProperty("ranking_queue_status")]
         public int? RankingQueueStatus { get; set; }
 
         [JsonProperty("ranking_queue_last_updated")]
-        public string RankingQueueLastUpdated { get; set; }
+        public string RankingQueueLastUpdated { get; set; } = null!;
 
         [JsonProperty("ranking_queue_vote_count")]
         public int? RankingQueueVoteCount { get; set; }
@@ -62,6 +62,6 @@ namespace Quaver.Shared.Online.API.Mapsets
         public int? MapsetRankingQueueId { get; set; }
 
         [JsonProperty("maps")]
-        public List<MapInformationResponseMap> Maps { get; set; }
+        public List<MapInformationResponseMap> Maps { get; set; } = null!;
     }
 }

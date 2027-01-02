@@ -63,7 +63,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         internal Color DisabledButtonColor => SkinV2Color.Parse(Config.DisabledButtonColor);
         internal Color OwnedOverlayColor => SkinV2Color.Parse(Config.OwnedOverlayColor);
         internal Color ProgressColor => SkinV2Color.Parse(Config.ProgressColor);
-        internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId);
+        internal DownloadableMapset SelectedMapset => AvailableItems.FirstOrDefault(mapset => mapset.Id == SelectedId)!;
 
         internal DownloadingMapsetList(SkinStoreV2Lease skin, SkinV2DownloadingMapsetListConfig config,
             SkinV2DownloadingMapsetRowConfig rowConfig, Action requestMore, Action retry,
@@ -195,7 +195,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
 
             var previousY = ContentContainer.Y;
             Size = size;
-            MapsetRowSurfaceCache previousSurfaceCache = null;
+            MapsetRowSurfaceCache previousSurfaceCache = null!;
             var contentWidth = Math.Max(1, (int) Math.Round(ContentWidth));
             if (contentWidth != SurfaceCacheWidth)
             {
@@ -218,7 +218,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = restoredY;
         }
 
-        internal bool IsSelected(DownloadableMapset mapset) => mapset?.Id == SelectedId;
+        internal bool IsSelected(DownloadableMapset? mapset) => mapset?.Id == SelectedId;
 
         internal void Select(DownloadableMapset mapset)
         {
@@ -227,7 +227,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 return;
 
             SelectedId = id;
-            PreviewMapset(mapset);
+            PreviewMapset(mapset!);
         }
 
         internal void MoveSelection(int direction)
@@ -370,7 +370,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             PartialBannerCache.Dispose();
         }
 
-        private void OnDownloadAdded(object sender, MapsetDownloadAddedEventArgs args) =>
+        private void OnDownloadAdded(object? sender, MapsetDownloadAddedEventArgs args) =>
             AddedDownloads.Enqueue(args.Download);
 
         private void TrackDownload(MapsetDownload download)
@@ -398,7 +398,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
             if (AvailableItems.Count > 0 && AvailableItems.All(mapset => mapset.Id != SelectedId))
                 Select(AvailableItems[0]);
             else if (AvailableItems.Count == 0)
-                Select(null);
+                Select(null!);
         }
 
         private MapsetRowSurfaceCache CreateSurfaceCache(int width) => new(Skin, RowConfig, RowConfig.Height, Math.Max(0, Math.Min(width - 1, RowConfig.LeftBorderWidth)), width);
@@ -429,16 +429,16 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 }
             }
 
-            private void OnProgress(object sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> args) =>
+            private void OnProgress(object? sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> args) =>
                 progress = MathHelper.Clamp(args.Value?.ProgressPercentage / 100f ?? 0, 0, 1);
 
-            private void OnStatus(object sender, BindableValueChangedEventArgs<DownloadStatusChangedEventArgs> args)
+            private void OnStatus(object? sender, BindableValueChangedEventArgs<DownloadStatusChangedEventArgs> args)
             {
                 if (args.Value?.Status == FileDownloaderStatus.Complete)
                     Completed.Enqueue(Download.MapsetId);
             }
 
-            private void OnRemoved(object sender, EventArgs args) => Removed.Enqueue(Download.MapsetId);
+            private void OnRemoved(object? sender, EventArgs args) => Removed.Enqueue(Download.MapsetId);
 
             public void Dispose()
             {

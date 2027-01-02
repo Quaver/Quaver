@@ -97,7 +97,7 @@ namespace Quaver.Shared.Skinning.V2
     {
         private static readonly SkinColorAttribute ColorValidator = new SkinColorAttribute();
 
-        public override bool IsValid(object value)
+        public override bool IsValid(object? value)
         {
             if (!(value is IReadOnlyList<SkinV2GradientStopConfig> stops) || stops.Count < 2)
                 return false;
@@ -135,7 +135,7 @@ namespace Quaver.Shared.Skinning.V2
         public SkinV2AnimationPlayback Playback { get; } = new();
 
         internal Texture2D CurrentTexture =>
-            streamingPlayback?.Texture ?? (Sequence.Frames.Count > 0 ? Sequence.Frames[0].Texture : null);
+            streamingPlayback?.Texture ?? (Sequence.Frames.Count > 0 ? Sequence.Frames[0].Texture : null!);
 
         public SkinV2AnimatedBackgroundDriver(
             NavigationBar target,
@@ -204,7 +204,7 @@ namespace Quaver.Shared.Skinning.V2
             {
                 released = true;
                 streamingPlayback?.Dispose();
-                streamingPlayback = null;
+                streamingPlayback = null!;
                 Sequence.Release();
             }
 
@@ -215,7 +215,7 @@ namespace Quaver.Shared.Skinning.V2
     internal static class SkinV2Background
     {
         public static NavigationBarBackgroundOptions Create(SkinStoreV2Lease skin, SkinV2BackgroundConfig config,
-            Texture2D fallbackImage = null)
+            Texture2D fallbackImage = null!)
         {
             switch (config.Type)
             {
@@ -224,7 +224,7 @@ namespace Quaver.Shared.Skinning.V2
                     {
                         Type = NavigationBarBackgroundType.Image,
                         Image = skin.LoadTexture(config.Image.Path, fallbackImage),
-                        ImageFit = config.Image.Fit
+                        ImageFit = config.Image!.Fit
                     };
                 case NavigationBarBackgroundType.Gradient:
                     return new NavigationBarBackgroundOptions
@@ -246,7 +246,7 @@ namespace Quaver.Shared.Skinning.V2
         ///     when the selected image is an animated WebP.
         /// </summary>
         public static void Apply(NavigationBar bar, SkinStoreV2Lease skin, SkinV2BackgroundConfig config,
-            Texture2D fallbackImage = null)
+            Texture2D fallbackImage = null!)
         {
             if (bar == null)
                 return;
@@ -285,7 +285,7 @@ namespace Quaver.Shared.Skinning.V2
             {
                 Type = NavigationBarBackgroundType.Image,
                 Image = sequence.FirstAtlas,
-                ImageFit = config.Image.Fit
+                ImageFit = config.Image!.Fit
             };
 
             if (sequence.IsAnimated)

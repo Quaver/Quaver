@@ -14,14 +14,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             EmptyState.Visible = empty || AvailableItems.Count == 0;
         }
 
-        internal PlaylistCard GetEditorCardAtPointer() => IsActive && IsHovered()
+        internal PlaylistCard GetEditorCardAtPointer() => (IsActive && IsHovered()
             ? Pool?.OfType<PlaylistRow>().FirstOrDefault(row => row.Visible && row.IsHovered())?.EditorCard
-            : null;
+            : null)!;
 
-        internal PlaylistCard GetRepresentativeEditorCard() => IsActive
+        internal PlaylistCard GetRepresentativeEditorCard() => (IsActive
             ? Pool?.OfType<PlaylistRow>().FirstOrDefault(row => row.Visible &&
                 row.ScreenRectangle.Bottom > ScreenRectangle.Top && row.ScreenRectangle.Top < ScreenRectangle.Bottom)?.EditorCard
-            : null;
+            : null)!;
 
         internal IReadOnlyList<SkinEditorTarget> GetSkinEditorTargets(PlaylistCard header, Action revealPlaylists)
         {

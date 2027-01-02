@@ -78,7 +78,7 @@ namespace Quaver.Shared.Scripting
         ///     Gets a value at a particular key
         /// </summary>
         /// <param name="key"></param>
-        public DynValue GetValue(string key) => Values.GetValueOrDefault(key);
+        public DynValue GetValue(string key) => Values.GetValueOrDefault(key)!;
 
         /// <summary>
         ///     Gets a value at a particular key

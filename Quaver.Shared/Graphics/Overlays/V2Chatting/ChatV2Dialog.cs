@@ -57,36 +57,36 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         private float HeaderButtonSize => Config.Layout.HeaderButtonSize;
 
         private NineSliceSprite Panel { get; set; }
-        private FlexContainer SectionsLayout { get; set; }
-        private Container ChatSection { get; set; }
-        private Container SearchSection { get; set; }
-        private FlexContainer Layout {  get; set; }
-        private FlexContainer SearchLayout { get; set; }
-        private NineSliceSprite ChatHeaderBackground { get; set; }
-        private NineSliceSprite ChatBodyBackground { get; set; }
-        private NineSliceSprite SearchHeaderBackground { get; set; }
-        private NineSliceSprite SearchBodyBackground { get; set; }
-        private FlexContainer HeaderLayout {  get; set; }
-        private HorizontalClippingContainer HeaderTabsClip { get; set; }
-        private FlexContainer HeaderTabsLayout { get; set; }
-        private Container HiddenTabsContainer { get; set; }
-        private FlexContainer SearchHeaderLayout { get; set; }
-        private V2FilterSearchTextbox UserSearchBox { get; set; }
+        private FlexContainer SectionsLayout { get; set; } = null!;
+        private Container ChatSection { get; set; } = null!;
+        private Container SearchSection { get; set; } = null!;
+        private FlexContainer Layout {  get; set; } = null!;
+        private FlexContainer SearchLayout { get; set; } = null!;
+        private NineSliceSprite ChatHeaderBackground { get; set; } = null!;
+        private NineSliceSprite ChatBodyBackground { get; set; } = null!;
+        private NineSliceSprite SearchHeaderBackground { get; set; } = null!;
+        private NineSliceSprite SearchBodyBackground { get; set; } = null!;
+        private FlexContainer HeaderLayout {  get; set; } = null!;
+        private HorizontalClippingContainer HeaderTabsClip { get; set; } = null!;
+        private FlexContainer HeaderTabsLayout { get; set; } = null!;
+        private Container HiddenTabsContainer { get; set; } = null!;
+        private FlexContainer SearchHeaderLayout { get; set; } = null!;
+        private V2FilterSearchTextbox UserSearchBox { get; set; } = null!;
         private Bindable<string> UserSearchQuery { get; } = new Bindable<string>(string.Empty);
-        private ChatUserSearchList UserSearchList { get; set; }
-        private RoundedButton OverflowTabsButton { get; set; }
-        private SpriteTextPlus OverflowTabsCount { get; set; }
-        private RoundedButton ToggleSearchSectionButton { get; set; }
-        private FlexContainer ContentLayout {  get; set; }
-        private ChatMessageList MessageList { get; set; }
-        private ChatInputBar InputBar { get; set; }
-        private ChatEmotePicker EmotePicker { get; set; }
-        private ScrollContainer PreviewMessageList { get; set; }
-        private ChatMessageRow PreviewMessageRow { get; set; }
-        private ChatPreviewUserList PreviewUserList { get; set; }
-        private Sprite PreviewInputBar { get; set; }
-        private RoundedButton PreviewTab { get; set; }
-        private ChatChannelOverflowMenu OverflowMenu { get; set; }
+        private ChatUserSearchList UserSearchList { get; set; } = null!;
+        private RoundedButton OverflowTabsButton { get; set; } = null!;
+        private SpriteTextPlus OverflowTabsCount { get; set; } = null!;
+        private RoundedButton ToggleSearchSectionButton { get; set; } = null!;
+        private FlexContainer ContentLayout {  get; set; } = null!;
+        private ChatMessageList MessageList { get; set; } = null!;
+        private ChatInputBar InputBar { get; set; } = null!;
+        private ChatEmotePicker EmotePicker { get; set; } = null!;
+        private ScrollContainer PreviewMessageList { get; set; } = null!;
+        private ChatMessageRow PreviewMessageRow { get; set; } = null!;
+        private ChatPreviewUserList PreviewUserList { get; set; } = null!;
+        private Sprite PreviewInputBar { get; set; } = null!;
+        private RoundedButton PreviewTab { get; set; } = null!;
+        private ChatChannelOverflowMenu OverflowMenu { get; set; } = null!;
 
         private List<ChatChannel> OverflowChannels { get; } = new List<ChatChannel>();
         private FlexItemOptions OverflowTabsButtonLayoutOptions { get; } = new FlexItemOptions
@@ -108,7 +108,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         Dictionary<ChatChannel, ChatChannelTab> ChatChannels = new Dictionary<ChatChannel, ChatChannelTab>();
         private bool IsClosing { get; set; }
         private bool FocusInputWhenChannelAvailable { get; set; }
-        public ChatV2Dialog() : this(null, null, false)
+        public ChatV2Dialog() : this(null!, null!, false)
         {
         }
 
@@ -149,10 +149,10 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
                 FocusInputWhenChannelAvailable = true;
                 TrySelectDefaultChannel();
                 FadeTo(0.75f, Easing.Linear, Config.Layout.AnimationDurationMilliseconds);
-                Panel.MoveToY(0, Easing.InCubic, Config.Layout.AnimationDurationMilliseconds);
+                Panel!.MoveToY(0, Easing.InCubic, Config.Layout.AnimationDurationMilliseconds);
             }
             else
-                Panel.Y = 0;
+                Panel!.Y = 0;
         }
 
         public override void CreateContent()
@@ -373,7 +373,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
                 user?.OnlineUser != null &&
                 string.Equals(user.OnlineUser.Username, channel.Name, StringComparison.OrdinalIgnoreCase)) : null;
 
-            var button = new ChatChannelTab(channel, privateUser, Config.Tabs, Config.Layout.CornerRadius, (sender, args) =>
+            var button = new ChatChannelTab(channel, privateUser!, Config.Tabs, Config.Layout.CornerRadius, (sender, args) =>
             {
                 if (ChatSession.ActiveChannel.Value != channel && !ResizedDuringHeaderPress)
                     ChatSession.ActiveChannel.Value = channel;
@@ -429,7 +429,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             // The section layouts provide the left inset. Let the scrolling lists extend through the
             // matching right inset because ScrollContainer already owns the scrollbar's right gap.
             if (MessageList != null)
-                MessageList.Width = Math.Max(1, ContentLayout.Width + SectionPadding);
+                MessageList.Width = Math.Max(1, ContentLayout!.Width + SectionPadding);
 
             if (UserSearchList != null)
                 UserSearchList.Width = Math.Max(1, SearchLayout.Width + SectionPadding);
@@ -567,7 +567,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             OverflowMenu.Open();
         }
 
-        private void OnOverflowChannelSelected(object sender, DropdownOptionEventArgs<ChatChannel> e)
+        private void OnOverflowChannelSelected(object? sender, DropdownOptionEventArgs<ChatChannel> e)
         {
             ChatSession.ActiveChannel.Value = e.Option.Value;
             AddScheduledUpdate(DismissOverflowMenu);
@@ -580,7 +580,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
             OverflowMenu.OptionSelected -= OnOverflowChannelSelected;
             OverflowMenu.Destroy();
-            OverflowMenu = null;
+            OverflowMenu = null!;
         }
 
         private void ToggleSearchSection()
@@ -757,7 +757,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             }
         }
 
-        private void OnChannelAdded(object sender, BindableListItemAddedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() =>
+        private void OnChannelAdded(object? sender, BindableListItemAddedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -786,7 +786,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             ChatSession.ActiveChannel.Value = channel;
         }
 
-        private void OnChannelRemoved(object sender, BindableListItemRemovedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() => RemoveTabButton(channel.Item));
+        private void OnChannelRemoved(object? sender, BindableListItemRemovedEventArgs<ChatChannel> channel) => AddScheduledUpdate(() => RemoveTabButton(channel.Item));
 
         private void RemoveTabButton(ChatChannel channel)
         {
@@ -797,7 +797,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             RefreshTabOverflow();
         }
 
-        private void OnActiveChannelValueChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e) => AddScheduledUpdate(() =>
+        private void OnActiveChannelValueChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -925,7 +925,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
         private float GetMaximumPanelHeight(float windowHeight) =>
             Math.Max(1, windowHeight - ScreenNavigation.TopSafetyGap + SectionPadding);
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs e) => AddScheduledUpdate(() =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs e) => AddScheduledUpdate(() =>
         {
             if (IsDisposed)
                 return;
@@ -960,7 +960,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             };
         }
 
-        private void OnEmotePickerRequested(object sender, EventArgs args)
+        private void OnEmotePickerRequested(object? sender, EventArgs args)
         {
             if (EmotePicker != null)
             {
@@ -1008,7 +1008,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
             EmotePicker.EmoteSelected -= OnEmoteSelected;
             EmotePicker.Destroy();
-            EmotePicker = null;
+            EmotePicker = null!;
 
             if (refocusInput && InputBar != null)
                 InputBar.Focused = true;

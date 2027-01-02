@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             base.Destroy();
         }
 
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => SetText();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => SetText();
 
         private string GetPercentage()
         {

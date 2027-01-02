@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
         internal Drawable PersonalBestLabelEditorSurface => Footer.LabelEditorSurface;
         internal Drawable PersonalBestPositionEditorSurface => Footer.PositionEditorSurface;
         internal Drawable PersonalBestEmptyEditorSurface => Footer.EmptyEditorSurface;
-        internal event Action<bool> PersonalBestAvailabilityChanged;
+        internal event Action<bool>? PersonalBestAvailabilityChanged;
 
         internal LeaderboardPanel(SkinStoreV2Lease skin, SkinV2SelectionLeaderboardConfig config, SkinV2SelectionPersonalBestConfig personalBestConfig,
             Container footerHost, LeaderboardTheaterSelection theaterSelection, Action<Score> showScoreMenu)
@@ -204,7 +204,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (selectedMap != null)
                 selectedMap.NeedsOnlineUpdate = false;
 
-            FetchScoreTask.Run(selectedMap, 400);
+            FetchScoreTask.Run(selectedMap!, 400);
         }
 
         /// <summary>
@@ -237,7 +237,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             return scores;
         }
 
-        private void OnFetchedScores(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> args) =>
+        private void OnFetchedScores(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> args) =>
             ScheduleUpdate(() =>
             {
                 if (IsDisposed || args.Input != MapManager.Selected.Value)
@@ -255,7 +255,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                 RefreshScores();
             });
 
-        private void OnUpdateMapClicked(object sender, EventArgs args)
+        private void OnUpdateMapClicked(object? sender, EventArgs args)
         {
             if (!IsPanelActive || SkinEditorController.PreviewActive || Preview != LeaderboardPreview.None ||
                 V2DropdownRegistry.HasActiveDropdown || UpdatingMap != null)
@@ -275,7 +275,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             ThreadScheduler.Run(() => MapManager.UpdateMapToLatestVersion(map));
         }
 
-        private void OnMapUpdated(object sender, MapUpdatedEventArgs args) =>
+        private void OnMapUpdated(object? sender, MapUpdatedEventArgs args) =>
             ScheduleUpdate(() =>
             {
                 if (IsDisposed)
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
                     break;
                 default:
                     if (HasLoadedScores && (MapManager.Selected.Value == null || !ReferenceEquals(UpdatingMap, MapManager.Selected.Value)))
-                        UpdateStatusOverlay(MapManager.Selected.Value, scores.Scores);
+                        UpdateStatusOverlay(MapManager.Selected.Value!, scores.Scores);
                     else
                         HideStatusOverlay();
                     break;
@@ -510,46 +510,46 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             PersonalBestAvailabilityChanged?.Invoke(hasPersonalBest);
         }
 
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => ScheduleRequestScores();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) => ScheduleRequestScores();
 
-        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> args) => ScheduleRequestScores();
+        private void OnLeaderboardSectionChanged(object? sender, BindableValueChangedEventArgs<LeaderboardType> args) => ScheduleRequestScores();
 
-        private void OnDisplayFailedLocalScoresChanged(object sender, BindableValueChangedEventArgs<bool> args)
+        private void OnDisplayFailedLocalScoresChanged(object? sender, BindableValueChangedEventArgs<bool> args)
         {
             if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
                 ScheduleRequestScores();
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs args)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs args)
         {
             if (ConfigManager.LeaderboardSection.Value is LeaderboardType.Mods or LeaderboardType.Rate)
                 ScheduleRequestScores();
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args)
         {
             if (args.Value == ConnectionStatus.Connected && ConfigManager.LeaderboardSection.Value != LeaderboardType.Local)
                 ScheduleRequestScores();
         }
 
-        private void OnScoreDeleted(object sender, ScoreDeletedEventArgs args)
+        private void OnScoreDeleted(object? sender, ScoreDeletedEventArgs args)
         {
             if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
                 ScheduleRequestScores();
         }
 
-        private void OnMapLocalScoresDeleted(object sender, LocalScoresDeletedEventArgs args)
+        private void OnMapLocalScoresDeleted(object? sender, LocalScoresDeletedEventArgs args)
         {
             if (ConfigManager.LeaderboardSection.Value == LeaderboardType.Local)
                 ScheduleRequestScores();
         }
 
-        private void OnFooterSizeChanged(object sender, ScalableVector2 size) => Footer.Size = size;
+        private void OnFooterSizeChanged(object? sender, ScalableVector2 size) => Footer.Size = size;
 
         /// <summary>
         ///     Updates score rows after the content panel changes size
         /// </summary>
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             var scoresY = Config.Padding;
             Scores.Position = new ScalableVector2(Config.Padding, scoresY);
@@ -585,7 +585,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Leaderboard
             if (Footer.Parent != null)
                 Footer.Parent.SizeChanged -= OnFooterSizeChanged;
 
-            PersonalBestAvailabilityChanged = null;
+            PersonalBestAvailabilityChanged = null!;
             base.Destroy();
         }
     }

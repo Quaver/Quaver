@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
 
         /// <summary>
         /// </summary>
-        private List<LocalProfileTableItem> Items { get; set; }
+        private List<LocalProfileTableItem> Items { get; set; } = null!;
 
         /// <summary>
         /// </summary>

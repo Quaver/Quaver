@@ -37,19 +37,19 @@ namespace Quaver.Shared.Screens.Tournament
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<SpriteTextPlus> Usernames { get; set; }
+        private List<SpriteTextPlus> Usernames { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TournamentOverlay Overlay { get; set; }
+        private TournamentOverlay Overlay { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public List<TournamentPlayer> TournamentPlayers { get; private set; }
+        public List<TournamentPlayer> TournamentPlayers { get; private set; } = null!;
 
         /// <summary>
         ///     Screen-space clipping bounds for tiled gameplay screens.
@@ -147,7 +147,7 @@ namespace Quaver.Shared.Screens.Tournament
             BackgroundHelper.Load(map);
         }
 
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs args)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs args)
         {
             if (args.Map != MapManager.Selected.Value || args.Texture == null || args.Texture.IsDisposed)
                 return;

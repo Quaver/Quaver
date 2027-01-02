@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Playfield.Timeline
         /// </summary>
         public bool IsMeasureLine { get; }
 
-        private SpriteTextPlus Measure { get; }
+        private SpriteTextPlus Measure { get; } = null!;
 
         /// <summary>
         ///     The top edge of the measure number as rendered on-screen.

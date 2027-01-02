@@ -21,19 +21,19 @@ namespace Quaver.Shared.Graphics.Playercards
     {
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Status { get; set; }
+        private SpriteTextPlus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public RoundedButton LoginButton { get; private set; }
+        public RoundedButton LoginButton { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LoadingWheel Wheel { get; set; }
+        private LoadingWheel Wheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -157,7 +157,7 @@ namespace Quaver.Shared.Graphics.Playercards
             }
         });
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
             => UpdateText();
     }
 }

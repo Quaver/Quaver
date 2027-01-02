@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// <summary>
         ///     Quick reference to the current mapset.
         /// </summary>
-        private Mapset CurrentMapset => AvailableMapsets?.Value?.ElementAtOrDefault(MapsetContainer.SelectedIndex.Value);
+        private Mapset CurrentMapset => (AvailableMapsets?.Value?.ElementAtOrDefault(MapsetContainer.SelectedIndex.Value))!;
 
         /// <inheritdoc />
         /// <summary>
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (e.Value?.Mapset != e.OldValue?.Mapset)
                 return;
@@ -171,7 +171,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<int> e)
         {
             if (CurrentMapset == null)
                 return;

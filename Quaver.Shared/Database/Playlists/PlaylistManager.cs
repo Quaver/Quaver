@@ -32,12 +32,12 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     The currently selected playlist
         /// </summary>
-        public static Bindable<Playlist> Selected { get; } = new Bindable<Playlist>(null);
+        public static Bindable<Playlist> Selected { get; } = new Bindable<Playlist>(null!);
 
         /// <summary>
         ///     Newly imported playlist queued to be focused and opened on Song Select.
         /// </summary>
-        private static Playlist PendingPlaylistToOpen;
+        private static Playlist PendingPlaylistToOpen = null!;
 
         /// <summary>
         ///     Records an imported playlist to switch to and open the next time Song Select loads.
@@ -49,27 +49,27 @@ namespace Quaver.Shared.Database.Playlists
         ///     Returns and clears any pending imported playlist queued to open in Song Select.
         /// </summary>
         internal static Playlist ConsumePendingPlaylistToOpen() =>
-            Interlocked.Exchange(ref PendingPlaylistToOpen, null);
+            Interlocked.Exchange(ref PendingPlaylistToOpen, null!);
 
         /// <summary>
         ///     Event invoked when a new playlist has been created
         /// </summary>
-        public static event EventHandler<PlaylistCreatedEventArgs> PlaylistCreated;
+        public static event EventHandler<PlaylistCreatedEventArgs>? PlaylistCreated;
 
         /// <summary>
         ///     Event invoked when a playlist has been deleted from the game
         /// </summary>
-        public static event EventHandler<PlaylistDeletedEventArgs> PlaylistDeleted;
+        public static event EventHandler<PlaylistDeletedEventArgs>? PlaylistDeleted;
 
         /// <summary>
         ///     Event invoked when a playlist has been synced to a map pool
         /// </summary>
-        public static event EventHandler<PlaylistSyncedEventArgs> PlaylistSynced;
+        public static event EventHandler<PlaylistSyncedEventArgs>? PlaylistSynced;
 
         /// <summary>
         ///     Event invoked when a playlist's maps have been managed
         /// </summary>
-        public static event EventHandler<PlaylistMapsManagedEventArgs> PlaylistMapsManaged;
+        public static event EventHandler<PlaylistMapsManagedEventArgs>? PlaylistMapsManaged;
 
         /// <summary>
         ///     Loads all of the maps in the database and groups them into mapsets to use
@@ -162,7 +162,7 @@ namespace Quaver.Shared.Database.Playlists
         {
             var tasks = new List<Task>();
             Playlists = new List<Playlist>();
-            Selected.Value = null;
+            Selected.Value = null!;
 
             try
             {
@@ -263,7 +263,7 @@ namespace Quaver.Shared.Database.Playlists
         ///     Adds a playlist to the database
         /// </summary>
         /// <param name="playlist"></param>
-        public static int AddPlaylist(Playlist playlist, string bannerPath = null)
+        public static int AddPlaylist(Playlist playlist, string bannerPath = null!)
         {
             var id = -1;
 
@@ -351,7 +351,7 @@ namespace Quaver.Shared.Database.Playlists
 
             // Handle selection of the new playlist if deleted
             if (Selected.Value == playlist)
-                Selected.Value = Playlists.Count != 0 ? Playlists.First() : null;
+                Selected.Value = Playlists.Count != 0 ? Playlists.First() : null!;
 
             PlaylistDeleted?.Invoke(typeof(PlaylistManager), new PlaylistDeletedEventArgs(playlist));
         }
@@ -452,7 +452,7 @@ namespace Quaver.Shared.Database.Playlists
             var success = response?.Status == 200;
             if (success)
             {
-                playlist.OnlineMapPoolId = response.PlaylistId;
+                playlist.OnlineMapPoolId = response!.PlaylistId;
                 playlist.OnlineMapPoolCreatorId = OnlineManager.Self.OnlineUser.Id;
                 Logger.Important($"Successfully uploaded playlist: {playlist.Name} (#{playlist.Id}) online: {playlist.OnlineMapPoolId}", LogType.Runtime);
                 UploadPlaylistBanner(playlist);
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Database.Playlists
             else
                 Logger.Important($"Failed to upload playlist: {playlist.Name} (#{playlist.Id}) online!", LogType.Runtime);
 
-            EditPlaylist(playlist, null);
+            EditPlaylist(playlist, null!);
             return success;
         }
 
@@ -493,7 +493,7 @@ namespace Quaver.Shared.Database.Playlists
             else
                 Logger.Important($"Failed to upload playlist: {playlist.Name} (#{playlist.Id}) online! {playlist.OnlineMapPoolId}", LogType.Runtime);
 
-            EditPlaylist(playlist, null);
+            EditPlaylist(playlist, null!);
             return success;
         }
 
@@ -597,14 +597,14 @@ namespace Quaver.Shared.Database.Playlists
             {
                 Logger.Important($"Failed to retrieve playlist information: {e.StackTrace}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error, "Failed to retrieve playlist information");
-                return null;
+                return null!;
             }
 
             if (playlistResponse == null || playlistResponse.Status != 200)
             {
                 Logger.Important($"Failed to retrieve playlist information with error code: {playlistResponse?.Status ?? -1}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error, "Failed to retrieve playlist information");
-                return null;
+                return null!;
             }
 
             var playlistAlreadyExistsLocally = false;
@@ -631,7 +631,7 @@ namespace Quaver.Shared.Database.Playlists
                 playlist.Description = playlistResponse.PlaylistInformation.Description;
                 playlist.Creator = playlistResponse.PlaylistInformation.OwnerUsername;
 
-                EditPlaylist(playlist, null);
+                EditPlaylist(playlist, null!);
 
                 playlistAlreadyExistsLocally = true;
             }

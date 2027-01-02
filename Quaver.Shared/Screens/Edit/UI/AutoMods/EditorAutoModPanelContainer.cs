@@ -43,7 +43,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
         /// <summary>
         ///     Methods that will run for each issue type when it is clicked.
         /// </summary>
-        private Dictionary<Type, Action<AutoModIssue>> IssueMethods { get; set; }
+        private Dictionary<Type, Action<AutoModIssue>> IssueMethods { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -404,7 +404,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnIssueClicked(object sender, EditorAutoModIssueClicked e)
+        private void OnIssueClicked(object? sender, EditorAutoModIssueClicked e)
         {
             if (IssueMethods.ContainsKey(e.Issue.GetType()))
                 IssueMethods[e.Issue.GetType()]?.Invoke(e.Issue);
@@ -414,7 +414,7 @@ namespace Quaver.Shared.Screens.Edit.UI.AutoMods
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveChanged(object sender, BindableValueChangedEventArgs<bool> e) => ChangePanelPosition();
+        private void OnActiveChanged(object? sender, BindableValueChangedEventArgs<bool> e) => ChangePanelPosition();
 
         /// <summary>
         ///     When an issue is clicked, this initializes which method will run

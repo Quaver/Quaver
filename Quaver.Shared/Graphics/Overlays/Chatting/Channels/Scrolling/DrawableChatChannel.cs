@@ -25,15 +25,15 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite MentionedIcon { get; set; }
+        private Sprite MentionedIcon { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -172,7 +172,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveChannelChanged(object sender, BindableValueChangedEventArgs<ChatChannel> e)
+        private void OnActiveChannelChanged(object? sender, BindableValueChangedEventArgs<ChatChannel> e)
         {
             UpdateContent(Item, Index);
         }

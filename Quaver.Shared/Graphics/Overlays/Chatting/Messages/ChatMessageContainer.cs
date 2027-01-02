@@ -21,11 +21,11 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
 
         /// <summary>
         /// </summary>
-        public ChannelTopicHeader TopicHeader { get; private set; }
+        public ChannelTopicHeader TopicHeader { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public ChatTextboxContainer TextboxContainer { get; private set; }
+        public ChatTextboxContainer TextboxContainer { get; private set; } = null!;
 
         /// <summary>
         ///     Contains the message scroll containers for each channel
@@ -165,9 +165,9 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Messages
             MessageScrollContainers.Add(chan, container);
         }
 
-        private void OnChannelAdded(object sender, BindableListItemAddedEventArgs<ChatChannel> e) => AddChannel(e.Item);
+        private void OnChannelAdded(object? sender, BindableListItemAddedEventArgs<ChatChannel> e) => AddChannel(e.Item);
 
-        private void OnChannelRemoved(object sender, BindableListItemRemovedEventArgs<ChatChannel> e)
+        private void OnChannelRemoved(object? sender, BindableListItemRemovedEventArgs<ChatChannel> e)
         {
             if (!MessageScrollContainers.TryGetValue(e.Item, out var container))
                 return;

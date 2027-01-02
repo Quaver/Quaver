@@ -15,11 +15,11 @@ namespace Quaver.Shared.Screens.V2.UI;
 internal sealed class HeaderScreenNavigation : FlexContainer
 {
     private SkinV2NavigationConfig Config { get; }
-    private RoundedButton SessionTimeButton { get; set; }
-    private RoundedButton FriendsOnlineButton { get; set; }
-    private SpriteTextPlus FriendsOnlineCount { get; set; }
+    private RoundedButton SessionTimeButton { get; set; } = null!;
+    private RoundedButton FriendsOnlineButton { get; set; } = null!;
+    private SpriteTextPlus FriendsOnlineCount { get; set; } = null!;
     private double StatsRefreshTimeRemaining { get; set; }
-    public ProfileSummary ProfileButton { get; private set; }
+    public ProfileSummary ProfileButton { get; private set; } = null!;
     internal Drawable StatsContainer => StatsLayout;
 
     private FlexContainer StatsLayout { get; set; }
@@ -38,7 +38,7 @@ internal sealed class HeaderScreenNavigation : FlexContainer
         CreateFriendsOnlineButton();
         CreateProfileButton();
 
-        StatsLayout.RefreshLayout();
+        StatsLayout!.RefreshLayout();
         RefreshLayout();
         UpdateStats();
     }

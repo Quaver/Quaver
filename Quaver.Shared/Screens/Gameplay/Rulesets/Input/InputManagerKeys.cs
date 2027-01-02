@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
         /// <summary>
         ///     The list of button containers for these keys.
         /// </summary>
-        internal List<InputBindingKeys> BindingStore { get; private set; }
+        internal List<InputBindingKeys> BindingStore { get; private set; } = null!;
 
         /// <summary>
         ///     Reference to the ruleset
@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
         /// <summary>
         ///     The replay input manager.
         /// </summary>
-        internal ReplayInputManagerKeys ReplayInputManager { get; set; }
+        internal ReplayInputManagerKeys ReplayInputManager { get; set; } = null!;
 
         /// <summary>
         ///     Ctor -
@@ -72,7 +72,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
                 var previousReplayFrame = ReplayInputManager.CurrentFrame;
                 ReplayInputManager?.HandleInput();
 
-                if (previousReplayFrame == ReplayInputManager.CurrentFrame)
+                if (previousReplayFrame == ReplayInputManager!.CurrentFrame)
                     return;
             }
 

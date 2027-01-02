@@ -18,11 +18,11 @@ namespace Quaver.Shared.Screens.V2.Options
 
         private RoundedButton Label { get; }
 
-        private RoundedButton TooltipIcon { get; }
+        private RoundedButton TooltipIcon { get; } = null!;
 
-        private IDisposable TooltipRegistration { get; set; }
+        private IDisposable TooltipRegistration { get; set; } = null!;
 
-        private Drawable Control { get; set; }
+        private Drawable Control { get; set; } = null!;
 
         public OptionsRow(OptionsDefinition definition, SkinV2OptionsContentConfig config)
         {
@@ -107,7 +107,7 @@ namespace Quaver.Shared.Screens.V2.Options
         public override void Destroy()
         {
             TooltipRegistration?.Dispose();
-            TooltipRegistration = null;
+            TooltipRegistration = null!;
             base.Destroy();
         }
     }

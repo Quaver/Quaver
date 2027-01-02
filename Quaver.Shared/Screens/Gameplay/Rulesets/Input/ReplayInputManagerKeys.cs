@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Input
         /// <summary>
         ///     Reference to the hitobject manager.
         /// </summary>
-        private HitObjectManagerKeys Manager => Screen.Ruleset.HitObjectManager as HitObjectManagerKeys;
+        private HitObjectManagerKeys Manager => (Screen.Ruleset.HitObjectManager as HitObjectManagerKeys)!;
 
         /// <summary>
         ///     The replay that is currently loaded.

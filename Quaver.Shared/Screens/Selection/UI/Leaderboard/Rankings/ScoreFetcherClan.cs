@@ -37,7 +37,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings
                     foreach (var score in onlineScores.Scores)
                         scores.Add(Score.FromOnlineScoreboardScore(score));
                     
-                    return new FetchedScoreStore(scores, null);
+                    return new FetchedScoreStore(scores, null!);
                 }
                 catch (Exception e)
                 {

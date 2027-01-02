@@ -14,7 +14,7 @@ public class OnScreenNotificationV2 : Container
 
     private NotificationCard Card { get; }
 
-    public event Action<NotificationInfo> OnClick;
+    public event Action<NotificationInfo>? OnClick;
 
     public bool IsCardHovered => Card.IsCardHovered;
 

@@ -10,7 +10,7 @@ namespace Quaver.Shared.Online.API.Offsets
         public int Status { get; set; }
 
         [JsonProperty("online_offsets")]
-        public List<OnlineOffsetMap> Maps { get; set; }
+        public List<OnlineOffsetMap> Maps { get; set; } = null!;
     }
 
     public class OnlineOffsetMap

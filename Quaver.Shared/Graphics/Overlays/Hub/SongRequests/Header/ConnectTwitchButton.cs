@@ -45,7 +45,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.SongRequests.Header
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             // User needs to connect their twitch
             if (!IsTwitchConnected)

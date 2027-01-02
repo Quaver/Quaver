@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Profile
 
         /// <summary>
         /// </summary>
-        protected Textbox Textbox { get; set; }
+        protected Textbox Textbox { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

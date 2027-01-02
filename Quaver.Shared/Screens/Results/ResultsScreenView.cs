@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Results
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -45,15 +45,15 @@ namespace Quaver.Shared.Screens.Results
 
         /// <summary>
         /// </summary>
-        private ResultsScreenHeader ScreenHeader { get; set; }
+        private ResultsScreenHeader ScreenHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsOverviewTab OverviewTab { get; set; }
+        private ResultsOverviewTab OverviewTab { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsMultiplayerTab MultiplayerTab { get; set; }
+        private ResultsMultiplayerTab MultiplayerTab { get; set; } = null!;
 
         /// <summary>
         ///     The width of the screen content
@@ -83,8 +83,8 @@ namespace Quaver.Shared.Screens.Results
                 SnapTabPositions();
             }
 
-            Header.Parent = Container;
-            Footer.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
 
 
             ResultsScreen.Processor.ValueChanged += OnProcessorValueChanged;
@@ -187,7 +187,7 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProcessorValueChanged(object sender, BindableValueChangedEventArgs<ScoreProcessor> e)
+        private void OnProcessorValueChanged(object? sender, BindableValueChangedEventArgs<ScoreProcessor> e)
         {
             Container.ScheduleUpdate(() =>
             {
@@ -201,7 +201,7 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveTabChanged(object sender, BindableValueChangedEventArgs<ResultsScreenTabType> e)
+        private void OnActiveTabChanged(object? sender, BindableValueChangedEventArgs<ResultsScreenTabType> e)
         {
             const int animTime = 500;
 

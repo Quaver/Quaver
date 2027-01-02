@@ -61,7 +61,7 @@ namespace Quaver.Shared.Screens.V2.Initialization
             base.Destroy();
         }
 
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
 
         private static int RunInitializationTask(int value, CancellationToken token)
         {
@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.V2.Initialization
             return value;
         }
 
-        private static void OnInitializationComplete(object sender, TaskCompleteEventArgs<int, int> args)
+        private static void OnInitializationComplete(object? sender, TaskCompleteEventArgs<int, int> args)
         {
             Logger.Important("Game initialization task complete!", LogType.Runtime);
             new Thread(CleanOldMapBackups).Start();

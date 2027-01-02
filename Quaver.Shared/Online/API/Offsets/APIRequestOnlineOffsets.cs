@@ -19,7 +19,7 @@ namespace Quaver.Shared.Online.API.Offsets
 
             var responseParsed = JsonConvert.DeserializeObject<OnlineOffsetResponse>(json.ToString());
 
-            return responseParsed;
+            return responseParsed!;
         }
     }
 }

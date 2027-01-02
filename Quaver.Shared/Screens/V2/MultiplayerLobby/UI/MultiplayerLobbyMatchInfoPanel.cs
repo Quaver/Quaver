@@ -70,13 +70,13 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private RoundedButton HistoryButton { get; }
         private IDisposable HistoryTooltip { get; }
 
-        private RoundedTextureCache BannerCache { get; set; }
+        private RoundedTextureCache BannerCache { get; set; } = null!;
         private int BannerCacheWidth { get; set; }
         private Texture2D CurrentBanner { get; set; }
-        private Texture2D BoundBanner { get; set; }
-        private string RequestedBannerKey { get; set; }
+        private Texture2D BoundBanner { get; set; } = null!;
+        private string RequestedBannerKey { get; set; } = null!;
 
-        private MultiplayerGame Game { get; set; }
+        private MultiplayerGame Game { get; set; } = null!;
         private bool IsActive { get; set; } = true;
         private bool ShowingPreviewEmpty { get; set; }
 
@@ -253,7 +253,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         internal void SetGame(MultiplayerGame game)
         {
             var previousId = Game?.Id;
-            var previousBannerKey = GetBannerKey(Game);
+            var previousBannerKey = GetBannerKey(Game!);
             Game = game;
 
             var hasGame = game != null;
@@ -263,14 +263,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             {
                 HeaderInProgressPill.Visible = false;
                 HeaderLockPill.Visible = false;
-                RequestedBannerKey = null;
+                RequestedBannerKey = null!;
                 CurrentBanner = UserInterface.DefaultBanner;
                 UnbindBanner();
                 LayoutPanel();
                 return;
             }
 
-            if (previousId != game.Id)
+            if (previousId != game!.Id)
             {
                 DetailsScroll.ContentContainer.Animations.Clear();
                 DetailsScroll.ContentContainer.Y = DetailsScroll.TargetY = DetailsScroll.PreviousTargetY = 0;
@@ -305,8 +305,8 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             MatchContent.UpdateWhenInvisible = showMatch;
             Footer.Visible = showMatch;
             Footer.UpdateWhenInvisible = showMatch;
-            HeaderInProgressPill.Visible = showMatch && Game.InProgress;
-            HeaderLockPill.Visible = showMatch && Game.HasPassword;
+            HeaderInProgressPill.Visible = showMatch && Game!.InProgress;
+            HeaderLockPill.Visible = showMatch && Game!.HasPassword;
         }
 
         internal void SetActive(bool active)
@@ -388,7 +388,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             var freeMod = game.FreeModType.HasFlag(MultiplayerFreeModType.Regular);
             var freeRate = game.FreeModType.HasFlag(MultiplayerFreeModType.Rate);
 
-            var rows = new (string Label, string Value, Color ValueColor)[]
+            var rows = new (string? Label, string Value, Color ValueColor)[]
             {
                 (null, game.Name ?? string.Empty, textColor),
                 (null, songAndDifficulty, difficultyColor),
@@ -404,7 +404,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             };
 
             for (var i = 0; i < DetailRows.Count && i < rows.Length; i++)
-                DetailRows[i].Set(rows[i].Label, rows[i].Value, rows[i].ValueColor);
+                DetailRows[i].Set(rows[i].Label!, rows[i].Value, rows[i].ValueColor);
         }
 
         private void RequestBanner(MultiplayerGame game, string bannerKey)
@@ -449,7 +449,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             });
         }
 
-        private void OnLocalBannerLoaded(object sender, BannerLoadedEventArgs args)
+        private void OnLocalBannerLoaded(object? sender, BannerLoadedEventArgs args)
         {
             if (IsDisposed || Game == null || args?.Mapset == null)
                 return;
@@ -499,11 +499,11 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         {
             if (BannerCache != null)
                 BannerCache.Unbind(BannerImage);
-            BoundBanner = null;
+            BoundBanner = null!;
             BannerImage.Visible = false;
         }
 
-        private void OnSizeChanged(object sender, ScalableVector2 size) => LayoutPanel();
+        private void OnSizeChanged(object? sender, ScalableVector2 size) => LayoutPanel();
 
         private void LayoutPanel()
         {
@@ -629,14 +629,14 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         private static Map FindLocalMap(MultiplayerGame game)
         {
             if (game == null)
-                return null;
+                return null!;
 
-            return (!string.IsNullOrEmpty(game.MapMd5) ? MapManager.FindMapFromMd5(game.MapMd5) : null) ??
-                   (!string.IsNullOrEmpty(game.AlternativeMd5) ? MapManager.FindMapFromMd5(game.AlternativeMd5) : null);
+            return ((!string.IsNullOrEmpty(game.MapMd5) ? MapManager.FindMapFromMd5(game.MapMd5) : null) ??
+                   (!string.IsNullOrEmpty(game.AlternativeMd5) ? MapManager.FindMapFromMd5(game.AlternativeMd5) : null))!;
         }
 
         private static string GetBannerKey(MultiplayerGame game) =>
-            game == null ? null : $"{game.MapsetId}:{game.MapMd5}:{game.AlternativeMd5}";
+            (game == null ? null : $"{game.MapsetId}:{game.MapMd5}:{game.AlternativeMd5}")!;
 
         private static string FormatMaxSongLength(int maxSeconds)
         {

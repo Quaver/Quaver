@@ -46,7 +46,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
                         if (game.HasPassword)
                             DialogManager.Show(new JoinPasswordGameDialog(game, true));
                         else
-                            DialogManager.Show(new JoinGameDialog(game, null, false, true));
+                            DialogManager.Show(new JoinGameDialog(game, null!, false, true));
                         break;
                 }
             };

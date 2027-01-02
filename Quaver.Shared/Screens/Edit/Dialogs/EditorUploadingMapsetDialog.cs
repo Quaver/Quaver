@@ -78,9 +78,9 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
                 if (response.StatusCode == HttpStatusCode.OK)
                 {
                     var newMaps = new List<Map>();
-                    Map sameDifficultyMap = null;
+                    Map sameDifficultyMap = null!;
 
-                    foreach (var map in responseParsed.Mapset.Maps)
+                    foreach (var map in responseParsed!.Mapset.Maps)
                     {
                         if (map == null)
                             continue;
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
                     return;
                 }
 
-                Logger.Important($"Error uploading mapset: {response.ResponseStatus} | {responseParsed.Error}", LogType.Network);
+                Logger.Important($"Error uploading mapset: {response.ResponseStatus} | {responseParsed!.Error}", LogType.Network);
                 NotificationManager.Show(NotificationLevel.Error,
                     LocalizationManager.Get("Screen_Editor_UploadMapsetErrorWithReason", responseParsed.Error));
             }

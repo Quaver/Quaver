@@ -24,8 +24,8 @@ public class OverlayDialog : DialogScreen
 {
     /// <summary>
     /// </summary>
-    private HubPanel Hub { get; set; }
-    private FlexContainer NavigationHeaderLayout { get; set; }
+    private HubPanel Hub { get; set; } = null!;
+    private FlexContainer NavigationHeaderLayout { get; set; } = null!;
     private SkinStoreV2Lease Skin { get; }
     private SkinV2Config RootConfig { get; set; }
     private SkinV2HubConfig Config => RootConfig.Screens.Hub;

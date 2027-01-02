@@ -36,23 +36,23 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite BorderLine { get; set; }
+        private Sprite BorderLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Checkbox Visibility { get; set; }
+        private Checkbox Visibility { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton EditButton { get; set; }
+        private IconButton EditButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         private EditorPanelLayersScrollContainer LayerContainer => (EditorPanelLayersScrollContainer) Container;
 
@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
                 // Default layer, so reset it back to null
                 if (Item == Container.AvailableItems.First())
                 {
-                    SelectedLayer.Value = null;
+                    SelectedLayer.Value = null!;
                     return;
                 }
 
@@ -270,7 +270,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             return SelectedLayer.Value == Item;
         }
 
-        private void OnLayerRenamed(object sender, EditorLayerRenamedEventArgs e) => UpdateContent(Item, Index);
-        private void OnLayerColorChanged(object sender, EditorLayerColorChangedEventArgs e) => UpdateContent(Item, Index);
+        private void OnLayerRenamed(object? sender, EditorLayerRenamedEventArgs e) => UpdateContent(Item, Index);
+        private void OnLayerColorChanged(object? sender, EditorLayerColorChangedEventArgs e) => UpdateContent(Item, Index);
     }
 }

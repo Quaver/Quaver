@@ -25,10 +25,10 @@ public sealed class ChatChannelTab : RoundedButton
 
     private int UserId { get; }
     private ulong SteamId { get; }
-    private OnlineClient SubscribedClient { get; }
-    private SpriteAlphaMaskBlend Avatar { get; set; }
-    private Sprite OnlineStatusIcon { get; set; }
-    private RoundedButton CloseButton { get; set; }
+    private OnlineClient SubscribedClient { get; } = null!;
+    private SpriteAlphaMaskBlend Avatar { get; set; } = null!;
+    private Sprite OnlineStatusIcon { get; set; } = null!;
+    private RoundedButton CloseButton { get; set; } = null!;
 
     public ChatChannelTab(ChatChannel channel, User privateUser, SkinV2ChatTabsConfig config, float cornerRadius, EventHandler clickAction)
     {
@@ -159,7 +159,7 @@ public sealed class ChatChannelTab : RoundedButton
         SteamManager.SendAvatarRetrievalRequest(SteamId);
     }
 
-    private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+    private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
     {
         if (e.SteamId != SteamId)
             return;
@@ -179,25 +179,25 @@ public sealed class ChatChannelTab : RoundedButton
         });
     }
 
-    private void OnUserConnected(object sender, UserConnectedEventArgs e)
+    private void OnUserConnected(object? sender, UserConnectedEventArgs e)
     {
         if (e.User?.OnlineUser?.Id == UserId)
             ScheduleOnlineStatusUpdate(true);
     }
 
-    private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e)
+    private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e)
     {
         if (e.UserId == UserId)
             ScheduleOnlineStatusUpdate(false);
     }
 
-    private void OnUsersOnline(object sender, UsersOnlineEventArgs e)
+    private void OnUsersOnline(object? sender, UsersOnlineEventArgs e)
     {
         if (e.UserIds.Contains(UserId))
             ScheduleOnlineStatusUpdate(true);
     }
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
     {
         if (e.Value != ConnectionStatus.Connected)
             ScheduleOnlineStatusUpdate(false);

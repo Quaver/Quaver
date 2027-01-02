@@ -20,27 +20,27 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview
     {
         /// <summary>
         /// </summary>
-        private Container ContentContainer { get; set; }
+        private Container ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue JudgementWindows { get; set; }
+        private TextKeyValue JudgementWindows { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus DateAndTime { get; set; }
+        private SpriteTextPlus DateAndTime { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue PlayedBy { get; set; }
+        private TextKeyValue PlayedBy { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsOverviewScoreContainer ScoreContainer { get; set; }
+        private ResultsOverviewScoreContainer ScoreContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsOverviewGraphContainer GraphContainer { get; set; }
+        private ResultsOverviewGraphContainer GraphContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>

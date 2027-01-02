@@ -19,15 +19,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             var mapsets = new SkinEditorRows<MapsetRow>("Mapset List/Mapset Row",
-                () => UsesSingleDifficultyRows ? null : GetEditorRow<MapsetRow>(true),
-                () => UsesSingleDifficultyRows ? null : GetEditorRow<MapsetRow>(false),
+                () => UsesSingleDifficultyRows ? null! : GetEditorRow<MapsetRow>(true),
+                () => UsesSingleDifficultyRows ? null! : GetEditorRow<MapsetRow>(false),
                 () => Reveal(false, false));
             var difficulties = new SkinEditorRows<DifficultyRow>("Mapset List/Difficulty Row",
                 () => GetEditorRow<DifficultyRow>(true), () => GetEditorRow<DifficultyRow>(false),
                 () => Reveal(false, true));
             var singles = new SkinEditorRows<MapsetRow>("Mapset List/Single Difficulty Row",
-                () => UsesSingleDifficultyRows ? GetEditorRow<MapsetRow>(true) : null,
-                () => UsesSingleDifficultyRows ? GetEditorRow<MapsetRow>(false) : null,
+                () => UsesSingleDifficultyRows ? GetEditorRow<MapsetRow>(true) : null!,
+                () => UsesSingleDifficultyRows ? GetEditorRow<MapsetRow>(false) : null!,
                 () => Reveal(true, false));
 
             return new SkinEditorTarget[]
@@ -145,7 +145,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (difficulty)
                 TryExpandSelectedMapset();
 
-            var index = FindMapsetIndex(SelectedMapset);
+            var index = FindMapsetIndex(SelectedMapset!);
             if (index < 0)
                 return;
 
@@ -161,9 +161,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private T GetEditorRow<T>(bool hovered) where T : SelectionListRow
         {
             if (hovered && !IsHovered())
-                return null;
+                return null!;
 
-            T first = null;
+            T first = null!;
             foreach (var row in ActiveRows.OfType<T>())
             {
                 if (!row.Visible || row.ScreenRectangle.Bottom <= ScreenRectangle.Top ||
@@ -175,7 +175,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
                 
                 first ??= row;
             }
-            return hovered ? null : first;
+            return hovered ? null! : first;
         }
     }
 }

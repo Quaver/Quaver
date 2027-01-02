@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Selection.Components
 
         /// <summary>
         /// </summary>
-        public SelectJukebox(QuaverScreen screen = null, bool playFromBeginning = false)
+        public SelectJukebox(QuaverScreen screen = null!, bool playFromBeginning = false)
         {
             Screen = screen;
             PlayFromBeginning = playFromBeginning;
@@ -126,7 +126,7 @@ namespace Quaver.Shared.Screens.Selection.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (Screen != null && Screen.Exiting)
                 return;

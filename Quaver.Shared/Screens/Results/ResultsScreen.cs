@@ -67,38 +67,38 @@ namespace Quaver.Shared.Screens.Results
         /// <summary>
         ///     The gameplay screen if <see cref="ScreenType"/> is Gameplay.
         /// </summary>
-        public GameplayScreen Gameplay { get; }
+        public GameplayScreen Gameplay { get; } = null!;
 
         /// <summary>
         ///     The local/online score if <see cref="ScreenType"/> is Score.
         /// </summary>
-        public Score Score { get; }
+        public Score Score { get; } = null!;
 
         private Grade SubmittedOnlineGrade { get; set; } = Grade.None;
 
         /// <summary>
         ///     The replay of the score if <see cref="ScreenType"/> is Replay.
         /// </summary>
-        public Replay Replay { get; private set; }
+        public Replay Replay { get; private set; } = null!;
 
         /// <summary>
         ///     Active multiplayer game for this results screen if one exists
         /// </summary>
-        public MultiplayerGame MultiplayerGame { get; }
+        public MultiplayerGame MultiplayerGame { get; } = null!;
 
         /// <summary>
         ///     Players on team 1 in the multiplayer game
         /// </summary>
-        public List<ScoreProcessor> MultiplayerTeam1Users { get; }
+        public List<ScoreProcessor> MultiplayerTeam1Users { get; } = null!;
 
         /// <summary>
         ///     Players on team 2 in the multiplayer game
         /// </summary>
-        public List<ScoreProcessor> MultiplayerTeam2Users { get; }
+        public List<ScoreProcessor> MultiplayerTeam2Users { get; } = null!;
 
         /// <summary>
         /// </summary>
-        public Bindable<ScoreProcessor> Processor { get; private set; }
+        public Bindable<ScoreProcessor> Processor { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -110,7 +110,7 @@ namespace Quaver.Shared.Screens.Results
 
         /// <summary>
         /// </summary>
-        public Bindable<ScoreSubmissionResponse> ScoreSubmissionStats { get; } = new Bindable<ScoreSubmissionResponse>(null);
+        public Bindable<ScoreSubmissionResponse> ScoreSubmissionStats { get; } = new Bindable<ScoreSubmissionResponse>(null!);
 
         /// <summary>
         ///     If the user is in progress of converting their score
@@ -125,7 +125,7 @@ namespace Quaver.Shared.Screens.Results
         /// <summary>
         ///     Audio channel to play the applause sound
         /// </summary>
-        public AudioSampleChannel ApplauseChannel { get; }
+        public AudioSampleChannel ApplauseChannel { get; } = null!;
 
         private GlobalInputScopeToken GlobalInputToken { get; }
 
@@ -239,7 +239,7 @@ namespace Quaver.Shared.Screens.Results
             ScreenType = ResultsScreenType.Replay;
             Processor = new Bindable<ScoreProcessor>(new ScoreProcessorKeys(replay));
 
-            ConvertScoreToJudgementWindows(null);
+            ConvertScoreToJudgementWindows(null!);
 
             View = new ResultsScreenView(this);
         }
@@ -336,7 +336,7 @@ namespace Quaver.Shared.Screens.Results
             if (onlineReplay == null)
             {
                 NotificationManager.Show(NotificationLevel.Error, ResultsLocalization.Get("The replay for this score could not be downloaded."));
-                return null;
+                return null!;
             }
 
             return onlineReplay;
@@ -560,7 +560,7 @@ namespace Quaver.Shared.Screens.Results
                     if (!Score.IsOnline)
                     {
                         var path = $"{ConfigManager.DataDirectory}/r/{Score.Id}.qr";
-                        return File.Exists(path) ? new Replay(path) : null;
+                        return File.Exists(path) ? new Replay(path) : null!;
                     }
                     break;
                 case ResultsScreenType.Replay:
@@ -569,7 +569,7 @@ namespace Quaver.Shared.Screens.Results
                     throw new ArgumentOutOfRangeException();
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -923,7 +923,7 @@ namespace Quaver.Shared.Screens.Results
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScoreSubmitted(object sender, ScoreSubmissionEventArgs e)
+        private void OnScoreSubmitted(object? sender, ScoreSubmissionEventArgs e)
         {
             // Hasn't submitted successfully yet.
             if (e.Response == null)

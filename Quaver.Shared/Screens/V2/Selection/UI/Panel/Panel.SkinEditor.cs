@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 ModifiersPanel?.OpenEditorDropdown();
         }
 
-        internal void SetSkinEditorState(bool active, bool theater, string target = null)
+        internal void SetSkinEditorState(bool active, bool theater, string? target = null)
         {
             IsSkinEditorOpen = active;
             Preview = target switch
@@ -45,10 +45,10 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
         internal IReadOnlyList<SkinEditorTarget> GetSkinEditorTargets()
         {
             var scores = new SkinEditorRows<LeaderboardRow>("Left Panel/Leaderboard/Leaderboard Row",
-                () => LeaderboardPanel?.Scores.HoveredRow, () => LeaderboardPanel?.Scores.VisibleRow);
+                () => (LeaderboardPanel?.Scores.HoveredRow)!, () => (LeaderboardPanel?.Scores.VisibleRow)!);
             var personalBest = new SkinEditorRows<LeaderboardRow>("Left Panel/Personal Best/Row",
-                () => LeaderboardPanel?.Footer.PersonalBestRow.HoveredRow,
-                () => LeaderboardPanel?.Footer.PersonalBestRow.VisibleRow);
+                () => (LeaderboardPanel?.Footer.PersonalBestRow.HoveredRow)!,
+                () => (LeaderboardPanel?.Footer.PersonalBestRow.VisibleRow)!);
 
             return new SkinEditorTarget[]
             {
@@ -101,14 +101,14 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, LeaderboardContent)
                 {
                     ParentId = "Left Panel/Leaderboard",
-                    PreviewHitTest = () => LeaderboardPanel?.ScrollbarEditorSurface,
-                    SelectedSurface = () => LeaderboardPanel?.ScrollbarEditorSurface
+                    PreviewHitTest = () => (LeaderboardPanel?.ScrollbarEditorSurface)!,
+                    SelectedSurface = () => (LeaderboardPanel?.ScrollbarEditorSurface)!
                 },
                 new("selection-leaderboard-empty", "Leaderboard Empty State", "Screens.Selection.Leaderboard.TextColor", LeaderboardContent)
                 {
                     ParentId = "Left Panel/Leaderboard",
-                    PreviewHitTest = () => LeaderboardPanel?.EmptyStateEditorSurface,
-                    SelectedSurface = () => LeaderboardPanel?.EmptyStateEditorSurface
+                    PreviewHitTest = () => (LeaderboardPanel?.EmptyStateEditorSurface)!,
+                    SelectedSurface = () => (LeaderboardPanel?.EmptyStateEditorSurface)!
                 },
                 new("selection-leaderboard-update-button", "Update Map Button", new[]
                 {
@@ -117,8 +117,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, LeaderboardContent)
                 {
                     ParentId = "Left Panel/Leaderboard",
-                    PreviewHitTest = () => LeaderboardPanel?.UpdateButtonEditorSurface,
-                    SelectedSurface = () => LeaderboardPanel?.UpdateButtonEditorSurface
+                    PreviewHitTest = () => (LeaderboardPanel?.UpdateButtonEditorSurface)!,
+                    SelectedSurface = () => (LeaderboardPanel?.UpdateButtonEditorSurface)!
                 },
                 new("selection-leaderboard-dropdown", "Leaderboard Dropdown", new[]
                 {
@@ -144,8 +144,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, Footer)
                 {
                     ParentId = "Left Panel/Personal Best",
-                    PreviewHitTest = () => LeaderboardPanel?.PersonalBestLabelEditorSurface,
-                    SelectedSurface = () => LeaderboardPanel?.PersonalBestLabelEditorSurface
+                    PreviewHitTest = () => (LeaderboardPanel?.PersonalBestLabelEditorSurface)!,
+                    SelectedSurface = () => (LeaderboardPanel?.PersonalBestLabelEditorSurface)!
                 },
                 new("selection-personal-best-position", "Personal Best Position", new[]
                 {
@@ -156,8 +156,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, Footer)
                 {
                     ParentId = "Left Panel/Personal Best",
-                    PreviewHitTest = () => LeaderboardPanel?.PersonalBestPositionEditorSurface,
-                    SelectedSurface = () => LeaderboardPanel?.PersonalBestPositionEditorSurface
+                    PreviewHitTest = () => (LeaderboardPanel?.PersonalBestPositionEditorSurface)!,
+                    SelectedSurface = () => (LeaderboardPanel?.PersonalBestPositionEditorSurface)!
                 },
                 personalBest.Part("selection-personal-best-row", "Personal Best Row", row => row.EditorSurface,
                     "Screens.Selection.PersonalBest.RowBackground",
@@ -175,8 +175,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 new("selection-personal-best-empty", "Personal Best Empty State", "Screens.Selection.PersonalBest.TextColor", Footer)
                 {
                     ParentId = "Left Panel/Personal Best",
-                    PreviewHitTest = () => LeaderboardPanel?.PersonalBestEmptyEditorSurface,
-                    SelectedSurface = () => LeaderboardPanel?.PersonalBestEmptyEditorSurface
+                    PreviewHitTest = () => (LeaderboardPanel?.PersonalBestEmptyEditorSurface)!,
+                    SelectedSurface = () => (LeaderboardPanel?.PersonalBestEmptyEditorSurface)!
                 },
                 new("selection-modifiers", SelectionLocalization.Get("Modifiers"), new[]
                     {
@@ -184,8 +184,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                     }, ModifiersContent)
                 {
                     ParentId = "Left Panel/Modifiers",
-                    PreviewHitTest = () => ModifiersPanel?.RowEditorSurface,
-                    SelectedSurface = () => ModifiersPanel?.RepresentativeRowEditorSurface
+                    PreviewHitTest = () => (ModifiersPanel?.RowEditorSurface)!,
+                    SelectedSurface = () => (ModifiersPanel?.RepresentativeRowEditorSurface)!
                 },
                 new("selection-modifier-section", "Modifier Section", new[]
                 {
@@ -196,8 +196,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, ModifiersContent)
                 {
                     ParentId = "Left Panel/Modifiers",
-                    PreviewHitTest = () => ModifiersPanel?.SectionEditorSurface,
-                    SelectedSurface = () => ModifiersPanel?.RepresentativeSectionEditorSurface
+                    PreviewHitTest = () => (ModifiersPanel?.SectionEditorSurface)!,
+                    SelectedSurface = () => (ModifiersPanel?.RepresentativeSectionEditorSurface)!
                 },
                 new("selection-judgement-dropdown", "Judgement Dropdown", new[]
                 {
@@ -206,8 +206,8 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, ModifiersContent)
                 {
                     ParentId = "Left Panel/Modifiers",
-                    PreviewHitTest = () => ModifiersPanel?.DropdownTriggerEditorSurface,
-                    SelectedSurface = () => ModifiersPanel?.DropdownTriggerEditorSurface
+                    PreviewHitTest = () => (ModifiersPanel?.DropdownTriggerEditorSurface)!,
+                    SelectedSurface = () => (ModifiersPanel?.DropdownTriggerEditorSurface)!
                 },
                 new("selection-judgement-dropdown-list", "Judgement Dropdown List", new[]
                 {
@@ -219,15 +219,15 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel
                 }, ModifiersContent)
                 {
                     ParentId = "Left Panel/Modifiers/Judgement Dropdown",
-                    PreviewHitTest = () => ModifiersPanel?.DropdownMenuEditorSurface,
-                    SelectedSurface = () => ModifiersPanel?.DropdownMenuEditorSurface
+                    PreviewHitTest = () => (ModifiersPanel?.DropdownMenuEditorSurface)!,
+                    SelectedSurface = () => (ModifiersPanel?.DropdownMenuEditorSurface)!
                 },
                 new("selection-judgement-dropdown-scrollbar", "Judgement Dropdown Scrollbar", "Screens.Selection.Modifiers.DropdownScrollbarColor",
                     ModifiersContent)
                 {
                     ParentId = "Left Panel/Modifiers/Judgement Dropdown",
-                    PreviewHitTest = () => ModifiersPanel?.DropdownScrollbarEditorSurface,
-                    SelectedSurface = () => ModifiersPanel?.DropdownScrollbarEditorSurface
+                    PreviewHitTest = () => (ModifiersPanel?.DropdownScrollbarEditorSurface)!,
+                    SelectedSurface = () => (ModifiersPanel?.DropdownScrollbarEditorSurface)!
                 },
                 new("selection-leaderboard-dropdown-list", "Leaderboard Dropdown List",
                     new[]

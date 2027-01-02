@@ -38,7 +38,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
                         : value.ToString(),
                     tooltip: value == FpsLimitType.Vrr
                         ? LocalizationManager.Get("Screen_Options_VrrTooltip")
-                        : null
+                        : null!
                 )).ToArray(), 300);
         }
 
@@ -213,7 +213,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         private static bool TryParseCustomSkin(string text, out bool workshop, out string name)
         {
             workshop = false;
-            name = null;
+            name = null!;
             if (text == null)
                 return false;
             if (text == "none")
@@ -235,14 +235,14 @@ namespace Quaver.Shared.Screens.V2.Options.Model
 
         private static string FindCurrentCustomSkinOption(Bindable<string> skin, IEnumerable<string> options) =>
             string.IsNullOrEmpty(skin.Value)
-                ? options.FirstOrDefault(option => option == "Default Skin")
+                ? options.FirstOrDefault(option => option == "Default Skin")!
                 : ConfigManager.UseSteamWorkshopSkin.Value
-                ? options.FirstOrDefault(option => TryGetWorkshopSkinId(option, out var id) && id == skin.Value)
-                : options.FirstOrDefault(option => option == skin.Value);
+                ? options.FirstOrDefault(option => TryGetWorkshopSkinId(option, out var id) && id == skin.Value)!
+                : options.FirstOrDefault(option => option == skin.Value)!;
 
         private static bool TryGetWorkshopSkinId(string option, out string id)
         {
-            id = null;
+            id = null!;
             if (option == null || !option.EndsWith(">", StringComparison.Ordinal))
                 return false;
 
@@ -396,7 +396,7 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         {
             private Bindable<T> OwnedValue { get; }
 
-            public Action Cleanup { get; set; }
+            public Action Cleanup { get; set; } = null!;
 
             public OwnedDropdown(float width, Bindable<T> value, IReadOnlyList<DropdownEntry<T>> entries, WobbleFontStore font, SkinV2DropdownConfig config, Container host) : base(width, value, entries, font, config, host) => OwnedValue = value;
 

@@ -44,38 +44,38 @@ namespace Quaver.Shared.Config
         /// <summary>
         ///     These are all values that should never ben
         /// </summary>
-        private static string _gameDirectory;
-        internal static Bindable<string> GameDirectory { get; private set; }
+        private static string _gameDirectory = null!;
+        internal static Bindable<string> GameDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The skin directory
         /// </summary>
-        private static string _skinDirectory;
-        internal static Bindable<string> SkinDirectory { get; private set; }
+        private static string _skinDirectory = null!;
+        internal static Bindable<string> SkinDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The screenshot directory
         /// </summary>
-        private static string _screenshotDirectory;
-        internal static Bindable<string> ScreenshotDirectory { get; private set; }
+        private static string _screenshotDirectory = null!;
+        internal static Bindable<string> ScreenshotDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The replay directory
         /// </summary>
-        private static string _replayDirectory;
-        internal static Bindable<string> ReplayDirectory { get; private set; }
+        private static string _replayDirectory = null!;
+        internal static Bindable<string> ReplayDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The Logs directory
         /// </summary>
-        private static string _logsDirectory;
-        internal static Bindable<string> LogsDirectory { get; private set; }
+        private static string _logsDirectory = null!;
+        internal static Bindable<string> LogsDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The data directory
         /// </summary>
-        private static string _dataDirectory;
-        internal static Bindable<string> DataDirectory { get; private set; }
+        private static string _dataDirectory = null!;
+        internal static Bindable<string> DataDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The temp directory
@@ -100,152 +100,152 @@ namespace Quaver.Shared.Config
         /// <summary>
         ///     The song directory
         /// </summary>
-        private static string _songDirectory;
-        internal static Bindable<string> SongDirectory { get; private set; }
+        private static string _songDirectory = null!;
+        internal static Bindable<string> SongDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The directory of the Steam workshop
         /// </summary>
-        private static string _steamWorkshopDirectory;
-        internal static Bindable<string> SteamWorkshopDirectory { get; private set; }
+        private static string _steamWorkshopDirectory = null!;
+        internal static Bindable<string> SteamWorkshopDirectory { get; private set; } = null!;
 
         /// <summary>
         ///     The username of the user.
         /// </summary>
-        internal static Bindable<string> Username { get; private set; }
+        internal static Bindable<string> Username { get; private set; } = null!;
 
         /// <summary>
         ///     The culture code used for localized strings.
         /// </summary>
-        internal static Bindable<string> Language { get; private set; }
+        internal static Bindable<string> Language { get; private set; } = null!;
 
         /// <summary>
         ///     Most recently edited V2 option IDs, newest first.
         /// </summary>
-        internal static Bindable<string> RecentlyChangedOptions { get; private set; }
+        internal static Bindable<string> RecentlyChangedOptions { get; private set; } = null!;
 
         /// <summary>
         ///     The selected V2 options preset, if any.
         /// </summary>
-        internal static Bindable<Guid> SelectedOptionsPresetId { get; private set; }
+        internal static Bindable<Guid> SelectedOptionsPresetId { get; private set; } = null!;
 
         /// <summary>
         ///     Whether chat messages should be censored on the client.
         /// </summary>
-        internal static Bindable<bool> ChatCensorEnabled { get; private set; }
+        internal static Bindable<bool> ChatCensorEnabled { get; private set; } = null!;
 
         /// <summary>
         ///     The skin in the Skins directory that is loaded. Default is the only exception, as it'll be overrided.
         /// </summary>
-        internal static Bindable<string> Skin { get; private set; }
+        internal static Bindable<string> Skin { get; private set; } = null!;
 
         /// <summary>
         ///     The default skin that will be loaded if the skin property is blank
         /// </summary>
-        internal static Bindable<DefaultSkins> DefaultSkin { get; private set; }
+        internal static Bindable<DefaultSkins> DefaultSkin { get; private set; } = null!;
 
         /// <summary>
         ///     The default editor skin that will be loaded if the skin property is blank
         /// </summary>
-        internal static Bindable<DefaultSkins?> DefaultEditorSkin { get; private set; }
+        internal static Bindable<DefaultSkins?> DefaultEditorSkin { get; private set; } = null!;
 
         /// <summary>
         ///     The master volume of the game.
         /// </summary>
-        internal static BindableInt VolumeGlobal { get; private set; }
+        internal static BindableInt VolumeGlobal { get; private set; } = null!;
 
         /// <summary>
         ///     The SFX volume of the game.
         /// </summary>
-        internal static BindableInt VolumeEffect { get; private set; }
+        internal static BindableInt VolumeEffect { get; private set; } = null!;
 
         /// <summary>
         ///     The Music volume of the gamne. Only applies while actively playing a map.
         /// </summary>
-        internal static BindableInt VolumeMusic { get; private set; }
+        internal static BindableInt VolumeMusic { get; private set; } = null!;
 
         /// <summary>
         ///     The music volume used in menus and song select.
         /// </summary>
-        internal static BindableInt VolumeMenuMusic { get; private set; }
+        internal static BindableInt VolumeMenuMusic { get; private set; } = null!;
 
         /// <summary>
         ///     The BASS device period.
         /// </summary>
-        internal static BindableInt DevicePeriod { get; private set; }
+        internal static BindableInt DevicePeriod { get; private set; } = null!;
 
         /// <summary>
         ///     The BASS device buffer length divided by DevicePeriod.
         /// </summary>
-        internal static BindableInt DeviceBufferLengthMultiplier { get; private set; }
+        internal static BindableInt DeviceBufferLengthMultiplier { get; private set; } = null!;
 
         /// <summary>
         ///     The dim for backgrounds during gameplay
         /// </summary>
-        internal static BindableInt BackgroundBrightness { get; private set; }
+        internal static BindableInt BackgroundBrightness { get; private set; } = null!;
 
         /// <summary>
         ///     The height of the window.
         /// </summary>
-        internal static BindableInt WindowHeight { get; private set; }
+        internal static BindableInt WindowHeight { get; private set; } = null!;
 
         /// <summary>
         ///     The width of the window.
         /// </summary>
-        internal static BindableInt WindowWidth { get; private set; }
+        internal static BindableInt WindowWidth { get; private set; } = null!;
 
         /// <summary>
         ///     Is the window fullscreen?
         /// </summary>
-        internal static Bindable<bool> WindowFullScreen { get; private set; }
+        internal static Bindable<bool> WindowFullScreen { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> WindowBorderless { get; private set; }
+        internal static Bindable<bool> WindowBorderless { get; private set; } = null!;
 
         /// <summary>
         ///     Whether fullscreen uses a hardware display mode switch. Forced off on Linux.
         /// </summary>
-        internal static Bindable<bool> HardwareModeSwitch { get; private set; }
+        internal static Bindable<bool> HardwareModeSwitch { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt PlayfieldScale { get; private set; }
+        internal static BindableInt PlayfieldScale { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> PreferWayland { get; private set; }
+        internal static Bindable<bool> PreferWayland { get; private set; } = null!;
 
         /// <summary>
         ///     Should the game display the FPS Counter?
         /// </summary>
-        internal static Bindable<bool> FpsCounter { get; private set; }
+        internal static Bindable<bool> FpsCounter { get; private set; } = null!;
 
         /// <summary>
         ///     The type of FPS limiter that is activated
         /// </summary>
-        internal static Bindable<FpsLimitType> FpsLimiterType { get; private set; }
+        internal static Bindable<FpsLimitType> FpsLimiterType { get; private set; } = null!;
 
         /// <summary>
         ///     Whether paced frame limit modes decouple Update (UPS) from Draw (FPS).
         /// </summary>
-        internal static Bindable<bool> UncappedUpdates { get; private set; }
+        internal static Bindable<bool> UncappedUpdates { get; private set; } = null!;
 
         /// <summary>
         ///     The custom value for FPS limiting
         /// </summary>
-        internal static BindableInt CustomFpsLimit { get; private set; }
+        internal static BindableInt CustomFpsLimit { get; private set; } = null!;
 
         /// <summary>
         ///     Whether to use frame time or audio time for notes.
         /// </summary>
-        internal static Bindable<bool> SmoothAudioTimingGameplay { get; private set; }
+        internal static Bindable<bool> SmoothAudioTimingGameplay { get; private set; } = null!;
 
         /// <summary>
         ///     Determines if we should show the song time progress display in the
         ///     gameplay screen.
         /// </summary>
-        internal static Bindable<bool> DisplaySongTimeProgress { get; private set; }
+        internal static Bindable<bool> DisplaySongTimeProgress { get; private set; } = null!;
 
         /// <summary>
         ///     The amount of Percy (long-note shrinkage) applied to long notes for visual effect.
@@ -254,579 +254,579 @@ namespace Quaver.Shared.Config
         ///     long note bodies take up less space than before.
         ///     This value is scaled by the scroll speed of the current timing group.
         /// </summary>
-        internal static BindableInt PercyAmount { get; private set; }
+        internal static BindableInt PercyAmount { get; private set; } = null!;
 
         [IgnoreWrite]
-        internal static Dictionary<GameMode, BindableInt> ScrollSpeeds { get; private set; }
+        internal static Dictionary<GameMode, BindableInt> ScrollSpeeds { get; private set; } = null!;
 
         [IgnoreWrite]
-        internal static Dictionary<GameMode, Bindable<ScrollDirection>> ScrollDirections { get; private set; }
+        internal static Dictionary<GameMode, Bindable<ScrollDirection>> ScrollDirections { get; private set; } = null!;
 
         /// <summary>
         ///     Percentage of scaling applied when changing rates
         /// </summary>
-        internal static BindableInt NormaliseScrollVelocityByRatePercentage { get; private set; }
+        internal static BindableInt NormaliseScrollVelocityByRatePercentage { get; private set; } = null!;
 
         /// <summary>
         ///     The offset of the notes compared to the song start.
         /// </summary>
-        internal static BindableInt GlobalAudioOffset { get; private set; }
+        internal static BindableInt GlobalAudioOffset { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates whether or not the song audio is pitched while using the ManiaModSpeed gameplayModifier.
         /// </summary>
-        internal static Bindable<bool> Pitched { get; private set; }
+        internal static Bindable<bool> Pitched { get; private set; } = null!;
         
         /// <summary>
         ///     Key to toggle the pitch of the audio
         /// </summary>
         
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyTogglePitch { get; private set; }
+        internal static Bindable<Keys> KeyTogglePitch { get; private set; } = null!;
         
         /// <summary>
         ///     Key to remove all mods
         /// </summary>
         
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyRemoveAllMods { get; private set; }
+        internal static Bindable<Keys> KeyRemoveAllMods { get; private set; } = null!;
 
         /// <summary>
         ///     The path of the osu!.db file
         /// </summary>
-        internal static Bindable<string> OsuDbPath { get; private set; }
+        internal static Bindable<string> OsuDbPath { get; private set; } = null!;
 
         /// <summary>
         ///     The path of the etterna cache.db file
         /// </summary>
-        internal static Bindable<string> EtternaDbPath { get; private set; }
+        internal static Bindable<string> EtternaDbPath { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates where or not we should load osu! maps from osu!.db on game start
         /// </summary>
-        internal static Bindable<bool> AutoLoadOsuBeatmaps { get; private set; }
+        internal static Bindable<bool> AutoLoadOsuBeatmaps { get; private set; } = null!;
 
         /// <summary>
         ///     Delete the original mapset file after importing
         /// </summary>
-        internal static Bindable<bool> DeleteOriginalFileAfterImport { get; private set; }
+        internal static Bindable<bool> DeleteOriginalFileAfterImport { get; private set; } = null!;
 
         /// <summary>
         ///     Enable the Discord Rich Presence
         /// </summary>
-        internal static Bindable<bool> DiscordRichPresence { get; private set; }
+        internal static Bindable<bool> DiscordRichPresence { get; private set; } = null!;
 
         /// <summary>
         ///     If the scoreboard is currently visible.
         /// </summary>
-        internal static Bindable<bool> ScoreboardVisible { get; private set; }
+        internal static Bindable<bool> ScoreboardVisible { get; private set; } = null!;
 
         /// <summary>
         ///     Display the ranked accuracy in gameplay instead of the custom judgement windows accuracy
         /// </summary>
-        internal static Bindable<bool> DisplayRankedAccuracy { get; private set; }
+        internal static Bindable<bool> DisplayRankedAccuracy { get; private set; } = null!;
 
         /// <summary>
         ///     Display the ranked accuracy for local leaderboards instead of the custom judgement windows accuracy
         /// </summary>
-        internal static Bindable<bool> LeaderboardRankedAccuracy { get; private set; }
+        internal static Bindable<bool> LeaderboardRankedAccuracy { get; private set; } = null!;
 
         /// <summary>
         ///     If true, the hitlighting will be tinted to the judgement color in the skin
         /// </summary>
-        internal static Bindable<bool> TintHitLightingBasedOnJudgementColor { get; private set; }
+        internal static Bindable<bool> TintHitLightingBasedOnJudgementColor { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates how to order the mapsets during song select.Get
         /// </summary>
-        internal static Bindable<OrderMapsetsBy> SelectOrderMapsetsBy { get; private set; }
+        internal static Bindable<OrderMapsetsBy> SelectOrderMapsetsBy { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates how to order the playlists during song select.
         /// </summary>
-        internal static Bindable<OrderPlaylistsBy> SelectOrderPlaylistsBy { get; private set; }
+        internal static Bindable<OrderPlaylistsBy> SelectOrderPlaylistsBy { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates how to group mapsets in song select
         /// </summary>
-        internal static Bindable<GroupMapsetsBy> SelectGroupMapsetsBy { get; private set; }
+        internal static Bindable<GroupMapsetsBy> SelectGroupMapsetsBy { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates how to filter song select mpas
         /// </summary>
-        internal static Bindable<GameMode> SelectFilterGameModeBy { get; private set; }
+        internal static Bindable<GameMode> SelectFilterGameModeBy { get; private set; } = null!;
 
         /// <summary>
         ///     The map origin displayed in song select
         /// </summary>
-        internal static Bindable<SelectionMapOriginFilter> SelectMapOrigin { get; private set; }
+        internal static Bindable<SelectionMapOriginFilter> SelectMapOrigin { get; private set; } = null!;
 
         /// <summary>
         ///     The currently selected game mode.
         /// </summary>
-        internal static Bindable<GameMode> SelectedGameMode { get; private set; }
+        internal static Bindable<GameMode> SelectedGameMode { get; private set; } = null!;
 
         /// <summary>
         ///     The type of leaderboard that is displayed during song select.
         /// </summary>
-        internal static Bindable<LeaderboardType> LeaderboardSection { get; private set; }
+        internal static Bindable<LeaderboardType> LeaderboardSection { get; private set; } = null!;
 
         /// <summary>
         ///     If true, mapset and playlist banners will be displayed during song select.
         /// </summary>
-        internal static Bindable<bool> DisplaySongSelectBanners { get; private set; }
+        internal static Bindable<bool> DisplaySongSelectBanners { get; private set; } = null!;
 
         /// <summary>
         ///     If true, the user will be auto logged into the server.
         /// </summary>
-        internal static Bindable<bool> AutoLoginToServer { get; private set; }
+        internal static Bindable<bool> AutoLoginToServer { get; private set; } = null!;
 
         /// <summary>
         ///     If true, timing lines will be displayed during gameplay
         /// </summary>
-        internal static Bindable<bool> DisplayTimingLines { get; private set; }
+        internal static Bindable<bool> DisplayTimingLines { get; private set; } = null!;
 
         /// <summary>
         ///     If true, hit bubbles will be displayed during gameplay
         /// </summary>
-        internal static Bindable<bool> DisplayHitBubbles { get; private set; }
+        internal static Bindable<bool> DisplayHitBubbles { get; private set; } = null!;
 
         /// <summary>
         ///     If true, the audio visualizer in the menus will be displayed.
         /// </summary>
-        internal static Bindable<bool> DisplayMenuAudioVisualizer { get; private set; }
+        internal static Bindable<bool> DisplayMenuAudioVisualizer { get; private set; } = null!;
 
         /// <summary>
         ///     If true, hitsounds in gameplay will be played.
         /// </summary>
-        internal static Bindable<bool> EnableHitsounds { get; private set; }
+        internal static Bindable<bool> EnableHitsounds { get; private set; } = null!;
 
         /// <summary>
         ///     If true, a hitsound will be played when releasing a long note
         /// </summary>
-        internal static Bindable<bool> EnableLongNoteReleaseHitsounds { get; private set; }
+        internal static Bindable<bool> EnableLongNoteReleaseHitsounds { get; private set; } = null!;
 
         /// <summary>
         ///     If true, keysounds in gameplay will be played.
         /// </summary>
-        internal static Bindable<bool> EnableKeysounds { get; private set; }
+        internal static Bindable<bool> EnableKeysounds { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, the user will be able to tap to pause instead of having to hold for 500ms to pause.
         /// </summary>
-        internal static Bindable<bool> TapToPause { get; private set; }
+        internal static Bindable<bool> TapToPause { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, the user will be able to continue playing the map when dying, but with No Fail mod enabled.
         /// </summary>
-        internal static Bindable<bool> KeepPlayingUponFailing { get; private set; }
+        internal static Bindable<bool> KeepPlayingUponFailing { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, single player uses the experimental health drain. These scores are not submitted online.
         /// </summary>
-        internal static Bindable<bool> ExperimentalHealth { get; private set; }
+        internal static Bindable<bool> ExperimentalHealth { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, the user will be able to tap to restart instead of having to hold for 200ms to restart.
         /// </summary>
-        internal static Bindable<bool> TapToRestart { get; private set; }
+        internal static Bindable<bool> TapToRestart { get; private set; } = null!;
 
         /// <summary>
         ///     The top lane cover's adjustable height between levels 0-50
         /// </summary>
-        internal static BindableInt LaneCoverTopHeight { get; private set; }
+        internal static BindableInt LaneCoverTopHeight { get; private set; } = null!;
 
         /// <summary>
         ///     The bottom lane cover's adjustable height between levels 0-50
         /// </summary>
-        internal static BindableInt LaneCoverBottomHeight { get; private set; }
+        internal static BindableInt LaneCoverBottomHeight { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, gameplay will have a top lane cover using the adjustable height.
         /// </summary>
-        internal static Bindable<bool> LaneCoverTop { get; private set; }
+        internal static Bindable<bool> LaneCoverTop { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, gameplay will have a bottom lane cover using the adjustable height.
         /// </summary>
-        internal static Bindable<bool> LaneCoverBottom { get; private set; }
+        internal static Bindable<bool> LaneCoverBottom { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, the lane covers will be displayed under the ui elements.
         /// </summary>
-        internal static Bindable<bool> UIElementsOverLaneCover { get; private set; }
+        internal static Bindable<bool> UIElementsOverLaneCover { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, the receptors will be displayed over the lane cover.
         /// </summary>
-        internal static Bindable<bool> ReceptorsOverLaneCover { get; private set; }
+        internal static Bindable<bool> ReceptorsOverLaneCover { get; private set; } = null!;
 
         /// <summary>
         ///     If enabled, failed scores will not show in local scores.
         /// </summary>
-        internal static Bindable<bool> DisplayFailedLocalScores { get; private set; }
+        internal static Bindable<bool> DisplayFailedLocalScores { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayComboAlerts { get; private set; }
-
-        /// <summary>
-        ///     Scaling of ImGui windows and texts
-        /// </summary>
-        internal static BindableInt EditorPlayfieldAlpha { get; private set; }
+        internal static Bindable<bool> DisplayComboAlerts { get; private set; } = null!;
 
         /// <summary>
         ///     Scaling of ImGui windows and texts
         /// </summary>
-        internal static BindableInt EditorImGuiScalePercentage { get; private set; }
+        internal static BindableInt EditorPlayfieldAlpha { get; private set; } = null!;
+
+        /// <summary>
+        ///     Scaling of ImGui windows and texts
+        /// </summary>
+        internal static BindableInt EditorImGuiScalePercentage { get; private set; } = null!;
 
         /// <summary>
         ///     Scaling applied to V2 screens via virtual screen size.
         /// </summary>
-        internal static BindableInt V2UiScalePercentage { get; private set; }
+        internal static BindableInt V2UiScalePercentage { get; private set; } = null!;
 
         /// <summary>
         ///     Font size used by editor ImGui windows and texts.
         /// </summary>
-        internal static BindableInt EditorImGuiFontSize { get; private set; }
+        internal static BindableInt EditorImGuiFontSize { get; private set; } = null!;
 
         /// <summary>
         ///     User-created color presets displayed in the shared editor color picker.
         /// </summary>
-        internal static Bindable<string> EditorColorPresets { get; private set; }
+        internal static Bindable<string> EditorColorPresets { get; private set; } = null!;
 
         /// <summary>
         ///     The scroll speed used in the editor.
         /// </summary>
-        internal static BindableInt EditorScrollSpeedKeys { get; private set; }
+        internal static BindableInt EditorScrollSpeedKeys { get; private set; } = null!;
 
         /// <summary>
         ///     Whether to snap notes when livemapping
         /// </summary>
-        internal static Bindable<bool> EditorLiveMapSnap { get; private set; }
+        internal static Bindable<bool> EditorLiveMapSnap { get; private set; } = null!;
 
         /// <summary>
         ///     The offset applied to every hit objects placed by livemapping
         /// </summary>
-        internal static BindableInt EditorLiveMapOffset { get; private set; }
+        internal static BindableInt EditorLiveMapOffset { get; private set; } = null!;
 
         /// <summary>
         ///     Whether long notes can be placed when live mapping
         /// </summary>
-        internal static Bindable<bool> EditorLiveMapLongNote { get; private set; }
+        internal static Bindable<bool> EditorLiveMapLongNote { get; private set; } = null!;
 
         /// <summary>
         ///     Minimum time needed to press the key to place a long note when live mapping
         /// </summary>
-        internal static BindableInt EditorLiveMapLongNoteThreshold { get; private set; }
+        internal static BindableInt EditorLiveMapLongNoteThreshold { get; private set; } = null!;
 
         /// <summary>
         ///     Whether or not to play hitsounds in the editor.
         /// </summary>
-        internal static Bindable<bool> EditorEnableHitsounds { get; private set; }
+        internal static Bindable<bool> EditorEnableHitsounds { get; private set; } = null!;
 
         /// <summary>
         ///     Whether or not to play keysounds in the editor.
         /// </summary>
-        internal static Bindable<bool> EditorEnableKeysounds { get; private set; }
+        internal static Bindable<bool> EditorEnableKeysounds { get; private set; } = null!;
 
         /// <summary>
         ///     The type of beat snap colors that'll be displayed in the editor.
         /// </summary>
-        internal static Bindable<EditorBeatSnapColor> EditorBeatSnapColorType { get; private set; }
+        internal static Bindable<EditorBeatSnapColor> EditorBeatSnapColorType { get; private set; } = null!;
 
         /// <summary>
         ///     Whether or not the user only wants to display measure lines while editing.
         /// </summary>
-        internal static Bindable<bool> EditorOnlyShowMeasureLines { get; private set; }
+        internal static Bindable<bool> EditorOnlyShowMeasureLines { get; private set; } = null!;
 
         /// <summary>
         ///     Whether or not the user would like to display the lines that divide the lanes.
         /// </summary>
-        internal static Bindable<bool> EditorShowLaneDividerLines { get; private set; }
+        internal static Bindable<bool> EditorShowLaneDividerLines { get; private set; } = null!;
 
         /// <summary>
         ///     Anchors HitObjects to the middle, so the snap lines are in the middle of the object.
         /// </summary>
-        internal static Bindable<bool> EditorHitObjectsMidpointAnchored { get; private set; }
+        internal static Bindable<bool> EditorHitObjectsMidpointAnchored { get; private set; } = null!;
 
         /// <summary>
         ///     Whether or jot the user wants to play the metronome in the editor
         /// </summary>
-        internal static Bindable<bool> EditorPlayMetronome { get; private set; }
+        internal static Bindable<bool> EditorPlayMetronome { get; private set; } = null!;
 
         /// <summary>
         ///     If the metronome in the editor will play half beats.
         /// </summary>
-        internal static Bindable<bool> EditorMetronomePlayHalfBeats { get; private set; }
+        internal static Bindable<bool> EditorMetronomePlayHalfBeats { get; private set; } = null!;
 
         /// <summary>
         ///     If true, it'll display the numbers for the song time progress
         /// </summary>
-        internal static Bindable<bool> DisplaySongTimeProgressNumbers { get; private set; }
+        internal static Bindable<bool> DisplaySongTimeProgressNumbers { get; private set; } = null!;
 
         /// <summary>
         ///
         /// </summary>
-        internal static Bindable<bool> DisplayJudgementCounter { get; private set; }
+        internal static Bindable<bool> DisplayJudgementCounter { get; private set; } = null!;
 
         /// <summary>
         /// The amount of time in milliseconds a hit in the hiterror takes to disappear
         /// </summary>
-        internal static BindableInt HitErrorFadeTime { get; private set; }
+        internal static BindableInt HitErrorFadeTime { get; private set; } = null!;
 
         /// <summary>
         ///     If true, the hit error chevron changes color for early and late hits.
         /// </summary>
-        internal static Bindable<bool> ColorHitErrorByTiming { get; private set; }
+        internal static Bindable<bool> ColorHitErrorByTiming { get; private set; } = null!;
         
         /// <summary>
         /// The amount of time in milliseconds a hit need to deviate from the expected hit time such that
         /// the chevron will change its color to reflect if the hit is an early/late
         /// </summary>
-        internal static BindableInt HitErrorEarlyLateWindow { get; private set; }
+        internal static BindableInt HitErrorEarlyLateWindow { get; private set; } = null!;
 
         /// <summary></summary>
         ///     If true, the user will skip the results screen after quitting the game.
         /// </summary>
-        internal static Bindable<bool> SkipResultsScreenAfterQuit { get; private set; }
+        internal static Bindable<bool> SkipResultsScreenAfterQuit { get; private set; } = null!;
 
         /// <summary>
         /// If true, the windows key is locked during gameplay
         /// </summary>
-        internal static Bindable<bool> LockWinkeyDuringGameplay { get; private set; }
+        internal static Bindable<bool> LockWinkeyDuringGameplay { get; private set; } = null!;
 
         /// <summary>
         ///     If true, it'll use hitobjects specifically for viewing layers in the editor.
         /// </summary>
-        internal static Bindable<HitObjectColoring> EditorObjectColoring { get; private set; }
+        internal static Bindable<HitObjectColoring> EditorObjectColoring { get; private set; } = null!;
 
         /// <summary>
         ///     If true, SV editor lines will be colored by their timing group
         /// </summary>
-        internal static Bindable<bool> EditorColorSvLineByTimingGroup { get; private set; }
+        internal static Bindable<bool> EditorColorSvLineByTimingGroup { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> LobbyFilterHasPassword { get; private set; }
+        internal static Bindable<bool> LobbyFilterHasPassword { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> LobbyFilterFullGame { get; private set; }
+        internal static Bindable<bool> LobbyFilterFullGame { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> LobbyFilterOwnsMap { get; private set; }
+        internal static Bindable<bool> LobbyFilterOwnsMap { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> LobbyFilterHasFriends { get; private set; }
+        internal static Bindable<bool> LobbyFilterHasFriends { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EnableBattleRoyaleBackgroundFlashing { get; private set; }
+        internal static Bindable<bool> EnableBattleRoyaleBackgroundFlashing { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EnableBattleRoyaleAlerts { get; private set; }
+        internal static Bindable<bool> EnableBattleRoyaleAlerts { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayUnbeatableScoresDuringGameplay { get; private set; }
+        internal static Bindable<bool> DisplayUnbeatableScoresDuringGameplay { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> ShowSpectators { get; private set; }
+        internal static Bindable<bool> ShowSpectators { get; private set; } = null!;
 
         /// <summary>
         ///     The selected judgement window preset
         /// </summary>
-        internal static Bindable<string> JudgementWindows { get; private set; }
+        internal static Bindable<string> JudgementWindows { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<OrderMapsetsBy> MusicPlayerOrderMapsBy { get; private set; }
+        internal static Bindable<OrderMapsetsBy> MusicPlayerOrderMapsBy { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<OnlineUserListFilter> OnlineUserListFilterType { get; private set; }
+        internal static Bindable<OnlineUserListFilter> OnlineUserListFilterType { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayFriendOnlineNotifications { get; private set; }
+        internal static Bindable<bool> DisplayFriendOnlineNotifications { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplaySongRequestNotifications { get; private set; }
+        internal static Bindable<bool> DisplaySongRequestNotifications { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<MultiplayerLobbyRuleset> MultiplayerLobbyRulesetType { get; private set; }
+        internal static Bindable<MultiplayerLobbyRuleset> MultiplayerLobbyRulesetType { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<MultiplayerLobbyGameMode> MultiplayerLobbyGameModeType { get; private set; }
+        internal static Bindable<MultiplayerLobbyGameMode> MultiplayerLobbyGameModeType { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<MultiplayerLobbyMapStatus> MultiplayerLobbyMapStatusType { get; private set; }
+        internal static Bindable<MultiplayerLobbyMapStatus> MultiplayerLobbyMapStatusType { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<MultiplayerLobbyRoomVisibility> MultiplayerLobbyVisibilityType { get; private set; }
+        internal static Bindable<MultiplayerLobbyRoomVisibility> MultiplayerLobbyVisibilityType { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> UseSteamWorkshopSkin { get; private set; }
+        internal static Bindable<bool> UseSteamWorkshopSkin { get; private set; } = null!;
 
         /// <summary>
         ///     Whether newly-created menu screens should use registered replacement implementations.
         /// </summary>
-        internal static Bindable<bool> UseNewScreens { get; private set; }
+        internal static Bindable<bool> UseNewScreens { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
         /// <returns></returns>
-        internal static Bindable<bool> LowerFpsOnWindowInactive { get; private set; }
+        internal static Bindable<bool> LowerFpsOnWindowInactive { get; private set; } = null!;
 
         /// <summary>
         ///     If true, audio will be muted when Quaver isn't the focused window
         /// </summary>
-        internal static Bindable<bool> MuteAudioOnWindowInactive { get; private set; }
+        internal static Bindable<bool> MuteAudioOnWindowInactive { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DownloadDisplayOwnedMapsets { get; private set; }
+        internal static Bindable<bool> DownloadDisplayOwnedMapsets { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DownloadDisplayExplicitMapsets { get; private set; }
+        internal static Bindable<bool> DownloadDisplayExplicitMapsets { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DownloadReverseSort { get; private set; }
+        internal static Bindable<bool> DownloadReverseSort { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayNotificationsBottomToTop { get; private set; }
+        internal static Bindable<bool> DisplayNotificationsBottomToTop { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt SelectedProfileId { get; private set; }
+        internal static BindableInt SelectedProfileId { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorBackgroundBrightness { get; private set; }
+        internal static BindableInt EditorBackgroundBrightness { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorHitsoundVolume { get; private set; }
+        internal static BindableInt EditorHitsoundVolume { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorScaleSpeedWithRate { get; private set; }
+        internal static Bindable<bool> EditorScaleSpeedWithRate { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<EditorPlayfieldWaveformFilter> EditorAudioFilter { get; private set; }
+        internal static Bindable<EditorPlayfieldWaveformFilter> EditorAudioFilter { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorShowWaveform { get; private set; }
+        internal static Bindable<bool> EditorShowWaveform { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorShowSpectrogram { get; private set; }
+        internal static Bindable<bool> EditorShowSpectrogram { get; private set; } = null!;
 
         /// <summary>
         ///     Whether or not bookmarks are displayed in the editor.
         /// </summary>
-        internal static Bindable<bool> EditorShowBookmarks { get; private set; }
+        internal static Bindable<bool> EditorShowBookmarks { get; private set; } = null!;
 
-        internal static Bindable<int> EditorSpectrogramMaximumFrequency { get; private set; }
+        internal static Bindable<int> EditorSpectrogramMaximumFrequency { get; private set; } = null!;
 
-        internal static Bindable<int> EditorSpectrogramMinimumFrequency { get; private set; }
+        internal static Bindable<int> EditorSpectrogramMinimumFrequency { get; private set; } = null!;
 
-        internal static Bindable<float> EditorSpectrogramCutoffFactor { get; private set; }
+        internal static Bindable<float> EditorSpectrogramCutoffFactor { get; private set; } = null!;
 
-        internal static Bindable<float> EditorSpectrogramIntensityFactor { get; private set; }
+        internal static Bindable<float> EditorSpectrogramIntensityFactor { get; private set; } = null!;
 
-        internal static Bindable<EditorPlayfieldSpectrogramFrequencyScale> EditorSpectrogramFrequencyScale { get; private set; }
+        internal static Bindable<EditorPlayfieldSpectrogramFrequencyScale> EditorSpectrogramFrequencyScale { get; private set; } = null!;
 
-        internal static BindableInt EditorSpectrogramFftSize { get; private set; }
+        internal static BindableInt EditorSpectrogramFftSize { get; private set; } = null!;
 
         /// <summary>
         ///     The number of times the song's fft will be taken. Linearly increases the time to load
         /// </summary>
-        internal static BindableInt EditorSpectrogramInterleaveCount { get; private set; }
+        internal static BindableInt EditorSpectrogramInterleaveCount { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<EditorPlayfieldWaveformAudioDirection> EditorAudioDirection { get; private set; }
+        internal static Bindable<EditorPlayfieldWaveformAudioDirection> EditorAudioDirection { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorWaveformColorR { get; private set; }
+        internal static BindableInt EditorWaveformColorR { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorWaveformColorG { get; private set; }
+        internal static BindableInt EditorWaveformColorG { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorWaveformColorB { get; private set; }
+        internal static BindableInt EditorWaveformColorB { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorWaveformBrightness { get; private set; }
+        internal static BindableInt EditorWaveformBrightness { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorSpectrogramBrightness { get; private set; }
+        internal static BindableInt EditorSpectrogramBrightness { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorPlaceObjectsOnNearestTick { get; private set; }
+        internal static Bindable<bool> EditorPlaceObjectsOnNearestTick { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorLiveMapping { get; private set; }
+        internal static Bindable<bool> EditorLiveMapping { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorInvertBeatSnapScroll { get; private set; }
+        internal static Bindable<bool> EditorInvertBeatSnapScroll { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt EditorLongNoteOpacity { get; private set; }
+        internal static BindableInt EditorLongNoteOpacity { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt GameplayNoteScale { get; private set; }
+        internal static BindableInt GameplayNoteScale { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EditorDisplayGameplayPreview { get; private set; }
+        internal static Bindable<bool> EditorDisplayGameplayPreview { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<string> EditorNoteSkin { get; private set; }
+        internal static Bindable<string> EditorNoteSkin { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static BindableInt VisualOffset { get; private set; }
+        internal static BindableInt VisualOffset { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> Display1v1TournamentOverlay { get; private set; }
+        internal static Bindable<bool> Display1v1TournamentOverlay { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> TournamentDisplay1v1PlayfieldScores { get; private set; }
+        internal static Bindable<bool> TournamentDisplay1v1PlayfieldScores { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> ReloadSkinOnChange { get; private set; }
+        internal static Bindable<bool> ReloadSkinOnChange { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -835,84 +835,84 @@ namespace Quaver.Shared.Config
         //internal static Bindable<bool> EnableRealtimeOnlineScoreboard { get; private set; }
 
         [IgnoreWrite]
-        internal static Dictionary<GameMode, Bindable<bool>> ScratchLanesLeft { get; private set; }
+        internal static Dictionary<GameMode, Bindable<bool>> ScratchLanesLeft { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> AcceptedTermsAndPrivacyPolicy { get; private set; }
+        internal static Bindable<bool> AcceptedTermsAndPrivacyPolicy { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayGameplayOverlay { get; private set; }
+        internal static Bindable<bool> DisplayGameplayOverlay { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> EnableHighProcessPriority { get; private set; }
+        internal static Bindable<bool> EnableHighProcessPriority { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayNotificationsInGameplay { get; private set; }
+        internal static Bindable<bool> DisplayNotificationsInGameplay { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayPauseWarning { get; private set; }
+        internal static Bindable<bool> DisplayPauseWarning { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayFailWarning { get; private set; }
+        internal static Bindable<bool> DisplayFailWarning { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<bool> DisplayEpilepsyWarning { get; private set; }
+        internal static Bindable<bool> DisplayEpilepsyWarning { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<string> TournamentPlayer2Skin { get; private set; }
+        internal static Bindable<string> TournamentPlayer2Skin { get; private set; } = null!;
 
         /// <summary>
         ///     Keybinding for leftward navigation.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyNavigateLeft { get; private set; }
+        internal static Bindable<Keys> KeyNavigateLeft { get; private set; } = null!;
 
         /// <summary>
         ///     Keybinding for rightward navigation.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyNavigateRight { get; private set; }
+        internal static Bindable<Keys> KeyNavigateRight { get; private set; } = null!;
 
         /// <summary>
         ///     Keybinding for upward navigation.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyNavigateUp { get; private set; }
+        internal static Bindable<Keys> KeyNavigateUp { get; private set; } = null!;
 
         /// <summary>
         ///     Keybinding for downward navigation.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyNavigateDown { get; private set; }
+        internal static Bindable<Keys> KeyNavigateDown { get; private set; } = null!;
 
         /// <summary>
         ///     Keybinding for backward navigation.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyNavigateBack { get; private set; }
+        internal static Bindable<Keys> KeyNavigateBack { get; private set; } = null!;
 
         /// <summary>
         ///     Keybinding for selection in navigation interface.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyNavigateSelect { get; private set; }
+        internal static Bindable<Keys> KeyNavigateSelect { get; private set; } = null!;
 
         [IgnoreWrite]
-        internal static Dictionary<GameMode, List<Bindable<GenericKey>>> KeyLayouts { get; private set; }
+        internal static Dictionary<GameMode, List<Bindable<GenericKey>>> KeyLayouts { get; private set; } = null!;
 
         [IgnoreWrite]
-        internal static Dictionary<GameMode, List<Bindable<GenericKey>>> CoopKeyLayouts { get; private set; }
+        internal static Dictionary<GameMode, List<Bindable<GenericKey>>> CoopKeyLayouts { get; private set; } = null!;
 
         [IgnoreWrite]
-        internal static Dictionary<GameMode, List<Bindable<GenericKey>>> ScratchKeyLayouts { get; private set; }
+        internal static Dictionary<GameMode, List<Bindable<GenericKey>>> ScratchKeyLayouts { get; private set; } = null!;
 
         internal static GenericKey DefaultKeyLayout(GameMode mode, int index)
         {
@@ -934,131 +934,131 @@ namespace Quaver.Shared.Config
         ///     The key pressed to pause and menu-back.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<GenericKey> KeyPause { get; private set; }
+        internal static Bindable<GenericKey> KeyPause { get; private set; } = null!;
 
         /// <summary>
         ///     The key pressed to skip the song introduction
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<GenericKey> KeySkipIntro { get; private set; }
+        internal static Bindable<GenericKey> KeySkipIntro { get; private set; } = null!;
 
         /// <summary>
         ///     The key to toggle the overlay
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyToggleOverlay { get; private set; }
+        internal static Bindable<Keys> KeyToggleOverlay { get; private set; } = null!;
 
         /// <summary>
         ///     The key to toggle the mirror mod while in song select
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyToggleMirror { get; private set; }
+        internal static Bindable<Keys> KeyToggleMirror { get; private set; } = null!;
 
         /// <summary>
         ///     The key to decrease the gameplay rate while in song select
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyDecreaseGameplayAudioRate { get; private set; }
+        internal static Bindable<Keys> KeyDecreaseGameplayAudioRate { get; private set; } = null!;
 
         /// <summary>
         ///     The key to increase the gameplay rate while in song select
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyIncreaseGameplayAudioRate { get; private set; }
+        internal static Bindable<Keys> KeyIncreaseGameplayAudioRate { get; private set; } = null!;
 
         /// <summary>
         ///     The key pressed to restart the map.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyRestartMap { get; private set; }
+        internal static Bindable<Keys> KeyRestartMap { get; private set; } = null!;
 
         /// <summary>
         ///     The keys to increase/decrease scroll speed.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyIncreaseScrollSpeed { get; private set; }
+        internal static Bindable<Keys> KeyIncreaseScrollSpeed { get; private set; } = null!;
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyDecreaseScrollSpeed { get; private set; }
+        internal static Bindable<Keys> KeyDecreaseScrollSpeed { get; private set; } = null!;
 
         /// <summary>
         ///     The keys to increase/decrease map offset.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyIncreaseMapOffset { get; private set; }
+        internal static Bindable<Keys> KeyIncreaseMapOffset { get; private set; } = null!;
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyDecreaseMapOffset { get; private set; }
+        internal static Bindable<Keys> KeyDecreaseMapOffset { get; private set; } = null!;
         
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyResetMapOffset { get; private set; }
+        internal static Bindable<Keys> KeyResetMapOffset { get; private set; } = null!;
 
         /// <summary>
         ///     The keys to toggle autoplay during playtesting
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyTogglePlaytestAutoplay { get; private set; }
+        internal static Bindable<Keys> KeyTogglePlaytestAutoplay { get; private set; } = null!;
 
         /// <summary>
         ///     The key to hide the scoreboard in-game.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyScoreboardVisible { get; private set; }
+        internal static Bindable<Keys> KeyScoreboardVisible { get; private set; } = null!;
 
         /// <summary>
         ///     The key to quickly exit the map.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyQuickExit { get; private set; }
+        internal static Bindable<Keys> KeyQuickExit { get; private set; } = null!;
 
         /// <summary>
         ///     The key to pause/play the track in the editor.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyEditorPausePlay { get; private set; }
+        internal static Bindable<Keys> KeyEditorPausePlay { get; private set; } = null!;
 
         /// <summary>
         ///     The key to lower the audio rate in the editor.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyEditorDecreaseAudioRate { get; private set; }
+        internal static Bindable<Keys> KeyEditorDecreaseAudioRate { get; private set; } = null!;
 
         /// <summary>
         ///     The key to increase the audio rate in the editor.
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyEditorIncreaseAudioRate { get; private set; }
+        internal static Bindable<Keys> KeyEditorIncreaseAudioRate { get; private set; } = null!;
 
         /// <summary>
         ///     Whether global scrolling is inverted.
         /// </summary>
-        internal static Bindable<bool> InvertScrolling { get; private set; }
+        internal static Bindable<bool> InvertScrolling { get; private set; } = null!;
 
         /// <summary>
         ///     Whether scrolling in editor is inverted.
         /// </summary>
-        internal static Bindable<bool> InvertEditorScrolling { get; private set; }
+        internal static Bindable<bool> InvertEditorScrolling { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
         [IgnoreWrite]
-        internal static Bindable<Keys> KeyScreenshot { get; private set; }
+        internal static Bindable<Keys> KeyScreenshot { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        internal static Bindable<ResultGraphs> ResultGraph { get; private set; }
+        internal static Bindable<ResultGraphs> ResultGraph { get; private set; } = null!;
 
-        internal static Bindable<string> AudioOutputDevice { get; private set; }
+        internal static Bindable<string> AudioOutputDevice { get; private set; } = null!;
 
         /// <summary>
         ///     Target difficulty used for selecting a default map in a mapset.
         ///     Stored as an integer, divide by 10 for actual target difficulty.
         /// </summary>
         [IgnoreWrite]
-        internal static Dictionary<GameMode, BindableInt> PrioritizedMapDifficulty { get; private set; }
+        internal static Dictionary<GameMode, BindableInt> PrioritizedMapDifficulty { get; private set; } = null!;
 
         /// <summary>
         ///     Prioritize which keymode when selecting a default map in a mapset.
         /// </summary>
-        internal static Bindable<GameMode> PrioritizedGameMode { get; private set; }
+        internal static Bindable<GameMode> PrioritizedGameMode { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates whether or not this is the first write of the file for the current game session.
@@ -1322,7 +1322,7 @@ namespace Quaver.Shared.Config
             EditorLongNoteOpacity = ReadInt(@"EditorLongNoteOpacity", 100, 30, 100, data);
             GameplayNoteScale = ReadInt(@"GameplayNoteScale", 100, 25, 100, data);
             EditorDisplayGameplayPreview = ReadValue(@"EditorDisplayGameplayPreview", false, data);
-            EditorNoteSkin = ReadValue<string>(@"EditorNoteSkin", null, data);
+            EditorNoteSkin = ReadValue<string>(@"EditorNoteSkin", null!, data);
             EditorPlaceObjectsOnNearestTick = ReadValue(@"EditorPlaceObjectsOnNearestTick", true, data);
             EditorInvertBeatSnapScroll = ReadValue(@"EditorInvertBeatSnapScroll", false, data);
             EditorLiveMapping = ReadValue(@"EditorLiveMapping", true, data);
@@ -1418,9 +1418,9 @@ namespace Quaver.Shared.Config
             // Attempt to parse the value and default it if it can't.
             try
             {
-                binded.Value = (T)converter.ConvertFromString(null, CultureInfo.InvariantCulture, ini[name]);
+                binded.Value = (T)converter.ConvertFromString(null, CultureInfo.InvariantCulture, ini[name])!;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 binded.Value = defaultVal;
             }
@@ -1494,7 +1494,7 @@ namespace Quaver.Shared.Config
                         break;
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 binded.Value = defaultVal;
             }
@@ -1525,7 +1525,7 @@ namespace Quaver.Shared.Config
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="d"></param>
-        private static void AutoSaveConfiguration<T>(object sender, BindableValueChangedEventArgs<T> d)
+        private static void AutoSaveConfiguration<T>(object? sender, BindableValueChangedEventArgs<T> d)
         {
             // ReSharper disable once ArrangeMethodOrOperatorBody
             CommonTaskScheduler.Add(CommonTask.WriteConfig);
@@ -1582,7 +1582,7 @@ namespace Quaver.Shared.Config
                 {
                     sb.AppendLine(prop.Name + " = " + prop.GetValue(null));
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     sb.AppendLine(prop.Name + " = ");
                 }
@@ -1604,7 +1604,7 @@ namespace Quaver.Shared.Config
 
                 FirstWrite = false;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // Try to write the file again 3 times.
                 while (attempts != 2)

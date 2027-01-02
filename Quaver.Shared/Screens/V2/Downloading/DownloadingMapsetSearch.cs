@@ -34,7 +34,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
         private ConcurrentQueue<PageResult> CompletedPages { get; } = new();
         private HashSet<int> SeenMapsetIds { get; } = new();
         private HashSet<int> DownloadedMapsetIds { get; } = new();
-        private CancellationTokenSource Cancellation { get; set; }
+        private CancellationTokenSource Cancellation { get; set; } = null!;
         private int Generation { get; set; }
         private int NextPage { get; set; }
         private int CurrentBatchVisibleCount { get; set; }
@@ -316,7 +316,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
                 selectedStatuses: requestStatuses, clanRankedOnly: clanRankedOnly);
         }
 
-        private void OnFilterChanged<T>(object sender, BindableValueChangedEventArgs<T> args) =>
+        private void OnFilterChanged<T>(object? sender, BindableValueChangedEventArgs<T> args) =>
             Refresh(SearchDelayMilliseconds);
 
         public void Dispose()

@@ -11,7 +11,7 @@ namespace Quaver.Shared.Online.API.Leaderboard
         public int Status { get; set; }
 
         [JsonProperty("users")]
-        public List<LeaderboardUser> Users { get; set; }
+        public List<LeaderboardUser> Users { get; set; } = null!;
     }
 
     public class LeaderboardUser
@@ -23,10 +23,10 @@ namespace Quaver.Shared.Online.API.Leaderboard
         public long SteamId { get; set; }
 
         [JsonProperty("username")]
-        public string Username { get; set; }
+        public string Username { get; set; } = null!;
 
         [JsonProperty("country")]
-        public string Country { get; set; }
+        public string Country { get; set; } = null!;
 
         [JsonProperty("allowed")]
         public bool Allowed { get; set; }
@@ -38,7 +38,7 @@ namespace Quaver.Shared.Online.API.Leaderboard
         public UserGroups UserGroups { get; set; }
 
         [JsonProperty("avatar_url")]
-        public string AvatarUrl { get; set; }
+        public string AvatarUrl { get; set; } = null!;
 
         [JsonProperty("time_registered")]
         public DateTime TimeRegistered { get; set; }

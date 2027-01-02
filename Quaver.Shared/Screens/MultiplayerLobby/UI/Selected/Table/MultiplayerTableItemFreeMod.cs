@@ -36,7 +36,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
     {
         /// <summary>
         /// </summary>
-        private Bindable<MultiplayerGame> Game { get; }
+        private Bindable<MultiplayerGame> Game { get; } = null!;
 
         /// <summary>
         /// </summary>
@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
         public MultiplayerFreeModCheckbox(Bindable<MultiplayerGame> game)
             : base(new Bindable<bool>(game?.Value?.FreeModType.HasFlag(MultiplayerFreeModType.Regular) ?? false))
         {
-            Game = game;
+            Game = game!;
 
             Clicked += (sender, args) =>
             {

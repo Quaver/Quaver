@@ -39,7 +39,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
 
         public bool CanType => ActiveChannel.Value != null && !IsMuted() && !IsWriteRestricted(ActiveChannel.Value);
 
-        public event EventHandler EmotePickerRequested;
+        public event EventHandler? EmotePickerRequested;
 
         public ChatInputBar(Bindable<ChatChannel> activeChannel, ScalableVector2 size, SkinV2ChatInputConfig config, ChatEmoteAtlas atlas, SkinV2ChatEmotesConfig emoteConfig)
             : base(size, FontManager.GetWobbleFont(config.Font), config.FontSize, string.Empty, LocalizationManager.Get("Chat_SendAMessage"))
@@ -154,7 +154,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             Focused = true;
         }
 
-        private void OnEmoteButtonClicked(object sender, EventArgs args) => EmotePickerRequested?.Invoke(this, EventArgs.Empty);
+        private void OnEmoteButtonClicked(object? sender, EventArgs args) => EmotePickerRequested?.Invoke(this, EventArgs.Empty);
 
         private static bool IsMuted() => OnlineManager.Self != null && OnlineManager.Self.IsMuted;
 
@@ -245,7 +245,7 @@ namespace Quaver.Shared.Graphics.Overlays.V2Chatting
             EmoteButton.Clicked -= OnEmoteButtonClicked;
 
             EmoteButtonTooltipRegistration.Dispose();
-            EmotePickerRequested = null;
+            EmotePickerRequested = null!;
             base.Destroy();
         }
     }

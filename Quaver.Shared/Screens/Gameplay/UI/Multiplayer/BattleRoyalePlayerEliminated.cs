@@ -52,7 +52,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Multiplayer
             base.Destroy();
         }
 
-        private void OnBattleRoyalePlayerEliminated(object sender, PlayerBattleRoyaleEliminatedEventArgs e)
+        private void OnBattleRoyalePlayerEliminated(object? sender, PlayerBattleRoyaleEliminatedEventArgs e)
         {
             var name = "Player";
 
