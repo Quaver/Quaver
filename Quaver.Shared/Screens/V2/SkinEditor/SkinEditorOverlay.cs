@@ -2672,7 +2672,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                         CommitText(property, picked);
                         if (!invalidPaths.Contains(property.Path))
                             SetColorSwatchValue(swatch!, SkinV2Color.Parse(picked));
-                    }, property.Path != "Shared.Brand.AccentColor");
+                    }, property.Path != "Shared.Brand.AccentColor" &&
+                       property.Attribute<SkinColorAttribute>()?.AllowAlpha != false);
             }
 
             if (property.IsAssetPath)

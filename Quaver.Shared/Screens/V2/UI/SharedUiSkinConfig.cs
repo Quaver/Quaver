@@ -2,6 +2,7 @@ using System.ComponentModel.DataAnnotations;
 using Quaver.Shared.Assets;
 using Quaver.Shared.Skinning.V2;
 using Wobble.Configuration;
+using YamlDotNet.Serialization;
 
 namespace Quaver.Shared.Screens.V2.UI
 {
@@ -46,9 +47,11 @@ namespace Quaver.Shared.Screens.V2.UI
         [Required]
         public SkinV2SelectionStatsConfig SelectionStats { get; set; } = new();
 
+        [YamlIgnore]
         [Range(-1920, 1920)]
         public float PositionOffsetX { get; set; } = 0;
 
+        [YamlIgnore]
         [Range(-1080, 1080)]
         public float PositionOffsetY { get; set; } = 0;
 
@@ -173,31 +176,31 @@ namespace Quaver.Shared.Screens.V2.UI
         public int TimeFontSize { get; set; } = SkinV2FontSizesConfig.TextSm;
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = 128)]
         public string BackgroundColor { get; set; } = "#273038FF";
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = byte.MaxValue)]
         public string ForegroundColor { get; set; } = "#FFFFFFFF";
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = byte.MaxValue)]
         public string SecondaryForegroundColor { get; set; } = "#D0DBEDFF";
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = byte.MaxValue)]
         public string TitleColor { get; set; } = "#FFFFFFFF";
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = byte.MaxValue)]
         public string ArtistColor { get; set; } = "#D0DBEDFF";
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = 128)]
         public string ProgressTrackColor { get; set; } = "#181E25FF";
 
         [ConfigEditable]
-        [SkinColor]
+        [SkinColor(MinAlpha = byte.MaxValue)]
         public string ProgressFillColor { get; set; } = "#6B83B2FF";
 
         [Required]
