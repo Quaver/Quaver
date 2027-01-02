@@ -110,6 +110,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public bool LockLayerToFront { get; set; }
 
         /// <summary>
+        ///     When true, this target's placement is clamped so it stays fully inside its anchor container.
+        /// </summary>
+        public bool KeepWithinAnchorContainer { get; set; }
+
+        /// <summary>
         ///     Optional layout-computed base offset added to the placement config for a given anchor.
         /// </summary>
         public Func<Alignment, Microsoft.Xna.Framework.Vector2> PlacementBaseOffset { get; set; } = null!;

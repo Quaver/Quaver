@@ -319,6 +319,7 @@ namespace Quaver.Shared.Screens.V2.Main
                     PlacementPath = "Screens.Main.Logo.Placement",
                     AnchorContainer = SafeArea,
                     LockLayerToFront = true,
+                    KeepWithinAnchorContainer = true,
                     PlacementBaseOffset = anchor => anchor == Alignment.MidCenter
                         ? new Vector2(0, -(Config.Layout.RowGap + Logo.Height) / 2f)
                         : Vector2.Zero,
@@ -326,8 +327,8 @@ namespace Quaver.Shared.Screens.V2.Main
                     {
                         PropertyPath = "Screens.Main.Logo.Scale",
                         Axis = SkinEditorResizeAxis.Scale,
-                        MinValue = 0.25f,
-                        MaxValue = 2.5f
+                        MinValue = SkinV2MainLogoConfig.MinScale,
+                        MaxValue = SkinV2MainLogoConfig.MaxScale
                     }
                 },
                 new ("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), "Screens.Main.Actions", ActionButtons.ToArray())
@@ -833,7 +834,8 @@ namespace Quaver.Shared.Screens.V2.Main
             }
 
             var logoTexture = Logo.Image;
-            var logoWidth = Config.Logo.Scale * Math.Min(logoTexture.Width,
+            var logoScale = MathHelper.Clamp(Config.Logo.Scale, SkinV2MainLogoConfig.MinScale, SkinV2MainLogoConfig.MaxScale);
+            var logoWidth = logoScale * Math.Min(logoTexture.Width,
                 Math.Max(Config.Logo.MinimumWidth,
                     Math.Min(contentWidth - Config.Logo.HorizontalMargin, width * Config.Logo.ViewportWidthRatio)));
             var logoHeight = logoWidth * logoTexture.Height / logoTexture.Width;
@@ -852,7 +854,7 @@ namespace Quaver.Shared.Screens.V2.Main
             var actionBaseOffsetY = Config.Actions.Placement.Anchor == Alignment.MidCenter
                 ? (Config.Layout.RowGap + actionRowHeight) / 2f
                 : 0;
-            Config.Logo.Placement.Apply(Logo, 0, logoBaseOffsetY);
+            Config.Logo.Placement.ApplyClamped(Logo, new Vector2(SafeArea.Width, SafeArea.Height), 0, logoBaseOffsetY);
             Config.Actions.Placement.Apply(ActionRow, 0, actionBaseOffsetY);
             Config.News.Placement.Apply(News);
             var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>

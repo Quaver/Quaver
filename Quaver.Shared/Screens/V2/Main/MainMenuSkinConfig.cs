@@ -99,13 +99,16 @@ namespace Quaver.Shared.Screens.V2.Main
 
     public sealed class SkinV2MainLogoConfig
     {
+        public const float MinScale = 0.8f;
+        public const float MaxScale = 1.2f;
+
         [Required, ConfigEditable]
         public SkinV2PlacementConfig Placement { get; set; } = new SkinV2PlacementConfig(Alignment.MidCenter);
 
         [SkinAssetPath]
         public string Image { get; set; } = "";
 
-        [Range(0.25, 2.5)]
+        [Range(MinScale, MaxScale)]
         [ConfigEditable]
         public float Scale { get; set; } = 1;
 
