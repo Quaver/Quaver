@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Multiplayer
             OnlineManager.Client.OnUserJoinedGame += OnUserJoinedGame;
             OnlineManager.Client.OnUserLeftGame += OnUserLeftGame;
             OnlineManager.Client.OnChatMessageReceived += OnChatMessageReceived;
-            BackgroundHelper.Blurred += OnBackgroundBlurred;
+            // BackgroundHelper.Blurred += OnBackgroundBlurred;
         }
 
         /// <inheritdoc />
@@ -168,7 +168,7 @@ namespace Quaver.Shared.Screens.Multiplayer
             OnlineManager.Client.OnUserJoinedGame -= OnUserJoinedGame;
             OnlineManager.Client.OnUserLeftGame -= OnUserLeftGame;
             OnlineManager.Client.OnChatMessageReceived -= OnChatMessageReceived;
-            BackgroundHelper.Blurred -= OnBackgroundBlurred;
+            // BackgroundHelper.Blurred -= OnBackgroundBlurred;
             Container?.Destroy();
         }
 

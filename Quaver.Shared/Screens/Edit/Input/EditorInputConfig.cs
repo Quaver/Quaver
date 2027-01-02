@@ -195,6 +195,7 @@ namespace Quaver.Shared.Screens.Edit.Input
         private string Serialize()
         {
             var serializer = new SerializerBuilder()
+                .ConfigureDefaultValuesHandling(DefaultValuesHandling.OmitDefaults)
                 .WithEventEmitter(next => new KeybindListYamlFlowStyle(next))
                 .WithTypeConverter(new KeybindYamlTypeConverter())
                 .DisableAliases()
