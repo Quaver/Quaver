@@ -16,14 +16,15 @@ namespace Quaver.Shared.Screens.V2.Options.Model
         private const int CurrentVersion = 1;
 
         private static readonly ISerializer Serializer = new SerializerBuilder()
-            .WithNamingConvention(new CamelCaseNamingConvention())
+            .WithNamingConvention(CamelCaseNamingConvention.Instance)
+            .ConfigureDefaultValuesHandling(DefaultValuesHandling.OmitDefaults)
             .WithEventEmitter(next => new KeybindListYamlFlowStyle(next))
             .WithTypeConverter(new KeybindYamlTypeConverter())
             .DisableAliases()
             .Build();
 
         private static readonly IDeserializer Deserializer = new DeserializerBuilder()
-            .WithNamingConvention(new CamelCaseNamingConvention())
+            .WithNamingConvention(CamelCaseNamingConvention.Instance)
             .WithTypeConverter(new KeybindYamlTypeConverter())
             .IgnoreUnmatchedProperties()
             .Build();

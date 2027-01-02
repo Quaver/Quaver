@@ -253,8 +253,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
     internal sealed class SkinEditorSession
     {
         private static readonly ISerializer Serializer = new SerializerBuilder()
-            .WithNamingConvention(new PascalCaseNamingConvention())
-            .EmitDefaults()
+            .WithNamingConvention(PascalCaseNamingConvention.Instance)
             .Build();
 
         private readonly Dictionary<string, IReadOnlyList<SkinEditorProperty>> propertiesByPath = new();
@@ -326,7 +325,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public void RestoreInitial()
         {
             var deserializer = new DeserializerBuilder()
-                .WithNamingConvention(new PascalCaseNamingConvention())
+                .WithNamingConvention(PascalCaseNamingConvention.Instance)
                 .Build();
             Working = deserializer.Deserialize<SkinV2Config>(initialSerialized);
             FocusedAssetProperty = null!;
@@ -339,7 +338,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             initialSerialized = Serializer.Serialize(Working);
             var deserializer = new DeserializerBuilder()
-                .WithNamingConvention(new PascalCaseNamingConvention())
+                .WithNamingConvention(PascalCaseNamingConvention.Instance)
                 .Build();
             Initial = deserializer.Deserialize<SkinV2Config>(initialSerialized);
             StagedWorkshopPreviewPath = null!;
