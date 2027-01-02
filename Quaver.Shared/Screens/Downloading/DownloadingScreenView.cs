@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Downloading
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Triangles { get; set; }
+        private BackgroundImage Triangles { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -38,11 +38,11 @@ namespace Quaver.Shared.Screens.Downloading
 
         /// <summary>
         /// </summary>
-        private DownloadFilterContainer FilterContainer { get; set; }
+        private DownloadFilterContainer FilterContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadableMapsetContainer MapsetContainer { get; set; }
+        private DownloadableMapsetContainer MapsetContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -61,9 +61,9 @@ namespace Quaver.Shared.Screens.Downloading
             CreateFilterContainer();
             CreateMapsetContainer();
 
-            Header.Parent = Container;
-            Footer.Parent = Container;
-            SearchPanel.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
+            SearchPanel!.Parent = Container;
 
             DownloadingScreen.ScreenExiting += OnScreenExiting;
         }
@@ -156,7 +156,7 @@ namespace Quaver.Shared.Screens.Downloading
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs e)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs e)
         {
             MapsetContainer.ClearAnimations();
             MapsetContainer.MoveToX(MapsetContainer.Width + 50, Easing.OutQuint, 450);

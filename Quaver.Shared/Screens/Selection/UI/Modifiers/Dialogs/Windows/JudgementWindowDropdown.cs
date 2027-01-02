@@ -44,10 +44,10 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
         private void SetSelectedItem() =>
             ScheduleUpdate(() => Dropdown.SelectItem(Dropdown.Items[Target]));
 
-        private void OnSelectedWindowChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e) =>
+        private void OnSelectedWindowChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e) =>
             SetSelectedItem();
 
-        private void OnItemSelected(object sender, DropdownClickedEventArgs e) =>
+        private void OnItemSelected(object? sender, DropdownClickedEventArgs e) =>
             Target = e.Index;
     }
 }

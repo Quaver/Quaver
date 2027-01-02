@@ -70,7 +70,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnItemSelected(object sender, DropdownClickedEventArgs e)
+        private void OnItemSelected(object? sender, DropdownClickedEventArgs e)
         {
             if (ConfigManager.SelectGroupMapsetsBy == null)
                 return;
@@ -86,7 +86,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnGroupingChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> e)
+        private void OnGroupingChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> e)
         {
             Dropdown.SelectedIndex = (int) e.Value;
             Dropdown.SelectedText.Text = Dropdown.Options[(int) e.Value];

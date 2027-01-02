@@ -25,7 +25,7 @@ public static class MapsetInfoRetriever
     /// <summary>
     ///     <see cref="CancellationTokenSource"/> that can be used to cancel all running tasks
     /// </summary>
-    private static CancellationTokenSource TokenSource { get; set; }
+    private static CancellationTokenSource TokenSource { get; set; } = null!;
 
     /// <summary>
     ///     Used to cancel the worker that updates map info and invokes <see cref="MapsetInfoRetrieved"/>
@@ -40,7 +40,7 @@ public static class MapsetInfoRetriever
     /// <summary>
     ///     Invoked when a map's info has been successfully retrieved and updated
     /// </summary>
-    public static event EventHandler MapsetInfoRetrieved;
+    public static event EventHandler? MapsetInfoRetrieved;
 
     private static bool s_infoUpdateEnabled;
 
@@ -97,7 +97,7 @@ public static class MapsetInfoRetriever
     private static void StopWorkers()
     {
         TokenSource?.Cancel();
-        TokenSource = null;
+        TokenSource = null!;
     }
 
     /// <summary>
@@ -112,7 +112,7 @@ public static class MapsetInfoRetriever
         {
             var request = await RequestChannel.Reader.ReadAsync(cancellationToken);
 
-            request.MapsResponse ??= OnlineManager.Client?.RetrieveMapInfo(request.Map.MapId);
+            request.MapsResponse ??= OnlineManager.Client?.RetrieveMapInfo(request.Map.MapId)!;
             if (request.MapsResponse == null)
             {
                 await Requeue(request);
@@ -169,7 +169,7 @@ public static class MapsetInfoRetriever
         public const int MaxRetrieveAttempts = 5;
         public readonly Map Map;
         public int RetrieveAttempts;
-        public MapsResponse MapsResponse;
+        public MapsResponse MapsResponse = null!;
 
         public MapsetInfoRequest(Map map) : this()
         {

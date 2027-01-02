@@ -17,7 +17,7 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
 
         /// <summary>
         /// </summary>
-        protected Textbox Textbox { get; set; }
+        protected Textbox Textbox { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

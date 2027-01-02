@@ -36,7 +36,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         private readonly List<GradientStopItem> stops = new List<GradientStopItem>();
-        private Action<List<SkinV2GradientStopConfig>> changed;
+        private Action<List<SkinV2GradientStopConfig>> changed = null!;
         private Action? copy;
         private Action? paste;
         private bool canPaste;
@@ -90,7 +90,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             CommitPendingChanges();
             IsOpen = false;
             draggingIndex = -1;
-            changed = null;
+            changed = null!;
             copy = null;
             paste = null;
         }

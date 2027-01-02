@@ -99,7 +99,7 @@ namespace Quaver.Shared.Helpers
         /// </summary>
         public static async Task<Texture2D> DownloadPlaylistCover(int onlineId)
         {
-            Task<Texture2D> task;
+            Task<Texture2D>? task;
 
             lock (PlaylistCoverLock)
             {
@@ -113,12 +113,12 @@ namespace Quaver.Shared.Helpers
                 }
             }
 
-            return await task;
+            return await task!;
         }
 
         private static async Task<Texture2D> DownloadPlaylistCoverTask(int onlineId)
         {
-            Texture2D texture = null;
+            Texture2D? texture = null;
 
             try
             {
@@ -144,7 +144,7 @@ namespace Quaver.Shared.Helpers
                 PlaylistCoverTasks.Remove(onlineId);
             }
 
-            return texture;
+            return texture!;
         }
 
         /// <summary>
@@ -153,7 +153,7 @@ namespace Quaver.Shared.Helpers
         /// <param name="userId"></param>
         public static async Task<Texture2D> DownloadProfileCover(int userId)
         {
-            Task<Texture2D> task;
+            Task<Texture2D>? task;
 
             lock (ProfileCoverLock)
             {
@@ -167,12 +167,12 @@ namespace Quaver.Shared.Helpers
                 }
             }
 
-            return await task;
+            return await task!;
         }
 
         private static async Task<Texture2D> DownloadProfileCoverTask(int userId)
         {
-            Texture2D texture = null;
+            Texture2D? texture = null;
 
             try
             {
@@ -198,7 +198,7 @@ namespace Quaver.Shared.Helpers
                 ProfileCoverTasks.Remove(userId);
             }
 
-            return texture;
+            return texture!;
         }
     }
 }

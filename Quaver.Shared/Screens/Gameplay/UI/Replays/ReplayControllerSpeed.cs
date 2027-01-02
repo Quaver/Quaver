@@ -21,11 +21,11 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Replays
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Rate { get; set; }
+        private SpriteTextPlus Rate { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Slider Slider { get; set; }
+        private Slider Slider { get; set; } = null!;
 
         /// <summary>
         /// </summary>

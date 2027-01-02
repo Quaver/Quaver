@@ -29,7 +29,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Health
         /// <summary>
         ///     Health data points throughout the score
         /// </summary>
-        private List<(int, float, bool)> HealthDataHistory { get; set; }
+        private List<(int, float, bool)> HealthDataHistory { get; set; } = null!;
 
         /// <summary>
         ///     Downscaled container from parent container in order to fit the numbers

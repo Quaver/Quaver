@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Options.Sidebar
 
         /// <summary>
         /// </summary>
-        private List<OptionsSidebarSectionButton> SectionButtons { get; set; }
+        private List<OptionsSidebarSectionButton> SectionButtons { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -160,7 +160,7 @@ namespace Quaver.Shared.Screens.Options.Sidebar
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedSectionChanged(object sender, BindableValueChangedEventArgs<OptionsSection> e)
+        private void OnSelectedSectionChanged(object? sender, BindableValueChangedEventArgs<OptionsSection> e)
         {
             AlignAndCreateSubcategoryButtons(true);
 

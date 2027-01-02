@@ -20,25 +20,25 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
         /// <summary>
         ///     The current map's background
         /// </summary>
-        public BackgroundImage Background { get; private set; }
+        public BackgroundImage Background { get; private set; } = null!;
 
         /// <summary>
         ///     A gradient overlay layer of the banner
         /// </summary>
-        private Sprite Gradient { get; set; }
+        private Sprite Gradient { get; set; } = null!;
 
         /// <summary>
         ///     Controls the overall brightness of the banner
         /// </summary>
-        private Sprite Brightness { get; set; }
+        private Sprite Brightness { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Subheader { get; set; }
+        private SpriteTextPlus Subheader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -137,7 +137,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapsetChanged(object sender, BindableValueChangedEventArgs<DownloadableMapset> e)
+        private void OnSelectedMapsetChanged(object? sender, BindableValueChangedEventArgs<DownloadableMapset> e)
         {
         }
     }

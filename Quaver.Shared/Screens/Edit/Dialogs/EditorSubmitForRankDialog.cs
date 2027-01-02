@@ -55,19 +55,19 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
                 if (response == null)
                     throw new ArgumentNullException($"No response received from the server.");
 
-                var responseParsed = (JToken)JsonConvert.DeserializeObject(response.Content);
+                var responseParsed = (JToken)JsonConvert.DeserializeObject(response.Content)!;
 
 
                 switch (response.StatusCode)
                 {
                     case HttpStatusCode.OK:
                         var msg = responseParsed!["message"]?.ToString();
-                        NotificationManager.Show(NotificationLevel.Success, msg);
+                        NotificationManager.Show(NotificationLevel.Success, msg!);
                         Logger.Important($"Successfully submitted mapset for rank - {msg}", LogType.Network);
                         break;
                     default:
                         var err = responseParsed!["error"]?.ToString();
-                        NotificationManager.Show(NotificationLevel.Error, err);
+                        NotificationManager.Show(NotificationLevel.Error, err!);
                         Logger.Important($"Failed to submit mapset for rank - {err}", LogType.Network);
                         break;
                 }

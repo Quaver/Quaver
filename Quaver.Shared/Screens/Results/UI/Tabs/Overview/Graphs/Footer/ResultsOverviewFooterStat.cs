@@ -49,7 +49,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Footer
             CreateHeader();
             CreateValue();
 
-            Size = new ScalableVector2(Math.Max(Header.Width, Value.Width), Header.Height + SPACING_Y + Value.Height);
+            Size = new ScalableVector2(Math.Max(Header!.Width, Value!.Width), Header.Height + SPACING_Y + Value.Height);
         }
 
         /// <summary>

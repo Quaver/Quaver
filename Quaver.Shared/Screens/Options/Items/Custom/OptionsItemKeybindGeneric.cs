@@ -26,15 +26,15 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
     {
         /// <summary>
         /// </summary>
-        private IconButton Button { get; set; }
+        private IconButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private QuaverCheckbox FreeModifierToggle { get; set; }
+        private QuaverCheckbox FreeModifierToggle { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus FreeModifierText { get; set; }
+        private SpriteTextPlus FreeModifierText { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -42,7 +42,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private Bindable<GenericKey> BindedKey { get; }
+        private Bindable<GenericKey> BindedKey { get; } = null!;
 
         /// <summary>
         /// </summary>
@@ -50,7 +50,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Text { get; set; }
+        private SpriteTextPlus Text { get; set; } = null!;
         
         /// <summary>
         /// </summary>
@@ -59,7 +59,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private GlobalInputScopeToken BlockGlobalInputToken { get; set; }
+        private GlobalInputScopeToken BlockGlobalInputToken { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -160,7 +160,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             InitializeFreeModifierToggle();
         }
 
-        public RoundedButton ResetButton { get; set; }
+        public RoundedButton ResetButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -208,7 +208,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="args"></param>
-        private void OnFreeModifierToggleChanged(object sender, BindableValueChangedEventArgs<bool> args)
+        private void OnFreeModifierToggleChanged(object? sender, BindableValueChangedEventArgs<bool> args)
         {
             if (IsSyncingFreeModifierToggle)
                 return;
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             if (!waitForInputClear)
             {
                 BlockGlobalInputToken?.Dispose();
-                BlockGlobalInputToken = null;
+                BlockGlobalInputToken = null!;
             }
 
             InitializeText();
@@ -256,7 +256,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
                 return;
 
             BlockGlobalInputToken.Dispose();
-            BlockGlobalInputToken = null;
+            BlockGlobalInputToken = null!;
         }
 
         /// <summary>
@@ -302,7 +302,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         public override void Destroy()
         {
             BlockGlobalInputToken?.Dispose();
-            BlockGlobalInputToken = null;
+            BlockGlobalInputToken = null!;
             FreeModifierToggle.BindedValue.ValueChanged -= OnFreeModifierToggleChanged;
             GlobalInputConfig.OnConfigUpdated -= GlobalInputConfigOnOnConfigUpdated;
             base.Destroy();

@@ -16,6 +16,6 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     The md5 hash of the map
         /// </summary>
-        public string Md5 { get; set; }
+        public string Md5 { get; set; } = null!;
     }
 }

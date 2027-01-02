@@ -36,10 +36,10 @@ public class DrawableEditorLineBookmarkButton : ImageButton
                BookmarkText.Visible && BookmarkText.ScreenRectangle.Contains(mousePosition);
     }
 
-    private void OnClicked(object sender, EventArgs e) =>
+    private void OnClicked(object? sender, EventArgs e) =>
         DialogManager.Show(new EditorBookmarkDialog(Playfield.ActionManager, Playfield.Track, Bookmark));
 
-    private void OnRightClicked(object sender, EventArgs e)
+    private void OnRightClicked(object? sender, EventArgs e)
     {
         if (ScreenRectangle.Contains(Playfield.GetRelativeMousePosition()))
             Playfield.ActionManager.RemoveBookmark(Bookmark);

@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// <summary>
         ///     The current mapset download instance
         /// </summary>
-        private MapsetDownload CurrentDownload { get; set; }
+        private MapsetDownload CurrentDownload { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -348,7 +348,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBackgroundLoaded(object sender, BackgroundLoadedEventArgs e)
+        private void OnBackgroundLoaded(object? sender, BackgroundLoadedEventArgs e)
         {
             Background.Image = e.Texture;
             Background.FadeTo(1, Easing.Linear, 400);
@@ -358,7 +358,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameMapChanged(object sender, GameMapChangedEventArgs e)
+        private void OnGameMapChanged(object? sender, GameMapChangedEventArgs e)
         {
             // Make sure to clear all the players that don't have the map, as this information is
             // now outdated.
@@ -385,14 +385,14 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnChangedModifiers(object sender, ChangeModifiersEventArgs e)
+        private void OnChangedModifiers(object? sender, ChangeModifiersEventArgs e)
         {
             OnlineManager.CurrentGame.DifficultyRating = e.DifficultyRating;
             OnlineManager.CurrentGame.Modifiers = e.Modifiers.ToString();
 
             var game = GameBase.Game as QuaverGame;
 
-            if (game.CurrentScreen.Type == QuaverScreenType.Select)
+            if (game!.CurrentScreen.Type == QuaverScreenType.Select)
                 return;
 
             UpdateContent();
@@ -402,14 +402,14 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameHostSelectingMap(object sender, GameHostSelectingMapEventArgs e)
+        private void OnGameHostSelectingMap(object? sender, GameHostSelectingMapEventArgs e)
             => UpdateContent();
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs e)
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e)
         {
             var game = GameBase.Game as QuaverGame;
 
-            if (game.CurrentScreen.Type == QuaverScreenType.Select)
+            if (game!.CurrentScreen.Type == QuaverScreenType.Select)
                 return;
 
             UpdateContent();
@@ -420,7 +420,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadButtonClicked(object sender, EventArgs e)
+        private void OnDownloadButtonClicked(object? sender, EventArgs e)
         {
             // Go to song select if host
             if (OnlineManager.CurrentGame?.HostId == OnlineManager.Self.OnlineUser.Id)
@@ -431,7 +431,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
                 return;
             }
 
-            if (Game.MapsetId == -1 || !OnlineManager.CurrentGame.PlayersWithoutMap.Contains(OnlineManager.Self.OnlineUser.Id))
+            if (Game.MapsetId == -1 || !OnlineManager.CurrentGame!.PlayersWithoutMap.Contains(OnlineManager.Self.OnlineUser.Id))
                 return;
 
             if (CurrentDownload != null)
@@ -456,13 +456,13 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadProgressChanged(object sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
+        private void OnDownloadProgressChanged(object? sender, BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
         {
             if (CurrentDownload.MapsetId == Game.MapsetId)
                 Creator.Text = MultiplayerLocalization.Get("DownloadingMap", e.Value.ProgressPercentage);
         }
 
-        private void OnDownloadStatusChanged(object sender, BindableValueChangedEventArgs<DownloadStatusChangedEventArgs> e)
+        private void OnDownloadStatusChanged(object? sender, BindableValueChangedEventArgs<DownloadStatusChangedEventArgs> e)
         {
             if (e.Value.Status != FileDownloaderStatus.Complete)
                 return;
@@ -483,7 +483,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
                         ScreenTransitionMode.CapturedBackdrop);
             }
 
-            CurrentDownload = null;
+            CurrentDownload = null!;
         }
     }
 }

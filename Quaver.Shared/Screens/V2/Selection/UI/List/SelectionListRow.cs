@@ -127,7 +127,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         private int GetRowWidth() => Math.Min(Config.Width, (int) V2Scrollbar.GetContentWidth(List));
 
-        private void OnSizeChanged(object sender, ScalableVector2 size)
+        private void OnSizeChanged(object? sender, ScalableVector2 size)
         {
             if (IsDisposed || Button.IsDisposed)
                 return;
@@ -203,9 +203,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             Visible = active;
         }
 
-        private void OnClicked(object sender, EventArgs args) => List.Select(Item);
+        private void OnClicked(object? sender, EventArgs args) => List.Select(Item);
 
-        private void OnRightClicked(object sender, EventArgs args) => List.ShowContextMenu(Item);
+        private void OnRightClicked(object? sender, EventArgs args) => List.ShowContextMenu(Item);
 
         public override void DrawToSpriteBatch()
         {

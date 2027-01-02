@@ -92,12 +92,12 @@ public abstract class TimingGroupControllerKeys : TimingGroupController<HitObjec
     /// <summary>
     ///     Really long LNs that would take up all the memory in the universe if they were added to the spatial hash map.
     /// </summary>
-    protected HashSet<NoteControllerKeys> LongLNs { get; private set; }
+    protected HashSet<NoteControllerKeys> LongLNs { get; private set; } = null!;
 
     /// <summary>
     ///     Allows for quickly finding hitobjects close to some position.
     /// </summary>
-    public SpatialHashMap<NoteControllerKeys> SpatialHashMap { get; private set; }
+    public SpatialHashMap<NoteControllerKeys> SpatialHashMap { get; private set; } = null!;
 
     public TimingGroupControllerKeys(TimingGroup timingGroup, Qua map, HitObjectManagerKeys manager) : base(timingGroup,
         map)

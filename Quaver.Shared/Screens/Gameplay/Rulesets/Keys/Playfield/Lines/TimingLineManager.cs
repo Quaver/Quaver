@@ -22,22 +22,22 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
         /// <summary>
         ///     Timing Line object pool.
         /// </summary>
-        private ConcurrentBag<TimingLine> Pool { get; set; }
+        private ConcurrentBag<TimingLine> Pool { get; set; } = null!;
 
         /// <summary>
         ///     Spatial hash map allowing for quickly determining timing lines close to the receptors
         /// </summary>
-		private SpatialHashMap<TimingLineInfo> SpatialHashMap { get; set; }
+		private SpatialHashMap<TimingLineInfo> SpatialHashMap { get; set; } = null!;
 
         /// <summary>
         ///     List of timing lines that are being rendered to screen
         /// </summary>
-		private HashSet<TimingLineInfo> RenderedLineInfos { get; set; }
+		private HashSet<TimingLineInfo> RenderedLineInfos { get; set; } = null!;
 
         /// <summary>
         ///     Used by <see cref="UpdateTimingLines"/> to avoid instantiating a new hash set every update
         /// </summary>
-        public HashSet<TimingLineInfo> InRangeTimingLineInfos { get; private set; }
+        public HashSet<TimingLineInfo> InRangeTimingLineInfos { get; private set; } = null!;
 
         /// <summary>
         ///     Loose upper bound of the number of timing lines on screen at one time.
@@ -180,8 +180,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
 
             foreach (var info in InRangeTimingLineInfos)
 			{
-				TimingLine line;
-				if (!Pool.TryTake(out line))
+				if (!Pool.TryTake(out var line))
 					line = new TimingLine(Ruleset, ScrollDirection, TrackOffset, SizeX, PositionX);
 
 				info.Link(line);

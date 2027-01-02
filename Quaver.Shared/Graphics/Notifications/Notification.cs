@@ -68,7 +68,7 @@ namespace Quaver.Shared.Graphics.Notifications
         /// <param name="text"></param>
         /// <param name="color"></param>
         /// <param name="onClick"></param>
-        internal Notification(Texture2D image, string text, Color color, EventHandler onClick = null)
+        internal Notification(Texture2D image, string text, Color color, EventHandler? onClick = null)
         {
             BorderColor = color;
             Size = new ScalableVector2(350, 80);

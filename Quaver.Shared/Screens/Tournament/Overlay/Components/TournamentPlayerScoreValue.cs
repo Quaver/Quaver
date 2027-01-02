@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay.Components
 
                 var color = Settings.Tint.Value;
 
-                if (Player.IsWinning(otherPlayer))
+                if (Player.IsWinning(otherPlayer!))
                 {
                     Tint = color;
                     FontSize = Settings.FontSize.Value;

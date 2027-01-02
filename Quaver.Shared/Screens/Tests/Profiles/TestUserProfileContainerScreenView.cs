@@ -15,7 +15,7 @@ namespace Quaver.Shared.Screens.Tests.Profiles
 
         public TestUserProfileContainerScreenView(Screen screen) : base(screen)
         {
-            Profile = new Bindable<UserProfile>(null)
+            Profile = new Bindable<UserProfile>(null!)
             {
                 Value = new UserProfile()
                 {

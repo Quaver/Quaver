@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Tests.DrawableMapsets
 
             SeedMapset(TestMapset, 6);
 
-            Drawable = new DrawableMapset(null, TestMapset, 0)
+            Drawable = new DrawableMapset(null!, TestMapset, 0)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter

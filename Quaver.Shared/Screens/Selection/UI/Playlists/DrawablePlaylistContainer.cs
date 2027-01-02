@@ -34,47 +34,47 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Title { get; private set; }
+        public SpriteTextPlus Title { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DrawableBanner Banner { get; set; }
+        private DrawableBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private PlaylistKeyValueDisplay MapCount { get; set; }
+        private PlaylistKeyValueDisplay MapCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private PlaylistKeyValueDisplay Creator { get; set; }
+        private PlaylistKeyValueDisplay Creator { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private PlaylistDifficultyDisplay DifficultyDisplay { get; set; }
+        private PlaylistDifficultyDisplay DifficultyDisplay { get; set; } = null!;
 
         /// <summary>
         ///     The ranked status of the map
         /// </summary>
-        private Sprite RankedStatusSprite { get; set; }
+        private Sprite RankedStatusSprite { get; set; } = null!;
 
         /// <summary>
         ///     The game modes the mapset has
         /// </summary>
-        private Sprite GameModes { get; set; }
+        private Sprite GameModes { get; set; } = null!;
 
         /// <summary>
         ///    The game mode text
         /// </summary>
-        private SpriteTextPlus GameModeText { get; set; }
+        private SpriteTextPlus GameModeText { get; set; } = null!;
 
         /// <summary>
         ///     Signifies if the playlist is online
         /// </summary>
-        private Sprite OnlineMapPoolIcon { get; set; }
+        private Sprite OnlineMapPoolIcon { get; set; } = null!;
 
         /// <summary>
         ///     The X position of the title/first element
@@ -393,7 +393,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplaySongSelectBannersChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplaySongSelectBannersChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => UpdateBannerLayout();
 
         /// <summary>

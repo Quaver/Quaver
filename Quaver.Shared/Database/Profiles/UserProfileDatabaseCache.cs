@@ -10,7 +10,7 @@ namespace Quaver.Shared.Database.Profiles
     {
         /// <summary>
         /// </summary>
-        public static Bindable<UserProfile> Selected { get; private set; }
+        public static Bindable<UserProfile> Selected { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -26,7 +26,7 @@ namespace Quaver.Shared.Database.Profiles
             CreateTable();
             Profiles.Value = DatabaseManager.Connection.Table<UserProfile>().ToList();
 
-            Selected = new Bindable<UserProfile>(null)
+            Selected = new Bindable<UserProfile>(null!)
             {
                 Value = new UserProfile()
             };

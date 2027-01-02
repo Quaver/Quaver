@@ -9,7 +9,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
     {
         protected override int Target
         {
-            get => (int)SelectedWindow.Value.LNMissJudgement;
+            get => (int)SelectedWindow.Value.LNMissJudgement!;
             set => SelectedWindow.Value.LNMissJudgement = (Judgement)value;
         }
 

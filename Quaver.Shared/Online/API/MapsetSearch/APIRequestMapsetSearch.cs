@@ -148,7 +148,7 @@ namespace Quaver.Shared.Online.API.MapsetSearch
             int maxPlayCount, string startUploadDate, string endUploadDate, string startUpdateDate,
             string endUpdateDate,
             int minCombo, int maxCombo, bool reverseSort, DownloadSortBy sortBy, int page, bool showExplicit,
-            bool useAdvancedSearch = false, IReadOnlyList<RankedStatus> selectedStatuses = null,
+            bool useAdvancedSearch = false, IReadOnlyList<RankedStatus> selectedStatuses = null!,
             bool clanRankedOnly = false)
         {
             Query = query;
@@ -252,7 +252,7 @@ namespace Quaver.Shared.Online.API.MapsetSearch
                 var response = ExecuteApiRequest(client, request);
                 var json = JObject.Parse(response.Content);
 
-                return JsonConvert.DeserializeObject<APIResponseMapsetSearch>(json.ToString());
+                return JsonConvert.DeserializeObject<APIResponseMapsetSearch>(json.ToString())!;
             }
             catch (Exception e)
             {

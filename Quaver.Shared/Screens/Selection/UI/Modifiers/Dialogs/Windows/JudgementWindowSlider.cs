@@ -29,11 +29,11 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
 
         /// <summary>
         /// </summary>
-        private Sprite JudgementSprite { get; set; }
+        private Sprite JudgementSprite { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Slider Slider { get; set; }
+        private Slider Slider { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -41,11 +41,11 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus MillisecondValue { get; set; }
+        private SpriteTextPlus MillisecondValue { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Textbox ValueTextbox { get; private set; }
+        public Textbox ValueTextbox { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -188,7 +188,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnJudgementWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e)
+        private void OnJudgementWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e)
         {
             SetToValue();
 

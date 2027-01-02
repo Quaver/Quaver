@@ -15,7 +15,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create
         /// <summary>
         ///     If editing an existing playlist
         /// </summary>
-        public Playlist Playlist { get; }
+        public Playlist Playlist { get; } = null!;
 
         /// <summary>
         ///     The time it takes to fade in/out the dialog
@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists.Dialogs.Create
 
         /// <summary>
         /// </summary>
-        private CreatePlaylistContainer CreatePlaylistContainer { get; set; }
+        private CreatePlaylistContainer CreatePlaylistContainer { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

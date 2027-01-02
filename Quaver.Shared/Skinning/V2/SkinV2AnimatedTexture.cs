@@ -93,8 +93,8 @@ namespace Quaver.Shared.Skinning.V2
         public static bool TryDecodeWebpFile(string path, bool firstFrameOnly,
             out SkinV2DecodedImage decoded, out string error)
         {
-            decoded = null;
-            error = null;
+            decoded = null!;
+            error = null!;
 
             try
             {
@@ -111,8 +111,8 @@ namespace Quaver.Shared.Skinning.V2
         public static bool TryDecodeWebp(byte[] bytes, bool firstFrameOnly,
             out SkinV2DecodedImage decoded, out string error)
         {
-            decoded = null;
-            error = null;
+            decoded = null!;
+            error = null!;
 
             if (bytes == null || bytes.Length == 0)
             {
@@ -152,13 +152,13 @@ namespace Quaver.Shared.Skinning.V2
             out byte[] initialFramePixels,
             out string error)
         {
-            decoded = null;
-            streamingSource = null;
-            initialFramePixels = null;
-            error = null;
+            decoded = null!;
+            streamingSource = null!;
+            initialFramePixels = null!;
+            error = null!;
 
-            SKData data = null;
-            SKCodec codec = null;
+            SKData data = null!;
+            SKCodec codec = null!;
             try
             {
                 var bytes = File.ReadAllBytes(path);
@@ -190,7 +190,7 @@ namespace Quaver.Shared.Skinning.V2
                     streamingSource = new SkinV2StreamingWebpSource(
                         data, width, height, frameInfos, repetitionCount, hasAlpha);
                     // Ownership transferred to streamingSource.
-                    data = null;
+                    data = null!;
                     return true;
                 }
 
@@ -213,7 +213,7 @@ namespace Quaver.Shared.Skinning.V2
         {
             width = 0;
             height = 0;
-            error = null;
+            error = null!;
 
             if (codec == null)
             {
@@ -244,8 +244,8 @@ namespace Quaver.Shared.Skinning.V2
             out SKCodecFrameInfo[] frameInfos,
             out string error)
         {
-            frameInfos = null;
-            error = null;
+            frameInfos = null!;
+            error = null!;
 
             if (frameCount > MaxFrames)
             {
@@ -310,8 +310,8 @@ namespace Quaver.Shared.Skinning.V2
             out byte[] pixels,
             out string error)
         {
-            pixels = null;
-            error = null;
+            pixels = null!;
+            error = null!;
 
             var alphaType = hasAlpha ? SKAlphaType.Premul : SKAlphaType.Opaque;
             var decodeInfo = new SKImageInfo(width, height, SKColorType.Rgba8888, alphaType);
@@ -343,7 +343,7 @@ namespace Quaver.Shared.Skinning.V2
         private static bool TryDecodeFirstFrame(SKCodec codec, int width, int height,
             out SkinV2DecodedImage decoded, out string error)
         {
-            decoded = null;
+            decoded = null!;
             var hasAlpha = codec.Info.AlphaType != SKAlphaType.Opaque;
             if (!TryDecodeFrameZeroPixels(codec, width, height, hasAlpha, out var pixels, out error))
                 return false;
@@ -364,8 +364,8 @@ namespace Quaver.Shared.Skinning.V2
             out SkinV2DecodedImage decoded,
             out string error)
         {
-            decoded = null;
-            error = null;
+            decoded = null!;
+            error = null!;
 
             var cellWidth = width + CellPadding * 2;
             var cellHeight = height + CellPadding * 2;
@@ -626,20 +626,20 @@ namespace Quaver.Shared.Skinning.V2
             lock (sync)
             {
                 if (disposed || data == null)
-                    return null;
+                    return null!;
 
                 refCount++;
                 retainedData = data;
             }
 
-            SKCodec codec = null;
+            SKCodec codec = null!;
             try
             {
                 codec = SKCodec.Create(retainedData);
                 if (codec == null)
                 {
                     Release();
-                    return null;
+                    return null!;
                 }
 
                 return new SkinV2StreamingWebpDecoder(
@@ -655,7 +655,7 @@ namespace Quaver.Shared.Skinning.V2
 
         public void Release()
         {
-            SKData toDispose = null;
+            SKData toDispose = null!;
             lock (sync)
             {
                 if (refCount > 0)
@@ -665,7 +665,7 @@ namespace Quaver.Shared.Skinning.V2
                 {
                     disposed = true;
                     toDispose = data;
-                    data = null;
+                    data = null!;
                 }
             }
 
@@ -711,7 +711,7 @@ namespace Quaver.Shared.Skinning.V2
 
         public byte[] CurrentFramePixels => hasAlpha ? straightBuffer : workBuffer;
 
-        public string LastError { get; private set; }
+        public string LastError { get; private set; } = null!;
 
         internal int CheckpointCount => checkpoints.Count;
 
@@ -724,14 +724,14 @@ namespace Quaver.Shared.Skinning.V2
             int repetitionCount)
             : this(
                 ownedData: data ?? throw new ArgumentNullException(nameof(data)),
-                sharedSource: null,
+                sharedSource: null!,
                 codec: codec ?? throw new ArgumentNullException(nameof(codec)),
                 width: width,
                 height: height,
                 frameInfos: frameInfos,
                 repetitionCount: repetitionCount,
                 hasAlpha: SkinV2ImageDecoder.HasAnyAlpha(codec, frameInfos),
-                frameDurationsMs: null)
+                frameDurationsMs: null!)
         {
         }
 
@@ -745,7 +745,7 @@ namespace Quaver.Shared.Skinning.V2
             bool hasAlpha,
             double[] frameDurationsMs)
             : this(
-                ownedData: null,
+                ownedData: null!,
                 sharedSource: sharedSource ?? throw new ArgumentNullException(nameof(sharedSource)),
                 codec: codec ?? throw new ArgumentNullException(nameof(codec)),
                 width: width,
@@ -805,11 +805,11 @@ namespace Quaver.Shared.Skinning.V2
         private static bool[] BuildCheckpointPlan(SKCodecFrameInfo[] frameInfos, int frameBytesLength)
         {
             if (frameInfos.Length <= 2 || frameBytesLength <= 0)
-                return null;
+                return null!;
 
             var maxCheckpoints = (int)Math.Min(MaxCheckpoints, MaxCheckpointBudgetBytes / frameBytesLength);
             if (maxCheckpoints <= 0)
-                return null;
+                return null!;
 
             var requiredByLater = new bool[frameInfos.Length];
             for (var i = 0; i < frameInfos.Length; i++)
@@ -832,12 +832,12 @@ namespace Quaver.Shared.Skinning.V2
                 }
             }
 
-            return any ? plan : null;
+            return any ? plan : null!;
         }
 
         public bool TryDecodeFrame(int targetFrame, out byte[] pixels)
         {
-            pixels = null;
+            pixels = null!;
             if (disposed || codec == null || targetFrame < 0 || targetFrame >= FrameCount)
                 return false;
 
@@ -857,14 +857,14 @@ namespace Quaver.Shared.Skinning.V2
                     SkinV2ImageDecoder.UnpremultiplyRgba(straightBuffer);
                 }
 
-                LastError = null;
+                LastError = null!;
                 pixels = CurrentFramePixels;
                 return true;
             }
 
             decodeChain.Clear();
             var cursor = targetFrame;
-            byte[] restoreCheckpoint = null;
+            byte[] restoreCheckpoint = null!;
             var restoreFrameIndex = -1;
 
             while (cursor >= 0)
@@ -942,7 +942,7 @@ namespace Quaver.Shared.Skinning.V2
                 SkinV2ImageDecoder.UnpremultiplyRgba(straightBuffer);
             }
 
-            LastError = null;
+            LastError = null!;
             pixels = CurrentFramePixels;
             return true;
         }
@@ -965,11 +965,11 @@ namespace Quaver.Shared.Skinning.V2
             disposed = true;
             checkpoints.Clear();
             codec?.Dispose();
-            codec = null;
+            codec = null!;
             ownedData?.Dispose();
-            ownedData = null;
+            ownedData = null!;
             sharedSource?.Release();
-            sharedSource = null;
+            sharedSource = null!;
         }
     }
 
@@ -982,7 +982,7 @@ namespace Quaver.Shared.Skinning.V2
         private readonly GraphicsDevice graphicsDevice;
         private readonly object sync = new();
         private SkinV2StreamingWebpDecoder decoder;
-        private Texture2D texture;
+        private Texture2D texture = null!;
         private TextureRegion region;
         private int uploadedFrameIndex = -1;
         private bool disposed;
@@ -1055,10 +1055,10 @@ namespace Quaver.Shared.Skinning.V2
 
                 disposed = true;
                 decoder?.Dispose();
-                decoder = null;
+                decoder = null!;
                 if (texture != null && !texture.IsDisposed)
                     texture.Dispose();
-                texture = null;
+                texture = null!;
             }
         }
     }
@@ -1075,7 +1075,7 @@ namespace Quaver.Shared.Skinning.V2
         private int activeRefCount;
         private bool retired;
         private bool disposed;
-        private Action<SkinV2AnimatedTexture> onRetiredDisposed;
+        private Action<SkinV2AnimatedTexture> onRetiredDisposed = null!;
 
         public IReadOnlyList<Texture2D> Atlases { get; }
 
@@ -1105,8 +1105,8 @@ namespace Quaver.Shared.Skinning.V2
             int frameHeight,
             int repetitionCount,
             bool ownsAtlases,
-            GraphicsDevice graphicsDevice = null,
-            SkinV2StreamingWebpSource streamingSource = null)
+            GraphicsDevice graphicsDevice = null!,
+            SkinV2StreamingWebpSource streamingSource = null!)
         {
             Atlases = atlases;
             Frames = frames;
@@ -1131,7 +1131,7 @@ namespace Quaver.Shared.Skinning.V2
             if (initialFramePixels == null)
                 throw new ArgumentNullException(nameof(initialFramePixels));
 
-            Texture2D texture = null;
+            Texture2D texture = null!;
             try
             {
                 texture = new Texture2D(
@@ -1170,11 +1170,11 @@ namespace Quaver.Shared.Skinning.V2
             lock (lifecycleSync)
             {
                 if (disposed || streamingSource == null || graphicsDevice == null)
-                    return null;
+                    return null!;
 
                 decoder = streamingSource.CreateDecoder();
                 if (decoder == null)
-                    return null;
+                    return null!;
 
                 device = graphicsDevice;
             }
@@ -1280,7 +1280,7 @@ namespace Quaver.Shared.Skinning.V2
             if (!ownsAtlases)
                 return;
 
-            Action<SkinV2AnimatedTexture> callback = null;
+            Action<SkinV2AnimatedTexture> callback = null!;
             lock (lifecycleSync)
             {
                 if (activeRefCount > 0)
@@ -1290,7 +1290,7 @@ namespace Quaver.Shared.Skinning.V2
                 {
                     DisposeLocked();
                     callback = onRetiredDisposed;
-                    onRetiredDisposed = null;
+                    onRetiredDisposed = null!;
                 }
             }
 
@@ -1301,7 +1301,7 @@ namespace Quaver.Shared.Skinning.V2
         ///     Marks this sequence retired. Disposes immediately if no sprites currently reference it;
         ///     otherwise disposes when the last referencing sprite is destroyed.
         /// </summary>
-        internal bool Retire(Action<SkinV2AnimatedTexture> onDisposed = null)
+        internal bool Retire(Action<SkinV2AnimatedTexture> onDisposed = null!)
         {
             if (!ownsAtlases)
                 return true;
@@ -1315,7 +1315,7 @@ namespace Quaver.Shared.Skinning.V2
                 if (activeRefCount == 0)
                 {
                     DisposeLocked();
-                    onRetiredDisposed = null;
+                    onRetiredDisposed = null!;
                     return true;
                 }
 
@@ -1331,7 +1331,7 @@ namespace Quaver.Shared.Skinning.V2
 
             lock (lifecycleSync)
             {
-                onRetiredDisposed = null;
+                onRetiredDisposed = null!;
                 DisposeLocked();
             }
         }
@@ -1343,7 +1343,7 @@ namespace Quaver.Shared.Skinning.V2
 
             disposed = true;
             streamingSource?.Release();
-            streamingSource = null;
+            streamingSource = null!;
             foreach (var atlas in Atlases)
             {
                 if (atlas != null && !atlas.IsDisposed)
@@ -1423,7 +1423,7 @@ namespace Quaver.Shared.Skinning.V2
             {
                 released = true;
                 streamingPlayback?.Dispose();
-                streamingPlayback = null;
+                streamingPlayback = null!;
                 Sequence.Release();
             }
 

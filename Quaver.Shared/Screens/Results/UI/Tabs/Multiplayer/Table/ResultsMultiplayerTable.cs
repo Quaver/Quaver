@@ -52,21 +52,21 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
 
         /// <summary>
         /// </summary>
-        private Sprite HeaderContainer { get; set; }
+        private Sprite HeaderContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Ruleset { get; set; }
+        private SpriteTextPlus Ruleset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Dictionary<string, SpriteTextPlus> Headers { get; set; }
+        public Dictionary<string, SpriteTextPlus> Headers { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsMultiplayerScrollContainer ScrollContainer { get; set; }
+        private ResultsMultiplayerScrollContainer ScrollContainer { get; set; } = null!;
         
-        private LoadingWheelText ResultLoadingWheelText { get; set; }
+        private LoadingWheelText ResultLoadingWheelText { get; set; } = null!;
         
         private TaskHandler<int, int> GetScoresTask { get; set; }
 
@@ -246,8 +246,8 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
 
         private int GetMatchScores(int val, CancellationToken cancellationToken)
         {
-            List<ScoreProcessor> players = null;
-            MultiplayerMatchInformationResponse matchInfoResponse = null;
+            List<ScoreProcessor> players = null!;
+            MultiplayerMatchInformationResponse matchInfoResponse = null!;
             
             if (SkipApiResultFetch)
             {
@@ -276,7 +276,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
                 players = new List<ScoreProcessor>();
                 var qua = Map.LoadQua();
 
-                foreach (var score in matchInfoResponse.Match.Scores)
+                foreach (var score in matchInfoResponse!.Match.Scores)
                 {
                     var player = score.User;
                     ulong.TryParse(player.SteamId, out var steamId);
@@ -309,7 +309,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
             }
             
             ScrollContainer = new ResultsMultiplayerScrollContainer(new ScalableVector2(Width, Height - HeaderContainer.Height),
-                players, Game, Headers, Map)
+                players!, Game, Headers, Map)
             {
                 Parent = this,
                 Y = HeaderContainer.Height
@@ -335,7 +335,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
                 if (recentMatch == null)
                 {
                     Logger.Error("The match is not yet updated on server", LogType.Runtime);
-                    matchInfoResponse = null;
+                    matchInfoResponse = null!;
                     return false;
                 }
 
@@ -345,7 +345,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer.Table
             catch (JsonException jsonException)
             {
                 Logger.Error($"Could not fetch players' result: {jsonException}", LogType.Runtime);
-                matchInfoResponse = null;
+                matchInfoResponse = null!;
                 return false;
             }
 

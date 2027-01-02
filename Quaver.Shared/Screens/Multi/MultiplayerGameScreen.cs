@@ -39,24 +39,24 @@ namespace Quaver.Shared.Screens.Multi
         /// <summary>
         ///     The current multiplayer game
         /// </summary>
-        public Bindable<MultiplayerGame> Game { get; private set; }
+        public Bindable<MultiplayerGame> Game { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active panel on the left side of the screen
         /// </summary>
-        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; }
+        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = null!;
 
         /// <summary>
         ///     Keeps track of if the user is play testing in the map preview
         /// </summary>
-        public Bindable<bool> IsPlayTestingInPreview { get; private set; }
+        public Bindable<bool> IsPlayTestingInPreview { get; private set; } = null!;
 
         /// <summary>
         ///     If true, when the screen exits, it will not exit the user out of the game
         /// </summary>
         public bool DontLeaveGameUponScreenSwitch { get; set; }
 
-        private GlobalInputScopeToken GlobalInputToken { get; set; }
+        private GlobalInputScopeToken GlobalInputToken { get; set; } = null!;
 
         private class Token(MultiplayerGameScreen screen) : GlobalInputScopeToken
         {
@@ -86,8 +86,8 @@ namespace Quaver.Shared.Screens.Multi
                 if (DontLeaveGameUponScreenSwitch)
                     return;
 
-                SteamManager.SetRichPresence("steam_player_group", null);
-                SteamManager.SetRichPresence("steam_player_group_size", null);
+                SteamManager.SetRichPresence("steam_player_group", null!);
+                SteamManager.SetRichPresence("steam_player_group_size", null!);
 
                 OnlineManager.LeaveGame();
             };
@@ -207,7 +207,7 @@ namespace Quaver.Shared.Screens.Multi
                 if (AudioEngine.Track.IsPlaying)
                     AudioEngine.Track.Pause();
 
-                MapManager.Selected.Value = null;
+                MapManager.Selected.Value = null!;
                 OnlineManager.Client?.DontHaveMultiplayerGameMap();
                 return;
             }
@@ -220,13 +220,13 @@ namespace Quaver.Shared.Screens.Multi
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, GameMapChangedEventArgs e) => SelectMultiplayerMap();
+        private void OnMapChanged(object? sender, GameMapChangedEventArgs e) => SelectMultiplayerMap();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameStarted(object sender, GameStartedEventArgs e)
+        private void OnGameStarted(object? sender, GameStartedEventArgs e)
         {
         }
 
@@ -434,15 +434,15 @@ namespace Quaver.Shared.Screens.Multi
             };
         }
 
-        private void OnGameNameChanged(object sender, GameNameChangedEventArgs e) => SetRichPresence();
+        private void OnGameNameChanged(object? sender, GameNameChangedEventArgs e) => SetRichPresence();
 
-        private void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e) => SetRichPresence();
+        private void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e) => SetRichPresence();
 
-        private void OnUserLeftGame(object sender, UserLeftGameEventArgs e) => SetRichPresence();
+        private void OnUserLeftGame(object? sender, UserLeftGameEventArgs e) => SetRichPresence();
 
-        private void OnMaxPlayersChanged(object sender, MaxPlayersChangedEventArgs e) => SetRichPresence();
+        private void OnMaxPlayersChanged(object? sender, MaxPlayersChangedEventArgs e) => SetRichPresence();
 
-        private void OnGameEnablePreviewChanged(object sender, EnablePreviewChangedEventArgs e)
+        private void OnGameEnablePreviewChanged(object? sender, EnablePreviewChangedEventArgs e)
         {
             if (!e.EnablePreview && ActiveLeftPanel.Value is SelectContainerPanel.MapPreview
                                  && Game.Value.HostId != OnlineManager.Self.OnlineUser.Id)

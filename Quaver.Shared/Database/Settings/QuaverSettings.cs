@@ -20,10 +20,10 @@ namespace Quaver.Shared.Database.Settings
         [AutoIncrement]
         public int Id { get; set; }
 
-        public string VersionDifficultyProcessorKeys { get; set; }
+        public string VersionDifficultyProcessorKeys { get; set; } = null!;
 
-        public string VersionRatingProcessorKeys { get; set; }
+        public string VersionRatingProcessorKeys { get; set; } = null!;
 
-        public string VersionScoreProcessorKeys { get; set; }
+        public string VersionScoreProcessorKeys { get; set; } = null!;
     }
 }

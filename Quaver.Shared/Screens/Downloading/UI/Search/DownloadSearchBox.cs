@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Search
 
         /// <summary>
         /// </summary>
-        private Sprite SearchIcon { get; set; }
+        private Sprite SearchIcon { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

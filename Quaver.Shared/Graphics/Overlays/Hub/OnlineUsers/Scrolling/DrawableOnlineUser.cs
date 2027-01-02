@@ -27,31 +27,31 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Flag { get; set; }
+        private Sprite Flag { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Clan { get; set; }
+        private SpriteTextPlus Clan { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Status { get; set; }
+        private SpriteTextPlus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite OnlineStatusIcon { get; set; }
+        private Sprite OnlineStatusIcon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -312,7 +312,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong) OnlineUser.SteamId)
                 return;
@@ -326,7 +326,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserInfoReceived(object sender, UserInfoEventArgs e)
+        private void OnUserInfoReceived(object? sender, UserInfoEventArgs e)
         {
             var user = e.Users.Find(x => x.Id == OnlineUser.Id);
 
@@ -340,7 +340,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.OnlineUsers.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserStatusReceived(object sender, UserStatusEventArgs e)
+        private void OnUserStatusReceived(object? sender, UserStatusEventArgs e)
         {
             if (!e.Statuses.ContainsKey(OnlineUser.Id))
                 return;

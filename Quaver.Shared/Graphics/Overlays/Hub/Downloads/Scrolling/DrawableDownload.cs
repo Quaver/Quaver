@@ -38,38 +38,38 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
 
         /// <summary>
         /// </summary>
-        private Sprite ContentContainer { get; set; }
+        private Sprite ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton Button { get; set; }
+        private ImageButton Button { get; set; } = null!;
 
-        private ImageButton CancelButton { get; set; }
-        private ImageButton RetryButton { get; set; }
-
-        /// <summary>
-        /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private ImageButton CancelButton { get; set; } = null!;
+        private ImageButton RetryButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus By { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Artist { get; set; }
-
-        private SpriteTextPlus Title { get; set; }
+        private SpriteTextPlus By { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ProgressBar ProgressBar { get; set; }
+        private SpriteTextPlus Artist { get; set; } = null!;
+
+        private SpriteTextPlus Title { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus ProgressPercentage { get; set; }
+        private ProgressBar ProgressBar { get; set; } = null!;
 
-        public event EventHandler DimensionsChanged;
+        /// <summary>
+        /// </summary>
+        private SpriteTextPlus ProgressPercentage { get; set; } = null!;
+
+        public event EventHandler? DimensionsChanged;
 
         /// <inheritdoc />
         /// <summary>
@@ -102,7 +102,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
             Item.FileDownloader.TriggerChange();
         }
 
-        private void OnDownloadStatusUpdated(object sender, DownloadStatusChangedEventArgs e)
+        private void OnDownloadStatusUpdated(object? sender, DownloadStatusChangedEventArgs e)
         {
             CreateProgressBar(e.Cancelled);
             ContentContainer.Image =
@@ -364,7 +364,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDownloadProgressChanged(object sender,
+        private void OnDownloadProgressChanged(object? sender,
             BindableValueChangedEventArgs<DownloadProgressEventArgs> e)
         {
             if (Item.FileDownloader.Value?.Status is FileDownloaderStatus.Complete or FileDownloaderStatus.Cancelled)

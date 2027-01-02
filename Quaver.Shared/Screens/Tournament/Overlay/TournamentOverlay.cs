@@ -138,22 +138,22 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
         /// <summary>
         ///     Displays the usernames of the users
         /// </summary>
-        private List<TournamentPlayerUsername> DrawableUsernames { get; set; }
+        private List<TournamentPlayerUsername> DrawableUsernames { get; set; } = null!;
 
         /// <summary>
         ///     Displays the win counts of each player
         /// </summary>
-        private List<TournamentPlayerWinCount> WinCounts { get; set; }
+        private List<TournamentPlayerWinCount> WinCounts { get; set; } = null!;
 
         /// <summary>
         ///     Displays which player is winning the match
         /// </summary>
-        private List<TournamentPlayerWinnerDisplay> WinnerDisplays { get; set; }
+        private List<TournamentPlayerWinnerDisplay> WinnerDisplays { get; set; } = null!;
 
         /// <summary>
         ///     Displays the name of the song being played
         /// </summary>
-        private TournamentSongArtistAndTitle SongTitle { get; set; }
+        private TournamentSongArtistAndTitle SongTitle { get; set; } = null!;
 
         /// <summary>
         ///     Prefix for dynamic custom text sections in settings.ini (e.g. [CustomText:Header])
@@ -174,7 +174,7 @@ namespace Quaver.Shared.Screens.Tournament.Overlay
 
         /// <summary>
         /// </summary>
-        private FileSystemWatcher Watcher { get; }
+        private FileSystemWatcher Watcher { get; } = null!;
 
         /// <summary>
         /// </summary>

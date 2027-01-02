@@ -25,7 +25,7 @@ public class PaulToulColorGenerator
 
     private Color RandomColor() => new(random.Next(0, 255), random.Next(0, 255), random.Next(0, 255));
 
-    public Color NextColor(HashSet<Color> existingColors = default)
+    public Color NextColor(HashSet<Color>? existingColors = default)
     {
         existingColors ??= new HashSet<Color>();
 

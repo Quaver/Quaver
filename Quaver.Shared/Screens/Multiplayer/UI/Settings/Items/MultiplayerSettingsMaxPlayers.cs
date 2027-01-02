@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameMaxPlayersChanged(object sender, MaxPlayersChangedEventArgs e)
+        private void OnGameMaxPlayersChanged(object? sender, MaxPlayersChangedEventArgs e)
             => Value.Text = e.MaxPlayers.ToString();
 
         /// <summary>

@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
         /// <summary>
         ///     Timing Line position and time information
         /// </summary>
-        public TimingLineInfo Info { get; private set; }
+        public TimingLineInfo Info { get; private set; } = null!;
 
         /// <summary>
         ///     Track Position of this Timing Line. >0 = this object hasnt passed receptors.

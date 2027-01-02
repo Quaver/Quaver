@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.Tests.ReplayControllers
     {
         public TestReplayControllerScreenView(Screen screen) : base(screen)
         {
-            new ReplayController(null)
+            new ReplayController(null!)
             {
                 Parent = Container,
                 Alignment = Alignment.MidCenter

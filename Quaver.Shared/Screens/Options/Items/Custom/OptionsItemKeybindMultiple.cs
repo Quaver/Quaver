@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private List<GenericKey> PreviousPressedKeys { get; set; }
+        private List<GenericKey> PreviousPressedKeys { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -40,7 +40,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
         /// <summary>
         ///     The keys that are ready to be set
         /// </summary>
-        private List<GenericKey> QueuedKeys { get; set; }
+        private List<GenericKey> QueuedKeys { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -106,7 +106,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             {
                 Focused = false;
                 InitializeText(BindedKeys.Select(x => x.Value).ToList());
-                Text.Tint = Colors.MainAccent;
+                Text!.Tint = Colors.MainAccent;
             };
 
             Text = new SpriteTextPlus(FontManager.GetWobbleFont(Fonts.InterSemiBold), "", 22)
@@ -183,7 +183,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
                         Focused = false;
                         InitializeText(BindedKeys.Select(x => x.Value).ToList());
-                        Text.Tint = Colors.MainAccent;
+                        Text!.Tint = Colors.MainAccent;
                     }
                 }
             }

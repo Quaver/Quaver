@@ -61,17 +61,17 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///    The user's search term/query
         /// </summary>
-        public Bindable<string> CurrentSearchQuery { get; private set; }
+        public Bindable<string> CurrentSearchQuery { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active panel on the left side of the screen
         /// </summary>
-        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; }
+        public Bindable<SelectContainerPanel> ActiveLeftPanel { get; set; } = null!;
 
         /// <summary>
         ///     The currently active scroll container on the right-side of the screen
         /// </summary>
-        public Bindable<SelectScrollContainerType> ActiveScrollContainer { get; private set; }
+        public Bindable<SelectScrollContainerType> ActiveScrollContainer { get; private set; } = null!;
 
         SelectScrollContainerType ISelectionScreenState.ActiveScrollContainer => ActiveScrollContainer.Value;
 
@@ -99,7 +99,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     Invoked when a random mapset has been selected
         /// </summary>
-        public static event EventHandler<RandomMapsetSelectedEventArgs> RandomMapsetSelected;
+        public static event EventHandler<RandomMapsetSelectedEventArgs>? RandomMapsetSelected;
 
         /// <summary>
         ///     If the user is currently exporting a mapset
@@ -109,7 +109,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     Keeps track of if the user is play testing in the map preview
         /// </summary>
-        public Bindable<bool> IsPlayTestingInPreview { get; private set; }
+        public Bindable<bool> IsPlayTestingInPreview { get; private set; } = null!;
 
         private GlobalInputScopeToken GlobalInputToken { get; }
 
@@ -144,13 +144,13 @@ namespace Quaver.Shared.Screens.Selection
             if (hasPendingPlaylist)
             {
                 ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
-                PlaylistManager.Selected.Value = pendingPlaylist;
+                PlaylistManager.Selected.Value = pendingPlaylist!;
             }
 
             InitializeSearchQueryBindable();
             if (hasPendingPlaylist)
             {
-                CurrentSearchQuery.Value = string.Empty;
+                CurrentSearchQuery!.Value = string.Empty;
                 FilterPanelSearchBox.PreviousSearchTerm = string.Empty;
             }
 
@@ -161,7 +161,7 @@ namespace Quaver.Shared.Screens.Selection
             InitializeSelectedPlaylist();
 
             // Do initial filtering of mapsets for the screen
-            AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+            AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
 
             MapManager.MapsetDeleted += OnMapsetDeleted;
             MapManager.MapDeleted += OnMapDeleted;
@@ -215,7 +215,7 @@ namespace Quaver.Shared.Screens.Selection
             ActiveScrollContainer?.Dispose();
             IsPlayTestingInPreview?.Dispose();
             GlobalInputToken.Dispose();
-            RandomMapsetSelected = null;
+            RandomMapsetSelected = null!;
             MapManager.MapsetDeleted -= OnMapsetDeleted;
             MapManager.MapDeleted -= OnMapDeleted;
             MapManager.MapUpdated -= OnMapUpdated;
@@ -233,13 +233,13 @@ namespace Quaver.Shared.Screens.Selection
         ///     Initializes the bindable which stores the user's search query <see cref="CurrentSearchQuery"/>
         /// </summary>
         private void InitializeSearchQueryBindable()
-            => CurrentSearchQuery = new Bindable<string>(null) { Value = FilterPanelSearchBox.PreviousSearchTerm };
+            => CurrentSearchQuery = new Bindable<string>(null!) { Value = FilterPanelSearchBox.PreviousSearchTerm };
 
         /// <summary>
         ///     Initializes the bindable which stores the available mapsets for the screen <see cref="AvailableMapsets"/>
         /// </summary>
         private void InitializeAvailableMapsetsBindable()
-            => AvailableMapsets = new Bindable<List<Mapset>>(null) { Value = new List<Mapset>() };
+            => AvailableMapsets = new Bindable<List<Mapset>>(null!) { Value = new List<Mapset>() };
 
         /// <summary>
         ///     Initializes the bindable which keeps track of which panel on the left side of the screen is active
@@ -297,12 +297,12 @@ namespace Quaver.Shared.Screens.Selection
 
                 ConfigManager.SelectGroupMapsetsBy.Value = GroupMapsetsBy.Playlists;
                 PlaylistManager.Selected.Value = playlist;
-                CurrentSearchQuery.Value = string.Empty;
+                CurrentSearchQuery!.Value = string.Empty;
                 FilterPanelSearchBox.PreviousSearchTerm = string.Empty;
                 ActiveScrollContainer.Value = playlist.Maps.Count > 0
                     ? SelectScrollContainerType.Mapsets
                     : SelectScrollContainerType.Playlists;
-                AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
             });
         }
 
@@ -908,7 +908,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapsetDeleted(object sender, MapsetDeletedEventArgs e)
+        private void OnMapsetDeleted(object? sender, MapsetDeletedEventArgs e)
         {
             ThreadScheduler.Run(() =>
             {
@@ -921,7 +921,7 @@ namespace Quaver.Shared.Screens.Selection
                     index = e.Index - 1;
 
                 lock (AvailableMapsets.Value)
-                    AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                    AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
 
                 if (TryShowPlaylistListOnEmptyPlaylist())
                     return;
@@ -948,12 +948,12 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapDeleted(object sender, MapDeletedEventArgs e)
+        private void OnMapDeleted(object? sender, MapDeletedEventArgs e)
         {
             ThreadScheduler.Run(() =>
             {
                 lock (AvailableMapsets.Value)
-                    AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                    AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
 
                 if (TryShowPlaylistListOnEmptyPlaylist())
                     return;
@@ -1000,20 +1000,20 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapUpdated(object sender, MapUpdatedEventArgs e) => AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+        private void OnMapUpdated(object? sender, MapUpdatedEventArgs e) => AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSongRequestPlayed(object sender, SongRequestPlayedEventArgs e)
+        private void OnSongRequestPlayed(object? sender, SongRequestPlayedEventArgs e)
         {
             ThreadScheduler.Run(() =>
             {
                 MapManager.Selected.Value = e.Map;
 
                 lock (AvailableMapsets.Value)
-                    AvailableMapsets.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery);
+                    AvailableMapsets!.Value = MapsetHelper.FilterMapsets(CurrentSearchQuery!);
             });
         }
 
@@ -1022,7 +1022,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedMapChangedForStreamerFiles(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnSelectedMapChangedForStreamerFiles(object? sender, BindableValueChangedEventArgs<Map> e)
             => MapLoadingScreen.QueueStreamerFilesWrite(250);
 
         /// <summary>
@@ -1030,7 +1030,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnAutoLoadOsuBeatmapsChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnAutoLoadOsuBeatmapsChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => Exit(() => QuaverScreenFactory.CreateImporting(null, true),
                 transitionMode: ScreenTransitionMode.CapturedBackdrop);
 

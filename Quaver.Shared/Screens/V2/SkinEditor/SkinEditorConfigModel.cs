@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             object current = instanceRoot ?? root;
             for (var i = 0; i < chain.Length - 1; i++)
-                current = chain[i].GetValue(current);
+                current = chain[i].GetValue(current)!;
             
             return current;
         }
@@ -77,7 +77,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         }
 
         public T Attribute<T>() where T : Attribute =>
-            chain[chain.Length - 1].GetCustomAttribute<T>(true);
+            chain[chain.Length - 1].GetCustomAttribute<T>(true)!;
 
         public bool IsVisible(SkinV2Config root)
         {
@@ -88,9 +88,9 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             foreach (var property in chain)
             {
                 var condition = property.GetCustomAttribute<SkinVisibleWhenAttribute>();
-                if (condition != null && !Equals(property.DeclaringType.GetProperty(condition.Property)?.GetValue(current), condition.Value))
+                if (condition != null && !Equals(property.DeclaringType!.GetProperty(condition.Property)?.GetValue(current), condition.Value))
                     return false;
-                current = property.GetValue(current);
+                current = property.GetValue(current)!;
             }
 
             return true;
@@ -102,8 +102,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             foreach (var property in chain)
             {
                 if (current == null)
-                    return null;
-                current = property.GetValue(current);
+                    return null!;
+                current = property.GetValue(current)!;
             }
 
             return current;
@@ -115,8 +115,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             foreach (var property in chain)
             {
                 if (current == null)
-                    return null;
-                current = property.GetValue(current);
+                    return null!;
+                current = property.GetValue(current)!;
             }
 
             return current;
@@ -135,7 +135,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             object parent = instanceRoot ?? root;
             for (var i = 0; i < chain.Length - 1; i++)
             {
-                parent = chain[i].GetValue(parent);
+                parent = chain[i].GetValue(parent)!;
                 if (parent == null)
                 {
                     error = "The containing configuration value is missing.";
@@ -153,7 +153,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
 
             property.SetValue(parent, value);
-            error = null;
+            error = null!;
             return true;
         }
 
@@ -178,19 +178,19 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     value = long.Parse(text, NumberStyles.Integer, CultureInfo.InvariantCulture);
                 else
                 {
-                    value = null;
+                    value = null!;
                     error = $"Values of type {type.Name} require a specialized editor.";
                     return false;
                 }
             }
             catch (Exception)
             {
-                value = null;
+                value = null!;
                 error = $"'{text}' is not a valid {Name.ToLowerInvariant()} value.";
                 return false;
             }
 
-            error = null;
+            error = null!;
             return true;
         }
     }
@@ -253,8 +253,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
     internal sealed class SkinEditorSession
     {
         private static readonly ISerializer Serializer = new SerializerBuilder()
-            .WithNamingConvention(new PascalCaseNamingConvention())
-            .EmitDefaults()
+            .WithNamingConvention(PascalCaseNamingConvention.Instance)
             .Build();
 
         private readonly Dictionary<string, IReadOnlyList<SkinEditorProperty>> propertiesByPath = new();
@@ -269,11 +268,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         public IReadOnlyList<SkinEditorProperty> Properties { get; } = SkinEditorConfigDescriptor.Discover();
 
-        public SkinEditorProperty FocusedAssetProperty { get; set; }
+        public SkinEditorProperty FocusedAssetProperty { get; set; } = null!;
 
         public bool HasInvalidInput { get; set; }
 
-        public string StagedWorkshopPreviewPath { get; set; }
+        public string StagedWorkshopPreviewPath { get; set; } = null!;
 
         public bool HasStagedWorkshopPreview =>
             !string.IsNullOrWhiteSpace(StagedWorkshopPreviewPath);
@@ -301,23 +300,23 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public SkinV2PlacementConfig GetPlacement(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
-                return null;
+                return null!;
 
             object current = Working;
             foreach (var segment in path.Split('.'))
             {
                 if (current == null)
-                    return null;
+                    return null!;
 
                 var property = current.GetType().GetProperty(segment,
                     BindingFlags.Instance | BindingFlags.Public);
                 if (property == null)
-                    return null;
+                    return null!;
 
-                current = property.GetValue(current);
+                current = property.GetValue(current)!;
             }
 
-            return current as SkinV2PlacementConfig;
+            return (current as SkinV2PlacementConfig)!;
         }
 
         public void RefreshDirtyState() =>
@@ -326,11 +325,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         public void RestoreInitial()
         {
             var deserializer = new DeserializerBuilder()
-                .WithNamingConvention(new PascalCaseNamingConvention())
+                .WithNamingConvention(PascalCaseNamingConvention.Instance)
                 .Build();
             Working = deserializer.Deserialize<SkinV2Config>(initialSerialized);
-            FocusedAssetProperty = null;
-            StagedWorkshopPreviewPath = null;
+            FocusedAssetProperty = null!;
+            StagedWorkshopPreviewPath = null!;
             HasInvalidInput = false;
             workingDirty = false;
         }
@@ -339,10 +338,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             initialSerialized = Serializer.Serialize(Working);
             var deserializer = new DeserializerBuilder()
-                .WithNamingConvention(new PascalCaseNamingConvention())
+                .WithNamingConvention(PascalCaseNamingConvention.Instance)
                 .Build();
             Initial = deserializer.Deserialize<SkinV2Config>(initialSerialized);
-            StagedWorkshopPreviewPath = null;
+            StagedWorkshopPreviewPath = null!;
             workingDirty = false;
         }
     }

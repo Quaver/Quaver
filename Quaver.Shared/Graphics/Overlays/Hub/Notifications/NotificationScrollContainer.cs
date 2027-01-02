@@ -25,7 +25,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Notifications
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoNotifications { get; set; }
+        private SpriteTextPlus NoNotifications { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -111,7 +111,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub.Notifications
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnNotificationMissed(object sender, NotificationMissedEventArgs e)
+        private void OnNotificationMissed(object? sender, NotificationMissedEventArgs e)
         {
             var game = (QuaverGame) GameBase.Game;
             game.OnlineHub.MarkSectionAsUnread(OnlineHubSectionType.Notifications, true);

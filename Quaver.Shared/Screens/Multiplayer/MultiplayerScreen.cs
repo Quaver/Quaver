@@ -201,8 +201,8 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         public void LeaveGame() => Exit(() =>
         {
-            SteamManager.SetRichPresence("steam_player_group", null);
-            SteamManager.SetRichPresence("steam_player_group_size", null);
+            SteamManager.SetRichPresence("steam_player_group", null!);
+            SteamManager.SetRichPresence("steam_player_group_size", null!);
 
             OnlineManager.LeaveGame();
             ThreadScheduler.RunAfter(Destroy, 1000);
@@ -248,7 +248,7 @@ namespace Quaver.Shared.Screens.Multiplayer
                     AudioEngine.LoadCurrentTrack();
                     AudioEngine.Track?.Play();
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     // ignored
                 }

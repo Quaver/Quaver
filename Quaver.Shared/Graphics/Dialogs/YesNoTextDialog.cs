@@ -12,7 +12,7 @@ namespace Quaver.Shared.Graphics.Dialogs
     {
         /// <summary>
         /// </summary>
-        protected Textbox Textbox { get; set; }
+        protected Textbox Textbox { get; set; } = null!;
 
         /// <summary>
         ///     The action to be performed when the user submits the text.
@@ -23,7 +23,7 @@ namespace Quaver.Shared.Graphics.Dialogs
         /// <summary>
         /// </summary>
         public YesNoTextDialog(string header, string confirmationText, string initialText, string placeHolderText,
-            Action<string> submitAction = null, Action cancelAction = null) : base(header, confirmationText, null, cancelAction)
+            Action<string> submitAction = null!, Action cancelAction = null!) : base(header, confirmationText, null!, cancelAction)
         {
             SubmitAction = submitAction;
             YesAction += () =>

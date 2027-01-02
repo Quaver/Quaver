@@ -21,11 +21,11 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
 
         /// <summary>
         /// </summary>
-        private Sprite Icon { get; set; }
+        private Sprite Icon { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Slider Slider { get; private set; }
+        public Slider Slider { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -54,7 +54,7 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
             CreatePercentage();
             CreateName(name);
 
-            Size = new ScalableVector2(0, Name.Height + -Name.Y + Percentage.Height);
+            Size = new ScalableVector2(0, Name!.Height + -Name.Y + Percentage!.Height);
 
             BindedValue.ValueChanged += OnValueChanged;
             BindedValue.TriggerChangeEvent();
@@ -145,7 +145,7 @@ namespace Quaver.Shared.Graphics.Overlays.Volume
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<int> e)
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<int> e)
             => ScheduleUpdate(() => Percentage.Text = $"{e.Value}%");
     }
 }

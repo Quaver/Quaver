@@ -13,7 +13,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
     {
         public Bindable<Map> Map { get; }
 
-        public FilterMetadataLength(Bindable<Map> map = null) : base(LocalizationManager.Get("Screen_Selection_LengthLabel"), "00:00", 16, ColorHelper.HexToColor($"#ffe76b"))
+        public FilterMetadataLength(Bindable<Map>? map = null) : base(LocalizationManager.Get("Screen_Selection_LengthLabel"), "00:00", 16, ColorHelper.HexToColor($"#ffe76b"))
         {
             Map = map ?? MapManager.Selected;
 
@@ -36,9 +36,9 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             base.Destroy();
         }
 
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => SetText();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => SetText();
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => SetText();
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => SetText();
 
         private string GetLength()
         {

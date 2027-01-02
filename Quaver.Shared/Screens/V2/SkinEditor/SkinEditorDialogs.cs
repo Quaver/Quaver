@@ -112,7 +112,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly string title;
         private readonly string initialValue;
         private readonly Action<string> action;
-        private Textbox textbox;
+        private Textbox textbox = null!;
 
         public SkinEditorTextPromptDialog(string title, string initialValue, Action<string> action) : base(0.75f)
         {
@@ -187,12 +187,12 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly SkinV2MetadataConfig metadata;
         private readonly string initialPreviewPath;
         private readonly Action<string, string, string, string> apply;
-        private Textbox nameTextbox;
-        private Textbox authorTextbox;
-        private Textbox versionTextbox;
-        private Sprite preview;
-        private Texture2D previewTexture;
-        private string droppedPreviewPath;
+        private Textbox nameTextbox = null!;
+        private Textbox authorTextbox = null!;
+        private Textbox versionTextbox = null!;
+        private Sprite preview = null!;
+        private Texture2D previewTexture = null!;
+        private string droppedPreviewPath = null!;
 
         public SkinEditorMetadataDialog(SkinV2MetadataConfig metadata, string initialPreviewPath,
             Action<string, string, string, string> apply) : base(0.75f)
@@ -286,7 +286,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         {
             GameBase.Game.Window.FileDropped -= OnFileDropped;
             previewTexture?.Dispose();
-            previewTexture = null;
+            previewTexture = null!;
             base.Destroy();
         }
 
@@ -341,7 +341,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             DialogManager.Dismiss(this);
         }
 
-        private void OnFileDropped(object sender, string path)
+        private void OnFileDropped(object? sender, string path)
         {
             if (!IsOnTop || string.IsNullOrWhiteSpace(path) ||
                 !(path.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||

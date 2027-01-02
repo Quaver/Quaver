@@ -32,11 +32,11 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
 
         /// <summary>
         /// </summary>
-        private DrawableMapset Mapset { get; set; }
+        private DrawableMapset Mapset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Playlist Playlist { get; set; }
+        private Playlist Playlist { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -285,7 +285,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBannerLoaded(object sender, BannerLoadedEventArgs e)
+        private void OnBannerLoaded(object? sender, BannerLoadedEventArgs e)
         {
             if (!ShouldDisplayBanners)
                 return;
@@ -295,7 +295,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
                 if (e.Mapset?.Directory != Mapset?.Item?.Directory)
                     return;
 
-                UpdateContent(Mapset);
+                UpdateContent(Mapset!);
             }
             else if (e.Playlist != null)
             {
@@ -310,21 +310,21 @@ namespace Quaver.Shared.Screens.Selection.UI.Mapsets
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
             => UpdateContent(Mapset);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> e)
+        private void OnPlaylistChanged(object? sender, BindableValueChangedEventArgs<Playlist> e)
             => UpdateContent(Playlist);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplaySongSelectBannersChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnDisplaySongSelectBannersChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (!e.Value)
             {

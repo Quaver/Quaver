@@ -42,7 +42,7 @@ namespace Quaver.Shared.Assets
 
         private const int SheetWidth = 486;
 
-        private static Texture2D Sheet { get; set; }
+        private static Texture2D Sheet { get; set; } = null!;
 
         private static Dictionary<CapsuleIcon, TextureRegion> Textures { get; } = new Dictionary<CapsuleIcon, TextureRegion>();
 
@@ -116,7 +116,7 @@ namespace Quaver.Shared.Assets
             catch
             {
                 Textures.Clear();
-                Sheet = null;
+                Sheet = null!;
                 throw;
             }
         }
@@ -124,7 +124,7 @@ namespace Quaver.Shared.Assets
         internal static void Dispose()
         {
             Textures.Clear();
-            Sheet = null;
+            Sheet = null!;
         }
     }
 }

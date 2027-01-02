@@ -54,9 +54,9 @@ namespace Quaver.Shared.Graphics.Notifications
         /// <param name="automaticallySlide"></param>
         /// <param name="clickAction"></param>
         /// <param name="forceShow"></param>
-        public NotificationInfo(NotificationLevel level, string text, bool automaticallySlide, EventHandler clickAction = null,
+        public NotificationInfo(NotificationLevel level, string text, bool automaticallySlide, EventHandler clickAction = null!,
             bool forceShow = false, DateTimeOffset? createdAt = null, NotificationType type = NotificationType.General,
-            string senderName = null, long senderSteamId = 0, string detailText = null)
+            string senderName = null!, long senderSteamId = 0, string detailText = null!)
         {
             Level = level;
             Text = text;

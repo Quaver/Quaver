@@ -44,22 +44,22 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         /// <summary>
         ///     The background of the playfield.
         /// </summary>
-        public Container BackgroundContainer { get; private set; }
+        public Container BackgroundContainer { get; private set; } = null!;
 
         /// <summary>
         ///     The foreground of the playfield.
         /// </summary>
-        public Container ForegroundContainer { get; private set; }
+        public Container ForegroundContainer { get; private set; } = null!;
 
         /// <summary>
         ///     The mask of the playfield. Used to hide notes outside of the playfield.
         /// </summary>
-        public Sprite PlayfieldMask { get; private set; }
+        public Sprite PlayfieldMask { get; private set; } = null!;
 
         /// <summary>
         ///     The stage of the playfield.
         /// </summary>
-        public GameplayPlayfieldKeysStage Stage { get; private set; }
+        public GameplayPlayfieldKeysStage Stage { get; private set; } = null!;
 
         /// <summary>
         ///     The X size of the playfield.
@@ -148,42 +148,42 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield
         /// <summary>
         ///     Position for each Receptor in each lane from the top of the screen.
         /// </summary>
-        internal float[] ReceptorPositionY { get; private set; }
+        internal float[] ReceptorPositionY { get; private set; } = null!;
 
         /// <summary>
         ///     Position for each Column Lighting relative from the top of the screen.
         /// </summary>
-        internal float[] ColumnLightingPositionY { get; private set; }
+        internal float[] ColumnLightingPositionY { get; private set; } = null!;
 
         /// <summary>
         ///     HitObject Target Position from the relative top of the screen.
         /// </summary>
-        internal float[,] HitPositionY { get; private set; }
+        internal float[,] HitPositionY { get; private set; } = null!;
 
         /// <summary>
         ///     HeldHitObject Target Position relative from the top of the screen.
         /// </summary>
-        internal float[,] HoldHitPositionY { get; private set; }
+        internal float[,] HoldHitPositionY { get; private set; } = null!;
 
         /// <summary>
         ///     LN end Target Position relative from the top of the screen.
         /// </summary>
-        internal float[,] HoldEndHitPositionY { get; private set; }
+        internal float[,] HoldEndHitPositionY { get; private set; } = null!;
 
         /// <summary>
         ///     Position for each Timing Line relative from the top of the screen.
         /// </summary>
-        internal float[] TimingLinePositionY { get; private set; }
+        internal float[] TimingLinePositionY { get; private set; } = null!;
 
         /// <summary>
         ///     Size Adjustment for each LongNote in specific lane so the LN EndTime snaps with StartTime.
         /// </summary>
-        internal float[,] LongNoteSizeAdjustment { get; private set; }
+        internal float[,] LongNoteSizeAdjustment { get; private set; } = null!;
 
         /// <summary>
         ///     Determines the scroll direction of each lane
         /// </summary>
-        public ScrollDirection[] ScrollDirections { get; private set; }
+        public ScrollDirection[] ScrollDirections { get; private set; } = null!;
 
         /// <summary>
         ///     Ctor

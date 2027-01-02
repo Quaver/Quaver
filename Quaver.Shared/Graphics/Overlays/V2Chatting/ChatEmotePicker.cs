@@ -29,7 +29,7 @@ internal sealed class ChatEmotePicker : Sprite
 
     private List<IDisposable> TooltipRegistrations { get; } = new();
 
-    public event Action<string> EmoteSelected;
+    public event Action<string>? EmoteSelected;
 
     public ChatEmotePicker(ChatEmoteAtlas atlas, SkinV2ChatEmotesConfig config)
     {
@@ -137,7 +137,7 @@ internal sealed class ChatEmotePicker : Sprite
         Grid.RefreshLayout();
     }
 
-    private void OnSearchQueryChanged(object sender, BindableValueChangedEventArgs<string> args) => RebuildGrid();
+    private void OnSearchQueryChanged(object? sender, BindableValueChangedEventArgs<string> args) => RebuildGrid();
 
     public override void Destroy()
     {
@@ -147,7 +147,7 @@ internal sealed class ChatEmotePicker : Sprite
             registration.Dispose();
 
         TooltipRegistrations.Clear();
-        EmoteSelected = null;
+        EmoteSelected = null!;
 
         base.Destroy();
         SearchQuery.Dispose();

@@ -272,7 +272,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Menu
             {
                 if (ImGui.MenuItem(LocalizationManager.Get("Screen_Editor_DefaultLayer"), ""))
                 {
-                    Screen.ActionManager.Perform(new EditorActionMoveObjectsToLayer(Screen.ActionManager, Screen.WorkingMap, null,
+                    Screen.ActionManager.Perform(new EditorActionMoveObjectsToLayer(Screen.ActionManager, Screen.WorkingMap, null!,
                         new List<HitObjectInfo>(Screen.SelectedHitObjects.Value)));
                 }
 
@@ -514,7 +514,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Menu
             if (ImGui.BeginMenu(LocalizationManager.Get("Screen_Editor_ReferenceDifficulty")))
             {
                 if (ImGui.MenuItem(LocalizationManager.Get("Screen_Editor_None"), "", Screen.UneditableMap.Value == null))
-                    Screen.UneditableMap.Value = null;
+                    Screen.UneditableMap.Value = null!;
 
                 foreach (var map in Screen.Map.Mapset.Maps)
                 {
@@ -527,7 +527,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Menu
                     {
                         ThreadScheduler.Run(() =>
                         {
-                            if (Screen.UneditableMap.Value != null)
+                            if (Screen.UneditableMap!.Value != null)
                             {
                                 lock (Screen.UneditableMap.Value)
                                     Screen.UneditableMap.Value = map.LoadQua();
@@ -548,7 +548,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Menu
                 if (ImGui.MenuItem(LocalizationManager.Get("Screen_Editor_CurrentSkin"), "", ConfigManager.EditorNoteSkin.Value == null))
                 {
                     Transitioner.FadeIn();
-                    ConfigManager.EditorNoteSkin.Value = null;
+                    ConfigManager.EditorNoteSkin.Value = null!;
                     SkinManager.TimeEditorSkinReloadRequested = GameBase.Game.TimeRunning;
                 }
 

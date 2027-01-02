@@ -14,7 +14,7 @@ namespace Quaver.Shared.Database
 
         /// <summary>
         /// </summary>
-        public static SQLiteConnection Connection { get; private set; }
+        public static SQLiteConnection Connection { get; private set; } = null!;
 
         /// <summary>
         /// </summary>

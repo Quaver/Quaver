@@ -17,7 +17,7 @@ public static class StructuredConfigManager
     /// <summary>
     ///     These are all values that should never ben
     /// </summary>
-    private static string _gameDirectory;
+    private static string _gameDirectory = null!;
 
     [StructuredPropertyIgnore] private static string ConfigPath => _gameDirectory + "/quaver.structcfg.json";
 
@@ -43,7 +43,7 @@ public static class StructuredConfigManager
     [StructuredPropertyIgnore]
     private static long LastWrite { get; set; }
 
-    internal static Bindable<WindowStates> WindowStates { get; private set; }
+    internal static Bindable<WindowStates> WindowStates { get; private set; } = null!;
 
     /// <summary>
     ///     Reads a Bindable<T>. Works on all types.
@@ -56,7 +56,7 @@ public static class StructuredConfigManager
         // Attempt to parse the value and default it if it can't.
         try
         {
-            binded.Value = data.GetType().GetProperty(name)?.GetValue(data) as T;
+            binded.Value = (data.GetType().GetProperty(name)?.GetValue(data) as T)!;
             useDefault = binded.Value == null;
         }
         catch (Exception e)
@@ -78,7 +78,7 @@ public static class StructuredConfigManager
     /// </summary>
     /// <param name="sender"></param>
     /// <param name="d"></param>
-    private static void AutoSaveConfiguration<T>(object sender, BindableValueChangedEventArgs<T> d)
+    private static void AutoSaveConfiguration<T>(object? sender, BindableValueChangedEventArgs<T> d)
     {
         // ReSharper disable once ArrangeMethodOrOperatorBody
         CommonTaskScheduler.Add(CommonTask.WriteStructuredConfig);
@@ -105,8 +105,8 @@ public static class StructuredConfigManager
             try
             {
                 var bindable = prop.GetValue(null);
-                var value = prop.PropertyType.GetProperty("Value").GetValue(bindable);
-                data.GetType().GetProperty(prop.Name).SetValue(data, value);
+                var value = prop.PropertyType.GetProperty("Value")!.GetValue(bindable);
+                data.GetType().GetProperty(prop.Name)!.SetValue(data, value);
             }
             catch (Exception e)
             {

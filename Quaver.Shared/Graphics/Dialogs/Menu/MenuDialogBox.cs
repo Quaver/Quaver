@@ -14,7 +14,7 @@ namespace Quaver.Shared.Graphics.Dialogs.Menu
 
         /// <summary>
         /// </summary>
-        private MenuDialogScrollContainer Container { get; set; }
+        private MenuDialogScrollContainer Container { get; set; } = null!;
 
         /// <summary>
         /// </summary>

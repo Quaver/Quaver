@@ -155,7 +155,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) {
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) {
             Icon.Image = GetTexture();
             MapLoadingScreen.QueueStreamerFilesWrite(250);
         }
@@ -171,7 +171,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Components
 
                 return ModManager.GetTexture(Mod.ModIdentifier, !ModManager.IsActivated(Mod.ModIdentifier));
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 return FontAwesome.Get(FontAwesomeIcon.fa_question_sign);
             }

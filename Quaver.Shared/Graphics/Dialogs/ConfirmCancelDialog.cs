@@ -30,32 +30,32 @@ namespace Quaver.Shared.Graphics.Dialogs
         /// <summary>
         ///     The box where all the content is contained.
         /// </summary>
-        public Sprite ContainingBox { get; set; }
+        public Sprite ContainingBox { get; set; } = null!;
 
         /// <summary>
         ///     The top line of the containing box.
         /// </summary>
-        public Line TopLine { get; set; }
+        public Line TopLine { get; set; } = null!;
 
         /// <summary>
         ///     Text that asks the user if they're sure.
         /// </summary>
-        public SpriteText AreYouSure { get; set; }
+        public SpriteText AreYouSure { get; set; } = null!;
 
         /// <summary>
         ///     The line that divides AreYouSure and the buttons.
         /// </summary>
-        public Line DividerLine { get; set; }
+        public Line DividerLine { get; set; } = null!;
 
         /// <summary>
         ///     The button to confirm
         /// </summary>
-        public TextButton SureButton { get; set; }
+        public TextButton SureButton { get; set; } = null!;
 
         /// <summary>
         ///     The button to cancel the dialog.
         /// </summary>
-        public TextButton CancelButton { get; set; }
+        public TextButton CancelButton { get; set; } = null!;
 
         /// <summary>
         ///     The text displayed as a header
@@ -75,7 +75,7 @@ namespace Quaver.Shared.Graphics.Dialogs
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        public ConfirmCancelDialog(string headerText, EventHandler onConfirm, EventHandler onCancel = null) : base(0)
+        public ConfirmCancelDialog(string headerText, EventHandler onConfirm, EventHandler onCancel = null!) : base(0)
         {
             HeaderText = headerText;
             OnConfirm = onConfirm;

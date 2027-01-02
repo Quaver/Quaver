@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             Button.Clicked += OnClicked;
         }
 
-        private void OnClicked(object sender, EventArgs args) =>
+        private void OnClicked(object? sender, EventArgs args) =>
             OptionsActions.GenerateSkinConfig(focused => Focused = focused);
     }
 }

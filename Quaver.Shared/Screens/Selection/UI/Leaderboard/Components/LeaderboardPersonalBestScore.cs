@@ -22,16 +22,16 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoPersonalBestScore { get; set; }
+        private SpriteTextPlus NoPersonalBestScore { get; set; } = null!;
 
         /// <summary>
         ///     The displayed score
         /// </summary>
-        private DrawableLeaderboardScore Score { get; set; }
+        private DrawableLeaderboardScore Score { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -122,7 +122,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
             };
         }
 
-        private void OnScoresFetched(object sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
+        private void OnScoresFetched(object? sender, TaskCompleteEventArgs<Map, FetchedScoreStore> e)
         {
             ScheduleUpdate(() =>
             {
@@ -131,7 +131,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Components
                 if (e.Result.PersonalBest == null)
                     return;
 
-                Score = new DrawableLeaderboardScore(null, e.Result.PersonalBest, 1, true)
+                Score = new DrawableLeaderboardScore(null!, e.Result.PersonalBest, 1, true)
                 {
                     Parent = this,
                     Alignment = Alignment.MidCenter

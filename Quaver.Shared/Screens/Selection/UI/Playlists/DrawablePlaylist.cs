@@ -100,7 +100,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> e)
+        private void OnPlaylistChanged(object? sender, BindableValueChangedEventArgs<Playlist> e)
         {
             if (IsSelected)
                 Select();
@@ -112,7 +112,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPLaylistMapsManaged(object sender, PlaylistMapsManagedEventArgs e)
+        private void OnPLaylistMapsManaged(object? sender, PlaylistMapsManagedEventArgs e)
         {
             if (e.Playlist != Item)
                 return;
@@ -124,8 +124,8 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => UpdateContent(Item, Index);
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => UpdateContent(Item, Index);
 
-        private void OnOnlineRankedStatusUpdated(object sender, EventArgs e) => UpdateContent(Item, Index);
+        private void OnOnlineRankedStatusUpdated(object? sender, EventArgs e) => UpdateContent(Item, Index);
     }
 }

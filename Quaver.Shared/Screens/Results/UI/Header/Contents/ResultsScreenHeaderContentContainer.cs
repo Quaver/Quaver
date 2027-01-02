@@ -43,19 +43,19 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents
 
         /// <summary>
         /// </summary>
-        private ResultsTabSelector TabSelector { get; set; }
+        private ResultsTabSelector TabSelector { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus SongTitle { get; set; }
+        private SpriteTextPlus SongTitle { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Difficulty { get; set; }
+        private SpriteTextPlus Difficulty { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue Creator { get; set; }
+        private TextKeyValue Creator { get; set; } = null!;
 
         /// <summary>
         ///     The y spacing between each piece of text
@@ -64,7 +64,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents
 
         /// <summary>
         /// </summary>
-        private Sprite GradeSprite { get; set; }
+        private Sprite GradeSprite { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -84,7 +84,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents
 
             CreateAvatar();
             CreateTabSelector();
-            Avatar.Parent = this;
+            Avatar!.Parent = this;
 
             CreateSongTitle();
             CreateDifficulty();
@@ -196,7 +196,7 @@ namespace Quaver.Shared.Screens.Results.UI.Header.Contents
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnProcessorValueChanged(object sender, BindableValueChangedEventArgs<ScoreProcessor> e) =>
+        private void OnProcessorValueChanged(object? sender, BindableValueChangedEventArgs<ScoreProcessor> e) =>
             UpdateGradeTextureAndSize();
     }
 }

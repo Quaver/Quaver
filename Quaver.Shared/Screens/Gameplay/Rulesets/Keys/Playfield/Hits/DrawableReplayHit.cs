@@ -74,7 +74,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Hits
             }
         }
 
-        private NoteControllerKeys NoteController { get; set; }
+        private NoteControllerKeys NoteController { get; set; } = null!;
 
         /// <summary>
         ///     Computes the hit position and the perfect hit position.

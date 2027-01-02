@@ -41,22 +41,22 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private readonly List<RoundedButton> Buttons = new List<RoundedButton>();
 
-        private FlexContainer ModalLayout { get; set; }
-        private Sprite Banner { get; set; }
-        private Sprite Panel { get; set; }
-        private FlexContainer FormLayout { get; set; }
-        private FlexContainer ButtonsLayout { get; set; }
+        private FlexContainer ModalLayout { get; set; } = null!;
+        private Sprite Banner { get; set; } = null!;
+        private Sprite Panel { get; set; } = null!;
+        private FlexContainer FormLayout { get; set; } = null!;
+        private FlexContainer ButtonsLayout { get; set; } = null!;
 
         private int FormItemCount { get; set; }
         private float FormItemsHeight { get; set; }
         private bool Closing { get; set; }
         protected bool IsClosing => Closing;
-        private Textbox PendingInitialFocus { get; set; }
+        private Textbox PendingInitialFocus { get; set; } = null!;
         private bool ClosedCallbackInvoked { get; set; }
         private bool TrackingCurrentMapBanner { get; set; }
-        private Texture2D OwnedBannerTexture { get; set; }
+        private Texture2D OwnedBannerTexture { get; set; } = null!;
         private long BannerRequestVersion { get; set; }
-        private string LoadedBannerDirectory { get; set; }
+        private string LoadedBannerDirectory { get; set; } = null!;
         protected float FormWidth => FormLayout.Width;
         protected Vector2 BannerSize => new Vector2(Config.Width, Config.BannerHeight);
 
@@ -73,10 +73,10 @@ namespace Quaver.Shared.Screens.V2.UI
 
             TrackingCurrentMapBanner = true;
             MapManager.Selected.ValueChanged += OnSelectedMapChanged;
-            LoadCurrentMapBanner(MapManager.Selected?.Value);
+            LoadCurrentMapBanner(MapManager.Selected?.Value!);
         }
 
-        public ModalDialog(string title, string description, Action onClosed = null) : base(0)
+        public ModalDialog(string title, string description, Action onClosed = null!) : base(0)
         {
             if (title == null)
                 throw new ArgumentNullException(nameof(title));
@@ -181,7 +181,7 @@ namespace Quaver.Shared.Screens.V2.UI
             RefreshLayout();
         }
 
-        public Textbox AddTextInput(string label = "", string initialText = "", string placeholder = "", int maxCharacters = 64, bool initiallyFocused = false, Action<string> onSubmit = null)
+        public Textbox AddTextInput(string label = "", string initialText = "", string placeholder = "", int maxCharacters = 64, bool initiallyFocused = false, Action<string>? onSubmit = null)
         {
             if (maxCharacters <= 0)
                 throw new ArgumentOutOfRangeException(nameof(maxCharacters));
@@ -312,7 +312,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     PendingInitialFocus.ReadjustCursor();
                 }
 
-                PendingInitialFocus = null;
+                PendingInitialFocus = null!;
             }
 
             if (Container.Width != Width || Container.Height != Height)
@@ -351,7 +351,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void ReleaseControls()
         {
-            PendingInitialFocus = null;
+            PendingInitialFocus = null!;
 
             foreach (var input in TextInputs)
             {
@@ -385,11 +385,11 @@ namespace Quaver.Shared.Screens.V2.UI
             InvokeClosedCallback();
             base.Destroy();
             DisposeOwnedBanner(OwnedBannerTexture);
-            OwnedBannerTexture = null;
+            OwnedBannerTexture = null!;
             Skin.Dispose();
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) =>
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) =>
             LoadCurrentMapBanner(args.Value);
 
         private void LoadCurrentMapBanner(Map map)
@@ -420,17 +420,17 @@ namespace Quaver.Shared.Screens.V2.UI
                         banner == null || banner.IsDisposed || loadedMapset == null ||
                         MapManager.Selected?.Value?.Mapset?.Directory != directory)
                     {
-                        DisposeOwnedBanner(banner);
+                        DisposeOwnedBanner(banner!);
                         return;
                     }
 
                     var previous = OwnedBannerTexture;
-                    OwnedBannerTexture = banner == UserInterface.DefaultBanner ? null : banner;
+                    OwnedBannerTexture = banner == UserInterface.DefaultBanner ? null! : banner;
                     LoadedBannerDirectory = directory;
                     SetBannerImage(banner);
 
                     if (previous != banner)
-                        DisposeOwnedBanner(previous);
+                        DisposeOwnedBanner(previous!);
                 });
             });
         }

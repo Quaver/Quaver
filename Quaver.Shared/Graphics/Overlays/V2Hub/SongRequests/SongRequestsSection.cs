@@ -40,18 +40,18 @@ public class SongRequestsSection : Container
     private bool PreviewMode { get; }
 
     private FlexContainer Layout { get; set; }
-    private RoundedButton AlertsButton { get; set; }
-    private ToggleV2 AlertsToggle { get; set; }
-    private RoundedButton TwitchButton { get; set; }
-    private RoundedButton ClearButton { get; set; }
-    private SongRequestList Scroll { get; set; }
-    private SpriteTextPlus EmptyMessage { get; set; }
-    private SongRequestRightClickOptions RequestMenu { get; set; }
+    private RoundedButton AlertsButton { get; set; } = null!;
+    private ToggleV2 AlertsToggle { get; set; } = null!;
+    private RoundedButton TwitchButton { get; set; } = null!;
+    private RoundedButton ClearButton { get; set; } = null!;
+    private SongRequestList Scroll { get; set; } = null!;
+    private SpriteTextPlus EmptyMessage { get; set; } = null!;
+    private SongRequestRightClickOptions RequestMenu { get; set; } = null!;
     private SkinV2DropdownConfig DropdownStyle { get; set; }
-    private OnlineClient SubscribedClient { get; set; }
-    private string PreviousTwitchUsername { get; set; }
+    private OnlineClient SubscribedClient { get; set; } = null!;
+    private string PreviousTwitchUsername { get; set; } = null!;
     private bool TwitchLabelInitialized { get; set; }
-    internal Sprite Header { get; private set; }
+    internal Sprite Header { get; private set; } = null!;
 
     public SongRequestsSection(ScalableVector2 size, SkinStoreV2Lease skin, SkinV2Config rootConfig, bool previewMode = false)
     {
@@ -81,7 +81,7 @@ public class SongRequestsSection : Container
 
         OnlineManager.Status.ValueChanged += OnConnectionStatusChanged;
         SubscribeToRequests();
-        Layout.RefreshLayout();
+        Layout!.RefreshLayout();
     }
 
     private void CreateLayout()
@@ -271,7 +271,7 @@ public class SongRequestsSection : Container
     private void DismissRequestMenu()
     {
         RequestMenu?.Destroy();
-        RequestMenu = null;
+        RequestMenu = null!;
     }
 
     private void DeleteRequest(SongRequest request)
@@ -365,12 +365,12 @@ public class SongRequestsSection : Container
             return;
 
         SubscribedClient.OnSongRequestReceived -= OnSongRequestReceived;
-        SubscribedClient = null;
+        SubscribedClient = null!;
     }
 
-    private void OnSongRequestReceived(object sender, SongRequestEventArgs e) => AddScheduledUpdate(RefreshRequests);
+    private void OnSongRequestReceived(object? sender, SongRequestEventArgs e) => AddScheduledUpdate(RefreshRequests);
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(() =>
     {
         if (e.Value == ConnectionStatus.Connected)
             SubscribeToRequests();

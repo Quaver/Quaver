@@ -31,17 +31,17 @@ namespace Quaver.Shared.Database.Playlists
         /// <summary>
         ///     The name of the playlist
         /// </summary>
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
 
         /// <summary>
         ///     The person who created the playlist
         /// </summary>
-        public string Creator { get; set; }
+        public string Creator { get; set; } = null!;
 
         /// <summary>
         ///     Small description about the playlist
         /// </summary>
-        public string Description { get; set; }
+        public string Description { get; set; } = null!;
 
         /// <summary>
         ///     The ID for the map pool of the playlist (if exists)
@@ -134,9 +134,9 @@ namespace Quaver.Shared.Database.Playlists
 
                                 var fileName = StringHelper.FileNameSafeString($"{map.Artist} - {map.Title} [{map.DifficultyName}].qua");
                                 var fileSavePath = $"{tempFolder}/{exportDirectory}/{fileName}";
-                                stepFile.ToQuas().Find(x => x.DifficultyName == map.DifficultyName).Save(fileSavePath);
+                                stepFile.ToQuas().Find(x => x.DifficultyName == map.DifficultyName)!.Save(fileSavePath);
 
-                                foreach (var file in Directory.GetFiles(folderPath))
+                                foreach (var file in Directory.GetFiles(folderPath!))
                                 {
                                     if (!file.EndsWith(".sm") && !file.EndsWith(".ssc"))
                                         File.Copy(file, $"{tempFolder}/{exportDirectory}/{Path.GetFileName(file)}");
@@ -216,17 +216,17 @@ namespace Quaver.Shared.Database.Playlists
 
         internal class PlaylistExportMetadata
         {
-            public string Name { get; set; }
+            public string Name { get; set; } = null!;
 
-            public string Creator { get; set; }
+            public string Creator { get; set; } = null!;
 
-            public string Description { get; set; }
+            public string Description { get; set; } = null!;
 
             public int OnlineMapPoolId { get; set; }
 
             public int OnlineMapPoolCreatorId { get; set; }
 
-            public List<string> Maps { get; set; }
+            public List<string> Maps { get; set; } = null!;
         }
     }
 }

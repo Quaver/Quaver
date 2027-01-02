@@ -26,20 +26,20 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels
 
         /// <summary>
         /// </summary>
-        public Container Header { get; private set; }
+        public Container Header { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        protected SpriteTextPlus HeaderText { get; private set; }
+        protected SpriteTextPlus HeaderText { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Container Content { get; private set; }
+        public Container Content { get; private set; } = null!;
 
         /// <summary>
         ///     The button used to collapse and expand the panel.
         /// </summary>
-        protected IconButton CollapseButton { get; private set; }
+        protected IconButton CollapseButton { get; private set; } = null!;
 
         /// <summary>
         ///     Whether the panel is currently collapsed.

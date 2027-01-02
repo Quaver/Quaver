@@ -22,7 +22,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
         /// <summary>
         ///     Timing line sprite that is associated with this object
         /// </summary>
-        public TimingLine Line { get; private set; }
+        public TimingLine Line { get; private set; } = null!;
 
         /// <summary>
         ///     information used for the lines representing every 4 beats on the playfield
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.Gameplay.Rulesets.Keys.Playfield.Lines
         {
             Line.Visible = false;
             var temp = Line;
-            Line = null;
+            Line = null!;
             return temp;
         }
     }

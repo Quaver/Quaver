@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e) => SetText();
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e) => SetText();
 
         /// <summary>
         /// </summary>
@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.MapInformation.Metadata
             return Math.Floor(MapManager.Selected.Value.NotesPerSecond * 100) / 100;
         }
 
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => SetText();
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => SetText();
 
         private void SetText() => ScheduleUpdate(() => Value.Text = GetNotesPerSecond().ToString());
     }

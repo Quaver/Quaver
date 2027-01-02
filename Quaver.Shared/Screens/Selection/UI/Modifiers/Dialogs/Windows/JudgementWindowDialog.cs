@@ -27,75 +27,75 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
     {
         /// <summary>
         /// </summary>
-        private Sprite Panel { get; set; }
+        private Sprite Panel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Title { get; set; }
+        private SpriteTextPlus Title { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HeaderBackground { get; set; }
+        private Sprite HeaderBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite FooterBackground { get; set; }
+        private Sprite FooterBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite ContentBackground { get; set; }
+        private Sprite ContentBackground { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus FootNote { get; set; }
+        private SpriteTextPlus FootNote { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite HeaderBanner { get; set; }
+        private Sprite HeaderBanner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus TextPresets { get; set; }
+        private SpriteTextPlus TextPresets { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite CloseButton { get; set; }
+        private Sprite CloseButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton DeleteButton { get; set; }
+        private IconButton DeleteButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton ResetButton { get; set; }
+        private IconButton ResetButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private IconButton CreateButton { get; set; }
+        private IconButton CreateButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JudgementWindowScrollContainer JudgementWindowScrollContainer { get; set; }
+        private JudgementWindowScrollContainer JudgementWindowScrollContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Dictionary<Judgement, JudgementWindowSlider> Sliders { get; set; }
+        private Dictionary<Judgement, JudgementWindowSlider> Sliders { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextboxTabControl TabControl { get; set; }
+        private TextboxTabControl TabControl { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LabelledTextbox NameTextbox { get; set; }
+        private LabelledTextbox NameTextbox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JudgementWindowDropdown ComboBreak { get; set; }
+        private JudgementWindowDropdown ComboBreak { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private JudgementWindowDropdown LNMiss { get; set; }
+        private JudgementWindowDropdown LNMiss { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -532,7 +532,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Modifiers.Dialogs.Windows
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> e)
+        private void OnSelectedWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> e)
         {
             HandleButtonVisibility();
 

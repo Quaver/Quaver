@@ -98,29 +98,29 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             { Judgement.Miss, -50f }
         };
 
-        private ScrollContainer PreventScroll { get; set; }
-        private FlexContainer DialogLayout { get; set; }
+        private ScrollContainer PreventScroll { get; set; } = null!;
+        private FlexContainer DialogLayout { get; set; } = null!;
 
         // Left panel
-        private RoundedButton BuiltInTabButton { get; set; }
-        private RoundedButton CustomTabButton { get; set; }
-        private RoundedButton CreatePresetButton { get; set; }
-        private HorizontalClippingContainer PresetListClip { get; set; }
-        private ScrollContainer PresetListScroll { get; set; }
-        private FlexContainer PresetListLayout { get; set; }
-        private SpriteTextPlus EmptyCustomState { get; set; }
+        private RoundedButton BuiltInTabButton { get; set; } = null!;
+        private RoundedButton CustomTabButton { get; set; } = null!;
+        private RoundedButton CreatePresetButton { get; set; } = null!;
+        private HorizontalClippingContainer PresetListClip { get; set; } = null!;
+        private ScrollContainer PresetListScroll { get; set; } = null!;
+        private FlexContainer PresetListLayout { get; set; } = null!;
+        private SpriteTextPlus EmptyCustomState { get; set; } = null!;
         private List<PresetListItem> PresetRows { get; } = new List<PresetListItem>();
         private bool ShowingCustomTab { get; set; }
 
         // Right panel controls
-        private CharacterCountTextbox BadgeTextbox { get; set; }
-        private CharacterCountTextbox NameTextbox { get; set; }
-        private Bindable<Judgement> ComboBreakBindable { get; set; }
-        private Bindable<Judgement> LNMissBindable { get; set; }
-        private V2Dropdown<Judgement> ComboBreakDropdown { get; set; }
-        private V2Dropdown<Judgement> LNMissDropdown { get; set; }
+        private CharacterCountTextbox BadgeTextbox { get; set; } = null!;
+        private CharacterCountTextbox NameTextbox { get; set; } = null!;
+        private Bindable<Judgement> ComboBreakBindable { get; set; } = null!;
+        private Bindable<Judgement> LNMissBindable { get; set; } = null!;
+        private V2Dropdown<Judgement> ComboBreakDropdown { get; set; } = null!;
+        private V2Dropdown<Judgement> LNMissDropdown { get; set; } = null!;
         private Dictionary<Judgement, JudgementWindowRow> JudgementRows { get; } = new Dictionary<Judgement, JudgementWindowRow>();
-        private TextboxTabControl TabControl { get; set; }
+        private TextboxTabControl TabControl { get; set; } = null!;
         private List<IDisposable> TooltipRegistrations { get; } = new List<IDisposable>();
 
         private bool Synchronizing { get; set; }
@@ -682,7 +682,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             }
         }
 
-        private void OnSelectedWindowsChanged(object sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
+        private void OnSelectedWindowsChanged(object? sender, BindableValueChangedEventArgs<JudgementWindows> args) =>
             AddScheduledUpdate(() =>
             {
                 if (!IsDisposed)
@@ -722,7 +722,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             JudgementWindowsDatabaseCache.NotifyPresetsChanged();
         }
 
-        private void OnComboBreakChanged(object sender, BindableValueChangedEventArgs<Judgement> args)
+        private void OnComboBreakChanged(object? sender, BindableValueChangedEventArgs<Judgement> args)
         {
             if (Synchronizing)
                 return;
@@ -734,7 +734,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             selected.ComboBreakJudgement = args.Value;
         }
 
-        private void OnLNMissChanged(object sender, BindableValueChangedEventArgs<Judgement> args)
+        private void OnLNMissChanged(object? sender, BindableValueChangedEventArgs<Judgement> args)
         {
             if (Synchronizing)
                 return;
@@ -984,7 +984,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Panel.Modifiers
             DialogManager.Dismiss(this);
         }
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs args) =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs args) =>
             AddScheduledUpdate(() =>
             {
                 if (IsDisposed)

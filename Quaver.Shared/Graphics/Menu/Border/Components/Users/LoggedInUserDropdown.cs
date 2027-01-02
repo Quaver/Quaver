@@ -172,7 +172,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components.Users
             ScreenDarkness.FadeTo(0f, Easing.Linear, 200);
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (IsOpen)
                 Open();

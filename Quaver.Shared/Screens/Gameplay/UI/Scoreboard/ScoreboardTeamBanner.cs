@@ -89,7 +89,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             base.Destroy();
         }
 
-        private void OnTeamWinCountChanged(object sender, TeamWinCountEventArgs e)
+        private void OnTeamWinCountChanged(object? sender, TeamWinCountEventArgs e)
         {
             switch (Scoreboard.Team)
             {

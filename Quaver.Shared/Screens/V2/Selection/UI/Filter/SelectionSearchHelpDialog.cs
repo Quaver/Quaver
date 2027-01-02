@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         private static readonly Color PrimaryTextColor = SkinV2Color.Parse("#FFFFFFFF");
         private static readonly Color SecondaryTextColor = SkinV2Color.Parse("#A3B2CDFF");
 
-        private Sprite Panel { get; set; }
+        private Sprite Panel { get; set; } = null!;
         private bool IsDownloadSearch { get; }
         private bool Closing { get; set; }
 

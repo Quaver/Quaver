@@ -35,7 +35,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
 
         /// <summary>
         /// </summary>
-        private Keys[] PreviousPressedKeys { get; set; }
+        private Keys[] PreviousPressedKeys { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -64,7 +64,7 @@ namespace Quaver.Shared.Screens.Options.Items.Custom
             {
                 Focused = false;
                 InitializeText();
-                Text.Tint = Colors.MainAccent;
+                Text!.Tint = Colors.MainAccent;
             };
 
             Text = new SpriteTextPlus(FontManager.GetWobbleFont(Fonts.InterSemiBold), "", 18)

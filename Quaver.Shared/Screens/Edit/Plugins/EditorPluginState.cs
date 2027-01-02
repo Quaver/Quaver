@@ -87,7 +87,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         private Action ClosePluginAction { get; }
 
         [MoonSharpVisible(false)]
-        public EditorPluginState(ImGuiOptions options) : this(options, null)
+        public EditorPluginState(ImGuiOptions options) : this(options, null!)
         {
         }
 

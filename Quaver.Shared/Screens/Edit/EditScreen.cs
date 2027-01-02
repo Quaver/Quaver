@@ -74,7 +74,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         public override QuaverScreenType Type { get; } = QuaverScreenType.Editor;
 
-        public Timer BackupScheduler { get; private set; }
+        public Timer BackupScheduler { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -83,23 +83,23 @@ namespace Quaver.Shared.Screens.Edit
         /// <summary>
         ///     The most recent backup of the map, used for comparing changes.
         /// </summary>
-        public Qua BackupQua { get; private set; }
+        public Qua BackupQua { get; private set; } = null!;
 
         /// <summary>
         ///     A copy of the original and unedited map
         /// </summary>
-        public Qua OriginalQua { get; }
+        public Qua OriginalQua { get; } = null!;
 
         /// <summary>
         ///     The map that is being worked on by the user
         /// </summary>
-        public Qua WorkingMap { get; }
+        public Qua WorkingMap { get; } = null!;
 
         /// <summary>
         ///     The uneditable map that is currently being viewed. Usually used for
         ///     viewing multiple difficulties at a time.
         /// </summary>
-        public Bindable<Qua> UneditableMap { get; }
+        public Bindable<Qua> UneditableMap { get; } = null!;
 
         /// <summary>
         ///     The index of the difficulty to reference (<see cref="UneditableMap"/>)
@@ -109,7 +109,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <summary>
         ///     The AudioTrack to be used during this edit session
         /// </summary>
-        public IAudioTrack Track { get; private set; }
+        public IAudioTrack Track { get; private set; } = null!;
 
         /// <summary>
         ///     The background used for visual testing
@@ -119,12 +119,12 @@ namespace Quaver.Shared.Screens.Edit
         /// <summary>
         ///     The currently active skin (for gameplay preview)
         /// </summary>
-        public Bindable<SkinStore> Skin { get; private set; }
+        public Bindable<SkinStore> Skin { get; private set; } = null!;
 
         /// <summary>
         ///     The currently active skin (for editor previw)
         /// </summary>
-        public Bindable<SkinStore> EditorSkin { get; private set; }
+        public Bindable<SkinStore> EditorSkin { get; private set; } = null!;
 
         /// <summary>
         ///     The index of the hitobjects in which hitsounds are being played
@@ -278,19 +278,19 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        private Metronome Metronome { get; }
+        private Metronome Metronome { get; } = null!;
 
         /// <summary>
         /// </summary>
-        public List<IEditorPlugin> Plugins { get; private set; }
+        public List<IEditorPlugin> Plugins { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Dictionary<EditorBuiltInPlugin, IEditorPlugin> BuiltInPlugins { get; private set; }
+        public Dictionary<EditorBuiltInPlugin, IEditorPlugin> BuiltInPlugins { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public EditorActionManager ActionManager { get; private set; }
+        public EditorActionManager ActionManager { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -299,7 +299,7 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        public Bindable<EditorLayerInfo> SelectedLayer { get; } = new Bindable<EditorLayerInfo>(null);
+        public Bindable<EditorLayerInfo> SelectedLayer { get; } = new Bindable<EditorLayerInfo>(null!);
 
         /// <summary>
         ///     The fraction scaling of ImGui Windows.
@@ -326,7 +326,7 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        public EditorInputManager InputManager { get; private set; }
+        public EditorInputManager InputManager { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -351,7 +351,7 @@ namespace Quaver.Shared.Screens.Edit
         ///     This is used to place LN in livemapping.
         ///     The 0th element is not used. Use 1-indexed lane number to index into this array.
         /// </summary>
-        private readonly HitObjectInfo[] heldLivemapHitObjectInfos;
+        private readonly HitObjectInfo[] heldLivemapHitObjectInfos = null!;
 
         /// <summary>
         ///     The scroll group id to place SVs to if the scroll group provided to <see cref="ActionManager"/> is null
@@ -379,11 +379,11 @@ namespace Quaver.Shared.Screens.Edit
 
         /// <summary>
         /// </summary>
-        public EditScreen(Map map, IAudioTrack track = null, EditorVisualTestBackground visualTestBackground = null, string initialSelection = null) : this(map, track, visualTestBackground, false, initialSelection)
+        public EditScreen(Map map, IAudioTrack track = null!, EditorVisualTestBackground visualTestBackground = null!, string initialSelection = null!) : this(map, track, visualTestBackground, false, initialSelection)
         {
         }
 
-        private EditScreen(Map map, bool loadAudioTrackFromMapFile) : this(map, null, null, loadAudioTrackFromMapFile, null)
+        private EditScreen(Map map, bool loadAudioTrackFromMapFile) : this(map, null!, null!, loadAudioTrackFromMapFile, null!)
         {
         }
 
@@ -420,7 +420,7 @@ namespace Quaver.Shared.Screens.Edit
             SetAudioTrack(track);
 
             ActionManager = new EditorActionManager(this, WorkingMap);
-            UneditableMap = new Bindable<Qua>(null);
+            UneditableMap = new Bindable<Qua>(null!);
             Metronome = new Metronome(WorkingMap, Track,
                 ConfigManager.GlobalAudioOffset ?? new BindableInt(0, -500, 500), MetronomePlayHalfBeats);
 
@@ -453,7 +453,7 @@ namespace Quaver.Shared.Screens.Edit
             InputManager = new EditorInputManager(this);
         }
 
-        private void ActionManagerOnTimingGroupDeleted(object sender, EditorTimingGroupRemovedEventArgs e)
+        private void ActionManagerOnTimingGroupDeleted(object? sender, EditorTimingGroupRemovedEventArgs e)
         {
             foreach (var hitObjectInfo in Clipboard)
             {
@@ -465,7 +465,7 @@ namespace Quaver.Shared.Screens.Edit
                 SelectedScrollGroupId = Qua.DefaultScrollGroupId;
         }
 
-        private void ActionManagerOnTimingGroupRenamed(object sender, EditorTimingGroupRenamedEventArgs e)
+        private void ActionManagerOnTimingGroupRenamed(object? sender, EditorTimingGroupRenamedEventArgs e)
         {
             foreach (var hitObjectInfo in Clipboard)
             {
@@ -606,11 +606,11 @@ namespace Quaver.Shared.Screens.Edit
             Plugins.Clear();
             BuiltInPlugins.Clear();
 
-            View = null;
-            ActionManager = null;
-            BackupScheduler = null;
+            View = null!;
+            ActionManager = null!;
+            BackupScheduler = null!;
             if (EditorPluginUtils.EditScreen == this)
-                EditorPluginUtils.EditScreen = null;
+                EditorPluginUtils.EditScreen = null!;
 
             // The editor can release a very large, long-lived managed graph. Request collection after the screen
             // transition has finished, without blocking the game thread or retaining this screen in the callback.
@@ -1268,7 +1268,7 @@ namespace Quaver.Shared.Screens.Edit
                 {
                     StartTime = (float)Track.Time,
                     Multiplier = WorkingMap.GetScrollVelocityAt(Track.Time)?.Multiplier ?? 1.0f
-                }, null);
+                }, null!);
             }
             else
             {
@@ -1325,7 +1325,7 @@ namespace Quaver.Shared.Screens.Edit
                             heldLivemapHitObjectInfos[lane].EndTime, time);
                     }
                 }
-                heldLivemapHitObjectInfos[lane] = null;
+                heldLivemapHitObjectInfos[lane] = null!;
                 return;
             }
 
@@ -1652,7 +1652,7 @@ namespace Quaver.Shared.Screens.Edit
 
                 var startTime = fromStart ? 0 : Track.Time;
 
-                return new GameplayScreen(map, "", new List<Score>(), null, true, startTime, false, null, null, false,
+                return new GameplayScreen(map, "", new List<Score>(), null!, true, startTime, false, null!, null!, false,
                     true);
             });
         }
@@ -1895,7 +1895,7 @@ namespace Quaver.Shared.Screens.Edit
             if (WorkingMap.Bookmarks.Count == 0)
                 return;
 
-            BookmarkInfo nextBookmark = null;
+            BookmarkInfo nextBookmark = null!;
 
             var closest = WorkingMap.Bookmarks.OrderBy(x => Math.Abs(x.StartTime - Track.Time)).First();
             var index = WorkingMap.Bookmarks.IndexOf(closest);
@@ -1932,13 +1932,13 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnTrackSeeked(object sender, TrackSeekedEventArgs e) => SetHitSoundObjectIndex();
+        private void OnTrackSeeked(object? sender, TrackSeekedEventArgs e) => SetHitSoundObjectIndex();
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPitchedChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnPitchedChanged(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (Track == AudioEngine.Track)
                 return;
@@ -1951,7 +1951,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnSkinLoaded(object sender, SkinReloadedEventArgs e)
+        private void OnSkinLoaded(object? sender, SkinReloadedEventArgs e)
         {
             if (EditorSkin.Value != SkinManager.EditorSkin)
                 EditorSkin.Value = SkinManager.EditorSkin;
@@ -1962,7 +1962,7 @@ namespace Quaver.Shared.Screens.Edit
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnEditorSkinLoaded(object sender, SkinReloadedEventArgs e)
+        private void OnEditorSkinLoaded(object? sender, SkinReloadedEventArgs e)
         {
             if (EditorSkin.Value != SkinManager.EditorSkin)
                 EditorSkin.Value = SkinManager.EditorSkin;
@@ -1973,7 +1973,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnFileDropped(object sender, string e)
+        private void OnFileDropped(object? sender, string e)
         {
             var file = e.ToLower();
 
@@ -2102,7 +2102,7 @@ namespace Quaver.Shared.Screens.Edit
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void LoadReferenceDifficulty(object sender, BindableValueChangedEventArgs<int> e)
+        private void LoadReferenceDifficulty(object? sender, BindableValueChangedEventArgs<int> e)
         {
             ShowReferenceDifficulty();
         }
@@ -2125,7 +2125,7 @@ namespace Quaver.Shared.Screens.Edit
             });
         }
 
-        void MakeScheduledMapBackup(object _)
+        void MakeScheduledMapBackup(object? _)
         {
             // We likely need to clone this because we are in a different thread,
             // which could cause mutation during enumeration, and an exception thrown.

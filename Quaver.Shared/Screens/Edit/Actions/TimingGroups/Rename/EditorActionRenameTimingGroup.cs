@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.TimingGroups.Rename
         public string NewId { get; }
         public string OldId { get; }
 
-        public TimingGroup TimingGroup { get; private set; }
+        public TimingGroup TimingGroup { get; private set; } = null!;
 
         public List<HitObjectInfo> ChildHitObjects { get; private set; }
 

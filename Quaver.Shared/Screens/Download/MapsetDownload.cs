@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.Download
         /// <summary>
         ///     Json containing the mapset.
         /// </summary>
-        public JToken Mapset { get; }
+        public JToken Mapset { get; } = null!;
 
         /// <summary>
         /// </summary>
@@ -48,22 +48,22 @@ namespace Quaver.Shared.Screens.Download
 
         /// <summary>
         /// </summary>
-        public Bindable<FileDownloader> FileDownloader { get; } = new(null);
+        public Bindable<FileDownloader> FileDownloader { get; } = new(null!);
 
         /// <summary>
         /// </summary>
-        public Bindable<DownloadProgressEventArgs> Progress { get; } = new(null);
+        public Bindable<DownloadProgressEventArgs> Progress { get; } = new(null!);
 
         /// <summary>
         /// </summary>
-        public Bindable<DownloadStatusChangedEventArgs> Status { get; } = new(null);
+        public Bindable<DownloadStatusChangedEventArgs> Status { get; } = new(null!);
 
         /// <summary>
         ///     This is used to signal to <see cref="Quaver.Shared.Graphics.Overlays.Hub.Downloads.Scrolling.DownloadScrollContainer"/>
         ///     and <see cref="Quaver.Shared.Screens.Downloading.DownloadingScreen"/>
         ///     to remove this mapset download
         /// </summary>
-        public event EventHandler Removed;
+        public event EventHandler? Removed;
 
         private readonly ConcurrentQueue<DownloadProgressEventArgs> _progressChangedSlidingWindow = new();
         private long _slidingWindowBytesRead = 0;
@@ -103,7 +103,7 @@ namespace Quaver.Shared.Screens.Download
         public MapsetDownload(JToken mapset, string artist, string title, bool download = true)
         {
             Mapset = mapset;
-            MapsetId = (int)Mapset["id"];
+            MapsetId = (int)Mapset["id"]!;
 
             Artist = artist;
             Title = title;
@@ -158,7 +158,7 @@ namespace Quaver.Shared.Screens.Download
             }
         }
 
-        private void OnStatusUpdated(object o, DownloadStatusChangedEventArgs e)
+        private void OnStatusUpdated(object? o, DownloadStatusChangedEventArgs e)
         {
             if (e.CancelledOrComplete)
             {
@@ -190,7 +190,7 @@ namespace Quaver.Shared.Screens.Download
                 RemoveDownload();
         }
 
-        private void OnDownloadProgressChanged(object o, DownloadProgressEventArgs e)
+        private void OnDownloadProgressChanged(object? o, DownloadProgressEventArgs e)
         {
             // Update ETA
             AddToSlidingWindow(e);
@@ -212,7 +212,7 @@ namespace Quaver.Shared.Screens.Download
 
         protected virtual void CreateFileDownloader(string path)
         {
-            FileDownloader.Value = OnlineManager.Client?.DownloadMapset(path, MapsetId);
+            FileDownloader.Value = OnlineManager.Client?.DownloadMapset(path, MapsetId)!;
         }
 
         /// <summary>

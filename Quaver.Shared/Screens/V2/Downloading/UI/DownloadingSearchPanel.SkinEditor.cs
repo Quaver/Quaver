@@ -13,7 +13,7 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         private List<V2DropdownBase> Dropdowns { get; } = new();
         private List<RoundedButton> Buttons { get; } = new();
         private List<RoundedButton> RankedButtons { get; } = new();
-        private Drawable DifficultySlider { get; set; }
+        private Drawable DifficultySlider { get; set; } = null!;
         internal int OpenDropdownIndex => Dropdowns.FindIndex(dropdown => dropdown.Opened);
 
         internal void OpenDropdown(int index)
@@ -26,15 +26,15 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
         {
             const string filter = "Screens.Downloading.FilterStyle.";
             const string dropdown = "Screens.Downloading.Dropdown.";
-            V2DropdownBase OpenMenu() => Dropdowns.FirstOrDefault(item => item.Opened);
+            V2DropdownBase OpenMenu() => Dropdowns.FirstOrDefault(item => item.Opened)!;
 
             // The filter rebuilds its controls when a toggle changes.
             SkinEditorTarget Controls(string id, string label, IEnumerable<Drawable> controls, params string[] paths) =>
                 new(id, label, paths)
                 {
                     ParentId = "download-search",
-                    PreviewHitTest = () => controls.FirstOrDefault(control => control.IsHovered()),
-                    SelectedSurface = () => controls.FirstOrDefault()
+                    PreviewHitTest = () => controls.FirstOrDefault(control => control.IsHovered())!,
+                    SelectedSurface = () => controls.FirstOrDefault()!
                 };
 
             return new SkinEditorTarget[]
@@ -66,8 +66,8 @@ namespace Quaver.Shared.Screens.V2.Downloading.UI
                 }, () => (OpenMenu() ?? Dropdowns.FirstOrDefault())?.Open())
                 {
                     ParentId = "download-dropdown",
-                    PreviewHitTest = () => OpenMenu()?.EditorMenuSurface,
-                    SelectedSurface = () => OpenMenu()?.EditorMenuSurface
+                    PreviewHitTest = () => (OpenMenu()?.EditorMenuSurface)!,
+                    SelectedSurface = () => (OpenMenu()?.EditorMenuSurface)!
                 }
             };
         }

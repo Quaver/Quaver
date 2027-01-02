@@ -55,7 +55,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         /// </summary>
         public bool IsBuiltIn { get; set; } = true;
 
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         public bool IsWorkshop { get; set; }
 
@@ -93,13 +93,13 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
             Screen.ActionManager.TimingGroupDeleted += ActionManagerOnTimingGroupDeleted;
         }
 
-        private void ActionManagerOnTimingGroupDeleted(object sender, EditorTimingGroupRemovedEventArgs e)
+        private void ActionManagerOnTimingGroupDeleted(object? sender, EditorTimingGroupRemovedEventArgs e)
         {
             SelectedTimingGroups.Remove(e.Id);
             Clipboard.Remove(e.Id);
         }
 
-        private void ActionManagerOnTimingGroupRenamed(object sender, EditorTimingGroupRenamedEventArgs e)
+        private void ActionManagerOnTimingGroupRenamed(object? sender, EditorTimingGroupRenamedEventArgs e)
         {
             if (SelectedTimingGroups.Contains(e.OldId))
             {
@@ -302,7 +302,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                 Screen.ActionManager.PerformBatch(SelectedTimingGroups.Select(
                         IEditorAction (id) =>
                             new EditorActionRemoveTimingGroup(Screen.ActionManager, Screen.WorkingMap, id,
-                                Screen.WorkingMap.TimingGroups[id], null))
+                                Screen.WorkingMap.TimingGroups[id], null!))
                     .ToList());
 
                 SelectedTimingGroups.Clear();
@@ -543,7 +543,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                     Screen.ActionManager.PerformBatch(SelectedTimingGroups.Select(
                             IEditorAction (id) =>
                                 new EditorActionRemoveTimingGroup(Screen.ActionManager, Screen.WorkingMap, id,
-                                    Screen.WorkingMap.TimingGroups[id], null))
+                                    Screen.WorkingMap.TimingGroups[id], null!))
                         .ToList());
                     SelectedTimingGroups.Clear();
                 }

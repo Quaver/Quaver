@@ -102,7 +102,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps.Components.Difficulty
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnModsChanged(object sender, ModsChangedEventArgs e) => SlideToDifficultyValue();
+        private void OnModsChanged(object? sender, ModsChangedEventArgs e) => SlideToDifficultyValue();
 
         /// <summary>
         ///     Changes the map this difficulty display represents

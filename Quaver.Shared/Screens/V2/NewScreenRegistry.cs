@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.V2
             MainMenu = () => new Main.MainMenuScreen(),
             Initialization = () => new Initialization.InitializationScreen(),
             Importing = (multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport) =>
-                new Importing.ImportingScreen(multiplayerScreen, fromSelect, fullSync, selectMapIdAfterImport),
+                new Importing.ImportingScreen(multiplayerScreen!, fromSelect, fullSync, selectMapIdAfterImport),
             // MapLoading = (scores, replay, spectatorClient) =>
             //     new Loading.MapLoadingScreen(scores, replay, spectatorClient),
             Selection = (activeScrollContainer, activeLeftPanel) =>

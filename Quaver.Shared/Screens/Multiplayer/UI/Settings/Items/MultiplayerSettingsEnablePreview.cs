@@ -14,7 +14,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             CreateDialog = () =>
             {
                 OnlineManager.Client?.ChangeGameEnablePreview(!OnlineManager.CurrentGame.EnablePreview);
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnGameEnablePreviewChanged += OnGameEnablePreviewChanged;
@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameEnablePreviewChanged(object sender, EnablePreviewChangedEventArgs e)
+        private void OnGameEnablePreviewChanged(object? sender, EnablePreviewChangedEventArgs e)
         {
             Value.Text = BooleanToYesOrNo(e.EnablePreview);
         }

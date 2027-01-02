@@ -28,7 +28,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Bindable<string> Query { get; } = new Bindable<string>(string.Empty);
 
-        private MusicQueuePanel Panel { get; set; }
+        private MusicQueuePanel Panel { get; set; } = null!;
 
         private bool Closing { get; set; }
 
@@ -226,7 +226,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     Math.Max(PlacementConfig.WindowInset, Height - PlacementConfig.WindowInset - Panel.Height)));
         }
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs args)
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs args)
         {
             Size = new ScalableVector2(args.Size.X, args.Size.Y);
             Container.Size = Size;

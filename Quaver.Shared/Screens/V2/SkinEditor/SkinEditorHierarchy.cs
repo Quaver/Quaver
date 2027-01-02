@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             public string TargetId { get; }
             public List<Node> Children { get; } = new List<Node>();
 
-            public Node(string label, string path, string targetId = null)
+            public Node(string label, string path, string targetId = null!)
             {
                 Label = label;
                 Path = path;
@@ -36,11 +36,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         private readonly Node root = new Node(string.Empty, string.Empty);
         private readonly Dictionary<string, string> parents = new Dictionary<string, string>(StringComparer.Ordinal);
         private IReadOnlyList<SkinEditorSurface> surfaces = Array.Empty<SkinEditorSurface>();
-        private string activeSurfaceId;
+        private string activeSurfaceId = null!;
 
         public bool IsOpen { get; private set; }
 
-        public string SelectedTargetId { get; set; }
+        public string SelectedTargetId { get; set; } = null!;
 
         public Rectangle WindowBounds { get; private set; }
 
@@ -83,7 +83,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 .Select(group => group.First()).ToArray();
             var nodes = new Dictionary<string, Node>(StringComparer.Ordinal);
             foreach (var target in uniqueTargets)
-                nodes[target.Id] = new Node(target.Label, target.Id, target.IsGroup ? null : target.Id);
+                nodes[target.Id] = new Node(target.Label, target.Id, target.IsGroup ? null! : target.Id);
 
             foreach (var target in uniqueTargets)
                 parents[target.Id] = target.ParentId ?? FindDrawableParent(target, uniqueTargets);
@@ -112,11 +112,11 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
         }
 
-        public string GetParentId(string targetId) => parents.GetValueOrDefault(targetId);
+        public string GetParentId(string targetId) => parents.GetValueOrDefault(targetId)!;
 
         private static string FindDrawableParent(SkinEditorTarget target, IReadOnlyList<SkinEditorTarget> targets)
         {
-            for (Drawable parent = target.Drawables.FirstOrDefault()?.Parent; parent != null; parent = parent.Parent)
+            for (Drawable parent = target.Drawables.FirstOrDefault()?.Parent!; parent != null; parent = parent.Parent)
             {
                 var match = targets.FirstOrDefault(candidate => candidate.Id != target.Id &&
                     candidate.Drawables.Any(drawable => ReferenceEquals(drawable, parent)));
@@ -124,7 +124,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     return match.Id;
             }
 
-            return null;
+            return null!;
         }
 
         protected override void RenderImguiLayout()

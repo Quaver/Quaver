@@ -92,23 +92,23 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Header { get; set; }
+        private SpriteTextPlus Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Container { get; set; }
+        private Sprite Container { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private DownloadFilterBanner Banner { get; set; }
+        private DownloadFilterBanner Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private List<DownloadFilterTableItem> TableItems { get; set; }
+        private List<DownloadFilterTableItem> TableItems { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextboxTabControl TabControl { get; set; }
+        private TextboxTabControl TabControl { get; set; } = null!;
 
         /// <summary>
         /// </summary>

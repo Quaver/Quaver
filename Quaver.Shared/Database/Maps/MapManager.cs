@@ -43,7 +43,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The currently selected map.
         /// </summary>
-        public static Bindable<Map> Selected { get; set; } = new Bindable<Map>(null);
+        public static Bindable<Map> Selected { get; set; } = new Bindable<Map>(null!);
 
         /// <summary>
         ///     The list of mapsets that are currently loaded.
@@ -58,17 +58,17 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The osu! Songs folder path
         /// </summary>
-        public static string OsuSongsFolder { get; set; }
+        public static string OsuSongsFolder { get; set; } = null!;
 
         /// <summary>
         ///     The current path of the selected map's audio file
         /// </summary>
-        public static string CurrentAudioPath => GetAudioPath(Selected?.Value);
+        public static string CurrentAudioPath => GetAudioPath(Selected?.Value!);
 
         /// <summary>
         ///     The current background of the map.
         /// </summary>
-        public static Texture2D CurrentBackground { get; set; }
+        public static Texture2D CurrentBackground { get; set; } = null!;
 
         /// <summary>
         ///     The current path of the selected map's background path.
@@ -78,22 +78,22 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Event invoked when a mapset has been deleted
         /// </summary>
-        public static event EventHandler<MapsetDeletedEventArgs> MapsetDeleted;
+        public static event EventHandler<MapsetDeletedEventArgs>? MapsetDeleted;
 
         /// <summary>
         ///     Event invoked when a map has been deleted
         /// </summary>
-        public static event EventHandler<MapDeletedEventArgs> MapDeleted;
+        public static event EventHandler<MapDeletedEventArgs>? MapDeleted;
 
         /// <summary>
         ///     Event invoked when a map has been updated
         /// </summary>
-        public static event EventHandler<MapUpdatedEventArgs> MapUpdated;
+        public static event EventHandler<MapUpdatedEventArgs>? MapUpdated;
 
         /// <summary>
         ///     Event invoked when a song request has been played
         /// </summary>
-        public static event EventHandler<SongRequestPlayedEventArgs> SongRequestPlayed;
+        public static event EventHandler<SongRequestPlayedEventArgs>? SongRequestPlayed;
 
         /// <summary>
         ///     Select a map in the mapset based on user preferences
@@ -103,11 +103,11 @@ namespace Quaver.Shared.Database.Maps
             // local function to select map closest to target difficulty
             Map Select(List<Map> maps, ModIdentifier mods)
             {
-                if (maps.Count == 0) return null;
+                if (maps.Count == 0) return null!;
 
                 // find closest map to target
                 var minDelta = Double.PositiveInfinity;
-                Map selection = null;
+                Map selection = null!;
 
                 foreach (var map in maps)
                 {
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Database.Maps
                     return found;
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>
@@ -258,7 +258,7 @@ namespace Quaver.Shared.Database.Maps
                     return found;
             }
 
-            return null;
+            return null!;
         }
 
         ///<summary>
@@ -283,7 +283,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Views the online listing page on the website
         /// </summary>
-        public static void ViewOnlineListing(Map map = null)
+        public static void ViewOnlineListing(Map? map = null)
         {
             if (map == null)
                 map = Selected.Value;
@@ -543,7 +543,7 @@ namespace Quaver.Shared.Database.Maps
                 if (response == null || response.StatusCode != HttpStatusCode.OK || response.RawBytes == null || response.RawBytes.Length == 0)
                     throw new Exception($"Map update download failed with status: {response?.StatusCode}");
 
-                response.RawBytes.SaveAs(path);
+                File.WriteAllBytes(path, response.RawBytes);
 
                 Logger.Important($"Successfully downloaded latest version of map: {outdated.Id}", LogType.Runtime);
 

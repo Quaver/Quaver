@@ -18,7 +18,7 @@ namespace Quaver.Shared.Converters.Malody
         {
             var tempFolder = CreateTemp(file);
 
-            foreach (var f in Directory.GetFiles(Path.GetDirectoryName(file)))
+            foreach (var f in Directory.GetFiles(Path.GetDirectoryName(file)!))
             {
                 File.Copy(f, Path.Combine(tempFolder, Path.GetFileName(f)));
             }

@@ -30,7 +30,7 @@ namespace Quaver.Shared.Screens.Options.Sidebar
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

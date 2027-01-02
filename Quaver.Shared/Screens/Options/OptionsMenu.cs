@@ -38,15 +38,15 @@ namespace Quaver.Shared.Screens.Options
 
         /// <summary>
         /// </summary>
-        private OptionsHeader Header { get; set; }
+        private OptionsHeader Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private OptionsSidebar Sidebar { get; set; }
+        private OptionsSidebar Sidebar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private OptionsContent Content { get; set; }
+        private OptionsContent Content { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -58,7 +58,7 @@ namespace Quaver.Shared.Screens.Options
 
         /// <summary>
         /// </summary>
-        private Dictionary<OptionsSection, OptionsContentContainer> ContentContainers { get; set; }
+        private Dictionary<OptionsSection, OptionsContentContainer> ContentContainers { get; set; } = null!;
 
         /// <summary>
         ///     Whether or not an option is currently focused
@@ -79,7 +79,7 @@ namespace Quaver.Shared.Screens.Options
             CreateHeader();
 
             HideAllSectionItems();
-            SelectedSection.Value = Sections.Find(x => x.Name == LastOpenedSection) ?? Sections.First();
+            SelectedSection!.Value = Sections!.Find(x => x.Name == LastOpenedSection) ?? Sections.First();
             SetActiveContentContainer();
             SelectedSection.ValueChanged += OnSectionChanged;
             CurrentSearchQuery.ValueChanged += OnSearchChanged;
@@ -603,7 +603,7 @@ namespace Quaver.Shared.Screens.Options
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearchChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchChanged(object? sender, BindableValueChangedEventArgs<string> e)
         {
             ScheduleUpdate(() =>
             {
@@ -667,7 +667,7 @@ namespace Quaver.Shared.Screens.Options
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSectionChanged(object sender, BindableValueChangedEventArgs<OptionsSection> e)
+        private void OnSectionChanged(object? sender, BindableValueChangedEventArgs<OptionsSection> e)
         {
             ScheduleUpdate(() =>
             {

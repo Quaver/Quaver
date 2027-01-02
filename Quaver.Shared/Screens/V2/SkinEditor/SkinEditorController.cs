@@ -37,10 +37,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
         internal const float RightPanelWidth = 480;
 
         private readonly ISkinV2EditorHost host;
-        private SkinEditorSession session;
-        private SkinEditorOverlay overlay;
-        private static SkinEditorOverlay activeOverlay;
-        private SkinEditorFileFingerprint fingerprint;
+        private SkinEditorSession session = null!;
+        private SkinEditorOverlay overlay = null!;
+        private static SkinEditorOverlay activeOverlay = null!;
+        private SkinEditorFileFingerprint fingerprint = null!;
         private bool watcherWasActive;
         private readonly GlobalInputScopeToken globalInputToken;
 
@@ -103,10 +103,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             catch (Exception e)
             {
                 if (ReferenceEquals(activeOverlay, overlay))
-                    activeOverlay = null;
+                    activeOverlay = null!;
                 overlay?.Destroy();
-                overlay = null;
-                session = null;
+                overlay = null!;
+                session = null!;
                 host.SetSkinEditorLayout(false);
                 SetSystemCursor(false);
                 ResumeWatcher();
@@ -135,7 +135,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                         Close(false);
                 },
                 LocalizationManager.Get("SkinEditor_Discard"), () => Close(true),
-                LocalizationManager.Get("SkinEditor_Cancel"), null));
+                LocalizationManager.Get("SkinEditor_Cancel"), null!));
         }
 
         public void Destroy()
@@ -143,10 +143,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (IsOpen)
             {
                 if (ReferenceEquals(activeOverlay, overlay))
-                    activeOverlay = null;
+                    activeOverlay = null!;
                 overlay.Destroy();
-                overlay = null;
-                session = null;
+                overlay = null!;
+                session = null!;
                 host.SetSkinEditorLayout(false);
                 SetSystemCursor(false);
                 ResumeWatcher();
@@ -181,7 +181,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                     LocalizationManager.Get("SkinEditor_ConflictMessage"),
                     LocalizationManager.Get("SkinEditor_Reload"), ReloadFromDisk,
                     LocalizationManager.Get("SkinEditor_Overwrite"), () => SaveIgnoringConflict(),
-                    LocalizationManager.Get("SkinEditor_Cancel"), null));
+                    LocalizationManager.Get("SkinEditor_Cancel"), null!));
                 return false;
             }
 
@@ -190,7 +190,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private bool SaveIgnoringConflict()
         {
-            string preparedPreview = null;
+            string preparedPreview = null!;
             if (session.HasStagedWorkshopPreview &&
                 !TryPrepareWorkshopPreview(session.StagedWorkshopPreviewPath, out preparedPreview))
                 return false;
@@ -251,7 +251,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
 
         private static bool TryPrepareWorkshopPreview(string sourcePath, out string preparedPath)
         {
-            preparedPath = null;
+            preparedPath = null!;
             try
             {
                 if (string.IsNullOrWhiteSpace(sourcePath) || !File.Exists(sourcePath))
@@ -274,7 +274,7 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             catch (Exception e)
             {
                 DeletePreparedPreview(preparedPath);
-                preparedPath = null;
+                preparedPath = null!;
                 NotificationManager.Show(NotificationLevel.Error,
                     LocalizationManager.Get("SkinEditor_PreviewSaveFailed", e.Message));
                 return false;
@@ -325,10 +325,10 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 host.ApplySkinEditorPreview(session.Initial);
 
             if (ReferenceEquals(activeOverlay, overlay))
-                activeOverlay = null;
+                activeOverlay = null!;
             
             overlay.Destroy();
-            overlay = null;
+            overlay = null!;
             host.SetSkinEditorLayout(false);
             SetSystemCursor(false);
             ResumeWatcher();

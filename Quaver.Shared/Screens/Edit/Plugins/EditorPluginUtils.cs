@@ -72,7 +72,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
     public static class EditorPluginUtils
     {
         [MoonSharpVisible(false)]
-        public static EditScreen EditScreen;
+        public static EditScreen EditScreen = null!;
 
         /// <summary>
         /// </summary>
@@ -159,7 +159,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="hidden"></param>
         /// <param name="colorRgb"></param>
         /// <returns></returns>
-        public static EditorLayerInfo CreateEditorLayer(string name, bool hidden = false, string colorRgb = null)
+        public static EditorLayerInfo CreateEditorLayer(string name, bool hidden = false, string? colorRgb = null)
         {
             var layer = new EditorLayerInfo
             {
@@ -177,7 +177,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="note"></param>
         /// <param name="colorRgb"></param>
         /// <returns></returns>
-        public static BookmarkInfo CreateBookmark(int startTime, string note, string colorRgb = null)
+        public static BookmarkInfo CreateBookmark(int startTime, string note, string? colorRgb = null)
         {
             var bookmark = new BookmarkInfo
             {
@@ -195,7 +195,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="initialSv"></param>
         /// <param name="colorRgb"></param>
         /// <returns></returns>
-        public static ScrollGroup CreateScrollGroup(List<SliderVelocityInfo> svs, float initialSv = 1.0f, string colorRgb = default)
+        public static ScrollGroup CreateScrollGroup(List<SliderVelocityInfo> svs, float initialSv = 1.0f, string? colorRgb = default)
         {
             return new ScrollGroup
             {
@@ -318,7 +318,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<SliderVelocityInfo>(),
-                    args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                    args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                 ),
                 EditorActionType.RemoveScrollVelocity => new EditorActionRemoveScrollVelocity(
                     EditScreen.ActionManager,
@@ -329,37 +329,37 @@ namespace Quaver.Shared.Screens.Edit.Plugins
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<List<SliderVelocityInfo>>(),
-                    args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                    args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                 ),
                 EditorActionType.RemoveScrollVelocityBatch => new EditorActionRemoveScrollVelocityBatch(
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<List<SliderVelocityInfo>>(),
-                    args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                    args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                 ),
                 EditorActionType.AddScrollSpeedFactor => new EditorActionAddScrollSpeedFactor(
                    EditScreen.ActionManager,
                    EditScreen.WorkingMap,
                    args[0].ToObject<ScrollSpeedFactorInfo>(),
-                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                    ),
                 EditorActionType.RemoveScrollSpeedFactor => new EditorActionRemoveScrollSpeedFactor(
                    EditScreen.ActionManager,
                    EditScreen.WorkingMap,
                    args[0].ToObject<ScrollSpeedFactorInfo>(),
-                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                    ),
                 EditorActionType.AddScrollSpeedFactorBatch => new EditorActionAddScrollSpeedFactorBatch(
                    EditScreen.ActionManager,
                    EditScreen.WorkingMap,
                    args[0].ToObject<List<ScrollSpeedFactorInfo>>(),
-                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                    ),
                 EditorActionType.RemoveScrollSpeedFactorBatch => new EditorActionRemoveScrollSpeedFactorBatch(
                    EditScreen.ActionManager,
                    EditScreen.WorkingMap,
                    args[0].ToObject<List<ScrollSpeedFactorInfo>>(),
-                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null
+                   args.Length > 1 ? args[1].ToObject<ScrollGroup>() : null!
                    ),
                 EditorActionType.AddTimingPoint => new EditorActionAddTimingPoint(
                     EditScreen.ActionManager,
@@ -530,15 +530,15 @@ namespace Quaver.Shared.Screens.Edit.Plugins
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<string>(),
-                    null,
-                    null
+                    null!,
+                    null!
                 ),
                 EditorActionType.RenameTimingGroup => new EditorActionRenameTimingGroup(
                     EditScreen.ActionManager,
                     EditScreen.WorkingMap,
                     args[0].ToObject<string>(),
                     args[1].ToObject<string>(),
-                    null
+                    null!
                 ),
                 EditorActionType.MoveObjectsToTimingGroup => new EditorActionMoveObjectsToTimingGroup(
                     EditScreen.ActionManager,
@@ -552,8 +552,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins
                     args[0].ToObject<string>(),
                     new Color(args[1].ToObject<int>(), args[2].ToObject<int>(), args[3].ToObject<int>())
                 ),
-                EditorActionType.None => null,
-                _ => null,
+                EditorActionType.None => null!,
+                _ => null!,
             };
 
         /// <summary>

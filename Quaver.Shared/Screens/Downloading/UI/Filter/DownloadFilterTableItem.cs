@@ -10,7 +10,7 @@ namespace Quaver.Shared.Screens.Downloading.UI.Filter
     {
         /// <summary>
         /// </summary>
-        protected SpriteTextPlus Name { get; set; }
+        protected SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -39,7 +39,7 @@ namespace Quaver.Shared.Options
         private static bool RankedUpdateRunning { get; set; }
         private static bool OffsetUpdateRunning { get; set; }
 
-        public static void SetCustomFps(Action<bool> setDialogFocused = null, Action onChanged = null,
+        public static void SetCustomFps(Action<bool>? setDialogFocused = null, Action? onChanged = null,
             bool useV2Dialog = false)
         {
             if (useV2Dialog)
@@ -94,7 +94,7 @@ namespace Quaver.Shared.Options
                 ModManager.AddMod(ModIdentifier.NoFail);
                 BackgroundHelper.Load(MapManager.Selected.Value);
                 DialogManager.Dismiss(DialogManager.Dialogs.Last());
-                return new GameplayScreen(qua, "", new List<Score>(), null, false, 0, true);
+                return new GameplayScreen(qua, "", new List<Score>(), null!, false, 0, true);
             });
         }
 
@@ -119,7 +119,7 @@ namespace Quaver.Shared.Options
             Utils.NativeUtils.OpenNatively(dir);
         }
 
-        public static void GenerateSkinConfig(Action<bool> setDialogFocused = null,
+        public static void GenerateSkinConfig(Action<bool>? setDialogFocused = null,
             bool useV2Dialog = false)
         {
             var store = SkinManager.SkinV2;
@@ -198,7 +198,7 @@ namespace Quaver.Shared.Options
             Utils.NativeUtils.OpenNatively(dir);
         }
 
-        public static void DetectOtherGames(Action onChanged = null)
+        public static void DetectOtherGames(Action? onChanged = null)
         {
             var previousOsuDbPath = ConfigManager.OsuDbPath.Value;
             var previousEtternaDbPath = ConfigManager.EtternaDbPath.Value;
@@ -343,7 +343,7 @@ namespace Quaver.Shared.Options
             });
         }
 
-        public static void SuggestDifficulty(Action onChanged = null)
+        public static void SuggestDifficulty(Action? onChanged = null)
         {
             var changed = false;
             foreach (GameMode mode in ModeHelper.AllModes)

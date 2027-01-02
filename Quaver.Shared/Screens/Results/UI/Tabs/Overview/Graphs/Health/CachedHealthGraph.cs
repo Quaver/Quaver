@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs.Health
 
         /// <summary>
         /// </summary>
-        private HealthGraph HealthGraph { get; set; }
+        private HealthGraph HealthGraph { get; set; } = null!;
 
         /// <summary>
         ///     Displays the cached version of <see cref="HealthGraph"/>

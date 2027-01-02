@@ -91,7 +91,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
             var map = mapset.Maps.First();
             if (!ReferenceEquals(MapManager.Selected?.Value, map))
-                MapManager.Selected.Value = map;
+                MapManager.Selected!.Value = map;
         }
 
         public List<Mapset> GetOrderedMapsets() => AvailableSongs.Value.ToList();
@@ -152,7 +152,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private void RefreshAvailableSongs() => AvailableSongs.Value = MapsetHelper.FilterMapsets(EmptySearchQuery, true, ignorePlaylistSelection: true);
 
-        private void OnOrderMapsByChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) =>
+        private void OnOrderMapsByChanged(object? sender, BindableValueChangedEventArgs<OrderMapsetsBy> args) =>
             RefreshAvailableSongs();
 
         private static bool CanControlListeningParty()

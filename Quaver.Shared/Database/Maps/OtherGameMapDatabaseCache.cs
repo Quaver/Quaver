@@ -27,7 +27,7 @@ namespace Quaver.Shared.Database.Maps
     {
         /// <summary>
         /// </summary>
-        public static Dictionary<OtherGameCacheAction, List<Map>> MapsToCache { get; private set; }
+        public static Dictionary<OtherGameCacheAction, List<Map>> MapsToCache { get; private set; } = null!;
 
         /// <summary>
         ///     Dictates if we need to update the
@@ -56,7 +56,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     The thread that the sync will take place on
         /// </summary>
-        public static Thread Thread { get; private set; }
+        public static Thread Thread { get; private set; } = null!;
 
         /// <summary>
         ///     Returns if the cache is currently being synced.
@@ -368,9 +368,9 @@ namespace Quaver.Shared.Database.Maps
                     {
                         try
                         {
-                            newMap.Bpm = Math.Round(60000 / map.TimingPoints.Find(x => x.MsPerQuarter > 0).MsPerQuarter, 0);
+                            newMap.Bpm = Math.Round(60000 / map.TimingPoints.Find(x => x.MsPerQuarter > 0)!.MsPerQuarter, 0);
                         }
-                        catch (Exception e)
+                        catch (Exception)
                         {
                             newMap.Bpm = 0;
                         }
@@ -538,7 +538,7 @@ namespace Quaver.Shared.Database.Maps
                         }
                     }
                     // ReSharper disable once EmptyGeneralCatchClause
-                    catch (Exception e)
+                    catch (Exception)
                     {
                     }
 
@@ -595,7 +595,7 @@ namespace Quaver.Shared.Database.Maps
             {
                 using (var key = Registry.ClassesRoot.OpenSubKey("osustable.Uri.osu"))
                 {
-                    var value = key?.OpenSubKey(@"shell\open\command")?.GetValue(string.Empty).ToString();
+                    var value = key?.OpenSubKey(@"shell\open\command")?.GetValue(string.Empty)?.ToString();
                     var installPath = value?.Split('"')[1]?.Replace("osu!.exe", "");
 
                     if (string.IsNullOrEmpty(installPath))
@@ -607,7 +607,7 @@ namespace Quaver.Shared.Database.Maps
                         LogType.Runtime);
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Logger.Warning($"Failed to find osu! installation in the registry", LogType.Runtime);
             }
@@ -622,7 +622,7 @@ namespace Quaver.Shared.Database.Maps
             {
                 using (var key = Registry.LocalMachine.OpenSubKey("SOFTWARE")?.OpenSubKey("Wow6432Node"))
                 {
-                    var etterna = key?.OpenSubKey("Etterna Team")?.OpenSubKey("Etterna")?.GetValue(string.Empty).ToString();
+                    var etterna = key?.OpenSubKey("Etterna Team")?.OpenSubKey("Etterna")?.GetValue(string.Empty)?.ToString();
 
                     if (string.IsNullOrEmpty(etterna))
                         return;
@@ -633,7 +633,7 @@ namespace Quaver.Shared.Database.Maps
                         LogType.Runtime);
                 }
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 Logger.Warning($"Failed to find Ett installation in the registry", LogType.Runtime);
             }

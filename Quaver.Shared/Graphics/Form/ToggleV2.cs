@@ -50,7 +50,7 @@ namespace Quaver.Shared.Graphics.Form
 
     public class ToggleV2 : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         private Bindable<bool> Enabled { get; }
 
@@ -238,7 +238,7 @@ namespace Quaver.Shared.Graphics.Form
             ToggleTextLabel.Tint = GetAccentColor(value);
         }
 
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             var previousValue = Enabled.Value;
             Enabled.Value = !Enabled.Value;
@@ -248,7 +248,7 @@ namespace Quaver.Shared.Graphics.Form
                 ValueEdited?.Invoke(this, EventArgs.Empty);
         }
 
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<bool> e)
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<bool> e)
             => ApplyVisualState(Enabled.Value);
 
         private void ApplyVisualState(bool value)

@@ -20,7 +20,7 @@ public class HitBubbles : Container
     private readonly Deque<HitBubble> _bubbles = new();
     private int _maxBubbleCount;
     private readonly HitBubblesType _hitBubblesType;
-    private AnimatableSprite _background;
+    private AnimatableSprite _background = null!;
     private readonly float _hitBubblePadding;
     private readonly float _borderPadding;
     private GameplayScreen Screen { get; }
@@ -43,7 +43,7 @@ public class HitBubbles : Container
     /// <remarks>
     ///     will crash in <see cref="OnRectangleRecalculated"/> if we skip null check
     /// </remarks>
-    private static SkinKeys SkinKeys => SkinManager.Skin?.Keys?.GetValueOrDefault(MapManager.Selected?.Value?.Mode ?? GameMode.Keys4);
+    private static SkinKeys SkinKeys => SkinManager.Skin?.Keys?.GetValueOrDefault(MapManager.Selected?.Value?.Mode ?? GameMode.Keys4)!;
 
     private Texture2D GetTexture()
     {

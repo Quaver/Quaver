@@ -113,7 +113,7 @@ namespace Quaver.Shared.Online.Chat
             channel.QueueMessage(chatMessage);
         }
 
-        private static async void OnDisconnection(object sender, DisconnectedEventArgs e)
+        private static async void OnDisconnection(object? sender, DisconnectedEventArgs e)
         {
             await Task.Delay(500);
             OnlineManager.Login();

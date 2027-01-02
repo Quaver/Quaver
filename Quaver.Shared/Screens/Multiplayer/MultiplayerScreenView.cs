@@ -39,7 +39,7 @@ namespace Quaver.Shared.Screens.Multiplayer
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -51,7 +51,7 @@ namespace Quaver.Shared.Screens.Multiplayer
 
         /// <summary>
         /// </summary>
-        public MultiplayerMap Map { get; private set; }
+        public MultiplayerMap Map { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -71,11 +71,11 @@ namespace Quaver.Shared.Screens.Multiplayer
 
         /// <summary>
         /// </summary>
-        public MultiplayerGameHeader GameTitleHeader { get; set; }
+        public MultiplayerGameHeader GameTitleHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public MultiplayerSettings Settings { get; private set; }
+        public MultiplayerSettings Settings { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Multiplayer
             {
                 Parent = Container,
                 Alignment = Alignment.BotLeft,
-                Y = -Footer.Height
+                Y = -Footer!.Height
             };
 
             Visualizer.Bars.ForEach(x =>
@@ -110,7 +110,7 @@ namespace Quaver.Shared.Screens.Multiplayer
                 Parent = Container,
                 Alignment = Alignment.TopRight,
                 X = -24,
-                Y = Header.Height + 20
+                Y = Header!.Height + 20
             };
 
             // Get a list of all the online users in the game from the player ids.
@@ -140,7 +140,6 @@ namespace Quaver.Shared.Screens.Multiplayer
             OnlineManager.Client.OnUserJoinedGame += OnUserJoinedGame;
             OnlineManager.Client.OnUserLeftGame += OnUserLeftGame;
             OnlineManager.Client.OnChatMessageReceived += OnChatMessageReceived;
-            // BackgroundHelper.Blurred += OnBackgroundBlurred;
         }
 
         /// <inheritdoc />
@@ -168,7 +167,6 @@ namespace Quaver.Shared.Screens.Multiplayer
             OnlineManager.Client.OnUserJoinedGame -= OnUserJoinedGame;
             OnlineManager.Client.OnUserLeftGame -= OnUserLeftGame;
             OnlineManager.Client.OnChatMessageReceived -= OnChatMessageReceived;
-            // BackgroundHelper.Blurred -= OnBackgroundBlurred;
             Container?.Destroy();
         }
 
@@ -256,7 +254,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e)
+        private void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e)
         {
             var user = OnlineManager.OnlineUsers[e.UserId];
 
@@ -275,7 +273,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnUserLeftGame(object sender, UserLeftGameEventArgs e)
+        private void OnUserLeftGame(object? sender, UserLeftGameEventArgs e)
         {
             if (OnlineManager.CurrentGame == null)
                 return;
@@ -296,7 +294,7 @@ namespace Quaver.Shared.Screens.Multiplayer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnChatMessageReceived(object sender, ChatMessageEventArgs e)
+        private void OnChatMessageReceived(object? sender, ChatMessageEventArgs e)
         {
             if (!e.Message.Channel.StartsWith("#multi"))
                 return;
@@ -316,16 +314,6 @@ namespace Quaver.Shared.Screens.Multiplayer
 
             Feed.AddItem(color, $"{prefix} {e.Message.SenderName}: " +
                          $"{string.Concat(e.Message.Message.Take(40))}{(e.Message.Message.Length >= 40 ? "..." : "")}");
-        }
-
-        /// <summary>
-        /// </summary>
-        /// <param name="sender"></param>
-        /// <param name="e"></param>
-        private void OnBackgroundBlurred(object sender, BackgroundBlurredEventArgs e)
-        {
-            Background.Image = e.Texture;
-            FadeBackgroundIn();
         }
 
         /// <summary>

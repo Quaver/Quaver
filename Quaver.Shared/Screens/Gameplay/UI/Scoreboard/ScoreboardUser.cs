@@ -41,7 +41,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <summary>
         ///     Parent scoreboard
         /// </summary>
-        public Scoreboard Scoreboard { get; set; }
+        public Scoreboard Scoreboard { get; set; } = null!;
 
         /// <summary>
         ///     Reference to the gameplay screen.
@@ -73,7 +73,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         ///     The list of order judgements the user has gotten, so we can calculate their score
         ///     as the user plays the map.
         /// </summary>
-        public List<Judgement> Judgements { get; set; }
+        public List<Judgement> Judgements { get; set; } = null!;
 
         /// <summary>
         ///     The avatar for the user.
@@ -118,7 +118,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <summary>
         ///     Reference to the score
         /// </summary>
-        public Score LocalScore { get; }
+        public Score LocalScore { get; } = null!;
 
         /// <summary>
         ///     If the particular user has quit the game
@@ -142,13 +142,13 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="processor"></param>
         /// <exception cref="T:System.ComponentModel.InvalidEnumArgumentException"></exception>
         internal ScoreboardUser(GameplayScreen screen, ScoreboardUserType type, string username, List<Judgement> judgements, Texture2D avatar,
-            ModIdentifier mods, Score score = null, RatingProcessorKeys processor = null)
+            ModIdentifier mods, Score score = null!, RatingProcessorKeys processor = null!)
         {
             Screen = screen;
             LocalScore = score;
             Judgements = judgements;
             UsernameRaw = username;
-            RatingProcessor = (RatingProcessorKeys)score?.RatingProcessor ?? processor ?? new RatingProcessorKeys(MapManager.Selected.Value.DifficultyFromMods(mods));
+            RatingProcessor = (RatingProcessorKeys?)score?.RatingProcessor ?? processor ?? new RatingProcessorKeys(MapManager.Selected.Value.DifficultyFromMods(mods));
             Type = type;
             Size = new ScalableVector2(299, 58);
             var hasLiveScoreText = Type == ScoreboardUserType.Self || Judgements?.Count > 0;
@@ -371,7 +371,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private void OnAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (e.SteamId != (ulong)LocalScore.SteamId)
                 return;

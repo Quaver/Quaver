@@ -76,7 +76,7 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private Action Closed { get; }
 
-        public LoggedInUserDropdown(Container overlayHost = null, Action closed = null) : base(new ScalableVector2(ContainerSize.X.Value, 0), ContainerSize)
+        public LoggedInUserDropdown(Container overlayHost = null!, Action closed = null!) : base(new ScalableVector2(ContainerSize.X.Value, 0), ContainerSize)
         {
             Closed = closed;
             Skin = SkinManager.AcquireV2();
@@ -336,7 +336,7 @@ namespace Quaver.Shared.Screens.V2.UI
             }
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args)
         {
             StateDirty = true;
             AddScheduledUpdate(() =>

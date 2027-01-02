@@ -58,7 +58,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Invoked when a map gets initialized for importing
         /// </summary>
-        public static event EventHandler<ImportingMapsetEventArgs> ImportingMapset;
+        public static event EventHandler<ImportingMapsetEventArgs>? ImportingMapset;
 
         /// <summary>
         /// Watches the songs directory for any changes.
@@ -92,7 +92,7 @@ namespace Quaver.Shared.Database.Maps
         /// <summary>
         ///     Allows files to be dropped into the window.
         /// </summary>
-        internal static void OnFileDropped(object sender, string e)
+        internal static void OnFileDropped(object? sender, string e)
         {
             if (SkinEditorController.PreviewActive)
                 return;
@@ -106,7 +106,7 @@ namespace Quaver.Shared.Database.Maps
         private static void PostMapQueue()
         {
             var game = GameBase.Game as QuaverGame;
-            var screen = game.CurrentScreen;
+            var screen = game!.CurrentScreen;
 
             if (screen.Exiting)
                 return;
@@ -238,7 +238,7 @@ namespace Quaver.Shared.Database.Maps
             }
 
             var game = GameBase.Game as QuaverGame;
-            var screen = game.CurrentScreen;
+            var screen = game!.CurrentScreen;
 
             // Mapset files
             if (AcceptedMapType(path))
@@ -403,7 +403,7 @@ namespace Quaver.Shared.Database.Maps
         /// </summary>
         public static void ImportMapsetsInQueue(int? selectMapIdAfterImport = null, Action<ImportProgressEventArgs>? progress = null)
         {
-            Map selectedMap = null;
+            Map? selectedMap = null;
 
             if (MapManager.Selected.Value != null)
                 selectedMap = MapManager.Selected.Value;
@@ -524,7 +524,7 @@ namespace Quaver.Shared.Database.Maps
                             var folderName = isPartOfMapset
                                 ? Path.GetFileName(Path.GetDirectoryName(file))
                                 : Path.GetFileNameWithoutExtension(file);
-                            folderName = folderName.Substring(0, Math.Min(folderName.Length, 100));
+                            folderName = folderName!.Substring(0, Math.Min(folderName.Length, 100));
 
                             var extractDirectory = $@"{ConfigManager.SongDirectory}/{folderName} - {timestamp}-{uniqueId}/";
 
@@ -759,7 +759,7 @@ namespace Quaver.Shared.Database.Maps
                 MapManager.SelectMapFromMapset(mapset);
             }
             else
-                MapManager.Selected.Value = mapset.Maps.Find(x => x.Md5Checksum == selectedMap?.Md5Checksum);
+                MapManager.Selected.Value = mapset.Maps.Find(x => x.Md5Checksum == selectedMap?.Md5Checksum)!;
         }
 
         /// <summary>
@@ -929,7 +929,7 @@ namespace Quaver.Shared.Database.Maps
         {
             // Go through each file in the directory and import it into the database.
             var quaFiles = Directory.GetFiles(extractDirectory, "*.qua", SearchOption.AllDirectories).ToList();
-            Map lastImported = null;
+            Map lastImported = null!;
 
             try
             {

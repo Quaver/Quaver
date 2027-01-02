@@ -32,7 +32,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -137,7 +137,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
         protected override PoolableSprite<EditorLayerInfo> CreateObject(EditorLayerInfo item, int index)
             => new DrawableEditorLayer(this, item, index, SelectedLayer);
 
-        private void OnLayerCreated(object sender, EditorLayerCreatedEventArgs e)
+        private void OnLayerCreated(object? sender, EditorLayerCreatedEventArgs e)
         {
             if (AvailableItems.Contains(e.Layer))
                 return;
@@ -149,17 +149,17 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             {
                 AddObjectAtIndex(e.Index, e.Layer, true);
                 var item = Pool[e.Index] as DrawableEditorLayer;
-                SelectedLayer.Value = item?.Item;
+                SelectedLayer.Value = (item?.Item)!;
             }
             else
             {
                 AddObjectToBottom(e.Layer, true);
                 var item = Pool.Last() as DrawableEditorLayer;
-                SelectedLayer.Value = item?.Item;
+                SelectedLayer.Value = (item?.Item)!;
             }
         }
 
-        private void OnLayerDeleted(object sender, EditorLayerRemovedEventArgs e)
+        private void OnLayerDeleted(object? sender, EditorLayerRemovedEventArgs e)
         {
             var index = AvailableItems.IndexOf(e.Layer);
             AvailableItems.Remove(e.Layer);
@@ -191,7 +191,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
             });
         }
 
-        private void OnLayerMoved(object sender, EditorLayerMovedEventArgs e)
+        private void OnLayerMoved(object? sender, EditorLayerMovedEventArgs e)
         {
             var index = AvailableItems.IndexOf(e.Layer);
             AvailableItems.Remove(e.Layer);
@@ -210,7 +210,7 @@ namespace Quaver.Shared.Screens.Edit.UI.Panels.Layers
 
                 AddObjectAtIndex(e.TargetIndex + 1, e.Layer, true);
                 var newItem = Pool[e.TargetIndex + 1] as DrawableEditorLayer;
-                SelectedLayer.Value = newItem?.Item;
+                SelectedLayer.Value = (newItem?.Item)!;
 
                 RecalculateContainerHeight();
 

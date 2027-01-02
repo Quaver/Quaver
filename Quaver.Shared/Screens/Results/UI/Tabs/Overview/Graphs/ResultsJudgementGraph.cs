@@ -90,27 +90,27 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Overview.Graphs
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus TextCount { get; set; }
+        private SpriteTextPlus TextCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite FlagMarker { get; set; }
+        private Sprite FlagMarker { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Bar { get; set; }
+        private Sprite Bar { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite JudgementSprite { get; set; }
+        private Sprite JudgementSprite { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Percentage { get; set; }
+        private SpriteTextPlus Percentage { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Animation CountAnimation { get; set; }
+        private Animation CountAnimation { get; set; } = null!;
 
         /// <summary>
         /// </summary>

@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.Tests.MapsetScrollContainers
         {
             new SelectJukebox() { Parent = Container };
 
-            ScrollContainer = new MapsetScrollContainer(screen.AvailableMapsets, null)
+            ScrollContainer = new MapsetScrollContainer(screen.AvailableMapsets, null!)
             {
                 Parent = Container,
                 Alignment = Alignment.TopRight,
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.Tests.MapsetScrollContainers
             base.Destroy();
         }
 
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> e)
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> e)
         {
             ScrollContainer.ClearAnimations();
             ScrollContainer.MoveToX(ScrollContainer.Width + 50, Easing.OutQuint, 550);

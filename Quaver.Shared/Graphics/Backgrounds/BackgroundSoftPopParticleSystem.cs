@@ -40,7 +40,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         private readonly Color _secondaryColor;
         private int _aliveCount;
         private float _spawnAccumulator;
-        private Texture2D _glowTexture;
+        private Texture2D _glowTexture = null!;
         private Rectangle _drawRect;
 
         public BackgroundSoftPopParticleSystem(Color primaryColor, Color secondaryColor)

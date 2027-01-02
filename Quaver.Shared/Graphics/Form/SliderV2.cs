@@ -18,11 +18,11 @@ namespace Quaver.Shared.Graphics.Form
 {
     public class SliderV2 : Container
     {
-        public event EventHandler ValueEdited;
+        public event EventHandler? ValueEdited;
 
         private BindableFloat BindedValue { get; }
 
-        private BindableInt IntegerValue { get; set; }
+        private BindableInt IntegerValue { get; set; } = null!;
 
         private float IntegerDisplayScale { get; set; }
 
@@ -158,17 +158,17 @@ namespace Quaver.Shared.Graphics.Form
 
         internal void SetValueColor(Color color) => ValuePicker.InputText.Tint = color;
 
-        private void OnValueChanged(object sender, BindableValueChangedEventArgs<float> e)
+        private void OnValueChanged(object? sender, BindableValueChangedEventArgs<float> e)
         {
             UpdateFill();
             if (!ValuePicker.Focused)
                 ValuePicker.RawText = FormatValue(e.Value);
         }
 
-        private void OnIntegerValueChanged(object sender, BindableValueChangedEventArgs<int> e) =>
+        private void OnIntegerValueChanged(object? sender, BindableValueChangedEventArgs<int> e) =>
             BindedValue.Value = e.Value / IntegerDisplayScale;
 
-        private void OnFloatValueChanged(object sender, BindableValueChangedEventArgs<float> e)
+        private void OnFloatValueChanged(object? sender, BindableValueChangedEventArgs<float> e)
         {
             var previousValue = IntegerValue.Value;
             IntegerValue.Value = (int)Math.Round(e.Value * IntegerDisplayScale, MidpointRounding.AwayFromZero);
@@ -207,7 +207,7 @@ namespace Quaver.Shared.Graphics.Form
                 BindedValue.Value += step;
         }
 
-        private void OnClicked(object sender, EventArgs e) => UpdateValue();
+        private void OnClicked(object? sender, EventArgs e) => UpdateValue();
 
         private void OnPickerTextChanged(string text)
         {
@@ -220,7 +220,7 @@ namespace Quaver.Shared.Graphics.Form
             }
         }
 
-        private void OnPickerClickedOutside(object sender, EventArgs e) => CommitPickerText();
+        private void OnPickerClickedOutside(object? sender, EventArgs e) => CommitPickerText();
 
         private void CommitPickerText()
         {

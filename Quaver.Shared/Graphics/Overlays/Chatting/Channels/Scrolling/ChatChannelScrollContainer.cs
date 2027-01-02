@@ -27,7 +27,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
         /// <summary>
         ///     The currently active right click options for the screen
         /// </summary>
-        public RightClickOptions ActiveRightClickOptions { get; private set; }
+        public RightClickOptions ActiveRightClickOptions { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -133,9 +133,9 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
 
         }
 
-        private void OnChannelAdded(object sender, BindableListItemAddedEventArgs<ChatChannel> e) => Add(e.Item);
+        private void OnChannelAdded(object? sender, BindableListItemAddedEventArgs<ChatChannel> e) => Add(e.Item);
 
-        private void OnChannelRemoved(object sender, BindableListItemRemovedEventArgs<ChatChannel> e) => Remove(e.Item);
+        private void OnChannelRemoved(object? sender, BindableListItemRemovedEventArgs<ChatChannel> e) => Remove(e.Item);
 
         private void OnChannelUpdated(ChatChannel channel)
         {
@@ -179,7 +179,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting.Channels.Scrolling
             ActiveRightClickOptions.Visible = false;
             ActiveRightClickOptions.Parent = null;
             ActiveRightClickOptions.Destroy();
-            ActiveRightClickOptions = null;
+            ActiveRightClickOptions = null!;
         }
 
         /// <summary>

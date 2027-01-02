@@ -93,7 +93,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
         /// <summary>
         ///     The last action the user performed before saving
         /// </summary>
-        public IEditorAction LastSaveAction { get; set; }
+        public IEditorAction LastSaveAction { get; set; } = null!;
 
         /// <summary>
         ///    Detects if the user has made changes to the map before saving.
@@ -108,263 +108,263 @@ namespace Quaver.Shared.Screens.Edit.Actions
         /// <summary>
         ///     Event invoked when a HitObject has been placed
         /// </summary>
-        public event EventHandler<EditorHitObjectPlacedEventArgs> HitObjectPlaced;
+        public event EventHandler<EditorHitObjectPlacedEventArgs>? HitObjectPlaced;
 
         /// <summary>
         ///     Event invoked when a HitObject has been removed
         /// </summary>
-        public event EventHandler<EditorHitObjectRemovedEventArgs> HitObjectRemoved;
+        public event EventHandler<EditorHitObjectRemovedEventArgs>? HitObjectRemoved;
 
         /// <summary>
         ///     Event invoked when a long note has been resized
         /// </summary>
-        public event EventHandler<EditorLongNoteResizedEventArgs> LongNoteResized;
+        public event EventHandler<EditorLongNoteResizedEventArgs>? LongNoteResized;
 
         /// <summary>
         ///     Event invoked when a batch of hitobjects have been removed
         /// </summary>
-        public event EventHandler<EditorHitObjectBatchRemovedEventArgs> HitObjectBatchRemoved;
+        public event EventHandler<EditorHitObjectBatchRemovedEventArgs>? HitObjectBatchRemoved;
 
         /// <summary>
         ///     Event invoked when a batch of hitobjects have been placed
         /// </summary>
-        public event EventHandler<EditorHitObjectBatchPlacedEventArgs> HitObjectBatchPlaced;
+        public event EventHandler<EditorHitObjectBatchPlacedEventArgs>? HitObjectBatchPlaced;
 
         /// <summary>
         ///     Event invoked when a batch of hitobjects have been flipped
         /// </summary>
-        public event EventHandler<EditorHitObjectsFlippedEventArgs> HitObjectsFlipped;
+        public event EventHandler<EditorHitObjectsFlippedEventArgs>? HitObjectsFlipped;
 
 
         /// <summary>
         ///     Event invoked when a batch of hitobjects have been swapped between 2 lanes
         /// </summary>
-        public event EventHandler<EditorLanesSwappedEventArgs> LanesSwapped;
+        public event EventHandler<EditorLanesSwappedEventArgs>? LanesSwapped;
 
         /// <summary>
         ///     Event invoked when a batch of hitobjects have been reversed
         /// </summary>
-        public event EventHandler<EditorHitObjectsReversedEventArgs> HitObjectsReversed;
+        public event EventHandler<EditorHitObjectsReversedEventArgs>? HitObjectsReversed;
 
         /// <summary>
         ///     Event invoked when a batch of hitobjects have been moved
         /// </summary>
-        public event EventHandler<EditorHitObjectsMovedEventArgs> HitObjectsMoved;
+        public event EventHandler<EditorHitObjectsMovedEventArgs>? HitObjectsMoved;
 
         /// <summary>
         ///     Event invoked when hitobjects have been resnapped
         /// </summary>
-        public event EventHandler<EditorActionHitObjectsResnappedEventArgs> HitObjectsResnapped;
+        public event EventHandler<EditorActionHitObjectsResnappedEventArgs>? HitObjectsResnapped;
 
         /// <summary>
         ///     Event invoked when a hitsound has been added to a group of objects
         /// </summary>
-        public event EventHandler<EditorHitsoundAddedEventArgs> HitsoundAdded;
+        public event EventHandler<EditorHitsoundAddedEventArgs>? HitsoundAdded;
 
         /// <summary>
         ///     Event invoked when a hitsound has been removed from a group of objects
         /// </summary>
-        public event EventHandler<EditorHitSoundRemovedEventArgs> HitsoundRemoved;
+        public event EventHandler<EditorHitSoundRemovedEventArgs>? HitsoundRemoved;
 
         /// <summary>
         ///     Event invoked when a layer has been created
         /// </summary>
-        public event EventHandler<EditorLayerCreatedEventArgs> LayerCreated;
+        public event EventHandler<EditorLayerCreatedEventArgs>? LayerCreated;
 
         /// <summary>
         ///     Event invoked when a layer has been deleted
         /// </summary>
-        public event EventHandler<EditorLayerRemovedEventArgs> LayerDeleted;
+        public event EventHandler<EditorLayerRemovedEventArgs>? LayerDeleted;
 
         /// <summary>
         ///     Event invoked when a layer has been renamed
         /// </summary>
-        public event EventHandler<EditorLayerRenamedEventArgs> LayerRenamed;
+        public event EventHandler<EditorLayerRenamedEventArgs>? LayerRenamed;
 
         /// <summary>
         ///     Event invoked when a layer has been moved
         /// </summary>
-        public event EventHandler<EditorLayerMovedEventArgs> LayerMoved;
+        public event EventHandler<EditorLayerMovedEventArgs>? LayerMoved;
 
         /// <summary>
         ///     Event invoked when a timing group has been created
         /// </summary>
-        public event EventHandler<EditorTimingGroupCreatedEventArgs> TimingGroupCreated;
+        public event EventHandler<EditorTimingGroupCreatedEventArgs>? TimingGroupCreated;
 
         /// <summary>
         ///     Event invoked when a timing group has been deleted
         /// </summary>
-        public event EventHandler<EditorTimingGroupRemovedEventArgs> TimingGroupDeleted;
+        public event EventHandler<EditorTimingGroupRemovedEventArgs>? TimingGroupDeleted;
 
         /// <summary>
         ///     Event invoked when a timing group has been renamed
         /// </summary>
-        public event EventHandler<EditorTimingGroupRenamedEventArgs> TimingGroupRenamed;
+        public event EventHandler<EditorTimingGroupRenamedEventArgs>? TimingGroupRenamed;
 
         /// <summary>
         ///     Event invoked when a timing group's color has been changed
         /// </summary>
-        public event EventHandler<EditorTimingGroupColorChangedEventArgs> TimingGroupColorChanged;
+        public event EventHandler<EditorTimingGroupColorChangedEventArgs>? TimingGroupColorChanged;
 
         /// <summary>
         ///     Event invoked when a timing group has been renamed
         /// </summary>
-        public event EventHandler<EditorMoveObjectsToTimingGroupEventArgs> HitObjectsMovedToTimingGroup;
+        public event EventHandler<EditorMoveObjectsToTimingGroupEventArgs>? HitObjectsMovedToTimingGroup;
 
         /// <summary>
         ///     Event invoked when a layer's color has been changed
         /// </summary>
-        public event EventHandler<EditorLayerColorChangedEventArgs> LayerColorChanged;
+        public event EventHandler<EditorLayerColorChangedEventArgs>? LayerColorChanged;
 
         /// <summary>
         ///     Event invoked when a scroll velocity has been added to the map
         /// </summary>
-        public event EventHandler<EditorScrollVelocityAddedEventArgs> ScrollVelocityAdded;
+        public event EventHandler<EditorScrollVelocityAddedEventArgs>? ScrollVelocityAdded;
 
         /// <summary>
         ///     Event invoked when a scroll velocity has been removed from the map
         /// </summary>
-        public event EventHandler<EditorScrollVelocityRemovedEventArgs> ScrollVelocityRemoved;
+        public event EventHandler<EditorScrollVelocityRemovedEventArgs>? ScrollVelocityRemoved;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities has been added to the map
         /// </summary>
-        public event EventHandler<EditorScrollVelocityBatchAddedEventArgs> ScrollVelocityBatchAdded;
+        public event EventHandler<EditorScrollVelocityBatchAddedEventArgs>? ScrollVelocityBatchAdded;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities has been removed from the map
         /// </summary>
-        public event EventHandler<EditorScrollVelocityBatchRemovedEventArgs> ScrollVelocityBatchRemoved;
+        public event EventHandler<EditorScrollVelocityBatchRemovedEventArgs>? ScrollVelocityBatchRemoved;
 
         /// <summary>
         ///     Event invoked when a scroll velocity has been added to the map
         /// </summary>
-        public event EventHandler<EditorScrollSpeedFactorAddedEventArgs> ScrollSpeedFactorAdded;
+        public event EventHandler<EditorScrollSpeedFactorAddedEventArgs>? ScrollSpeedFactorAdded;
 
         /// <summary>
         ///     Event invoked when a scroll velocity has been removed from the map
         /// </summary>
-        public event EventHandler<EditorScrollSpeedFactorRemovedEventArgs> ScrollSpeedFactorRemoved;
+        public event EventHandler<EditorScrollSpeedFactorRemovedEventArgs>? ScrollSpeedFactorRemoved;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities has been added to the map
         /// </summary>
-        public event EventHandler<EditorScrollSpeedFactorBatchAddedEventArgs> ScrollSpeedFactorBatchAdded;
+        public event EventHandler<EditorScrollSpeedFactorBatchAddedEventArgs>? ScrollSpeedFactorBatchAdded;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities has been removed from the map
         /// </summary>
-        public event EventHandler<EditorScrollSpeedFactorBatchRemovedEventArgs> ScrollSpeedFactorBatchRemoved;
+        public event EventHandler<EditorScrollSpeedFactorBatchRemovedEventArgs>? ScrollSpeedFactorBatchRemoved;
 
         /// <summary>
         ///     Event invoked when a timing point has been added to the map
         /// </summary>
-        public event EventHandler<EditorTimingPointAddedEventArgs> TimingPointAdded;
+        public event EventHandler<EditorTimingPointAddedEventArgs>? TimingPointAdded;
 
         /// <summary>
         ///     Event invoked when a timing point has been removed from the map
         /// </summary>
-        public event EventHandler<EditorTimingPointAddedEventArgs> TimingPointRemoved;
+        public event EventHandler<EditorTimingPointAddedEventArgs>? TimingPointRemoved;
 
         /// <summary>
         ///     Event invoked when a batch of timing points has been added to the map
         /// </summary>
-        public event EventHandler<EditorTimingPointBatchAddedEventArgs> TimingPointBatchAdded;
+        public event EventHandler<EditorTimingPointBatchAddedEventArgs>? TimingPointBatchAdded;
 
         /// <summary>
         ///     Event invoked when a batch of timing points has been removed from the map
         /// </summary>
-        public event EventHandler<EditorTimingPointBatchRemovedEventArgs> TimingPointBatchRemoved;
+        public event EventHandler<EditorTimingPointBatchRemovedEventArgs>? TimingPointBatchRemoved;
 
         /// <summary>
         ///     Event invoked when the preview time of the map has changed
         /// </summary>
-        public event EventHandler<EditorChangedPreviewTimeEventArgs> PreviewTimeChanged;
+        public event EventHandler<EditorChangedPreviewTimeEventArgs>? PreviewTimeChanged;
 
         /// <summary>
         ///     Event invoked when the offset of a timing point has been changed
         /// </summary>
-        public event EventHandler<EditorTimingPointOffsetChangedEventArgs> TimingPointOffsetChanged;
+        public event EventHandler<EditorTimingPointOffsetChangedEventArgs>? TimingPointOffsetChanged;
 
         /// <summary>
         ///     Event invoked when the BPM of a timing point has been changed
         /// </summary>
-        public event EventHandler<EditorTimingPointBpmChangedEventArgs> TimingPointBpmChanged;
+        public event EventHandler<EditorTimingPointBpmChangedEventArgs>? TimingPointBpmChanged;
 
         /// <summary>
         ///     Event invoked when the Signature of a timing point has been changed
         /// </summary>
-        public event EventHandler<EditorTimingPointSignatureChangedEventArgs> TimingPointSignatureChanged;
+        public event EventHandler<EditorTimingPointSignatureChangedEventArgs>? TimingPointSignatureChanged;
 
         /// <summary>
         ///     Event invoked when the lines of a timing point have been hidden or unhidden
         /// </summary>
-        public event EventHandler<EditorTimingPointHiddenChangedEventArgs> TimingPointHiddenChanged;
+        public event EventHandler<EditorTimingPointHiddenChangedEventArgs>? TimingPointHiddenChanged;
 
         /// <summary>
         ///     Event invoked when a batch of timing points have had their BPM changed
         /// </summary>
-        public event EventHandler<EditorChangedTimingPointBpmBatchEventArgs> TimingPointBpmBatchChanged;
+        public event EventHandler<EditorChangedTimingPointBpmBatchEventArgs>? TimingPointBpmBatchChanged;
 
         /// <summary>
         ///     Event invoked when a batch of timing points have had their Signature changed
         /// </summary>
-        public event EventHandler<EditorChangedTimingPointSignatureBatchEventArgs> TimingPointSignatureBatchChanged;
+        public event EventHandler<EditorChangedTimingPointSignatureBatchEventArgs>? TimingPointSignatureBatchChanged;
 
         /// <summary>
         ///     Event invoked when batch of timing points have had their offset changed
         /// </summary>
-        public event EventHandler<EditorChangedTimingPointOffsetBatchEventArgs> TimingPointOffsetBatchChanged;
+        public event EventHandler<EditorChangedTimingPointOffsetBatchEventArgs>? TimingPointOffsetBatchChanged;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities have had their offset changed
         /// </summary>
-        public event EventHandler<EditorChangedScrollVelocityOffsetBatchEventArgs> ScrollVelocityOffsetBatchChanged;
+        public event EventHandler<EditorChangedScrollVelocityOffsetBatchEventArgs>? ScrollVelocityOffsetBatchChanged;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities have had their multipliers changed
         /// </summary>
-        public event EventHandler<EditorChangedScrollVelocityMultiplierBatchEventArgs> ScrollVelocityMultiplierBatchChanged;
+        public event EventHandler<EditorChangedScrollVelocityMultiplierBatchEventArgs>? ScrollVelocityMultiplierBatchChanged;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities have had their offset changed
         /// </summary>
-        public event EventHandler<EditorChangedScrollSpeedFactorOffsetBatchEventArgs> ScrollSpeedFactorOffsetBatchChanged;
+        public event EventHandler<EditorChangedScrollSpeedFactorOffsetBatchEventArgs>? ScrollSpeedFactorOffsetBatchChanged;
 
         /// <summary>
         ///     Event invoked when a batch of scroll velocities have had their multipliers changed
         /// </summary>
-        public event EventHandler<EditorChangedScrollSpeedFactorMultiplierBatchEventArgs> ScrollSpeedFactorMultiplierBatchChanged;
+        public event EventHandler<EditorChangedScrollSpeedFactorMultiplierBatchEventArgs>? ScrollSpeedFactorMultiplierBatchChanged;
 
         /// <summary>
         ///     Event invoked when a bookmark has been added.
         /// </summary>
-        public event EventHandler<EditorActionBookmarkAddedEventArgs> BookmarkAdded;
+        public event EventHandler<EditorActionBookmarkAddedEventArgs>? BookmarkAdded;
 
         /// <summary>
         ///     Event invoked when a bookmark has been removed.
         /// </summary>
-        public event EventHandler<EditorActionBookmarkRemovedEventArgs> BookmarkRemoved;
+        public event EventHandler<EditorActionBookmarkRemovedEventArgs>? BookmarkRemoved;
 
         /// <summary>
         ///     Event invoked when a bookmark has been added.
         /// </summary>
-        public event EventHandler<EditorActionBookmarkBatchAddedEventArgs> BookmarkBatchAdded;
+        public event EventHandler<EditorActionBookmarkBatchAddedEventArgs>? BookmarkBatchAdded;
 
         /// <summary>
         ///     Event invoked when a bookmark has been removed.
         /// </summary>
-        public event EventHandler<EditorActionBookmarkBatchRemovedEventArgs> BookmarkBatchRemoved;
+        public event EventHandler<EditorActionBookmarkBatchRemovedEventArgs>? BookmarkBatchRemoved;
 
         /// <summary>
         ///     Event invoked whe na bookmark has been edited.
         /// </summary>
-        public event EventHandler<EditorActionBookmarkEditedEventArgs> BookmarkEdited;
+        public event EventHandler<EditorActionBookmarkEditedEventArgs>? BookmarkEdited;
 
         /// <summary>
         ///     Event invoked when a batch of bookmark's offsets have been changed.
         /// </summary>
-        public event EventHandler<EditorActionChangeBookmarkOffsetBatchEventArgs> BookmarkBatchOffsetChanged;
+        public event EventHandler<EditorActionChangeBookmarkOffsetBatchEventArgs>? BookmarkBatchOffsetChanged;
 
         /// <summary>
         /// </summary>
@@ -744,7 +744,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
         {
             if (id is Qua.GlobalScrollGroupId or Qua.DefaultScrollGroupId
                 || !WorkingMap.TimingGroups.TryGetValue(id, out var timingGroup)) return;
-            Perform(new EditorActionRemoveTimingGroup(this, WorkingMap, id, timingGroup, null), fromLua);
+            Perform(new EditorActionRemoveTimingGroup(this, WorkingMap, id, timingGroup, null!), fromLua);
         }
 
         /// <summary>
@@ -762,7 +762,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
                 || !Regex.IsMatch(newId, "^[a-zA-Z0-9_]+$"))
                 return false;
 
-            Perform(new EditorActionRenameTimingGroup(this, WorkingMap, oldId, newId, null), fromLua);
+            Perform(new EditorActionRenameTimingGroup(this, WorkingMap, oldId, newId, null!), fromLua);
             return true;
 
         }
@@ -782,7 +782,7 @@ namespace Quaver.Shared.Screens.Edit.Actions
         /// <param name="color"></param>
         public void ChangeTimingGroupColor(string id, Color color, bool fromLua = false)
         {
-            if (id != Qua.DefaultScrollGroupId && WorkingMap.TimingGroups.TryGetValue(id, out TimingGroup timingGroup))
+            if (id != Qua.DefaultScrollGroupId && WorkingMap.TimingGroups.TryGetValue(id, out var timingGroup))
                 Perform(new EditorActionChangeTimingGroupColor(this, WorkingMap, timingGroup, color), fromLua);
         }
 
@@ -1088,53 +1088,53 @@ namespace Quaver.Shared.Screens.Edit.Actions
         /// </summary>
         public void Dispose()
         {
-            HitObjectPlaced = null;
-            HitObjectRemoved = null;
-            LongNoteResized = null;
-            HitObjectBatchRemoved = null;
-            HitObjectBatchPlaced = null;
-            HitObjectsFlipped = null;
-            LanesSwapped = null;
-            HitObjectsMoved = null;
-            HitsoundAdded = null;
-            HitsoundRemoved = null;
-            LayerCreated = null;
-            LayerDeleted = null;
-            LayerRenamed = null;
-            LayerMoved = null;
-            LayerColorChanged = null;
-            ScrollVelocityAdded = null;
-            ScrollVelocityRemoved = null;
-            ScrollVelocityBatchAdded = null;
-            ScrollVelocityBatchRemoved = null;
-            ScrollSpeedFactorAdded = null;
-            ScrollSpeedFactorRemoved = null;
-            ScrollSpeedFactorBatchAdded = null;
-            ScrollSpeedFactorBatchRemoved = null;
-            TimingPointAdded = null;
-            TimingPointRemoved = null;
-            TimingPointBatchAdded = null;
-            TimingPointBatchRemoved = null;
-            PreviewTimeChanged = null;
-            TimingPointOffsetChanged = null;
-            TimingPointBpmChanged = null;
-            TimingPointSignatureChanged = null;
-            TimingPointHiddenChanged = null;
-            TimingPointBpmBatchChanged = null;
-            TimingPointSignatureBatchChanged = null;
-            TimingPointOffsetBatchChanged = null;
-            ScrollVelocityOffsetBatchChanged = null;
-            ScrollVelocityMultiplierBatchChanged = null;
-            ScrollSpeedFactorOffsetBatchChanged = null;
-            ScrollSpeedFactorMultiplierBatchChanged = null;
-            HitObjectsResnapped = null;
-            HitObjectsReversed = null;
-            BookmarkAdded = null;
-            BookmarkRemoved = null;
-            BookmarkEdited = null;
-            BookmarkBatchAdded = null;
-            BookmarkBatchRemoved = null;
-            BookmarkBatchOffsetChanged = null;
+            HitObjectPlaced = null!;
+            HitObjectRemoved = null!;
+            LongNoteResized = null!;
+            HitObjectBatchRemoved = null!;
+            HitObjectBatchPlaced = null!;
+            HitObjectsFlipped = null!;
+            LanesSwapped = null!;
+            HitObjectsMoved = null!;
+            HitsoundAdded = null!;
+            HitsoundRemoved = null!;
+            LayerCreated = null!;
+            LayerDeleted = null!;
+            LayerRenamed = null!;
+            LayerMoved = null!;
+            LayerColorChanged = null!;
+            ScrollVelocityAdded = null!;
+            ScrollVelocityRemoved = null!;
+            ScrollVelocityBatchAdded = null!;
+            ScrollVelocityBatchRemoved = null!;
+            ScrollSpeedFactorAdded = null!;
+            ScrollSpeedFactorRemoved = null!;
+            ScrollSpeedFactorBatchAdded = null!;
+            ScrollSpeedFactorBatchRemoved = null!;
+            TimingPointAdded = null!;
+            TimingPointRemoved = null!;
+            TimingPointBatchAdded = null!;
+            TimingPointBatchRemoved = null!;
+            PreviewTimeChanged = null!;
+            TimingPointOffsetChanged = null!;
+            TimingPointBpmChanged = null!;
+            TimingPointSignatureChanged = null!;
+            TimingPointHiddenChanged = null!;
+            TimingPointBpmBatchChanged = null!;
+            TimingPointSignatureBatchChanged = null!;
+            TimingPointOffsetBatchChanged = null!;
+            ScrollVelocityOffsetBatchChanged = null!;
+            ScrollVelocityMultiplierBatchChanged = null!;
+            ScrollSpeedFactorOffsetBatchChanged = null!;
+            ScrollSpeedFactorMultiplierBatchChanged = null!;
+            HitObjectsResnapped = null!;
+            HitObjectsReversed = null!;
+            BookmarkAdded = null!;
+            BookmarkRemoved = null!;
+            BookmarkEdited = null!;
+            BookmarkBatchAdded = null!;
+            BookmarkBatchRemoved = null!;
+            BookmarkBatchOffsetChanged = null!;
             PluginActionManager.Destroy();
         }
     }

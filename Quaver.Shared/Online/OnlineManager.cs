@@ -66,18 +66,18 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///    The online client that connects to the Quaver servers.
         /// </summary>
-        private static OnlineClient _client;
+        private static OnlineClient _client = null!;
         public static OnlineClient Client
         {
             get => _client;
             private set
             {
-                Self = null;
-                SelfAccentColor = null;
+                Self = null!;
+                SelfAccentColor = null!;
                 HasReceivedOnlineUsers = false;
                 OnlineUsers = new Dictionary<int, User>();
                 MultiplayerGames = new Dictionary<string, MultiplayerGame>();
-                ListeningParty = null;
+                ListeningParty = null!;
                 FriendsList = new List<int>();
                 SpectatorClients = new Dictionary<int, SpectatorClient>();
                 Spectators = new Dictionary<int, User>();
@@ -112,17 +112,17 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The user client for self (the current client.)
         /// </summary>
-        public static User Self { get; private set; }
+        public static User Self { get; private set; } = null!;
 
         /// <summary>
         ///     The active profile accent color of the logged-in user.
         /// </summary>
-        public static string SelfAccentColor { get; private set; }
+        public static string SelfAccentColor { get; private set; } = null!;
 
         /// <summary>
         ///     Dictionary containing all of the currently online users.
         /// </summary>
-        public static Dictionary<int, User> OnlineUsers { get; private set; }
+        public static Dictionary<int, User> OnlineUsers { get; private set; } = null!;
 
         /// <summary>
         ///     Whether the server has sent the initial online-user roster for the current connection.
@@ -133,17 +133,17 @@ namespace Quaver.Shared.Online
         ///     Dictionary containing all the currently available multiplayer games.
         ///     game_hash:game
         /// </summary>
-        public static Dictionary<string, MultiplayerGame> MultiplayerGames { get; private set; }
+        public static Dictionary<string, MultiplayerGame> MultiplayerGames { get; private set; } = null!;
 
         /// <summary>
         ///     The current multiplayer game the player is in
         /// </summary>
-        public static MultiplayerGame CurrentGame { get; private set; }
+        public static MultiplayerGame CurrentGame { get; private set; } = null!;
 
         /// <summary>
         ///     The active listening party the user is in
         /// </summary>
-        public static ListeningParty ListeningParty { get; private set; }
+        public static ListeningParty ListeningParty { get; private set; } = null!;
 
         /// <summary>
         ///     The players who the client is currently spectating
@@ -181,7 +181,7 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The user's friends list
         /// </summary>
-        public static List<int> FriendsList { get; private set; }
+        public static List<int> FriendsList { get; private set; } = null!;
 
         /// <summary>
         ///     Returns if the user is currently wanting to fetch the realtime leaderboards (currently unused)
@@ -194,7 +194,7 @@ namespace Quaver.Shared.Online
         ///     Event invoked when the user's friends list has changed
         ///     (user added/removed)
         /// </summary>
-        public static event EventHandler<FriendsListUserChangedEventArgs> FriendsListUserChanged;
+        public static event EventHandler<FriendsListUserChangedEventArgs>? FriendsListUserChanged;
 
         /// <summary>
         ///     List of currently available song requests
@@ -203,7 +203,7 @@ namespace Quaver.Shared.Online
 
         /// <summary>
         /// </summary>
-        public static string TwitchUsername { get; private set; }
+        public static string TwitchUsername { get; private set; } = null!;
 
         /// <summary>
         ///     Logs into the Quaver server.
@@ -337,7 +337,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnConnectionStatusChanged(object sender, ConnectionStatusChangedEventArgs e)
+        private static void OnConnectionStatusChanged(object? sender, ConnectionStatusChangedEventArgs e)
         {
             Status.Value = e.Status;
 
@@ -362,14 +362,14 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnChooseUsername(object sender, ChooseAUsernameEventArgs e) => DialogManager.Show(new CreateUsernameDialog());
+        private static void OnChooseUsername(object? sender, ChooseAUsernameEventArgs e) => DialogManager.Show(new CreateUsernameDialog());
 
         /// <summary>
         ///     Called when the client receives a response after selecting a username.
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnChooseAUsernameResponse(object sender, ChooseAUsernameResponseEventArgs e)
+        private static void OnChooseAUsernameResponse(object? sender, ChooseAUsernameResponseEventArgs e)
         {
             Logger.Important(e.Message, LogType.Network);
 
@@ -395,7 +395,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnDisconnection(object sender, DisconnectedEventArgs e)
+        private static void OnDisconnection(object? sender, DisconnectedEventArgs e)
         {
             Logger.Important($"Disconnected from the server for reason: {e.SocketCloseEventArgs.Reason} with code: {e.SocketCloseEventArgs.CloseStatus}", LogType.Network);
 
@@ -420,11 +420,11 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnLoginSuccess(object sender, LoginReplyEventArgs e)
+        private static void OnLoginSuccess(object? sender, LoginReplyEventArgs e)
         {
             Self = e.Self;
 
-            ListeningParty = null;
+            ListeningParty = null!;
 
             lock (OnlineUsers)
             {
@@ -433,7 +433,7 @@ namespace Quaver.Shared.Online
                 Spectators.Clear();
                 SpectatorClients.Clear();
                 MultiplayerGames.Clear();
-                ListeningParty = null;
+                ListeningParty = null!;
                 FriendsList.Clear();
                 SpectatorClients = new Dictionary<int, SpectatorClient>();
                 Spectators = new Dictionary<int, User>();
@@ -466,7 +466,7 @@ namespace Quaver.Shared.Online
                 if (Self?.OnlineUser?.Id != userId)
                     return;
 
-                SelfAccentColor = user?.AccentColorCustomizable == true ? user.AccentColor : null;
+                SelfAccentColor = (user?.AccentColorCustomizable == true ? user.AccentColor : null)!;
             }
             catch (Exception exception)
             {
@@ -479,7 +479,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserConnected(object sender, UserConnectedEventArgs e)
+        private static void OnUserConnected(object? sender, UserConnectedEventArgs e)
         {
             if (OnlineUsers.ContainsKey(e.User.OnlineUser.Id))
                 return;
@@ -502,7 +502,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnMuteEndTimeReceived(object sender, MuteEndTimeEventArgs e)
+        private static void OnMuteEndTimeReceived(object? sender, MuteEndTimeEventArgs e)
         {
             if (!OnlineUsers.ContainsKey(e.UserId))
                 return;
@@ -515,7 +515,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserDisconnected(object sender, UserDisconnectedEventArgs e)
+        private static void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e)
         {
             if (!OnlineUsers.ContainsKey(e.UserId) || e.UserId == Self.OnlineUser.Id)
                 return;
@@ -528,7 +528,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnNotificationReceived(object sender, NotificationEventArgs e)
+        private static void OnNotificationReceived(object? sender, NotificationEventArgs e)
         {
             NotificationLevel level;
 
@@ -556,7 +556,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnRetrievedOnlineScores(object sender, RetrievedOnlineScoresEventArgs e)
+        private static void OnRetrievedOnlineScores(object? sender, RetrievedOnlineScoresEventArgs e)
         {
             Logger.Important($"Retrieved scores and ranked status for: {e.Id} | {e.Md5}", LogType.Network);
 
@@ -574,10 +574,10 @@ namespace Quaver.Shared.Online
                 {
                     var onlineGrade = GradeHelper.GetGradeFromAccuracy((float)e.Response.PersonalBest.Accuracy);
 
-                    TryUpdateOnlineGrade(map, onlineGrade);
+                    TryUpdateOnlineGrade(map!, onlineGrade);
                 }
 
-                map.DateLastUpdated = e.Response.DateLastUpdated;
+                map!.DateLastUpdated = e.Response.DateLastUpdated;
                 map.OnlineOffset = e.Response.OnlineOffset;
                 MapDatabaseCache.UpdateMap(map);
 
@@ -598,7 +598,7 @@ namespace Quaver.Shared.Online
             }
         }
 
-        internal static event Action<Map> OnlineGradeChanged;
+        internal static event Action<Map>? OnlineGradeChanged;
 
         internal static bool TryUpdateOnlineGrade(Map map, Grade grade)
         {
@@ -615,7 +615,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnScoreSubmitted(object sender, ScoreSubmissionEventArgs e)
+        private static void OnScoreSubmitted(object? sender, ScoreSubmissionEventArgs e)
         {
             if (e.Response == null)
             {
@@ -697,7 +697,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUsersOnline(object sender, UsersOnlineEventArgs e)
+        private static void OnUsersOnline(object? sender, UsersOnlineEventArgs e)
         {
             HasReceivedOnlineUsers = true;
             var newOnlineUsers = new List<User>();
@@ -729,7 +729,7 @@ namespace Quaver.Shared.Online
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private static void OnUserInfoReceived(object sender, UserInfoEventArgs e)
+        private static void OnUserInfoReceived(object? sender, UserInfoEventArgs e)
         {
             foreach (var user in e.Users)
                 OnlineUsers[user.Id].OnlineUser = user;
@@ -740,7 +740,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserStatusReceived(object sender, UserStatusEventArgs e)
+        private static void OnUserStatusReceived(object? sender, UserStatusEventArgs e)
         {
             foreach (var user in e.Statuses)
             {
@@ -759,7 +759,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnMultiplayerGameInfoReceived(object sender, MultiplayerGameInfoEventArgs e)
+        private static void OnMultiplayerGameInfoReceived(object? sender, MultiplayerGameInfoEventArgs e)
         {
             MultiplayerGames[e.Game.Id] = e.Game;
 
@@ -786,7 +786,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnJoinedMultiplayerGame(object sender, JoinedGameEventArgs e)
+        private static void OnJoinedMultiplayerGame(object? sender, JoinedGameEventArgs e)
         {
             // In the event that the game doesn't exist in our list.
             // We'll probably want to handle this in a different way, but for now, we should
@@ -822,7 +822,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnSpectateMultiplayerGame(object sender, SpectateMultiplayerGameEventArgs e)
+        private static void OnSpectateMultiplayerGame(object? sender, SpectateMultiplayerGameEventArgs e)
         {
             if (!MultiplayerGames.ContainsKey(e.GameId))
             {
@@ -846,7 +846,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameHostChanged(object sender, GameHostChangedEventArgs e)
+        private static void OnGameHostChanged(object? sender, GameHostChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -871,7 +871,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameDisbanded(object sender, GameDisbandedEventArgs e)
+        private static void OnGameDisbanded(object? sender, GameDisbandedEventArgs e)
         {
             if (!MultiplayerGames.ContainsKey(e.GameId))
                 return;
@@ -887,7 +887,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnJoinGameFailed(object sender, JoinGameFailedEventargs e)
+        private static void OnJoinGameFailed(object? sender, JoinGameFailedEventargs e)
         {
             Logger.Important($"Failed to join multiplayer match with reason: {e.Reason}", LogType.Network);
 
@@ -916,7 +916,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnDifficultyRangeChanged(object sender, DifficultyRangeChangedEventArgs e)
+        private static void OnDifficultyRangeChanged(object? sender, DifficultyRangeChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -929,7 +929,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnMaxSongLengthChanged(object sender, MaxSongLengthChangedEventArgs e)
+        private static void OnMaxSongLengthChanged(object? sender, MaxSongLengthChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -941,7 +941,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnAllowedModesChanged(object sender, AllowedModesChangedEventArgs e)
+        private static void OnAllowedModesChanged(object? sender, AllowedModesChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -953,7 +953,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnChangedModifiers(object sender, ChangeModifiersEventArgs e)
+        private static void OnChangedModifiers(object? sender, ChangeModifiersEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -968,7 +968,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnFreeModTypeChanged(object sender, FreeModTypeChangedEventArgs e)
+        private static void OnFreeModTypeChanged(object? sender, FreeModTypeChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -980,7 +980,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnPlayerChangedModifiers(object sender, PlayerChangedModifiersEventArgs e)
+        private static void OnPlayerChangedModifiers(object? sender, PlayerChangedModifiersEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1003,7 +1003,7 @@ namespace Quaver.Shared.Online
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private static void OnGameKicked(object sender, KickedEventArgs e)
+        private static void OnGameKicked(object? sender, KickedEventArgs e)
         {
             LeaveGame(true);
             NotificationManager.Show(NotificationLevel.Error, "You have been kicked from the game!");
@@ -1018,7 +1018,7 @@ namespace Quaver.Shared.Online
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private static void OnGameNameChanged(object sender, GameNameChangedEventArgs e)
+        private static void OnGameNameChanged(object? sender, GameNameChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1031,7 +1031,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameInvite(object sender, GameInviteEventArgs e)
+        private static void OnGameInvite(object? sender, GameInviteEventArgs e)
         {
             var user = OnlineUsers.Values.ToList().Find(x => x.OnlineUser.Username == e.Sender);
 
@@ -1059,7 +1059,7 @@ namespace Quaver.Shared.Online
                         case QuaverScreenType.Select:
                         case QuaverScreenType.Download:
                         case QuaverScreenType.Lobby:
-                            DialogManager.Show(new JoinGameDialog(null, null, true));
+                            DialogManager.Show(new JoinGameDialog(null!, null!, true));
                             Client?.AcceptGameInvite(e.MatchId);
                             break;
                         default:
@@ -1076,7 +1076,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameHealthTypeChanged(object sender, HealthTypeChangedEventArgs e)
+        private static void OnGameHealthTypeChanged(object? sender, HealthTypeChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1088,7 +1088,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameLivesChanged(object sender, LivesChangedEventArgs e)
+        private static void OnGameLivesChanged(object? sender, LivesChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1100,7 +1100,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameHostRotationChanged(object sender, HostRotationChangedEventArgs e)
+        private static void OnGameHostRotationChanged(object? sender, HostRotationChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1112,7 +1112,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameEnablePreviewChanged(object sender, EnablePreviewChangedEventArgs e)
+        private static void OnGameEnablePreviewChanged(object? sender, EnablePreviewChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1124,7 +1124,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        public static void OnGamePlayerTeamChanged(object sender, PlayerTeamChangedEventArgs e)
+        public static void OnGamePlayerTeamChanged(object? sender, PlayerTeamChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1152,7 +1152,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameRulesetChanged(object sender, RulesetChangedEventArgs e)
+        private static void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1166,7 +1166,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameLongNotePercentageChanged(object sender, LongNotePercentageChangedEventArgs e)
+        private static void OnGameLongNotePercentageChanged(object? sender, LongNotePercentageChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1179,7 +1179,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameMaxPlayersChanged(object sender, MaxPlayersChangedEventArgs e)
+        private static void OnGameMaxPlayersChanged(object? sender, MaxPlayersChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1192,7 +1192,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameTeamWinCountChanged(object sender, TeamWinCountEventArgs e)
+        private static void OnGameTeamWinCountChanged(object? sender, TeamWinCountEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1207,7 +1207,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGamePlayerWinCount(object sender, PlayerWinCountEventArgs e)
+        private static void OnGamePlayerWinCount(object? sender, PlayerWinCountEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1229,7 +1229,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserStats(object sender, UserStatsEventArgs e)
+        private static void OnUserStats(object? sender, UserStatsEventArgs e)
         {
             foreach (var user in e.Stats)
             {
@@ -1242,7 +1242,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserJoinedGame(object sender, UserJoinedGameEventArgs e)
+        private static void OnUserJoinedGame(object? sender, UserJoinedGameEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1261,7 +1261,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserLeftGame(object sender, UserLeftGameEventArgs e)
+        private static void OnUserLeftGame(object? sender, UserLeftGameEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1293,7 +1293,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameEnded(object sender, GameEndedEventArgs e)
+        private static void OnGameEnded(object? sender, GameEndedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1307,7 +1307,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameStarted(object sender, GameStartedEventArgs e)
+        private static void OnGameStarted(object? sender, GameStartedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1357,7 +1357,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGamePlayerNoMap(object sender, PlayerGameNoMapEventArgs e)
+        private static void OnGamePlayerNoMap(object? sender, PlayerGameNoMapEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1370,7 +1370,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGamePlayerHasMap(object sender, GamePlayerHasMapEventArgs e)
+        private static void OnGamePlayerHasMap(object? sender, GamePlayerHasMapEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1383,7 +1383,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameHostSelectingMap(object sender, GameHostSelectingMapEventArgs e)
+        private static void OnGameHostSelectingMap(object? sender, GameHostSelectingMapEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1395,7 +1395,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameMapChanged(object sender, GameMapChangedEventArgs e)
+        private static void OnGameMapChanged(object? sender, GameMapChangedEventArgs e)
         {
             // Make sure to clear all the players that don't have the map, as this information is
             // now outdated.
@@ -1416,7 +1416,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameSetReferee(object sender, GameSetRefereeEventArgs e)
+        private static void OnGameSetReferee(object? sender, GameSetRefereeEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1430,7 +1430,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGamePlayerReady(object sender, PlayerReadyEventArgs e)
+        private static void OnGamePlayerReady(object? sender, PlayerReadyEventArgs e)
         {
             if (!CurrentGame.PlayersReady.Contains(e.UserId))
                 CurrentGame.PlayersReady.Add(e.UserId);
@@ -1440,7 +1440,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGamePlayerNotReady(object sender, PlayerNotReadyEventArgs e)
+        private static void OnGamePlayerNotReady(object? sender, PlayerNotReadyEventArgs e)
         {
             if (CurrentGame.PlayersReady.Contains(e.UserId))
                 CurrentGame.PlayersReady.Remove(e.UserId);
@@ -1450,7 +1450,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnStartedSpectatingPlayer(object sender, StartSpectatePlayerEventArgs e)
+        private static void OnStartedSpectatingPlayer(object? sender, StartSpectatePlayerEventArgs e)
         {
             if (SpectatorClients.ContainsKey(e.UserId))
                 return;
@@ -1473,7 +1473,7 @@ namespace Quaver.Shared.Online
             Logger.Important($"Starting spectating player: {e.UserId}", LogType.Network);
         }
 
-        private static void OnStoppedSpectatingPlayer(object sender, StopSpectatePlayerEventArgs e)
+        private static void OnStoppedSpectatingPlayer(object? sender, StopSpectatePlayerEventArgs e)
         {
             if (!SpectatorClients.ContainsKey(e.UserId))
                 return;
@@ -1501,7 +1501,7 @@ namespace Quaver.Shared.Online
             Logger.Important($"Stopped spectating player: {e.UserId}", LogType.Network);
         }
 
-        private static void OnSpectatorJoined(object sender, SpectatorJoinedEventArgs e)
+        private static void OnSpectatorJoined(object? sender, SpectatorJoinedEventArgs e)
         {
             if (Spectators.ContainsKey(e.UserId))
                 return;
@@ -1517,7 +1517,7 @@ namespace Quaver.Shared.Online
             Logger.Important($"Spectator Joined: {e.UserId}", LogType.Network);
         }
 
-        private static void OnSpectatorLeft(object sender, SpectatorLeftEventArgs e)
+        private static void OnSpectatorLeft(object? sender, SpectatorLeftEventArgs e)
         {
             if (!Spectators.ContainsKey(e.UserId))
                 return;
@@ -1531,7 +1531,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnSpectatorReplayFrames(object sender, SpectatorReplayFramesEventArgs e)
+        private static void OnSpectatorReplayFrames(object? sender, SpectatorReplayFramesEventArgs e)
         {
             if (!SpectatorClients.ContainsKey(e.UserId))
                 return;
@@ -1543,7 +1543,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnJoinedListeningParty(object sender, JoinedListeningPartyEventArgs e)
+        private static void OnJoinedListeningParty(object? sender, JoinedListeningPartyEventArgs e)
         {
             ListeningParty = e.Party;
             ListeningParty.Host = OnlineUsers[e.Party.HostId].OnlineUser;
@@ -1579,9 +1579,9 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnLeftListeningParty(object sender, ListeningPartyLeftEventArgs e)
+        private static void OnLeftListeningParty(object? sender, ListeningPartyLeftEventArgs e)
         {
-            ListeningParty = null;
+            ListeningParty = null!;
 
             Logger.Important($"Server informed us that we've left the current listening party.", LogType.Runtime);
 
@@ -1599,7 +1599,7 @@ namespace Quaver.Shared.Online
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private static void OnListeningPartyStateUpdate(object sender, ListeningPartyStateUpdateEventArgs e)
+        private static void OnListeningPartyStateUpdate(object? sender, ListeningPartyStateUpdateEventArgs e)
         {
             if (ListeningParty == null)
                 return;
@@ -1624,7 +1624,7 @@ namespace Quaver.Shared.Online
                 Logger.Important($"Received listening party state update: {e.Action} | {e.MapMd5} | {e.MapId} | {e.LastActionTime} " +
                                  $"| {e.SongTime} | {e.IsPaused} | {e.SongArtist} | {e.SongTitle}", LogType.Runtime);
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 // ignored
             }
@@ -1635,7 +1635,7 @@ namespace Quaver.Shared.Online
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private static void OnListeningPartyFellowJoined(object sender, ListeningPartyFellowJoinedEventArgs e)
+        private static void OnListeningPartyFellowJoined(object? sender, ListeningPartyFellowJoinedEventArgs e)
         {
             if (ListeningParty == null)
                 return;
@@ -1660,7 +1660,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnListeningPartyFellowLeft(object sender, ListeningPartyFellowLeftEventArgs e)
+        private static void OnListeningPartyFellowLeft(object? sender, ListeningPartyFellowLeftEventArgs e)
         {
             if (ListeningParty == null)
                 return;
@@ -1679,7 +1679,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnListeningPartyChangeHost(object sender, ListeningPartyChangeHostEventArgs e)
+        private static void OnListeningPartyChangeHost(object? sender, ListeningPartyChangeHostEventArgs e)
         {
             if (ListeningParty == null)
                 return;
@@ -1694,7 +1694,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnListeningPartyUserMissingSong(object sender, ListeningPartyUserMissingSongEventArgs e)
+        private static void OnListeningPartyUserMissingSong(object? sender, ListeningPartyUserMissingSongEventArgs e)
         {
             if (ListeningParty == null)
                 return;
@@ -1718,7 +1718,7 @@ namespace Quaver.Shared.Online
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="NotImplementedException"></exception>
-        private static void OnListeningPartyUserHasSong(object sender, ListeningPartyUserHasSongEventArgs e)
+        private static void OnListeningPartyUserHasSong(object? sender, ListeningPartyUserHasSongEventArgs e)
         {
             if (ListeningParty == null)
                 return;
@@ -1737,7 +1737,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnUserFriendsListReceieved(object sender, UserFriendsListEventArgs e)
+        private static void OnUserFriendsListReceieved(object? sender, UserFriendsListEventArgs e)
         {
             lock (FriendsList)
                 FriendsList = e.Friends;
@@ -1749,7 +1749,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnSongRequestReceived(object sender, SongRequestEventArgs e)
+        private static void OnSongRequestReceived(object? sender, SongRequestEventArgs e)
         {
             SongRequests.Add(e.Request);
 
@@ -1807,9 +1807,9 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnTwitchConnectionReceived(object sender, TwitchConnectionEventArgs e)
+        private static void OnTwitchConnectionReceived(object? sender, TwitchConnectionEventArgs e)
         {
-            TwitchUsername = e.Connected ? e.TwitchUsername : null;
+            TwitchUsername = (e.Connected ? e.TwitchUsername : null)!;
             Logger.Important($"Received Twitch Connection Status: Connected: {e.Connected} | Username: {e.TwitchUsername}", LogType.Runtime);
         }
 
@@ -1817,7 +1817,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameMapsetShared(object sender, GameMapsetSharedEventArgs e)
+        private static void OnGameMapsetShared(object? sender, GameMapsetSharedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1832,7 +1832,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameCountdownStopped(object sender, StopCountdownEventArgs e)
+        private static void OnGameCountdownStopped(object? sender, StopCountdownEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1844,7 +1844,7 @@ namespace Quaver.Shared.Online
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnGameCountdownStarted(object sender, StartCountdownEventArgs e)
+        private static void OnGameCountdownStarted(object? sender, StartCountdownEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1852,7 +1852,7 @@ namespace Quaver.Shared.Online
             CurrentGame.CountdownStartTime = e.TimeStarted;
         }
 
-        private static void OnTournamentModeChanged(object sender, TournamentModeEventArgs e)
+        private static void OnTournamentModeChanged(object? sender, TournamentModeEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1861,7 +1861,7 @@ namespace Quaver.Shared.Online
             Logger.Debug($"Tournament Mode Updated: {CurrentGame.TournamentMode}", LogType.Network, false);
         }
 
-        private static void OnNeedsDifficultyRatings(object sender, GameNeedDifficultyRatingsEventArgs e)
+        private static void OnNeedsDifficultyRatings(object? sender, GameNeedDifficultyRatingsEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1874,7 +1874,7 @@ namespace Quaver.Shared.Online
             Logger.Debug($"Game Needs Difficulty Ratings: {CurrentGame.NeedsDifficultyRatings}", LogType.Runtime);
         }
 
-        private static void OnAutoHostChanged(object sender, AutoHostChangedEventArgs e)
+        private static void OnAutoHostChanged(object? sender, AutoHostChangedEventArgs e)
         {
             if (CurrentGame == null)
                 return;
@@ -1895,7 +1895,7 @@ namespace Quaver.Shared.Online
                 Client.LeaveGame();
 
             MultiplayerGames.Clear();
-            CurrentGame = null;
+            CurrentGame = null!;
         }
 
         public static void SendGameDifficultyRatings(string md5, string alternativeMd5)
@@ -1933,7 +1933,7 @@ namespace Quaver.Shared.Online
         /// <param name="userId"></param>
         /// <param name="game"></param>
         /// <returns></returns>
-        public static ModIdentifier GetUserActivatedMods(int userId, MultiplayerGame game = null)
+        public static ModIdentifier GetUserActivatedMods(int userId, MultiplayerGame? game = null)
         {
             game = game ?? CurrentGame;
 
@@ -1970,7 +1970,7 @@ namespace Quaver.Shared.Online
         /// <param name="userId"></param>
         /// <param name="game"></param>
         /// <returns></returns>
-        public static MultiplayerTeam GetTeam(int userId, MultiplayerGame game = null)
+        public static MultiplayerTeam GetTeam(int userId, MultiplayerGame? game = null)
         {
             game = game ?? CurrentGame;
 
@@ -2082,18 +2082,18 @@ namespace Quaver.Shared.Online
 
         private static void ClearOnlineData()
         {
-            SelfAccentColor = null;
+            SelfAccentColor = null!;
             HasReceivedOnlineUsers = false;
             OnlineUsers.Clear();
             Spectators.Clear();
             SpectatorClients.Clear();
             MultiplayerGames.Clear();
-            ListeningParty = null;
+            ListeningParty = null!;
             FriendsList.Clear();
             SpectatorClients = new Dictionary<int, SpectatorClient>();
             Spectators = new Dictionary<int, User>();
-            CurrentGame = null;
-            ListeningParty = null;
+            CurrentGame = null!;
+            ListeningParty = null!;
         }
     }
 }

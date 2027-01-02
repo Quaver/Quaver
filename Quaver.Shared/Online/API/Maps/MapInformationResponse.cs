@@ -9,7 +9,7 @@ namespace Quaver.Shared.Online.API.Maps
         public int Status { get; set; }
 
         [JsonProperty("map")]
-        public MapInformationResponseMap Map { get; set; }
+        public MapInformationResponseMap Map { get; set; } = null!;
     }
 
     public class MapInformationResponseMap
@@ -21,16 +21,16 @@ namespace Quaver.Shared.Online.API.Maps
         public int MapsetId { get; set; }
 
         [JsonProperty("md5")]
-        public string Md5 { get; set; }
+        public string Md5 { get; set; } = null!;
 
         [JsonProperty("alternative_md5")]
-        public string AlternativeMd5 { get; set; }
+        public string AlternativeMd5 { get; set; } = null!;
 
         [JsonProperty("creator_id")]
         public int CreatorId { get; set; }
 
         [JsonProperty("creator_username")]
-        public string CreatorUsername { get; set; }
+        public string CreatorUsername { get; set; } = null!;
 
         [JsonProperty("game_mode")]
         public GameMode GameMode { get; set; }
@@ -39,21 +39,21 @@ namespace Quaver.Shared.Online.API.Maps
         public RankedStatus RankedStatus { get; set; }
 
         [JsonProperty("artist")]
-        public string Artist { get; set; }
+        public string Artist { get; set; } = null!;
 
         [JsonProperty("title")]
-        public string Title { get; set; }
+        public string Title { get; set; } = null!;
 
         [JsonProperty("source")]
-        public string Source { get; set; }
+        public string Source { get; set; } = null!;
 
         [JsonProperty("tags")]
-        public string Tags { get; set; }
+        public string Tags { get; set; } = null!;
 
         [JsonProperty("description")]
-        public string Description { get; set; }
+        public string Description { get; set; } = null!;
 
         [JsonProperty("difficulty_name")]
-        public string DifficultyName { get; set; }
+        public string DifficultyName { get; set; } = null!;
     }
 }

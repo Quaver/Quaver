@@ -40,7 +40,7 @@ public class NotificationCard : Container
 
     private float TitleRightPadding { get; }
 
-    private NotificationInfo Item { get; set; }
+    private NotificationInfo Item { get; set; } = null!;
 
     private Sprite Bar { get; }
 
@@ -62,11 +62,11 @@ public class NotificationCard : Container
 
     public Container Footer { get; }
 
-    public event Action<NotificationInfo, object, EventArgs> Clicked;
+    public event Action<NotificationInfo, object, EventArgs>? Clicked;
 
     public bool IsCardHovered => Row.IsHovered;
 
-    public NotificationCard(NotificationInfo item, float width, bool showTimestamp, ScrollContainer viewport = null, bool allowInputWhenDialogOpen = false, float titleRightPadding = ContentPadding)
+    public NotificationCard(NotificationInfo item, float width, bool showTimestamp, ScrollContainer viewport = null!, bool allowInputWhenDialogOpen = false, float titleRightPadding = ContentPadding)
     {
         ShowTimestamp = showTimestamp;
         TitleRightPadding = Math.Max(ContentPadding, titleRightPadding);
@@ -90,7 +90,7 @@ public class NotificationCard : Container
             PerformHoverFade = false,
             AllowInputWhenDialogOpen = allowInputWhenDialogOpen
         };
-        Row.Clicked += (sender, args) => Clicked?.Invoke(Item, sender, args);
+        Row.Clicked += (sender, args) => Clicked?.Invoke(Item, sender!, args);
         Row.Hovered += (sender, args) => Row.Tint = ColorHelper.FromHex("#3D4B64");
         Row.LeftHover += (sender, args) => Row.Tint = ColorHelper.FromHex("#181E25");
 
@@ -336,7 +336,7 @@ public class NotificationCard : Container
         });
     }
 
-    private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+    private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
     {
         AddScheduledUpdate(() =>
         {

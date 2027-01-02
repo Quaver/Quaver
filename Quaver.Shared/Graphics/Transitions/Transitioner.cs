@@ -28,7 +28,7 @@ namespace Quaver.Shared.Graphics.Transitions
         /// <summary>
         ///     The blackness sprite that acts as the screen's transitioner
         /// </summary>
-        public static Sprite Blackness { get; set; }
+        public static Sprite Blackness { get; set; } = null!;
 
 
         /// <summary>
@@ -98,7 +98,7 @@ namespace Quaver.Shared.Graphics.Transitions
                 if (Blackness != null)
                 {
                     Blackness.Destroy();
-                    Blackness = null;
+                    Blackness = null!;
                 }
             }
 
@@ -111,10 +111,10 @@ namespace Quaver.Shared.Graphics.Transitions
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private static void OnResolutionChanged(object sender, EventArgs e) =>
+        private static void OnResolutionChanged(object? sender, EventArgs e) =>
             ResizeBlackness();
 
-        private static void OnVirtualScreenSizeChanged(object sender, EventArgs e) =>
+        private static void OnVirtualScreenSizeChanged(object? sender, EventArgs e) =>
             ResizeBlackness();
 
         private static void ResizeBlackness()
@@ -129,7 +129,7 @@ namespace Quaver.Shared.Graphics.Transitions
         /// <summary>
         ///     Fades the transitioner out
         /// </summary>
-        public static void FadeIn(IReadOnlyCollection<string> foregroundElementKeys = null)
+        public static void FadeIn(IReadOnlyCollection<string> foregroundElementKeys = null!)
         {
             SetForegroundElements(foregroundElementKeys);
 

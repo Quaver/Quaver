@@ -24,11 +24,11 @@ namespace Quaver.Shared.Screens.Music.UI.Controller
 
         /// <summary>
         /// </summary>
-        public List<MusicControllerTableColumn> Columns { get; private set; }
+        public List<MusicControllerTableColumn> Columns { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MusicControllerScrollContainer ScrollContainer { get; set; }
+        private MusicControllerScrollContainer ScrollContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>

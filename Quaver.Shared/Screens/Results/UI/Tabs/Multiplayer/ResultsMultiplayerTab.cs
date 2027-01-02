@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer
     {
         /// <summary>
         /// </summary>
-        private Container ContentContainer { get; set; }
+        private Container ContentContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -39,19 +39,19 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus MatchPlayedDate { get; set; }
+        private SpriteTextPlus MatchPlayedDate { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsMultiplayerTable Table { get; set; }
+        private ResultsMultiplayerTable Table { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ResultsMultiplayerTeamHeader TeamHeader { get; set; }
+        private ResultsMultiplayerTeamHeader TeamHeader { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private TextKeyValue Winner { get; set; }
+        private TextKeyValue Winner { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -66,7 +66,7 @@ namespace Quaver.Shared.Screens.Results.UI.Tabs.Multiplayer
         public ResultsMultiplayerTab(Map map, Bindable<ScoreProcessor> processor,
             Bindable<ResultsScreenTabType> activeTab,
             MultiplayerGame game, List<ScoreProcessor> team1, List<ScoreProcessor> team2, bool skipApiResultFetch = false) : base(map, processor, activeTab,
-            null, null)
+            null!, null!)
         {
             Game = game;
             Team1Players = team1;

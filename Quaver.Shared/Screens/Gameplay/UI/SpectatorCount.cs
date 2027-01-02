@@ -62,12 +62,12 @@ namespace Quaver.Shared.Screens.Gameplay.UI
             base.Destroy();
         }
 
-        private void OnSpectatorJoined(object sender, SpectatorJoinedEventArgs e)
+        private void OnSpectatorJoined(object? sender, SpectatorJoinedEventArgs e)
         {
             UpdateSpectatorText();
         }
 
-        private void OnSpectatorLeft(object sender, SpectatorLeftEventArgs e)
+        private void OnSpectatorLeft(object? sender, SpectatorLeftEventArgs e)
         {
             UpdateSpectatorText();
         }

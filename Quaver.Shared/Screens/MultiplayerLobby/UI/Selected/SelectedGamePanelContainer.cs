@@ -22,11 +22,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus NoGameSelected { get; set; }
+        private SpriteTextPlus NoGameSelected { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SelectedGamePanelMatch Match { get; set; }
+        private SelectedGamePanelMatch Match { get; set; } = null!;
 
         /// <summary>
         /// </summary>

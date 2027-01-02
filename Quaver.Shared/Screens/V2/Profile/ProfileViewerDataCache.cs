@@ -27,18 +27,18 @@ namespace Quaver.Shared.Screens.V2.Profile
 
     internal sealed class ProfileViewerData
     {
-        public APIResponseUsersFull Response { get; }
+        public APIResponseUsersFull Response { get; } = null!;
 
-        public ProfileAccentPalette Accent { get; }
+        public ProfileAccentPalette Accent { get; } = null!;
 
         public Texture2D Cover { get; }
 
         public UserRelationshipStatus Relationship { get; }
 
-        public ProfileViewerData(ProfileViewerApiData apiData, Texture2D cover, UserRelationshipStatus relationship = null)
+        public ProfileViewerData(ProfileViewerApiData apiData, Texture2D cover, UserRelationshipStatus relationship = null!)
         {
-            Response = apiData?.Response;
-            Accent = apiData?.Accent;
+            Response = (apiData?.Response)!;
+            Accent = (apiData?.Accent)!;
             Cover = cover;
             Relationship = relationship;
         }
@@ -55,7 +55,7 @@ namespace Quaver.Shared.Screens.V2.Profile
         public static Task<ProfileViewerApiData> GetApiDataAsync(int userId)
         {
             if (userId <= 0)
-                return Task.FromResult(new ProfileViewerApiData(null, null));
+                return Task.FromResult(new ProfileViewerApiData(null!, null!));
 
             lock (SyncRoot)
             {
@@ -72,14 +72,14 @@ namespace Quaver.Shared.Screens.V2.Profile
         {
             var userId = user?.OnlineUser?.Id ?? 0;
             if (userId <= 0)
-                return Task.FromResult(new ProfileViewerData(null, null));
+                return Task.FromResult(new ProfileViewerData(null!, null!));
 
             lock (SyncRoot)
             {
                 if (ProfileRequests.TryGetValue(userId, out var request))
                     return request;
 
-                var hasProfileCover = user.OnlineUser.UserGroups.HasFlag(UserGroups.Donator);
+                var hasProfileCover = user!.OnlineUser.UserGroups.HasFlag(UserGroups.Donator);
                 request = LoadProfile(userId, hasProfileCover);
                 ProfileRequests[userId] = request;
                 return request;
@@ -98,7 +98,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             var client = OnlineManager.Client;
             var relationshipTask = userId > 0 && userId != OnlineManager.Self?.OnlineUser?.Id && client != null
                 ? Task.Run(() => client.RetrieveUserRelationship(userId))
-                : Task.FromResult<UserRelationshipStatus>(null);
+                : Task.FromResult<UserRelationshipStatus>(null!);
 
             await Task.WhenAll(profileTask, relationshipTask);
             var profile = await profileTask;
@@ -111,20 +111,20 @@ namespace Quaver.Shared.Screens.V2.Profile
             {
                 var response = new APIRequestUsersFull(userId).ExecuteRequest();
                 var responseUser = response?.User;
-                var accent = ProfileAccentColors.TryCreate(responseUser?.AccentColorCustomizable == true, responseUser?.AccentColor, out var palette) ? palette : null;
-                return new ProfileViewerApiData(response, accent);
+                var accent = ProfileAccentColors.TryCreate(responseUser?.AccentColorCustomizable == true, (responseUser?.AccentColor)!, out var palette) ? palette : null;
+                return new ProfileViewerApiData(response!, accent!);
             }
             catch (Exception exception)
             {
                 Logger.Error($"Could not preload profile viewer data for user {userId}: {exception}", LogType.Network);
-                return new ProfileViewerApiData(null, null);
+                return new ProfileViewerApiData(null!, null!);
             }
         }
 
         private static async Task<ProfileViewerData> LoadProfile(int userId, bool hasProfileCover)
         {
             var apiDataTask = GetApiDataAsync(userId);
-            var coverTask = hasProfileCover ? ImageDownloader.DownloadProfileCover(userId) : Task.FromResult<Texture2D>(null);
+            var coverTask = hasProfileCover ? ImageDownloader.DownloadProfileCover(userId) : Task.FromResult<Texture2D>(null!);
 
             await Task.WhenAll(apiDataTask, coverTask);
             return new ProfileViewerData(await apiDataTask, await coverTask);

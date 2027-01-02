@@ -58,7 +58,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
 
         public void OnSkinEditorTargetSelected(string? targetId)
         {
-            SelectedEditorTargetId = targetId;
+            SelectedEditorTargetId = targetId!;
             ApplyEditorTargetPreviewState();
         }
 
@@ -74,12 +74,12 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
             const string list = "Screens.MultiplayerLobby.GameList.";
             const string row = "Screens.MultiplayerLobby.GameRow.";
 
-            MultiplayerGameRow HoveredRow() => GameList.IsHovered()
+            MultiplayerGameRow HoveredRow() => (GameList.IsHovered()
                 ? GameList.Pool.OfType<MultiplayerGameRow>().FirstOrDefault(item => item.Visible && item.IsHovered())
-                : null;
+                : null)!;
 
             MultiplayerGameRow VisibleRow() => GameList.Pool.OfType<MultiplayerGameRow>()
-                .FirstOrDefault(item => item.Visible && item.ScreenRectangle.Intersects(GameList.ScreenRectangle));
+                .FirstOrDefault(item => item.Visible && item.ScreenRectangle.Intersects(GameList.ScreenRectangle))!;
 
             var rows = new SkinEditorRows<MultiplayerGameRow>("lobby-games", HoveredRow, VisibleRow);
 
@@ -104,10 +104,10 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 new("lobby-row-inprogress", "In progress pill", new[] { row + "InProgressPill", row + "PillTextColor" })
                 {
                     ParentId = "lobby-games",
-                    PreviewHitTest = () => HoveredRow() is MultiplayerGameRow hovered && hovered.HasInProgressPill ? hovered.InProgressPill : null,
-                    SelectedSurface = () => GameList.Pool.OfType<MultiplayerGameRow>()
+                    PreviewHitTest = () => (HoveredRow() is MultiplayerGameRow hovered && hovered.HasInProgressPill ? hovered.InProgressPill : null)!,
+                    SelectedSurface = () => (GameList.Pool.OfType<MultiplayerGameRow>()
                         .FirstOrDefault(item => item.Visible && item.HasInProgressPill && item.ScreenRectangle.Intersects(GameList.ScreenRectangle))?.InProgressPill
-                        ?? VisibleRow()?.InProgressPill
+                        ?? VisibleRow()?.InProgressPill)!
                 },
                 rows.Part("lobby-row-mode", "Mode pill", item => item.ModePill,
                     row + "FourKeysPill", row + "SevenKeysPill", row + "MixedKeysPill", row + "PillTextColor"),
@@ -116,10 +116,10 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby
                 new("lobby-row-lock", "Locked pill", new[] { row + "LockPill", row + "PillTextColor" })
                 {
                     ParentId = "lobby-games",
-                    PreviewHitTest = () => HoveredRow() is MultiplayerGameRow hovered && hovered.HasLockPill ? hovered.LockPill : null,
-                    SelectedSurface = () => GameList.Pool.OfType<MultiplayerGameRow>()
+                    PreviewHitTest = () => (HoveredRow() is MultiplayerGameRow hovered && hovered.HasLockPill ? hovered.LockPill : null)!,
+                    SelectedSurface = () => (GameList.Pool.OfType<MultiplayerGameRow>()
                         .FirstOrDefault(item => item.Visible && item.HasLockPill && item.ScreenRectangle.Intersects(GameList.ScreenRectangle))?.LockPill
-                        ?? VisibleRow()?.LockPill
+                        ?? VisibleRow()?.LockPill)!
                 },
                 rows.Part("lobby-row-difficulty", "Difficulty pill", item => item.DifficultyPill,
                     row + "DifficultyPill"),

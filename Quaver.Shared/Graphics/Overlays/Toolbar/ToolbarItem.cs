@@ -22,7 +22,7 @@ namespace Quaver.Shared.Graphics.Overlays.Toolbar
         /// <summary>
         ///     The bottom line sprite, used to visually show if it's highlighted.
         /// </summary>
-        private Sprite BottomLine { get; set; }
+        private Sprite BottomLine { get; set; } = null!;
 
         /// <summary>
         ///     If the toolbar item is actually selected.

@@ -67,13 +67,13 @@ namespace Quaver.Shared.Screens.Result.UI
         ///     Hit stats with meaningful hit differences which are drawn as regular dots. This includes hits
         ///     within the judgement range. LN release hit differences are scaled down by their multiplier.
         /// </summary>
-        private List<HitStat> StatsWithHitDifference { get; set; }
+        private List<HitStat> StatsWithHitDifference { get; set; } = null!;
 
         /// <summary>
         ///     Hit stats without meaningful hit differences which are drawn as centered dots. This includes hits
         ///     outside of the judgement range (early LN releases) and misses (including late LN releases).
         /// </summary>
-        private List<HitStat> StatsWithoutHitDifference { get; set; }
+        private List<HitStat> StatsWithoutHitDifference { get; set; } = null!;
 
         /// <summary>
         ///     The largest hit window.
@@ -86,7 +86,7 @@ namespace Quaver.Shared.Screens.Result.UI
 
         /// <summary>
         /// </summary>
-        public Sprite MiddleLine { get; private set; }
+        public Sprite MiddleLine { get; private set; } = null!;
 
         /// <inheritdoc />
         /// <summary>

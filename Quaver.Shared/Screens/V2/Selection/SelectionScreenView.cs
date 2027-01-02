@@ -40,14 +40,14 @@ namespace Quaver.Shared.Screens.V2.Selection
         private SkinV2Config RootConfig { get; set; }
         private SkinV2SelectionConfig Config => RootConfig.Screens.Selection;
         private Color BackgroundClearColor { get; set; }
-        private Container ContentRoot { get; set; }
-        private ScreenNavigation Navigation { get; set; }
-        private NavigationBar Background { get; set; }
-        private Container SafeArea { get; set; }
-        private Container DropdownOverlay { get; set; }
-        private SelectionRightClickOptions RightClickOptions { get; set; }
-        private Panel LeftPanel { get; set; }
-        private Container RightPanel { get; set; }
+        private Container ContentRoot { get; set; } = null!;
+        private ScreenNavigation Navigation { get; set; } = null!;
+        private NavigationBar Background { get; set; } = null!;
+        private Container SafeArea { get; set; } = null!;
+        private Container DropdownOverlay { get; set; } = null!;
+        private SelectionRightClickOptions RightClickOptions { get; set; } = null!;
+        private Panel LeftPanel { get; set; } = null!;
+        private Container RightPanel { get; set; } = null!;
         private const string LeaderboardTabAnchorId = "selection-tab-leaderboard";
         private const string PersonalBestTabAnchorId = "selection-tab-personal-best";
         private const string ModifiersTabAnchorId = "selection-tab-modifiers";
@@ -138,14 +138,14 @@ namespace Quaver.Shared.Screens.V2.Selection
                         SelectionScreen.OpenedPlaylist == null)
                     {
                         FilterPanel?.SelectGroup(false);
-                        ShowPlaylist(null, animate: false);
+                        ShowPlaylist(null!, animate: false);
                     }
                     break;
                 case PlaylistListTabAnchorId:
                     SelectionScreen.ClosePlaylist();
                     if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists)
                         FilterPanel?.SelectGroup(true);
-                    ShowPlaylist(null, animate: false);
+                    ShowPlaylist(null!, animate: false);
                     break;
                 default:
                     return;
@@ -176,21 +176,21 @@ namespace Quaver.Shared.Screens.V2.Selection
             SkinV2CustomElements.ApplyPlacements(SafeArea, CustomElements, anchorTargets);
             SkinV2CustomElements.RecordPlacementState(SafeArea, CustomElements, anchorTargets, CustomPlacementState);
         }
-        private SelectionFilterPanel FilterPanel { get; set; }
-        private Container ListRegion { get; set; }
-        private RoundedTextureCache PlaylistCoverCache { get; set; }
-        private Container MapsetHost { get; set; }
-        private PlaylistList PlaylistList { get; set; }
-        private PlaylistCard PlaylistHeader { get; set; }
-        private MapsetList List { get; set; }
+        private SelectionFilterPanel FilterPanel { get; set; } = null!;
+        private Container ListRegion { get; set; } = null!;
+        private RoundedTextureCache PlaylistCoverCache { get; set; } = null!;
+        private Container MapsetHost { get; set; } = null!;
+        private PlaylistList PlaylistList { get; set; } = null!;
+        private PlaylistCard PlaylistHeader { get; set; } = null!;
+        private MapsetList List { get; set; } = null!;
         private bool MapsetRefreshTransitionActive { get; set; }
         private bool MapsetRefreshReady { get; set; }
-        private SpriteTextPlus EmptyState { get; set; }
+        private SpriteTextPlus EmptyState { get; set; } = null!;
         private float LastWidth { get; set; } = -1;
         private float LastHeight { get; set; } = -1;
         private bool Destroyed { get; set; }
         private bool EditorLayoutActive { get; set; }
-        private Mapset CollapsedSelectionTarget { get; set; }
+        private Mapset CollapsedSelectionTarget { get; set; } = null!;
         private List<SkinEditorTarget> Targets { get; set; } = new();
 
         public Container PreviewRoot { get; }
@@ -346,7 +346,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             List.Scrolled += OnListScrolled;
             PlaylistList.SetPlaylists(SelectionScreen.AvailablePlaylists, !string.IsNullOrWhiteSpace(SelectionScreen.PlaylistSearchQuery.Value));
             PlaylistList.Scrolled += OnListScrolled;
-            ShowPlaylist(SelectionScreen.OpenedPlaylist, false);
+            ShowPlaylist(SelectionScreen.OpenedPlaylist!, false);
             
             EmptyState.Visible = SelectionScreen.AvailableMapsets.Count == 0;
         }
@@ -380,7 +380,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal bool IsSelectedMapsetExpanded => List.IsSelectedMapsetExpanded;
 
         internal void SetNextSelectionExpanded(bool expand, Mapset mapset) =>
-            CollapsedSelectionTarget = expand ? null : mapset;
+            CollapsedSelectionTarget = (expand ? null : mapset)!;
 
         internal bool TryExpandSelectedMapset()
         {
@@ -393,7 +393,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         internal void OpenMapset(Map map)
         {
-            CollapsedSelectionTarget = null;
+            CollapsedSelectionTarget = null!;
             List.SetSelectedMap(map, false);
         }
 
@@ -565,7 +565,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         private void ApplyLibraryChanges()
         {
-            CollapsedSelectionTarget = null;
+            CollapsedSelectionTarget = null!;
             RightClickOptions.Dismiss();
             List.TopContentInset = SelectionScreen.OpenedPlaylist != null || PlaylistHeader.Visible
                 ? PlaylistHeader.Height + Config.List.Gap : 0;
@@ -584,7 +584,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 PlaylistHeader.SetPlaylist(SelectionScreen.OpenedPlaylist);
         }
 
-        private void OnGroupChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
+        private void OnGroupChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> args)
         {
             RightClickOptions.Dismiss();
             if (args.Value != GroupMapsetsBy.Playlists && PlaylistHeader.Visible)
@@ -596,7 +596,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
             }
 
-            ShowPlaylist(null, true);
+            ShowPlaylist(null!, true);
         }
 
         private void BeginMapsetRefreshTransition()
@@ -615,7 +615,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 ? 0
                 : SelectionScreen.AvailableMapsets.Sum(set => set.Maps?.Count ?? 0));
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args)
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args)
         {
             var changedByDifficultyFilter = SelectionScreen.IsRefreshingDifficultyFilter;
             Container.AddScheduledUpdate(() =>
@@ -626,12 +626,12 @@ namespace Quaver.Shared.Screens.V2.Selection
                 var selected = MapManager.Selected.Value;
                 var expand = CollapsedSelectionTarget == null || selected == null ||
                              !CollapsedSelectionTarget.Maps.Contains(selected);
-                CollapsedSelectionTarget = null;
+                CollapsedSelectionTarget = null!;
 
                 if (!changedByDifficultyFilter)
                     FilterPanel.Collapse();
 
-                List.SetSelectedMap(selected, true, expand);
+                List.SetSelectedMap(selected!, true, expand);
             });
         }
 

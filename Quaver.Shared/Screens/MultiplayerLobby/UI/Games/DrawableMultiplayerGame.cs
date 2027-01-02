@@ -40,47 +40,47 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
 
         /// <summary>
         /// </summary>
-        private Sprite Panel { get; set; }
+        private Sprite Panel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ImageButton ClickableButton { get; set; }
+        private ImageButton ClickableButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Banner { get; set; }
+        private Sprite Banner { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus DifficultyRating { get; set; }
+        private SpriteTextPlus DifficultyRating { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus DividerLine { get; set; }
+        private SpriteTextPlus DividerLine { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Map { get; set; }
+        private SpriteTextPlus Map { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Lock { get; set; }
+        private Sprite Lock { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus PlayerCount { get; set; }
+        private SpriteTextPlus PlayerCount { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Ruleset { get; set; }
+        private Sprite Ruleset { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private Sprite Mode { get; set; }
+        private Sprite Mode { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -370,7 +370,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnClicked(object sender, EventArgs e)
+        private void OnClicked(object? sender, EventArgs e)
         {
             if (SelectedGame.Value != Item)
             {
@@ -461,7 +461,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameChanged(object sender, BindableValueChangedEventArgs<MultiplayerGame> e)
+        private void OnSelectedGameChanged(object? sender, BindableValueChangedEventArgs<MultiplayerGame> e)
             => UpdateContent(Item, Index);
 
         /// <summary>
@@ -499,7 +499,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Games
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnBannerLoaded(object sender, BannerLoadedEventArgs e)
+        private void OnBannerLoaded(object? sender, BannerLoadedEventArgs e)
         {
             var map = MapManager.FindMapFromMd5(Item.MapMd5);
 

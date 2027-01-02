@@ -12,15 +12,15 @@ namespace Quaver.Shared.Graphics.Form.Checkboxes
     {
         /// <summary>
         /// </summary>
-        public ImageButton Button { get; private set; }
+        public ImageButton Button { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public SpriteTextPlus Name { get; set; }
+        public SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        public Sprite Sprite { get; set; }
+        public Sprite Sprite { get; set; } = null!;
 
         /// <summary>
         ///     Creates a new checkbox.

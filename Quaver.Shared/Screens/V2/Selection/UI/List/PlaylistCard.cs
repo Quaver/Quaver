@@ -37,9 +37,9 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Action<Playlist> Open { get; }
         private Action<Playlist> ShowMenu { get; }
         private RoundedTextureCache CoverCache { get; }
-        private Playlist Playlist { get; set; }
+        private Playlist Playlist { get; set; } = null!;
         private RoundedButton Background { get; }
-        private SkinV2FillSprite CustomBackground { get; }
+        private SkinV2FillSprite CustomBackground { get; } = null!;
         private RoundedButton MapCountPill { get; }
         private RoundedButton DifficultyPill { get; }
         private Sprite DifficultyIcon { get; }
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private SpriteTextPlus DifficultySeparator { get; }
         private SpriteTextPlus MaximumDifficulty { get; }
         private Sprite Cover { get; }
-        private Texture2D CoverSource { get; set; }
+        private Texture2D CoverSource { get; set; } = null!;
         private bool HasCustomCover { get; set; }
 
         internal Drawable TitleEditorSurface => Title;
@@ -279,7 +279,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             {
                 Title.TextSprite.Text = Playlist.Name ?? string.Empty;
                 Description.TextSprite.Text = string.IsNullOrWhiteSpace(Playlist.Description)
-                    ? "No description" : string.Join(" ", Playlist.Description.Split((char[])null, StringSplitOptions.RemoveEmptyEntries));
+                    ? "No description" : string.Join(" ", Playlist.Description.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
                 Creator.Text = Playlist.Creator ?? string.Empty;
             }
 
@@ -348,7 +348,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         public override void Update(GameTime gameTime)
         {
-            if (Playlist != null && HasCustomCover && BackgroundHelper.PlaylistBanners.TryGetValue(Playlist.Id.ToString(), out Texture2D banner) &&
+            if (Playlist != null && HasCustomCover && BackgroundHelper.PlaylistBanners.TryGetValue(Playlist.Id.ToString(), out Texture2D? banner) &&
                 banner != null && !banner.IsDisposed && CoverSource != banner)
                 SetCover(banner);
 

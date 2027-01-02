@@ -9,14 +9,14 @@ namespace Quaver.Shared.Screens.Edit.Dialogs
     public abstract class ColorDialog : DialogScreen
     {
         private readonly string header;
-        private EditorColorPicker colorPicker;
+        private EditorColorPicker colorPicker = null!;
         private Color initialColor = Color.Black;
         private bool isClosing;
 
         /// <inheritdoc />
         /// <summary>
         /// </summary>
-        protected ColorDialog(string header = null)
+        protected ColorDialog(string? header = null)
             : base(0.65f)
         {
             this.header = header ?? LocalizationManager.Get("Screen_Editor_SelectColor");

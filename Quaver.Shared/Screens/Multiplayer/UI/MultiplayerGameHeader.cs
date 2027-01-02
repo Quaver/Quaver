@@ -56,6 +56,6 @@ namespace Quaver.Shared.Screens.Multiplayer.UI
             base.Destroy();
         }
 
-        private void OnGameNameChanged(object sender, GameNameChangedEventArgs e) => RoomName.Text = e.Name;
+        private void OnGameNameChanged(object? sender, GameNameChangedEventArgs e) => RoomName.Text = e.Name;
     }
 }

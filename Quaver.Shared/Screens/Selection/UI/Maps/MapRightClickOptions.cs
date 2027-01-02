@@ -21,18 +21,18 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
     {
         /// <summary>
         /// </summary>
-        private DrawableMap DrawableMap { get; }
+        private DrawableMap DrawableMap { get; } = null!;
 
         /// <summary>
         ///     If <see cref="MapsetHelper.IsSingleDifficultySorted()"/> is true,
         ///     we'll need the DrawableMapset and use it as if it were a map.
         /// </summary>
-        private DrawableMapset DrawableMapset { get; }
+        private DrawableMapset DrawableMapset { get; } = null!;
 
         /// <summary>
         ///     <see cref="DrawableMapset"/>
         /// </summary>
-        private Mapset Mapset { get; }
+        private Mapset Mapset { get; } = null!;
 
         /// <summary>
         /// </summary>

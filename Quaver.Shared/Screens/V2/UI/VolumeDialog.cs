@@ -39,13 +39,13 @@ namespace Quaver.Shared.Screens.V2.UI
 
         private bool UsesConfiguredPosition { get; }
 
-        private Sprite Panel { get; set; }
+        private Sprite Panel { get; set; } = null!;
 
-        private FlexContainer SliderLayout { get; set; }
+        private FlexContainer SliderLayout { get; set; } = null!;
 
         private List<VolumeSlider> Sliders { get; } = new List<VolumeSlider>();
 
-        private VolumeSlider FocusedSlider { get; set; }
+        private VolumeSlider FocusedSlider { get; set; } = null!;
 
         private bool AnchorsRight { get; set; }
 
@@ -319,7 +319,7 @@ namespace Quaver.Shared.Screens.V2.UI
                     Math.Max(0, Height - Panel.Height)));
         }
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs args)
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs args)
         {
             Size = new ScalableVector2(args.Size.X, args.Size.Y);
             Container.Size = Size;

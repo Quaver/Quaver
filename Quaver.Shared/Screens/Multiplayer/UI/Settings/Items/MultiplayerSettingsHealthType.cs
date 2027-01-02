@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameHealthTypeChanged(object sender, HealthTypeChangedEventArgs e)
+        private void OnGameHealthTypeChanged(object? sender, HealthTypeChangedEventArgs e)
             => Value.Text = ((MultiplayerHealthType) e.HealthType).ToString().Replace("_", " ");
 
         /// <summary>

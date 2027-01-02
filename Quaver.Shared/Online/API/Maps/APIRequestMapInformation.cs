@@ -32,7 +32,7 @@ namespace Quaver.Shared.Online.API.Maps
             var json = JObject.Parse(response.Content);
 
             var responseParsed = JsonConvert.DeserializeObject<MapInformationResponse>(json.ToString());
-            responseParsed.Status = (int) response.StatusCode;
+            responseParsed!.Status = (int) response.StatusCode;
 
             return responseParsed;
         }

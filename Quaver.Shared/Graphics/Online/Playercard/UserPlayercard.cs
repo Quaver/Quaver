@@ -37,7 +37,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// <summary>
         ///     The user this playercard is for.
         /// </summary>
-        public User User { get; set; }
+        public User User { get; set; } = null!;
 
         /// <summary>
         ///     The user's selected title.
@@ -70,17 +70,17 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// <summary>
         ///     The user's currently selected title
         /// </summary>
-        private Sprite TitleSprite { get; set; }
+        private Sprite TitleSprite { get; set; } = null!;
 
         /// <summary>
         ///     The user's avatar
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         ///     The user's username.
         /// </summary>
-        private SpriteText TextUsername { get; set; }
+        private SpriteText TextUsername { get; set; } = null!;
 
         /// <summary>
         ///     The value of the user's overall rating.
@@ -194,37 +194,37 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// <summary>
         ///     A badge that symbolizes the user's competitive rank.
         /// </summary>
-        private Sprite CompetitiveRankBadge { get; set; }
+        private Sprite CompetitiveRankBadge { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's overall rating.
         /// </summary>
-        private IconedText TextOverallRating { get; set; }
+        private IconedText TextOverallRating { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's overall accuracy.
         /// </summary>
-        private IconedText TextOverallAccuracy { get; set; }
+        private IconedText TextOverallAccuracy { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's country rank.
         /// </summary>
-        private IconedText TextCountryRank { get; set; }
+        private IconedText TextCountryRank { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's global rank for the current game mode.
         /// </summary>
-        private IconedText TextGlobalRank { get; set; }
+        private IconedText TextGlobalRank { get; set; } = null!;
 
         /// <summary>
         ///     Displays the user's current play count.
         /// </summary>
-        private IconedText TextPlayCount { get; set; }
+        private IconedText TextPlayCount { get; set; } = null!;
 
         /// <summary>
         ///     Displays the amount of competitive matches the user has won.
         /// </summary>
-        private IconedText TextCompetitiveMatchesWon { get; set; }
+        private IconedText TextCompetitiveMatchesWon { get; set; } = null!;
 
         /// <summary>
         ///     Dictates if this playercard is the full thing.
@@ -251,7 +251,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
 
             CreateTitle();
             CreateAvatar();
-            CreateUsername(User != null ? User.OnlineUser?.Username : ConfigManager.Username.Value);
+            CreateUsername((User != null ? User.OnlineUser?.Username : ConfigManager.Username.Value)!);
             CreateCompetitiveRankBadge();
 
             SelectedTitle = Title.OfflinePlayer;
@@ -511,7 +511,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectedGameModeChange(object sender, BindableValueChangedEventArgs<GameMode> e)
+        private void OnSelectedGameModeChange(object? sender, BindableValueChangedEventArgs<GameMode> e)
         {
             // Only update when it's self.
             if (TextUsername.Text != ConfigManager.Username.Value || !FullCard)
@@ -539,7 +539,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnOnlineStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnOnlineStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             if (Type != PlayercardType.Self)
                 return;
@@ -606,7 +606,7 @@ namespace Quaver.Shared.Graphics.Online.Playercard
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSteamAvatarLoaded(object sender, SteamAvatarLoadedEventArgs e)
+        private void OnSteamAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs e)
         {
             if (User == null)
                 return;

@@ -7,7 +7,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Leaderboard.Rankings
 {
     internal static class ScoreFetcherOnlineMapStatus
     {
-        public static event EventHandler RankedStatusUpdated;
+        public static event EventHandler? RankedStatusUpdated;
 
         /// <summary>
         ///     Refreshes the selected map's online status from /v2/map/:id.

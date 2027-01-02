@@ -33,19 +33,19 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search
         
         /// <summary>
         /// </summary>
-        private MusicControllerSortDropdown SortDropdown { get; set; }
+        private MusicControllerSortDropdown SortDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MusicControllerPlaylistDropdown PlaylistDropdown { get; set; }
+        private MusicControllerPlaylistDropdown PlaylistDropdown { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterPanelSearchBox SearchBox { get; set; }
+        private FilterPanelSearchBox SearchBox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private FilterPanelMapsAvailable SongsFound { get; set; }
+        private FilterPanelMapsAvailable SongsFound { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search
         /// </summary>
         private void CreateSearchBox()
         {
-            SearchBox = new FilterPanelSearchBox(CurrentSearchQuery, AvailableSongs, new Bindable<bool>(false), null,
+            SearchBox = new FilterPanelSearchBox(CurrentSearchQuery, AvailableSongs, new Bindable<bool>(false), null!,
                 "Type to search...", 18)
             {
                 Parent = this,
@@ -212,7 +212,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnOrderMapsByChanged(object sender, BindableValueChangedEventArgs<OrderMapsetsBy> e)
+        private void OnOrderMapsByChanged(object? sender, BindableValueChangedEventArgs<OrderMapsetsBy> e)
         {
             // Here we trigger a search query change to handle the loading wheel animation as well
             // as re-filtering the songs in the handled event
@@ -223,6 +223,6 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistChanged(object sender, BindableValueChangedEventArgs<Playlist> e) => CurrentSearchQuery.TriggerChange();
+        private void OnPlaylistChanged(object? sender, BindableValueChangedEventArgs<Playlist> e) => CurrentSearchQuery.TriggerChange();
     }
 }

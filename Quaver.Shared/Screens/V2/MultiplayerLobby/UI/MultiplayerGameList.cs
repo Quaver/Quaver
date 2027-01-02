@@ -40,7 +40,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
 
         internal SpriteTextPlus EmptyText { get; }
         private bool ShowingPreviewEmpty { get; set; }
-        private string LastClickedId { get; set; }
+        private string LastClickedId { get; set; } = null!;
         private long LastClickTime { get; set; }
         private Vector2 LastClickPosition { get; set; }
         private float LastClickScrollY { get; set; }
@@ -121,7 +121,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
         internal void SetGames(IReadOnlyList<MultiplayerGame> games, bool preserveScroll, bool rebuildPool = false)
         {
             if (!preserveScroll)
-                LastClickedId = null;
+                LastClickedId = null!;
 
             if (preserveScroll && !rebuildPool && Pool != null && PoolSize > 0 &&
                 games.Count == AvailableItems.Count && IsSameIds(games))
@@ -170,7 +170,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             Size = size;
             EmptyText.MaxWidth = Math.Max(120, Width - 48);
 
-            MapsetRowSurfaceCache previousSurfaceCache = null;
+            MapsetRowSurfaceCache? previousSurfaceCache = null;
             var contentWidth = Math.Max(1, (int) Math.Round(ContentWidth));
             if (contentWidth != SurfaceCacheWidth)
             {
@@ -196,7 +196,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
             ContentContainer.Y = TargetY = PreviousTargetY = PreviousContentContainerY = restoredY;
         }
 
-        internal bool IsSelected(MultiplayerGame game) =>
+        internal bool IsSelected(MultiplayerGame? game) =>
             game != null && SelectedGame?.Id == game.Id;
 
         internal void MoveSelection(int direction)
@@ -241,7 +241,7 @@ namespace Quaver.Shared.Screens.V2.MultiplayerLobby.UI
                               Vector2.DistanceSquared(position, LastClickPosition) <= maximumClickDistanceSquared &&
                               Math.Abs(ContentContainer.Y - LastClickScrollY) <= 2;
 
-            LastClickedId = doubleClick ? null : game.Id;
+            LastClickedId = (doubleClick ? null : game.Id)!;
             LastClickTime = now;
             LastClickPosition = position;
             LastClickScrollY = ContentContainer.Y;

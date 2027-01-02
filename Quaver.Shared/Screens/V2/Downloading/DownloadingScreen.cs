@@ -112,7 +112,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             }
         }
 
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs args)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs args)
         {
             Preview.Stop();
             SkinManager.StopWatching();

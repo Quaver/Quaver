@@ -8,7 +8,7 @@ namespace Quaver.Shared.Screens.Initialization
 {
     public class InitializationScreenView : ScreenView
     {
-        private LoadingWheelText LoadingText { get; set; }
+        private LoadingWheelText LoadingText { get; set; } = null!;
 
         public InitializationScreenView(Screen screen) : base(screen)
         {

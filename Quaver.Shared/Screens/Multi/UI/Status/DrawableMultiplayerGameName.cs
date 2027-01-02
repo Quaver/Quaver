@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Multi.UI.Status
 
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Name { get; set; }
+        private SpriteTextPlus Name { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -68,6 +68,6 @@ namespace Quaver.Shared.Screens.Multi.UI.Status
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerGameNameChanged(object sender, GameNameChangedEventArgs e) => UpdateText();
+        private void OnMultiplayerGameNameChanged(object? sender, GameNameChangedEventArgs e) => UpdateText();
     }
 }

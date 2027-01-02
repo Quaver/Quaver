@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
         /// <param name="clickableArea"></param>
         /// <param name="image"></param>
         /// <param name="clickAction"></param>
-        public MusicControllerSongButton(Drawable clickableArea, Texture2D image, EventHandler clickAction = null) : base(image, clickAction)
+        public MusicControllerSongButton(Drawable clickableArea, Texture2D image, EventHandler? clickAction = null) : base(image, clickAction)
         {
             ClickableArea = clickableArea;
         }

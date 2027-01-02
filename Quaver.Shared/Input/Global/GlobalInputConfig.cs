@@ -31,7 +31,7 @@ namespace Quaver.Shared.Input.Global
 
         public delegate void ConfigUpdated();
 
-        public FrozenSet<GlobalKeybindActions> ConflictingActions { get; private set; }
+        public FrozenSet<GlobalKeybindActions> ConflictingActions { get; private set; } = null!;
 
         public GlobalInputConfig(GlobalInputConfigModel model)
         {
@@ -346,6 +346,7 @@ namespace Quaver.Shared.Input.Global
         private string Serialize()
         {
             var serializer = new SerializerBuilder()
+                .ConfigureDefaultValuesHandling(DefaultValuesHandling.OmitDefaults)
                 .WithEventEmitter(next => new KeybindListYamlFlowStyle(next))
                 .WithTypeConverter(new KeybindYamlTypeConverter())
                 .DisableAliases()

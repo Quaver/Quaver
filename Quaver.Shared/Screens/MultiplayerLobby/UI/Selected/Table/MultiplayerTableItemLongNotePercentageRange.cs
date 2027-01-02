@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Selected.Table
             return $"{SelectedGame.Value.MinimumLongNotePercentage}-{SelectedGame.Value.MaximumLongNotePercentage}%";
         }
 
-        private void OnLongNotePercentageRangeChanged(object sender, LongNotePercentageChangedEventArgs e) =>
+        private void OnLongNotePercentageRangeChanged(object? sender, LongNotePercentageChangedEventArgs e) =>
             NeedsStateUpdate = true;
 
         public override void Dispose()

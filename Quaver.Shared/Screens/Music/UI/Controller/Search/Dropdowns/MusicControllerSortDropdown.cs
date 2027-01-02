@@ -44,7 +44,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Search.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnItemSelected(object sender, DropdownClickedEventArgs e)
+        private void OnItemSelected(object? sender, DropdownClickedEventArgs e)
         {
             if (ConfigManager.MusicPlayerOrderMapsBy == null)
                 return;

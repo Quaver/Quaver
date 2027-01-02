@@ -18,7 +18,7 @@ namespace Quaver.Shared.Screens.Edit.Actions.Layers.Rename
 
         public string Name { get; }
 
-        public string Previous { get; set; }
+        public string Previous { get; set; } = null!;
 
         [MoonSharpVisible(false)]
         public EditorActionRenameLayer(EditorActionManager manager, Qua map, EditorLayerInfo layer, string name)

@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Playlists
 
         public SpriteTextPlus MaxDifficulty { get; private set; }
 
-        public PlaylistDifficultyDisplay(string key = null) : base(key ?? "Difficulty:", "0", Color.White, false)
+        public PlaylistDifficultyDisplay(string? key = null) : base(key ?? "Difficulty:", "0", Color.White, false)
         {
             Dash = new SpriteTextPlus(Key.Font, "-", Key.FontSize)
             {

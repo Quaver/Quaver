@@ -60,12 +60,12 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         private Sprite PartialBanner { get; }
         private Container PartialBannerStatsHost { get; }
         private SingleDifficultyRowContent SingleDifficultyContent { get; }
-        private Texture2D BannerSource { get; set; }
+        private Texture2D BannerSource { get; set; } = null!;
         private double TimeSinceBannerBound { get; set; }
         private bool BannerRequested { get; set; }
         private bool BannerEnabled { get; set; }
         private bool BoundSingleDifficultyLayout { get; set; }
-        private Texture2D BoundPartialBannerSource { get; set; }
+        private Texture2D BoundPartialBannerSource { get; set; } = null!;
         private bool ShowsBanner => List.Config.ShowBanners && !List.HasCustomMapsetImage;
         private bool ShowsPartialBanner => ShowsBanner && List.UsesPartialBannerRows;
 
@@ -349,7 +349,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
         protected override void SyncVisualState()
         {
             var selected = List.IsSelected(Item);
-            Surface.Set(ShowsBanner && List.UsesFullBackgroundRows ? BannerSource : null, IsHovered, selected);
+            Surface.Set((ShowsBanner && List.UsesFullBackgroundRows ? BannerSource : null)!, IsHovered, selected);
             UpdatePartialBanner();
         }
 
@@ -599,7 +599,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             }
 
             List.PartialBannerCache.Unbind(PartialBanner);
-            BoundPartialBannerSource = null;
+            BoundPartialBannerSource = null!;
         }
 
         private void UpdatePartialBannerLayout(float rowWidth)
@@ -763,7 +763,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             if (Item.Mapset?.Maps?.Count == 0)
                 return;
 
-            var maps = Item.Mapset.Maps;
+            var maps = Item.Mapset!.Maps;
             var hasVariousDurations = HasVariousSongLengths(maps);
             var firstBpm = DifficultyRow.GetBpmStatText(maps[0]);
             var hasVariousBpms = false;
@@ -819,7 +819,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
             BannerEnabled = ShowsBanner;
             if (!BannerEnabled)
             {
-                BannerSource = null;
+                BannerSource = null!;
                 return;
             }
 
@@ -841,7 +841,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.List
 
         internal bool UsesBanner(Texture2D banner) => ReferenceEquals(BannerSource, banner);
 
-        private void OnMapsetSizeChanged(object sender, ScalableVector2 size)
+        private void OnMapsetSizeChanged(object? sender, ScalableVector2 size)
         {
             Surface.Size = size;
             UpdatePartialBannerLayout(Width);

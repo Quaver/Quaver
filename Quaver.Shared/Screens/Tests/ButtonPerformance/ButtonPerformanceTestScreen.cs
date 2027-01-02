@@ -18,6 +18,6 @@ namespace Quaver.Shared.Screens.Tests.ButtonPerformance
             base.OnFirstUpdate();
         }
 
-        public override UserClientStatus GetClientStatus() => null;
+        public override UserClientStatus GetClientStatus() => null!;
     }
 }

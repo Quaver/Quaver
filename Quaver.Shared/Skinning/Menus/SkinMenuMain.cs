@@ -7,23 +7,23 @@ namespace Quaver.Shared.Skinning.Menus
 {
     public class SkinMenuMain : SkinMenu
     {
-        public Texture2D Background { get; private set; }
+        public Texture2D Background { get; private set; } = null!;
 
-        public Texture2D NavigationButton { get; private set; }
+        public Texture2D NavigationButton { get; private set; } = null!;
 
-        public Texture2D NavigationButtonSelected { get; private set; }
+        public Texture2D NavigationButtonSelected { get; private set; } = null!;
 
-        public Texture2D NavigationButtonHovered { get; private set; }
+        public Texture2D NavigationButtonHovered { get; private set; } = null!;
 
         public float? NavigationButtonHoveredAlpha { get; private set; }
 
-        public Texture2D TipPanel { get; private set; }
+        public Texture2D TipPanel { get; private set; } = null!;
 
-        public Texture2D NewsPanel { get; private set; }
+        public Texture2D NewsPanel { get; private set; } = null!;
 
-        public Texture2D JukeboxOverlay { get; private set; }
+        public Texture2D JukeboxOverlay { get; private set; } = null!;
 
-        public Texture2D NoteVisualizer { get; private set; }
+        public Texture2D NoteVisualizer { get; private set; } = null!;
 
         public float? NoteVisualizerOpacity { get; private set; }
 
@@ -47,7 +47,7 @@ namespace Quaver.Shared.Skinning.Menus
 
         public Color? JukeboxProgressBarColor { get; private set; }
 
-        public Texture2D LogoBackground { get; private set; }
+        public Texture2D LogoBackground { get; private set; } = null!;
 
         public SkinMenuMain(SkinStore store, IniData config) : base(store, config)
         {

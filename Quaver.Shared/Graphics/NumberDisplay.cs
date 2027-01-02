@@ -26,7 +26,7 @@ namespace Quaver.Shared.Graphics
         /// <summary>
         ///     The value of the number display
         /// </summary>
-        private string _value;
+        private string _value = null!;
         public string Value
         {
             get => _value;

@@ -107,7 +107,7 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapChanged(object sender, BindableValueChangedEventArgs<Map> e)
+        private void OnMapChanged(object? sender, BindableValueChangedEventArgs<Map> e)
         {
             if (Item == e.Value)
                 Select();
@@ -120,14 +120,14 @@ namespace Quaver.Shared.Screens.Selection.UI.Maps
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnRetrievedOnlineScores(object sender, RetrievedOnlineScoresEventArgs e)
+        private void OnRetrievedOnlineScores(object? sender, RetrievedOnlineScoresEventArgs e)
             => UpdateContent(Item, Index);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapUpdated(object sender, MapUpdatedEventArgs e)
+        private void OnMapUpdated(object? sender, MapUpdatedEventArgs e)
         {
             if (e.Original != Item)
                 return;

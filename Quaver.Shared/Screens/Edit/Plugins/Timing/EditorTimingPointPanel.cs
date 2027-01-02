@@ -48,7 +48,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
         /// </summary>
         public bool IsBuiltIn { get; set; } = true;
 
-        public string Directory { get; set; }
+        public string Directory { get; set; } = null!;
 
         public bool IsWorkshop { get; set; }
 
@@ -483,8 +483,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                                   KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift)) &&
                                  SelectedTimingPoints.Count > 0)
                         {
-                            var min = SelectedTimingPoints.Min().StartTime;
-                            var max = SelectedTimingPoints.Max().StartTime;
+                            var min = SelectedTimingPoints.Min()!.StartTime;
+                            var max = SelectedTimingPoints.Max()!.StartTime;
 
                             if (point.StartTime < min)
                                 SelectedTimingPoints.AddRange(
@@ -624,8 +624,8 @@ namespace Quaver.Shared.Screens.Edit.Plugins.Timing
                                   KeyboardManager.CurrentState.IsKeyDown(Keys.RightShift)) &&
                                  SelectedTimingPoints.Count > 0)
                         {
-                            var min = SelectedTimingPoints.Min().StartTime;
-                            var max = SelectedTimingPoints.Max().StartTime;
+                            var min = SelectedTimingPoints.Min()!.StartTime;
+                            var max = SelectedTimingPoints.Max()!.StartTime;
 
                             if (point.StartTime < min)
                                 SelectedTimingPoints.AddRange(

@@ -29,14 +29,14 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
     private LoadingWheel LoadingWheel { get; }
     private ChatChannel SelectedChannel { get; set; }
     private Bindable<string> SearchQuery { get; }
-    private OnlineClient SubscribedClient { get; }
+    private OnlineClient SubscribedClient { get; } = null!;
     private TaskHandler<string, List<User>> SearchTask { get; }
     private TaskHandler<int, List<User>> ClanMembersTask { get; }
     private TaskHandler<bool, List<User>> FriendsTask { get; }
     private Dictionary<int, List<User>> ClanMembersCache { get; } = new Dictionary<int, List<User>>();
     private Dictionary<string, Dictionary<string, List<User>>> SearchCache { get; } =
         new Dictionary<string, Dictionary<string, List<User>>>(StringComparer.OrdinalIgnoreCase);
-    private List<User> FriendsCache { get; set; }
+    private List<User> FriendsCache { get; set; } = null!;
     private int? LoadingClanId { get; set; }
     private Color RowBackgroundColor { get; }
 
@@ -45,7 +45,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
     private float PreviousViewportWidth { get; set; }
     private float PreviousViewportHeight { get; set; }
 
-    public event Action<User, RectangleF> OnRowClicked;
+    public event Action<User, RectangleF>? OnRowClicked;
 
     public ChatUserSearchList(Bindable<ChatChannel> activeChannel, Bindable<string> searchQuery, ScalableVector2 size, Color rowBackgroundColor) 
         : base(new List<User>(), 1, 0, size, size)
@@ -200,7 +200,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         catch (Exception e)
         {
             Logger.Error(e, LogType.Network);
-            return null;
+            return null!;
         }
     }
 
@@ -211,7 +211,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
             token.ThrowIfCancellationRequested();
             var users = SubscribedClient?.RetrieveFriendsList();
             token.ThrowIfCancellationRequested();
-            return users;
+            return users!;
         }
         catch (OperationCanceledException)
         {
@@ -220,11 +220,11 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         catch (Exception e)
         {
             Logger.Error(e, LogType.Network);
-            return null;
+            return null!;
         }
     }
 
-    private void OnSearchChanged(object sender, BindableValueChangedEventArgs<string> e)
+    private void OnSearchChanged(object? sender, BindableValueChangedEventArgs<string> e)
     {
         var query = e.Value?.Trim();
 
@@ -277,7 +277,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         UpdateLoadingWheelVisibility();
     }
 
-    private void OnSearchCompleted(object sender, TaskCompleteEventArgs<string, List<User>> e) => AddScheduledUpdate(() =>
+    private void OnSearchCompleted(object? sender, TaskCompleteEventArgs<string, List<User>> e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed || !string.Equals(e.Input, SearchQuery.Value?.Trim(), StringComparison.Ordinal))
             return;
@@ -290,7 +290,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         ApplySearchResults(users);
     });
 
-    private void OnClanMembersCompleted(object sender, TaskCompleteEventArgs<int, List<User>> e) => AddScheduledUpdate(() =>
+    private void OnClanMembersCompleted(object? sender, TaskCompleteEventArgs<int, List<User>> e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed)
             return;
@@ -315,7 +315,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         ApplyClanMembers(e.Result, SearchQuery.Value?.Trim());
     });
 
-    private void OnFriendsCompleted(object sender, TaskCompleteEventArgs<bool, List<User>> e) => AddScheduledUpdate(() =>
+    private void OnFriendsCompleted(object? sender, TaskCompleteEventArgs<bool, List<User>> e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed)
             return;
@@ -348,17 +348,17 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         StartSearch(SearchQuery.Value.Trim(), 0);
     }
 
-    private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserConnected(object sender, UserConnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUserConnected(object? sender, UserConnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserDisconnected(object sender, UserDisconnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUserDisconnected(object? sender, UserDisconnectedEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUsersOnline(object sender, UsersOnlineEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUsersOnline(object? sender, UsersOnlineEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserInfoReceived(object sender, UserInfoEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
+    private void OnUserInfoReceived(object? sender, UserInfoEventArgs e) => AddScheduledUpdate(RefreshCurrentResults);
 
-    private void OnUserStatusReceived(object sender, UserStatusEventArgs e) => AddScheduledUpdate(() =>
+    private void OnUserStatusReceived(object? sender, UserStatusEventArgs e) => AddScheduledUpdate(() =>
     {
         if (IsDisposed || Pool == null)
             return;
@@ -431,15 +431,21 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
 
     private bool TryGetCachedSearch(string query, out List<User> users)
     {
-        users = null;
+        users = null!;
         var channelKey = GetSearchCacheKey();
-        return channelKey != null && SearchCache.TryGetValue(channelKey, out var channelCache) && channelCache.TryGetValue(query, out users);
+        if (channelKey != null && SearchCache.TryGetValue(channelKey, out var channelCache) && channelCache.TryGetValue(query, out var found))
+        {
+            users = found;
+            return true;
+        }
+
+        return false;
     }
 
     private string GetSearchCacheKey()
     {
         if (SelectedChannel == null)
-            return null;
+            return null!;
 
         return SelectedChannel.IsPrivate ? PrivateSearchCacheKey : SelectedChannel.Name;
     }
@@ -494,7 +500,7 @@ public sealed class ChatUserSearchList : PoolableScrollContainer<User>
         ClanMembersTask.Run(clanId);
     }
 
-    private void ApplyClanMembers(IEnumerable<User> members, string query = null, bool resetScroll = true)
+    private void ApplyClanMembers(IEnumerable<User> members, string? query = null, bool resetScroll = true)
     {
         var users = members
             .Where(user => user?.OnlineUser != null && !IsSelf(user))

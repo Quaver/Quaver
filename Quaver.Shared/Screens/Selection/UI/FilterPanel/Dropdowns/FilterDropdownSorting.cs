@@ -25,7 +25,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// <summary>
         ///     The active song select scroll container.
         /// </summary>
-        private Bindable<SelectScrollContainerType> ActiveScrollContainer { get; }
+        private Bindable<SelectScrollContainerType> ActiveScrollContainer { get; } = null!;
 
         private static List<(string Name, OrderMapsetsBy Value)> DropdownItems { get; } = new List<(string, OrderMapsetsBy)>()
         {
@@ -62,7 +62,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// <param name="availableMapsets"></param>
         /// <param name="activeScrollContainer"></param>
         public FilterDropdownSorting(Bindable<List<Mapset>> availableMapsets,
-            Bindable<SelectScrollContainerType> activeScrollContainer = null) : base(SelectionLocalization.Get("Sort By:"), 20, new Dropdown(GetInitialDropdownItems(activeScrollContainer),
+            Bindable<SelectScrollContainerType> activeScrollContainer = null!) : base(SelectionLocalization.Get("Sort By:"), 20, new Dropdown(GetInitialDropdownItems(activeScrollContainer),
             new ScalableVector2(192, 38), 18, ColorHelper.HexToColor($"#ffe76b"), GetInitialSelectedIndex(activeScrollContainer)))
         {
             AvailableMapsets = availableMapsets;
@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnItemSelected(object sender, DropdownClickedEventArgs e)
+        private void OnItemSelected(object? sender, DropdownClickedEventArgs e)
         {
             if (ShouldShowPlaylistSortOptions())
             {
@@ -163,7 +163,7 @@ namespace Quaver.Shared.Screens.Selection.UI.FilterPanel.Dropdowns
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnDisplayModeChanged<T>(object sender, BindableValueChangedEventArgs<T> e) => RefreshDropdownItems();
+        private void OnDisplayModeChanged<T>(object? sender, BindableValueChangedEventArgs<T> e) => RefreshDropdownItems();
 
         /// <summary>
         ///     Refreshes the dropdown items for the active display mode.

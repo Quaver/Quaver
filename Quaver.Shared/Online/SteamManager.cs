@@ -39,17 +39,17 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The avatars for steam users.
         /// </summary>
-        public static ConcurrentDictionary<ulong, Texture2D> UserAvatars { get; private set; }
+        public static ConcurrentDictionary<ulong, Texture2D> UserAvatars { get; private set; } = null!;
 
         /// <summary>
         ///     Large Steam user avatars
         /// </summary>
-        public static ConcurrentDictionary<ulong, Texture2D> UserAvatarsLarge { get; private set; }
+        public static ConcurrentDictionary<ulong, Texture2D> UserAvatarsLarge { get; private set; } = null!;
 
         /// <summary>
         ///     A user's steam avatar has loaded.
         /// </summary>
-        public static EventHandler<SteamAvatarLoadedEventArgs> SteamUserAvatarLoaded;
+        public static EventHandler<SteamAvatarLoadedEventArgs>? SteamUserAvatarLoaded;
 
         /// <summary>
         ///     The ids of the skins that are available in the workshop
@@ -61,33 +61,33 @@ namespace Quaver.Shared.Online
         /// <summary>
         ///     The callback that will be ran when the client requests for an auth session ticket
         /// </summary>
-        private static Callback<GetAuthSessionTicketResponse_t> GetAuthSessionTickResponse { get; set; }
+        private static Callback<GetAuthSessionTicketResponse_t> GetAuthSessionTickResponse { get; set; } = null!;
 
         /// <summary>
         ///     Called when receiving a persona state change from steam (for user avatars)
         /// </summary>
-        private static Callback<PersonaStateChange_t> PersonaStateChanged { get; set; }
+        private static Callback<PersonaStateChange_t> PersonaStateChanged { get; set; } = null!;
 
         /// <summary>
         ///     Called when submitting the workshop update has completed
         /// </summary>
         /// <returns></returns>
-        public static CallResult<SubmitItemUpdateResult_t> OnSubmitUpdateResponse { get; private set; }
+        public static CallResult<SubmitItemUpdateResult_t> OnSubmitUpdateResponse { get; private set; } = null!;
 
         /// <summary>
         ///     Called after calling ISteamUGC::CreateItem.
         /// </summary>
-        public static CallResult<CreateItemResult_t> OnCreateItemResponse { get; private set; }
+        public static CallResult<CreateItemResult_t> OnCreateItemResponse { get; private set; } = null!;
 
         /// <summary>
         ///     Called after subscribing to a workshop item
         /// </summary>
-        public static CallResult<RemoteStoragePublishedFileSubscribed_t> OnFileSubscribedResponse { get; private set; }
+        public static CallResult<RemoteStoragePublishedFileSubscribed_t> OnFileSubscribedResponse { get; private set; } = null!;
 
         /// <summary>
         ///     Called after unsubscribing to a workshop item
         /// </summary>
-        public static CallResult<RemoteStoragePublishedFileUnsubscribed_t> OnFileUbsubscribedResponse { get; private set; }
+        public static CallResult<RemoteStoragePublishedFileUnsubscribed_t> OnFileUbsubscribedResponse { get; private set; } = null!;
 
         #endregion
 
@@ -377,7 +377,7 @@ namespace Quaver.Shared.Online
                 }
             }
 
-            return null;
+            return null!;
         }
 
         /// <summary>

@@ -38,32 +38,32 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
         /// <summary>
         ///     The background that contains the text that says "Jukebox"
         /// </summary>
-        public Sprite TitleBackground { get; set; }
+        public Sprite TitleBackground { get; set; } = null!;
 
         /// <summary>
         ///     The text that says "Now Playing"
         /// </summary>
-        public SpriteTextPlus NowPlayingText { get; set; }
+        public SpriteTextPlus NowPlayingText { get; set; } = null!;
 
         /// <summary>
         ///     Button to select the previous track.
         /// </summary>
-        public IconButton PreviousButton { get; set; }
+        public IconButton PreviousButton { get; set; } = null!;
 
         /// <summary>
         ///     The button to restart the track
         /// </summary>
-        public IconButton RestartButton { get; set; }
+        public IconButton RestartButton { get; set; } = null!;
 
         /// <summary>
         ///     The button to pause/unpause the track.
         /// </summary>
-        public IconButton PauseResumeButton { get; set; }
+        public IconButton PauseResumeButton { get; set; } = null!;
 
         /// <summary>
         ///     The button to select the next track.
         /// </summary>
-        public IconButton NextButton { get; set; }
+        public IconButton NextButton { get; set; } = null!;
 
         /// <summary>
         ///     The container that holds the song title.
@@ -73,12 +73,12 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
         /// <summary>
         ///     The text that displays the song title.
         /// </summary>
-        public SpriteTextPlus SongTitleText { get; set; }
+        public SpriteTextPlus SongTitleText { get; set; } = null!;
 
         /// <summary>
         ///     The song time progress bar.
         /// </summary>
-        public ProgressBar SongTimeProgressBar { get; set; }
+        public ProgressBar SongTimeProgressBar { get; set; } = null!;
 
         /// <summary>
         ///     The list of tracks (maps) that were played during this jukebox section,
@@ -140,7 +140,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
             CreateSongTimeProgressBar();
 
             // IMPORTANT! Add the contained drawable afterwards, so that it appears on top of the progress bar.
-            SongTitleContainer.AddContainedDrawable(SongTitleText);
+            SongTitleContainer!.AddContainedDrawable(SongTitleText);
 
             CreateControlButtons();
 
@@ -251,7 +251,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
                                 AudioEngine.Track.Play();
                         }
                     }
-                    catch (Exception e)
+                    catch (Exception)
                     {
                         Logger.Error($"Track for map: could not be loaded.", LogType.Runtime);
                     }
@@ -335,7 +335,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
             };
 
             UpdateSongTitleText();
-            SongTitleContainer.AddContainedDrawable(SongTitleText);
+            SongTitleContainer!.AddContainedDrawable(SongTitleText);
         }
 
         /// <summary>
@@ -555,7 +555,7 @@ namespace Quaver.Shared.Screens.Menu.UI.Jukebox
                 SongTimeProgressBar.Bindable.MinValue = 0;
                 SongTimeProgressBar.Bindable.Value = AudioEngine.Track.Position;
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 // ignored
             }

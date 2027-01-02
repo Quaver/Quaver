@@ -59,11 +59,11 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
 
         /// <summary>
         /// </summary>
-        public ChatMessageContainer MessageContainer { get; private set; }
+        public ChatMessageContainer MessageContainer { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
-        public CheckboxContainer ActiveJoinChatChannelContainer { get; private set; }
+        public CheckboxContainer ActiveJoinChatChannelContainer { get; private set; } = null!;
 
         /// <summary>
         ///     If the chat overlay is opened
@@ -82,7 +82,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
             get
             {
                 var game = GameBase.Game as QuaverGame;
-                return game?.OnlineChat;
+                return game?.OnlineChat!;
             }
         }
 
@@ -101,7 +101,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
             CreateChatChannelList();
             CreateChatMessageContainer();
 
-            ChannelList.Parent = this;
+            ChannelList!.Parent = this;
             DestroyIfParentIsNull = false;
 
             ChatSession.DirectMessageReceived += OnDirectMessageReceived;
@@ -208,7 +208,7 @@ namespace Quaver.Shared.Graphics.Overlays.Chatting
             CloseOpenedDropdowns(this);
 
             ActiveJoinChatChannelContainer?.Destroy();
-            ActiveJoinChatChannelContainer = null;
+            ActiveJoinChatChannelContainer = null!;
 
             ChannelList.ChannelContainer.DismissActiveRightClickOptions();
             MessageContainer.DismissActiveRightClickOptions();

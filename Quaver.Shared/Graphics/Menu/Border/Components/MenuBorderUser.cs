@@ -47,7 +47,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// <summary>
         ///     Displays the avatar the user has
         /// </summary>
-        private Sprite Avatar { get; set; }
+        private Sprite Avatar { get; set; } = null!;
 
         /// <summary>
         ///     The amount of x spacing between elements
@@ -57,7 +57,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// <summary>
         ///     Displays the username of the current user
         /// </summary>
-        private SpriteTextPlus Username { get; set; }
+        private SpriteTextPlus Username { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -133,7 +133,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHover(object sender, EventArgs e)
+        private void OnHover(object? sender, EventArgs e)
         {
             SkinManager.Skin?.SoundHover.CreateChannel().Play();
 
@@ -145,7 +145,7 @@ namespace Quaver.Shared.Graphics.Menu.Border.Components
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnHoverLeft(object sender, EventArgs e)
+        private void OnHoverLeft(object? sender, EventArgs e)
         {
             ClearAnimations();
             FadeTo(0.50f, Easing.OutQuint, 300);

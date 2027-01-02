@@ -24,7 +24,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
 
         private SpriteTextPlus TimeLeft { get; }
 
-        private HitObjectInfo LastEliminationObject { get; set; }
+        private HitObjectInfo LastEliminationObject { get; set; } = null!;
 
         private int PreviousEliminationJudgementIndex { get; set; } = -1;
 
@@ -69,7 +69,7 @@ namespace Quaver.Shared.Screens.Gameplay.UI.Scoreboard
             base.Destroy();
         }
 
-        private void OnBattleRoyaleRoyalePlayersLeftChanged(object sender, BindableValueChangedEventArgs<int> e) =>
+        private void OnBattleRoyaleRoyalePlayersLeftChanged(object? sender, BindableValueChangedEventArgs<int> e) =>
             PlayersLeft.Text = e.Value + " Left";
 
         /// <summary>

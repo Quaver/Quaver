@@ -36,7 +36,7 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
         internal IReadOnlyList<SkinEditorTarget> GetSkinEditorTargets()
         {
             var dropdowns = Dropdowns;
-            V2DropdownBase OpenDropdown() => dropdowns.FirstOrDefault(dropdown => dropdown.Opened);
+            V2DropdownBase OpenDropdown() => dropdowns.FirstOrDefault(dropdown => dropdown.Opened)!;
 
             var targets = new List<SkinEditorTarget>
             {
@@ -91,13 +91,13 @@ namespace Quaver.Shared.Screens.V2.Selection.UI.Filter
                         "Shared.Dropdown.DividerColor"
                     }, this)
                 {
-                    PreviewHitTest = () => OpenDropdown()?.EditorMenuSurface,
-                    SelectedSurface = () => OpenDropdown()?.EditorMenuSurface
+                    PreviewHitTest = () => (OpenDropdown()?.EditorMenuSurface)!,
+                    SelectedSurface = () => (OpenDropdown()?.EditorMenuSurface)!
                 },
                 new("selection-filter-dropdown-scrollbar", "Dropdown Scrollbar", "Shared.Dropdown.ScrollbarColor", this)
                 {
-                    PreviewHitTest = () => OpenDropdown()?.EditorScrollbarSurface,
-                    SelectedSurface = () => OpenDropdown()?.EditorScrollbarSurface
+                    PreviewHitTest = () => (OpenDropdown()?.EditorScrollbarSurface)!,
+                    SelectedSurface = () => (OpenDropdown()?.EditorScrollbarSurface)!
                 },
             };
             foreach (var target in targets)

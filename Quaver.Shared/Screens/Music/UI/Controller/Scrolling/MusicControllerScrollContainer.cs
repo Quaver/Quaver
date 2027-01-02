@@ -33,7 +33,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <inheritdoc />
         /// <summary>
@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableSongsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> e)
+        private void OnAvailableSongsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> e)
         {
             ThreadScheduler.RunAfter(() =>
             {
@@ -177,7 +177,7 @@ namespace Quaver.Shared.Screens.Music.UI.Controller.Scrolling
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSearchChanged(object sender, BindableValueChangedEventArgs<string> e)
+        private void OnSearchChanged(object? sender, BindableValueChangedEventArgs<string> e)
         {
             FadeLoadingWheel(1);
 

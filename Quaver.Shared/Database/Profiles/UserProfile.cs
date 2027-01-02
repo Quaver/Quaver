@@ -17,7 +17,7 @@ namespace Quaver.Shared.Database.Profiles
 
         /// <summary>
         /// </summary>
-        public string Username { get; set; }
+        public string Username { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -52,7 +52,7 @@ namespace Quaver.Shared.Database.Profiles
 
                 foreach (GameMode mode in ModeHelper.AllModes)
                 {
-                    APIResponseUsersFullMode modeStats = null;
+                    APIResponseUsersFullMode modeStats = null!;
 
                     switch (mode)
                     {

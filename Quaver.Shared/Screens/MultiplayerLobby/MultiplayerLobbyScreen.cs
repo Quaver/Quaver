@@ -27,12 +27,12 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
         /// <summary>
         ///    The currently visible multiplayer games
         /// </summary>
-        public Bindable<List<MultiplayerGame>> VisibleGames { get; private set; }
+        public Bindable<List<MultiplayerGame>> VisibleGames { get; private set; } = null!;
 
         /// <summary>
         ///     The currently selected multiplayer game
         /// </summary>
-        public Bindable<MultiplayerGame> SelectedGame { get; private set; }
+        public Bindable<MultiplayerGame> SelectedGame { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -103,7 +103,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
 
         /// <summary>
         /// </summary>
-        private void CreateBindableSelectedGame() => SelectedGame = new Bindable<MultiplayerGame>(null);
+        private void CreateBindableSelectedGame() => SelectedGame = new Bindable<MultiplayerGame>(null!);
 
         /// <summary>
         /// </summary>

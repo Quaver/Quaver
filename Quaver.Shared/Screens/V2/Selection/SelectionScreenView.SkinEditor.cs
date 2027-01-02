@@ -18,7 +18,7 @@ namespace Quaver.Shared.Screens.V2.Selection
     {
         private (OrderMapsetsBy Sort, GroupMapsetsBy Group, Playlist Playlist, SelectContainerPanel Panel,
             Map Map, bool Theater, Score[] Scores) BeforeEditor;
-        private string SelectedEditorTargetId { get; set; }
+        private string SelectedEditorTargetId { get; set; } = null!;
 
         public void ApplySkinEditorPreview(SkinV2Config config)
         {
@@ -27,7 +27,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             var leaderboardDropdownOpen = LeftPanel.IsLeaderboardDropdownOpen;
             var judgementDropdownOpen = LeftPanel.IsJudgementDropdownOpen;
             RootConfig = config;
-            Navigation = null;
+            Navigation = null!;
             BuildContent(preserveListState: true);
             if (EditorLayoutActive)
             {
@@ -53,7 +53,7 @@ namespace Quaver.Shared.Screens.V2.Selection
             }
             else if (!active && EditorLayoutActive)
             {
-                SelectedEditorTargetId = null;
+                SelectedEditorTargetId = null!;
                 if (ConfigManager.SelectOrderMapsetsBy.Value != BeforeEditor.Sort)
                     ConfigManager.SelectOrderMapsetsBy.Value = BeforeEditor.Sort;
                 if (ConfigManager.SelectGroupMapsetsBy.Value != BeforeEditor.Group)
@@ -79,7 +79,7 @@ namespace Quaver.Shared.Screens.V2.Selection
 
         public void OnSkinEditorTargetSelected(string? targetId)
         {
-            SelectedEditorTargetId = targetId;
+            SelectedEditorTargetId = targetId!;
             if (!EditorLayoutActive)
                 return;
 

@@ -106,7 +106,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// <param name="obj"></param>
         protected override void RemoveObject(OnlineUser obj)
         {
-            var drawable = (DrawableMultiplayerPlayer) Pool.Find(x => x.Item.Id == obj.Id);
+            var drawable = (DrawableMultiplayerPlayer) Pool.Find(x => x.Item.Id == obj.Id)!;
 
             lock (AvailableItems)
             lock (Pool)
@@ -133,14 +133,14 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameMapChanged(object sender, GameMapChangedEventArgs e)
+        private void OnGameMapChanged(object? sender, GameMapChangedEventArgs e)
         {
             OnlineManager.CurrentGame.PlayersReady.Clear();
 
             Pool.ForEach(x =>
             {
                 var p = x as DrawableMultiplayerPlayer;
-                p.Ready.Alpha = 0.35f;
+                p!.Ready.Alpha = 0.35f;
             });
         }
 
@@ -148,7 +148,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamePlayerTeamChanged(object sender, PlayerTeamChangedEventArgs e)
+        private void OnGamePlayerTeamChanged(object? sender, PlayerTeamChangedEventArgs e)
         {
             lock (Pool)
             {
@@ -192,7 +192,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGameRulesetChanged(object sender, RulesetChangedEventArgs e)
+        private void OnGameRulesetChanged(object? sender, RulesetChangedEventArgs e)
         {
             switch (e.Ruleset)
             {
@@ -207,7 +207,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
             }
         }
 
-        private void OnGameSetReferee(object sender, GameSetRefereeEventArgs e)
+        private void OnGameSetReferee(object? sender, GameSetRefereeEventArgs e)
         {
             if (OnlineManager.CurrentGame.Ruleset == MultiplayerGameRuleset.Team)
                 OrderByTeam(false);
@@ -225,7 +225,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.List
                 item.Index = index;
 
                 var player = item as DrawableMultiplayerPlayer;
-                player.Avatar.Border.Tint = player.GetPlayerColor();
+                player!.Avatar.Border.Tint = player.GetPlayerColor();
                 player.Button.Image = player.GetPlayerPanel();
             }
 

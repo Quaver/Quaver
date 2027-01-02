@@ -96,7 +96,7 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private RoundedButton Mode7Button { get; }
 
-        private UserRightClickOptions MoreMenu { get; set; }
+        private UserRightClickOptions MoreMenu { get; set; } = null!;
 
         private List<IDisposable> TooltipRegistrations { get; } = new List<IDisposable>();
 
@@ -106,11 +106,11 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private TooltipOptions SpectateTooltip { get; }
 
-        private APIResponseUsersFull LoadedStats { get; set; }
+        private APIResponseUsersFull LoadedStats { get; set; } = null!;
 
-        private ProfileAccentPalette AccentPalette { get; set; }
+        private ProfileAccentPalette AccentPalette { get; set; } = null!;
 
-        private UserRelationshipStatus Relationship { get; }
+        private UserRelationshipStatus Relationship { get; } = null!;
 
         private bool? LastFriendState { get; set; }
 
@@ -120,7 +120,7 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private bool? LastSelfActionState { get; set; }
 
-        private string LastStatusText { get; set; }
+        private string LastStatusText { get; set; } = null!;
 
         private GameMode? ActiveMode { get; set; }
 
@@ -131,9 +131,9 @@ namespace Quaver.Shared.Screens.V2.Profile
         public ProfileViewerPanel(User user, ProfileViewerData data, SkinStoreV2Lease skin, Action closeDialog, Container overlayHost)
         {
             User = user ?? throw new ArgumentNullException(nameof(user));
-            LoadedStats = data?.Response;
-            AccentPalette = data?.Accent;
-            Relationship = data?.Relationship;
+            LoadedStats = data?.Response!;
+            AccentPalette = data?.Accent!;
+            Relationship = data?.Relationship!;
             Skin = skin ?? throw new ArgumentNullException(nameof(skin));
             CloseDialog = closeDialog ?? throw new ArgumentNullException(nameof(closeDialog));
             OverlayHost = overlayHost ?? throw new ArgumentNullException(nameof(overlayHost));
@@ -702,14 +702,14 @@ namespace Quaver.Shared.Screens.V2.Profile
             return actions;
         }
 
-        private void OnMoreOptionSelected(object sender, DropdownOptionEventArgs<UserMenuAction> args) => CloseDialog();
+        private void OnMoreOptionSelected(object? sender, DropdownOptionEventArgs<UserMenuAction> args) => CloseDialog();
 
         private void DestroyMoreMenu()
         {
             if (MoreMenu != null)
                 MoreMenu.OptionSelected -= OnMoreOptionSelected;
             MoreMenu?.Destroy();
-            MoreMenu = null;
+            MoreMenu = null!;
         }
 
         private void UpdateStats()
@@ -802,10 +802,10 @@ namespace Quaver.Shared.Screens.V2.Profile
             if (SteamManager.UserAvatars != null && SteamManager.UserAvatars.TryGetValue(steamId, out avatar) && avatar != UserInterface.UnknownAvatar)
                 return avatar;
 
-            return null;
+            return null!;
         }
 
-        private void OnSteamUserAvatarLoaded(object sender, SteamAvatarLoadedEventArgs args)
+        private void OnSteamUserAvatarLoaded(object? sender, SteamAvatarLoadedEventArgs args)
         {
             if ((ulong) Math.Max(0, User.OnlineUser.SteamId) != args.SteamId)
                 return;
@@ -909,7 +909,7 @@ namespace Quaver.Shared.Screens.V2.Profile
         {
             private Color CoverTint { get; }
 
-            private Texture2D CroppedTexture { get; set; }
+            private Texture2D CroppedTexture { get; set; } = null!;
 
             public RoundedCoverSprite(float width, float height, float cornerRadius, Color fallbackColor, float coverBrightness, Texture2D fallbackTexture) : base(width, height, cornerRadius, fallbackTexture)
             {
@@ -932,7 +932,7 @@ namespace Quaver.Shared.Screens.V2.Profile
             public override void Destroy()
             {
                 CroppedTexture?.Dispose();
-                CroppedTexture = null;
+                CroppedTexture = null!;
                 base.Destroy();
             }
 
@@ -966,7 +966,7 @@ namespace Quaver.Shared.Screens.V2.Profile
                 }
                 catch (InvalidOperationException)
                 {
-                    return null;
+                    return null!;
                 }
             }
         }

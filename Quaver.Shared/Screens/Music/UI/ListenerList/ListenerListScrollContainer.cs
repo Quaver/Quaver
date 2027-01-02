@@ -28,15 +28,15 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
     {
         /// <summary>
         /// </summary>
-        private SpriteTextPlus Status { get; set; }
+        private SpriteTextPlus Status { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LoadingWheel LoadingWheel { get; set; }
+        private LoadingWheel LoadingWheel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private RoundedButton LoginButton { get; set; }
+        private RoundedButton LoginButton { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -306,14 +306,14 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyFellowJoined(object sender, ListeningPartyFellowJoinedEventArgs e)
+        private void OnListeningPartyFellowJoined(object? sender, ListeningPartyFellowJoinedEventArgs e)
             => ScheduleUpdate(() => AddUser(OnlineManager.OnlineUsers[e.UserId].OnlineUser));
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnListeningPartyFellowLeft(object sender, ListeningPartyFellowLeftEventArgs e)
+        private void OnListeningPartyFellowLeft(object? sender, ListeningPartyFellowLeftEventArgs e)
         {
             ScheduleUpdate(() =>
             {
@@ -329,7 +329,7 @@ namespace Quaver.Shared.Screens.Music.UI.ListenerList
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> e)
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> e)
         {
             AvailableItems.Clear();
 

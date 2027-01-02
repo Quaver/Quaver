@@ -39,7 +39,7 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     The folder name of the skin
         /// </summary>
-        public string Skin { get; }
+        public string Skin { get; } = null!;
 
         /// <summary>
         ///     The directory of the skin.
@@ -65,7 +65,7 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     The skin.ini file.
         /// </summary>
-        internal IniData Config { get; private set; }
+        internal IniData Config { get; private set; } = null!;
 
         /// <summary>
         ///     Dictionary that contains both skins for 4K & 7K
@@ -75,22 +75,22 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     Skinning for the menu borders
         /// </summary>
-        internal SkinMenuBorder MenuBorder { get; }
+        internal SkinMenuBorder MenuBorder { get; } = null!;
 
         /// <summary>
         ///     Skinning for the main menu
         /// </summary>
-        internal SkinMenuMain MainMenu { get; }
+        internal SkinMenuMain MainMenu { get; } = null!;
 
         /// <summary>
         ///     Skinning for the Results menu
         /// </summary>
-        internal SkinMenuResults Results { get; }
+        internal SkinMenuResults Results { get; } = null!;
 
         /// <summary>
         ///     Skinning for the song select menu
         /// </summary>
-        internal SkinMenuSongSelect SongSelect { get; }
+        internal SkinMenuSongSelect SongSelect { get; } = null!;
 
         /// <summary>
         ///     The name of the skin.
@@ -117,7 +117,7 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     The user's mouse cursor.
         /// </summary>
-        internal Texture2D Cursor { get; private set; }
+        internal Texture2D Cursor { get; private set; } = null!;
 
         /// <summary>
         ///     Whether the cursor should be centered.
@@ -142,12 +142,12 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     Grade Textures.
         /// </summary>
-        internal Texture2D HitBubbles { get; private set; }
+        internal Texture2D HitBubbles { get; private set; } = null!;
 
         /// <summary>
         ///     The health bar displayed in the background. (Non-Moving one.)
         /// </summary>
-        internal List<TextureRegion> HitBubblesBackground { get; private set; }
+        internal List<TextureRegion> HitBubblesBackground { get; private set; } = null!;
 
         /// <summary>
         ///     Judgement animation elements
@@ -169,12 +169,12 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     The decimal "." character in the score display.
         /// </summary>
-        internal Texture2D ScoreDisplayDecimal { get; private set; }
+        internal Texture2D ScoreDisplayDecimal { get; private set; } = null!;
 
         /// <summary>
         ///     The percent "%" character in the score display.
         /// </summary>
-        internal Texture2D ScoreDisplayPercent { get; private set; }
+        internal Texture2D ScoreDisplayPercent { get; private set; } = null!;
 
         /// <summary>
         ///     The numbers that display the user's current combo
@@ -189,32 +189,32 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     The ":" character displayed in the song time display.
         /// </summary>
-        internal Texture2D SongTimeDisplayColon { get; private set; }
+        internal Texture2D SongTimeDisplayColon { get; private set; } = null!;
 
         /// <summary>
         ///     The minus "-" character displayed in the song time display.
         /// </summary>
-        internal Texture2D SongTimeDisplayMinus { get; private set; }
+        internal Texture2D SongTimeDisplayMinus { get; private set; } = null!;
 
         /// <summary>
         ///     The user's background displayed during the pause menu.
         /// </summary>
-        internal Texture2D PauseBackground { get; private set; }
+        internal Texture2D PauseBackground { get; private set; } = null!;
 
         /// <summary>
         ///     The continue button displayed in the pause menu
         /// </summary>
-        internal Texture2D PauseContinue { get; private set; }
+        internal Texture2D PauseContinue { get; private set; } = null!;
 
         /// <summary>
         ///     The retry button displayed in the pause menu
         /// </summary>
-        internal Texture2D PauseRetry { get; private set; }
+        internal Texture2D PauseRetry { get; private set; } = null!;
 
         /// <summary>
         ///     The back button displayed in the pause menu.
         /// </summary>
-        internal Texture2D PauseBack { get; private set; }
+        internal Texture2D PauseBack { get; private set; } = null!;
 
         /// <summary>
         ///     The overlay that displayed the judgement counts.
@@ -229,113 +229,113 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     The scoreboard displayed on the screen for the player.
         /// </summary>
-        internal Texture2D Scoreboard { get; private set; }
+        internal Texture2D Scoreboard { get; private set; } = null!;
 
         /// <summary>
         ///     The scoreboard displayed for other players.
         /// </summary>
-        internal Texture2D ScoreboardOther { get; private set; }
+        internal Texture2D ScoreboardOther { get; private set; } = null!;
 
         /// <summary>
         ///     The scoreboard for the red team
         /// </summary>
-        internal Texture2D ScoreboardRedTeam { get; set; }
+        internal Texture2D ScoreboardRedTeam { get; set; } = null!;
 
         /// <summary>
         ///     The scoreboard for the red team (other players)
         /// </summary>
-        internal Texture2D ScoreboardRedTeamOther { get; set; }
+        internal Texture2D ScoreboardRedTeamOther { get; set; } = null!;
 
         /// <summary>
         ///     The scoreboard for the blue team
         /// </summary>
-        internal Texture2D ScoreboardBlueTeam { get; set; }
+        internal Texture2D ScoreboardBlueTeam { get; set; } = null!;
 
         /// <summary>
         ///     The scoreboard for the blue team (other players)
         /// </summary>
-        internal Texture2D ScoreboardBlueTeamOther { get; set; }
+        internal Texture2D ScoreboardBlueTeamOther { get; set; } = null!;
 
         /// <summary>
         ///     The avatar mask for scoreboard avatars.
         /// </summary>
-        internal Texture2D ScoreboardAvatarMask { get; private set; }
+        internal Texture2D ScoreboardAvatarMask { get; private set; } = null!;
 
         /// <summary>
         ///     The health bar displayed in the background. (Non-Moving one.)
         /// </summary>
-        internal List<TextureRegion> HealthBarBackground { get; private set; }
+        internal List<TextureRegion> HealthBarBackground { get; private set; } = null!;
 
         /// <summary>
         ///     The health bar displayed in the foreground (Moving)
         /// </summary>
-        internal List<TextureRegion> HealthBarForeground { get; private set; }
+        internal List<TextureRegion> HealthBarForeground { get; private set; } = null!;
 
         /// <summary>
         ///     Skip animation when user is on a break.
         /// </summary>
-        internal List<TextureRegion> Skip { get; private set; }
+        internal List<TextureRegion> Skip { get; private set; } = null!;
 
         /// <summary>
         ///     Displayed when the user achieves high combos
         /// </summary>
-        internal List<Texture2D> ComboAlerts { get; private set; }
+        internal List<Texture2D> ComboAlerts { get; private set; } = null!;
 
         /// <summary>
         ///     Displayed when being eliminated from battle royale
         /// </summary>
-        internal Texture2D BattleRoyaleEliminated { get; private set; }
+        internal Texture2D BattleRoyaleEliminated { get; private set; } = null!;
 
         /// <summary>
         ///     Displayed when in danger of being eliminated
         /// </summary>
-        internal Texture2D BattleRoyaleWarning { get; private set; }
+        internal Texture2D BattleRoyaleWarning { get; private set; } = null!;
 
         /// <summary>
         ///     Displayed on maps with potentially seizure-inducing visuals.
         /// </summary>
-        internal Texture2D EpilepsyWarning { get; private set; }
+        internal Texture2D EpilepsyWarning { get; private set; } = null!;
 
         /// <summary>
         ///     Icon displayed on the epilepsy warning.
         /// </summary>
-        internal Texture2D EpilepsyWarningIcon { get; private set; }
+        internal Texture2D EpilepsyWarningIcon { get; private set; } = null!;
 
         /// <summary>
         ///     Backgrounds for the skin. Only loaded if UseSkinBackgrounds is true.
         /// </summary>
-        internal List<string> BackgroundPaths { get; private set; }
+        internal List<string> BackgroundPaths { get; private set; } = null!;
 
         /// <summary>
         ///     Sound effect elements.
         /// </summary>
-        internal AudioSample SoundHit { get; private set; }
-        internal AudioSample SoundHitClap { get; private set; }
-        internal AudioSample SoundHitWhistle { get; private set; }
-        internal AudioSample SoundHitFinish { get; private set; }
-        internal AudioSample SoundComboBreak { get; private set; }
-        internal AudioSample SoundMineExplode { get; private set; }
-        internal AudioSample SoundApplause { get; private set; }
-        internal AudioSample SoundScreenshot { get; private set; }
-        internal AudioSample SoundClick { get; private set; }
-        internal AudioSample SoundSelect { get; private set; }
-        internal AudioSample SoundBack { get; private set; }
-        internal AudioSample SoundHover { get; private set; }
-        internal AudioSample SoundFailure { get; private set; }
-        internal AudioSample SoundRetry { get; private set; }
-        internal List<AudioSample> SoundComboAlerts { get; private set; }
-        internal List<AudioSample> SoundMenuKeyClick { get; private set; }
+        internal AudioSample SoundHit { get; private set; } = null!;
+        internal AudioSample SoundHitClap { get; private set; } = null!;
+        internal AudioSample SoundHitWhistle { get; private set; } = null!;
+        internal AudioSample SoundHitFinish { get; private set; } = null!;
+        internal AudioSample SoundComboBreak { get; private set; } = null!;
+        internal AudioSample SoundMineExplode { get; private set; } = null!;
+        internal AudioSample SoundApplause { get; private set; } = null!;
+        internal AudioSample SoundScreenshot { get; private set; } = null!;
+        internal AudioSample SoundClick { get; private set; } = null!;
+        internal AudioSample SoundSelect { get; private set; } = null!;
+        internal AudioSample SoundBack { get; private set; } = null!;
+        internal AudioSample SoundHover { get; private set; } = null!;
+        internal AudioSample SoundFailure { get; private set; } = null!;
+        internal AudioSample SoundRetry { get; private set; } = null!;
+        internal List<AudioSample> SoundComboAlerts { get; private set; } = null!;
+        internal List<AudioSample> SoundMenuKeyClick { get; private set; } = null!;
 
         /// <summary>
         ///     Ctor - Loads up a skin from a given directory.
         /// </summary>
-        internal SkinStore(string skin = null, bool editor = false, UniversalSkinElementsLoadFlags loadFlags = UniversalSkinElementsLoadFlags.All)
+        internal SkinStore(string? skin = null, bool editor = false, UniversalSkinElementsLoadFlags loadFlags = UniversalSkinElementsLoadFlags.All)
         {
             Stopwatch totalSW = new();
             Dictionary<GameMode, (Stopwatch sw, int cacheHits)> keyTimingInfo = new();
             totalSW.Restart();
 
-            Skin = string.IsNullOrEmpty(skin) ? ConfigManager.Skin?.Value : skin;
+            Skin = (string.IsNullOrEmpty(skin) ? ConfigManager.Skin?.Value : skin)!;
             LoadConfig();
 
             // Load up Keys game mode skins.
@@ -699,7 +699,7 @@ namespace Quaver.Shared.Skinning
                 JudgementOverlay[j] = LoadSingleTexture($"{Dir}/{folder}/{judgementOverlay}",
                     $"Quaver.Resources/Textures/Skins/Shared/Judgements/judgement-overlay.png");
                 JudgementOverlayBackground[j] = LoadSingleTexture($"{Dir}/{folder}/{judgementOverlayBackground}",
-                    null);
+                    null!);
             }
         }
 
@@ -980,31 +980,31 @@ namespace Quaver.Shared.Skinning
             {
                 if (p.PropertyType == typeof(Texture2D))
                 {
-                    var tex = (Texture2D)p.GetValue(this);
+                    var tex = (Texture2D)p.GetValue(this)!;
 
                     if (!tex.IsDisposed)
                         tex.Dispose();
                 }
                 else if (p.PropertyType == typeof(AudioSample))
                 {
-                    var sample = (AudioSample)p.GetValue(this);
+                    var sample = (AudioSample)p.GetValue(this)!;
 
                     if (!sample.IsDisposed)
                         sample.Dispose();
                 }
                 else if (p.PropertyType == typeof(Texture2D[]))
                 {
-                    var textureList = (Texture2D[])p.GetValue(this);
+                    var textureList = (Texture2D[])p.GetValue(this)!;
                     textureList.ForEach(x => x.Dispose());
                 }
                 else if (p.PropertyType == typeof(List<Texture2D>))
                 {
-                    var textureList = (List<Texture2D>)p.GetValue(this);
+                    var textureList = (List<Texture2D>)p.GetValue(this)!;
                     textureList.ForEach(x => x.Dispose());
                 }
                 else if (p.PropertyType == typeof(List<AudioSample>))
                 {
-                    var textureList = (List<AudioSample>)p.GetValue(this);
+                    var textureList = (List<AudioSample>)p.GetValue(this)!;
                     textureList.ForEach(x => x.Dispose());
                 }
             }
@@ -1016,7 +1016,7 @@ namespace Quaver.Shared.Skinning
                     if (p.PropertyType != typeof(Texture2D))
                         continue;
 
-                    var tex = (Texture2D)p.GetValue(mode);
+                    var tex = (Texture2D)p.GetValue(mode)!;
 
                     if (!tex.IsDisposed)
                         tex.Dispose();

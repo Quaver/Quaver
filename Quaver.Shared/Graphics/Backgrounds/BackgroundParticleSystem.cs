@@ -36,7 +36,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     Array of all particles (fixed size, no allocations during updates).
         /// </summary>
-        private Particle[] particles;
+        private Particle[] particles = null!;
 
         /// <summary>
         ///     Random number generator for particle initialization.
@@ -50,7 +50,7 @@ namespace Quaver.Shared.Graphics.Backgrounds
         /// <summary>
         ///     Soft circle texture with glow effect (generated at runtime).
         /// </summary>
-        private Texture2D glowTexture;
+        private Texture2D glowTexture = null!;
         private Rectangle _particleDrawRect;
 
         /// <summary>

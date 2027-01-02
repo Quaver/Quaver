@@ -39,15 +39,15 @@ namespace Quaver.Shared.Online.API.Imgur
                 var response = ExecuteApiRequest(client, request);
                 var json = JObject.Parse(response.Content);
 
-                if (!(bool)json["success"])
-                    return null;
+                if (!(bool)json["success"]!)
+                    return null!;
 
-                return json["data"]["link"].ToString();
+                return json["data"]!["link"]!.ToString();
             }
             catch (Exception e)
             {
                 Logger.Error(e, LogType.Network);
-                return null;
+                return null!;
             }
         }
     }

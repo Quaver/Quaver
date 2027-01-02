@@ -14,7 +14,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             CreateDialog = () =>
             {
                 OnlineManager.Client?.ChangeGameAutoHostRotation(!OnlineManager.CurrentGame.HostRotation);
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnGameHostRotationChanged += OnGameHostRotationChanged;
@@ -26,7 +26,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameHostRotationChanged(object sender, HostRotationChangedEventArgs e)
+        private void OnGameHostRotationChanged(object? sender, HostRotationChangedEventArgs e)
         {
             Value.Text = BooleanToYesOrNo(e.HostRotation);
         }

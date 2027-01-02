@@ -19,7 +19,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
                 else
                     OnlineManager.Client?.ChangeGameFreeModType(OnlineManager.CurrentGame.FreeModType | Type);
 
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnFreeModTypeChanged += OnFreeModTypeChanged;
@@ -31,7 +31,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnFreeModTypeChanged(object sender, FreeModTypeChangedEventArgs e)
+        private void OnFreeModTypeChanged(object? sender, FreeModTypeChangedEventArgs e)
         {
             Value.Text = FreeModTypeToString(Type);
         }

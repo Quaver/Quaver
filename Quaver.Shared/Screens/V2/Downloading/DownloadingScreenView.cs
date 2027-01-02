@@ -35,15 +35,15 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         private Color BackgroundClearColor { get; set; }
 
-        private NavigationBar Background { get; set; }
+        private NavigationBar Background { get; set; } = null!;
 
-        private Container SafeArea { get; set; }
+        private Container SafeArea { get; set; } = null!;
 
-        private ScreenNavigation Navigation { get; set; }
+        private ScreenNavigation Navigation { get; set; } = null!;
 
-        private DownloadingSearchPanel SearchPanel { get; set; }
+        private DownloadingSearchPanel SearchPanel { get; set; } = null!;
 
-        private DownloadingMapsetList MapsetList { get; set; }
+        private DownloadingMapsetList MapsetList { get; set; } = null!;
 
         private DownloadingLeaderboardPanel LeaderboardPanel { get; set; } = null!;
 
@@ -61,9 +61,9 @@ namespace Quaver.Shared.Screens.V2.Downloading
 
         private DownloadSearchTab? LastSearchTab { get; set; }
 
-        private Container ContentRoot { get; set; }
+        private Container ContentRoot { get; set; } = null!;
 
-        private Container DropdownOverlay { get; set; }
+        private Container DropdownOverlay { get; set; } = null!;
 
         private float LastWindowWidth { get; set; } = -1;
 
@@ -236,7 +236,7 @@ namespace Quaver.Shared.Screens.V2.Downloading
             var mapPreview = LeaderboardPanel.ShowingMapPreview;
             var leaderboardDropdown = LeaderboardPanel.TypeDropdown.Opened;
             RootConfig = config;
-            Navigation = null;
+            Navigation = null!;
             BuildContent();
             if (mapPreview)
                 LeaderboardPanel.ShowMapPreview();

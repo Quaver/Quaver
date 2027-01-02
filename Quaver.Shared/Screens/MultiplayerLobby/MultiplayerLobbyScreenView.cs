@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -39,11 +39,11 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
 
         /// <summary>
         /// </summary>
-        private MultiplayerGameScrollContainer ScrollContainer { get; set; }
+        private MultiplayerGameScrollContainer ScrollContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private SelectedGamePanel SelectedPanel { get; set; }
+        private SelectedGamePanel SelectedPanel { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -61,9 +61,9 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
             CreateScrollContainer();
             CreateSelectedGamePanel();
 
-            Header.Parent = Container;
-            Footer.Parent = Container;
-            FilterPanel.Parent = Container;
+            Header!.Parent = Container;
+            Footer!.Parent = Container;
+            FilterPanel!.Parent = Container;
 
             FilterPanel.FilterTask.OnCompleted += OnGamesFiltered;
             FilterPanel.StartFilterTask();
@@ -149,7 +149,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnGamesFiltered(object sender, TaskCompleteEventArgs<int, int> e)
+        private void OnGamesFiltered(object? sender, TaskCompleteEventArgs<int, int> e)
         {
         }
 
@@ -157,7 +157,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnScreenExiting(object sender, ScreenExitingEventArgs e)
+        private void OnScreenExiting(object? sender, ScreenExitingEventArgs e)
         {
             ScrollContainer.ClearAnimations();
             ScrollContainer.MoveToX(-ScrollContainer.Width - ScreenPaddingX, Easing.OutQuint, 400);

@@ -31,7 +31,7 @@ namespace Quaver.Shared.Graphics.Overlays.Hub
 
         /// <summary>
         /// </summary>
-        private Sprite GapFill { get; set; }
+        private Sprite GapFill { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -187,6 +187,6 @@ namespace Quaver.Shared.Graphics.Overlays.Hub
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMultiplayerGameStarted(object sender, GameStartedEventArgs e) => Close();
+        private void OnMultiplayerGameStarted(object? sender, GameStartedEventArgs e) => Close();
     }
 }

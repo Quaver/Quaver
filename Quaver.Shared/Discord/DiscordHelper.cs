@@ -34,7 +34,7 @@ namespace Quaver.Shared.Discord
 
             ConfigManager.DiscordRichPresence.ValueChanged += OnRpcToggled;
 
-            DiscordRpc.Initialize(clientId, ref _handlers, true, null);
+            DiscordRpc.Initialize(clientId, ref _handlers, true, null!);
         }
 
         /// <summary>
@@ -67,7 +67,7 @@ namespace Quaver.Shared.Discord
         /// <summary>
         /// Called when the user toggles the Discord Rich Presence option.
         /// </summary>
-        private static void OnRpcToggled(object sender, BindableValueChangedEventArgs<bool> e)
+        private static void OnRpcToggled(object? sender, BindableValueChangedEventArgs<bool> e)
         {
             if (e.Value)
                 UpdatePresence();

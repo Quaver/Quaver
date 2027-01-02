@@ -11,7 +11,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             CreateDialog = () =>
             {
                 NotificationManager.Show(NotificationLevel.Warning, "Use the \"!mp mindiff\" or \"!mp maxdiff\" command to change this setting!");
-                return null;
+                return null!;
             };
 
             OnlineManager.Client.OnDifficultyRangeChanged += OnGameDifficultyRangeChanged;
@@ -23,7 +23,7 @@ namespace Quaver.Shared.Screens.Multiplayer.UI.Settings.Items
             base.Destroy();
         }
 
-        private void OnGameDifficultyRangeChanged(object sender, DifficultyRangeChangedEventArgs e)
+        private void OnGameDifficultyRangeChanged(object? sender, DifficultyRangeChangedEventArgs e)
             => Value.Text = ToString(e.MinimumDifficulty, e.MaximumDifficulty);
 
         public static string ToString(double min, double max)

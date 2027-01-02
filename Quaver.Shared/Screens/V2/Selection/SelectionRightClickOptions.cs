@@ -47,7 +47,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         private SelectionScreen Screen { get; }
         private Container OverlayHost { get; }
         private SkinV2DropdownConfig Style { get; }
-        private V2DropdownBase CurrentMenu { get; set; }
+        private V2DropdownBase CurrentMenu { get; set; } = null!;
 
         internal SelectionRightClickOptions(SelectionScreen screen, Container overlayHost)
         {
@@ -83,11 +83,11 @@ namespace Quaver.Shared.Screens.V2.Selection
             Screen.ActiveLeftPanel.ValueChanged -= OnActivePanelChanged;
         }
 
-        private void OnSelectedMapChanged(object sender, BindableValueChangedEventArgs<Map> args) => Dismiss();
+        private void OnSelectedMapChanged(object? sender, BindableValueChangedEventArgs<Map> args) => Dismiss();
 
-        private void OnLeaderboardSectionChanged(object sender, BindableValueChangedEventArgs<LeaderboardType> args) => Dismiss();
+        private void OnLeaderboardSectionChanged(object? sender, BindableValueChangedEventArgs<LeaderboardType> args) => Dismiss();
 
-        private void OnActivePanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> args) => Dismiss();
+        private void OnActivePanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> args) => Dismiss();
 
         internal void ShowMap(SelectionListEntry entry)
         {
@@ -102,7 +102,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 return;
 
             var options = map == null ? GetMapsetOptions() : GetMapOptions();
-            Show(options, action => PerformMapAction(entry.Mapset, map, action));
+            Show(options, action => PerformMapAction(entry.Mapset, map!, action));
         }
 
         internal void ShowScore(Score score)
@@ -186,7 +186,7 @@ namespace Quaver.Shared.Screens.V2.Selection
         internal void Dismiss()
         {
             CurrentMenu?.Destroy();
-            CurrentMenu = null;
+            CurrentMenu = null!;
         }
 
         private void Show<T>(IReadOnlyList<DropdownEntry<T>> options, Action<T> selected)
@@ -244,23 +244,23 @@ namespace Quaver.Shared.Screens.V2.Selection
                         Screen.ExitToGameplay();
                     break;
                 case MapAction.Edit:
-                    Screen.SelectMap(map ?? firstMap);
+                    Screen.SelectMap((map ?? firstMap)!);
                     Screen.ExitToEditor();
                     break;
                 case MapAction.OnlineListing:
                     MapManager.ViewOnlineListing(target);
                     break;
                 case MapAction.AddToPlaylist:
-                    ShowPlaylists(mapset, map);
+                    ShowPlaylists(mapset, map!);
                     break;
                 case MapAction.DeleteMap:
-                    DialogManager.Show(new DeleteMapDialog(map, map.Mapset.Maps.IndexOf(map)));
+                    DialogManager.Show(new DeleteMapDialog(map!, map!.Mapset.Maps.IndexOf(map!)));
                     break;
                 case MapAction.DeleteMapset:
-                    DialogManager.Show(new DeleteMapsetDialog(firstMap.Mapset, Screen.AvailableMapsets.IndexOf(mapset)));
+                    DialogManager.Show(new DeleteMapsetDialog(firstMap!.Mapset, Screen.AvailableMapsets.IndexOf(mapset)));
                     break;
                 case MapAction.DeleteLocalScores:
-                    DialogManager.Show(new DeleteLocalScoresDialog(map));
+                    DialogManager.Show(new DeleteLocalScoresDialog(map!));
                     break;
                 case MapAction.ExportMapset:
                     ThreadScheduler.Run(() =>
@@ -426,7 +426,7 @@ namespace Quaver.Shared.Screens.V2.Selection
                 OptionSelected += OnOptionSelected;
             }
 
-            private void OnOptionSelected(object sender, DropdownOptionEventArgs<T> args) => Selected(args.Option.Value);
+            private void OnOptionSelected(object? sender, DropdownOptionEventArgs<T> args) => Selected(args.Option.Value);
 
             public override void Destroy()
             {

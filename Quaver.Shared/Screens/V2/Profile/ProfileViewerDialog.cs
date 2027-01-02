@@ -30,15 +30,15 @@ namespace Quaver.Shared.Screens.V2.Profile
 
         private ProfileViewerStyle Config { get; }
 
-        private ProfileViewerPanel Panel { get; set; }
+        private ProfileViewerPanel Panel { get; set; } = null!;
 
         private ScrollContainer PreventScroll { get; }
 
-        private HorizontalClippingContainer RevealClip { get; set; }
+        private HorizontalClippingContainer RevealClip { get; set; } = null!;
 
         private Task<ProfileViewerData> DataTask { get; }
 
-        private ProfileViewerData Data { get; set; }
+        private ProfileViewerData Data { get; set; } = null!;
 
         private RectangleF? Anchor { get; }
 
@@ -116,7 +116,7 @@ namespace Quaver.Shared.Screens.V2.Profile
         {
             if (!IsClosing && !IsContentCreated && DataTask.IsCompleted)
             {
-                Data = DataTask.Status == TaskStatus.RanToCompletion ? DataTask.Result : new ProfileViewerData(null, null);
+                Data = DataTask.Status == TaskStatus.RanToCompletion ? DataTask.Result : new ProfileViewerData(null!, null!);
                 CreateContent();
             }
 
@@ -161,13 +161,13 @@ namespace Quaver.Shared.Screens.V2.Profile
             Skin.Dispose();
         }
 
-        private void OnConnectionStatusChanged(object sender, BindableValueChangedEventArgs<ConnectionStatus> args) => AddScheduledUpdate(() =>
+        private void OnConnectionStatusChanged(object? sender, BindableValueChangedEventArgs<ConnectionStatus> args) => AddScheduledUpdate(() =>
         {
             if (!IsDisposed)
                 Close();
         });
 
-        private void OnVirtualScreenSizeChanged(object sender, WindowVirtualScreenSizeChangedEventArgs args) => AddScheduledUpdate(() =>
+        private void OnVirtualScreenSizeChanged(object? sender, WindowVirtualScreenSizeChangedEventArgs args) => AddScheduledUpdate(() =>
             {
                 if (IsDisposed)
                     return;

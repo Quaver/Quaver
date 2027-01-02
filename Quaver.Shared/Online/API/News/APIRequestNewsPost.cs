@@ -42,13 +42,13 @@ namespace Quaver.Shared.Online.API.News
 
                 var responseParsed = JsonConvert.DeserializeObject<APIResponseNewsFeed>(json.ToString());
 
-                LoadBanner(responseParsed);
+                LoadBanner(responseParsed!);
 
-                return responseParsed;
+                return responseParsed!;
             }
             catch
             {
-                return null;
+                return null!;
             }
         }
 

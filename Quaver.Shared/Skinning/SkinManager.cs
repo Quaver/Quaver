@@ -44,37 +44,37 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     If non-null, we require a skin reload.
         /// </summary>
-        public static string NewQueuedSkin { get; set; }
+        public static string NewQueuedSkin { get; set; } = null!;
 
         /// <summary>
         ///     If non-null, this is the workshop skin that'll be reloaded
         /// </summary>
-        public static string NewWorkshopSkin { get; set; }
+        public static string NewWorkshopSkin { get; set; } = null!;
 
         /// <summary>
         ///     The currently selected skin
         /// </summary>
-        public static SkinStore Skin { get; set; }
+        public static SkinStore Skin { get; set; } = null!;
 
         /// <summary>
         ///     The V2 configuration and assets for the primary selected skin.
         /// </summary>
-        public static SkinStoreV2 SkinV2 { get; private set; }
+        public static SkinStoreV2 SkinV2 { get; private set; } = null!;
 
         /// <summary>
         ///     The currently selected Editor skin
         /// </summary>
-        public static SkinStore EditorSkin { get; set; }
+        public static SkinStore EditorSkin { get; set; } = null!;
 
         /// <summary>
         ///     The skin for player 2 in the tournament screen
         /// </summary>
-        public static SkinStore TournamentPlayer2Skin { get; set; }
+        public static SkinStore TournamentPlayer2Skin { get; set; } = null!;
 
         /// <summary>
         ///     Watches for current skin changes
         /// </summary>
-        public static FileSystemWatcher Watcher { get; private set; }
+        public static FileSystemWatcher Watcher { get; private set; } = null!;
 
         /// <summary>
         ///     Loads the currently selected skin
@@ -199,13 +199,13 @@ namespace Quaver.Shared.Skinning
                 }
             }
 
-            Watcher.Changed += (sender, args) => QueueReload(args.Name);
-            Watcher.Created += (sender, args) => QueueReload(args.Name);
-            Watcher.Deleted += (sender, args) => QueueReload(args.Name);
+            Watcher.Changed += (sender, args) => QueueReload(args.Name!);
+            Watcher.Created += (sender, args) => QueueReload(args.Name!);
+            Watcher.Deleted += (sender, args) => QueueReload(args.Name!);
             Watcher.Renamed += (sender, args) =>
             {
-                QueueReload(args.Name);
-                QueueReload(args.OldName);
+                QueueReload(args.Name!);
+                QueueReload(args.OldName!);
             };
         }
 
@@ -218,7 +218,7 @@ namespace Quaver.Shared.Skinning
             Logger.Important("Skin manager stopped watching skin configuration files", LogType.Runtime);
             // Dispose of the watcher
             Watcher.Dispose();
-            Watcher = null;
+            Watcher = null!;
         }
 
         /// <summary>
@@ -228,12 +228,12 @@ namespace Quaver.Shared.Skinning
         /// <summary>
         ///     Event raised when the user's skin has reloaded.
         /// </summary>
-        public static event EventHandler<SkinReloadedEventArgs> SkinLoaded;
+        public static event EventHandler<SkinReloadedEventArgs>? SkinLoaded;
 
         /// <summary>
         ///     Event raised when the user's skin has reloaded.
         /// </summary>
-        public static event EventHandler<SkinReloadedEventArgs> EditorSkinLoaded;
+        public static event EventHandler<SkinReloadedEventArgs>? EditorSkinLoaded;
 
         /// <summary>
         ///     Called every frame. Waits for a skin reload to be queued up.

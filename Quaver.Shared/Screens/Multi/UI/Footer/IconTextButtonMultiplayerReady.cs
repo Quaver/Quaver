@@ -82,12 +82,12 @@ namespace Quaver.Shared.Screens.Multi.UI.Footer
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlayerNotReady(object sender, PlayerNotReadyEventArgs e) => AddScheduledUpdate(UpdateReadyText);
+        private void OnPlayerNotReady(object? sender, PlayerNotReadyEventArgs e) => AddScheduledUpdate(UpdateReadyText);
 
         /// <summary>
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlayerReady(object sender, PlayerReadyEventArgs e) => AddScheduledUpdate(UpdateReadyText);
+        private void OnPlayerReady(object? sender, PlayerReadyEventArgs e) => AddScheduledUpdate(UpdateReadyText);
     }
 }

@@ -10,7 +10,7 @@ namespace Quaver.Shared.Online.API.User
         public int Status { get; set; }
 
         [JsonProperty("user")]
-        public APIResponseUsersFullUser User { get; set; }
+        public APIResponseUsersFullUser User { get; set; } = null!;
     }
 
     // ReSharper disable once InconsistentNaming
@@ -20,16 +20,16 @@ namespace Quaver.Shared.Online.API.User
         public bool AccentColorCustomizable { get; set; }
 
         [JsonProperty("accent_color")]
-        public string AccentColor { get; set; }
+        public string AccentColor { get; set; } = null!;
 
         [JsonProperty("misc_information")]
-        public APIResponseUsersFullInformation MiscInformation { get; set; }
+        public APIResponseUsersFullInformation MiscInformation { get; set; } = null!;
 
         [JsonProperty("stats_keys4")]
-        public APIResponseUsersFullMode StatsKeys4 { get; set; }
+        public APIResponseUsersFullMode StatsKeys4 { get; set; } = null!;
 
         [JsonProperty("stats_keys7")]
-        public APIResponseUsersFullMode StatsKeys7 { get; set; }
+        public APIResponseUsersFullMode StatsKeys7 { get; set; } = null!;
     }
 
     public class APIResponseUsersFullInformation
@@ -42,7 +42,7 @@ namespace Quaver.Shared.Online.API.User
     public class APIResponseUsersFullMode
     {
         [JsonProperty("ranks")]
-        public APIResponseUsersFullRanks Ranks { get; set; }
+        public APIResponseUsersFullRanks Ranks { get; set; } = null!;
 
         [JsonProperty("total_score")]
         public long TotalScore { get; set; }

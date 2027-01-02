@@ -44,23 +44,23 @@ namespace Quaver.Shared.Screens.Selection
         /// <summary>
         ///     Plays the audio for the song select screen
         /// </summary>
-        private SelectJukebox Jukebox { get; set; }
+        private SelectJukebox Jukebox { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private BackgroundImage Background { get; set; }
+        private BackgroundImage Background { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuBorder Header { get; set; }
+        private MenuBorder Header { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuBorder Footer { get; set; }
+        private MenuBorder Footer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private MenuAudioVisualizer Visualizer { get; set; }
+        private MenuAudioVisualizer Visualizer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -68,11 +68,11 @@ namespace Quaver.Shared.Screens.Selection
 
         /// <summary>
         /// </summary>
-        private LeaderboardContainer LeaderboardContainer { get; set; }
+        private LeaderboardContainer LeaderboardContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private ModifierSelectorContainer ModifierSelector { get; set; }
+        private ModifierSelectorContainer ModifierSelector { get; set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -80,7 +80,7 @@ namespace Quaver.Shared.Screens.Selection
 
         /// <summary>
         /// </summary>
-        public MapScrollContainer MapContainer { get; private set; }
+        public MapScrollContainer MapContainer { get; private set; } = null!;
 
         /// <summary>
         /// </summary>
@@ -88,11 +88,11 @@ namespace Quaver.Shared.Screens.Selection
 
         /// <summary>
         /// </summary>
-        private SelectMapPreviewContainer MapPreviewContainer { get; set; }
+        private SelectMapPreviewContainer MapPreviewContainer { get; set; } = null!;
 
         /// <summary>
         /// </summary>
-        private LocalProfileContainer ProfileContainer { get; set; }
+        private LocalProfileContainer ProfileContainer { get; set; } = null!;
 
         /// <summary>
         ///     The position of the active panel on the left
@@ -128,15 +128,15 @@ namespace Quaver.Shared.Screens.Selection
             SelectScreen.ActiveLeftPanel.ValueChanged += OnActiveLeftPanelChanged;
             SelectScreen.AvailableMapsets.ValueChanged += OnAvailableMapsetsChanged;
             SelectScreen.ActiveScrollContainer.ValueChanged += OnActiveScrollContainerChanged;
-            MapsetContainer.ContainerInitialized += OnMapsetContainerInitialized;
+            MapsetContainer!.ContainerInitialized += OnMapsetContainerInitialized;
             SelectScreen.ScreenExiting += OnExiting;
             ConfigManager.SelectGroupMapsetsBy.ValueChanged += OnGroupingChanged;
             ConfigManager.SelectOrderPlaylistsBy.ValueChanged += OnSelectOrderPlaylistsChanged;
             PlaylistManager.PlaylistCreated += OnPlaylistCreated;
             PlaylistManager.PlaylistDeleted += OnPlaylistDeleted;
             PlaylistManager.PlaylistSynced += OnPlaylistSynced;
-            PlaylistContainer.ContainerInitialized += OnPlaylistContainerInitialized;
-            FilterPanel.SearchBox.OnStoppedTyping += OnSearchingStopped;
+            PlaylistContainer!.ContainerInitialized += OnPlaylistContainerInitialized;
+            FilterPanel!.SearchBox.OnStoppedTyping += OnSearchingStopped;
 
             // Trigger a scroll container change, to bring in the correct container
             SelectScreen.ActiveScrollContainer.TriggerChange();
@@ -279,7 +279,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         private void CreateUserProfileContainer()
         {
-            ProfileContainer = new LocalProfileContainer(UserProfileDatabaseCache.Selected ?? new Bindable<UserProfile>(null)
+            ProfileContainer = new LocalProfileContainer(UserProfileDatabaseCache.Selected ?? new Bindable<UserProfile>(null!)
             {
                 Value = new UserProfile()
             })
@@ -312,7 +312,7 @@ namespace Quaver.Shared.Screens.Selection
         private void CreateMapContainer()
         {
             MapContainer = new MapScrollContainer(SelectScreen.AvailableMapsets, MapsetContainer,
-                MapManager.Selected.Value?.Mapset?.Maps, SelectScreen.ActiveScrollContainer)
+                (MapManager.Selected.Value?.Mapset?.Maps)!, SelectScreen.ActiveScrollContainer)
             {
                 Parent = Container,
                 Alignment = Alignment.TopRight,
@@ -342,7 +342,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnActiveLeftPanelChanged(object sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
+        private void OnActiveLeftPanelChanged(object? sender, BindableValueChangedEventArgs<SelectContainerPanel> e)
         {
             LeaderboardContainer.ClearAnimations();
             MapPreviewContainer.ClearAnimations();
@@ -390,7 +390,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnAvailableMapsetsChanged(object sender, BindableValueChangedEventArgs<List<Mapset>> e)
+        private void OnAvailableMapsetsChanged(object? sender, BindableValueChangedEventArgs<List<Mapset>> e)
         {
             if (SelectScreen.ActiveScrollContainer.Value == SelectScrollContainerType.Playlists)
                 return;
@@ -409,7 +409,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        private void OnActiveScrollContainerChanged(object sender, BindableValueChangedEventArgs<SelectScrollContainerType> e)
+        private void OnActiveScrollContainerChanged(object? sender, BindableValueChangedEventArgs<SelectScrollContainerType> e)
         {
             var inactivePosition = MapsetContainer.Width + ScreenPaddingX;
             const int activePosition = -ScreenPaddingX;
@@ -459,7 +459,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnExiting(object sender, ScreenExitingEventArgs e)
+        private void OnExiting(object? sender, ScreenExitingEventArgs e)
         {
             LeaderboardContainer.ClearAnimations();
             ModifierSelector.ClearAnimations();
@@ -486,7 +486,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnMapsetContainerInitialized(object sender, SelectContainerInitializedEventArgs e)
+        private void OnMapsetContainerInitialized(object? sender, SelectContainerInitializedEventArgs e)
         {
             if (SelectScreen.ActiveScrollContainer.Value != SelectScrollContainerType.Mapsets)
                 return;
@@ -501,7 +501,7 @@ namespace Quaver.Shared.Screens.Selection
         /// <param name="sender"></param>
         /// <param name="e"></param>
         /// <exception cref="ArgumentOutOfRangeException"></exception>
-        private void OnGroupingChanged(object sender, BindableValueChangedEventArgs<GroupMapsetsBy> e)
+        private void OnGroupingChanged(object? sender, BindableValueChangedEventArgs<GroupMapsetsBy> e)
         {
             switch (e.Value)
             {
@@ -529,21 +529,21 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistCreated(object sender, PlaylistCreatedEventArgs e) => ReInitializePlaylists();
+        private void OnPlaylistCreated(object? sender, PlaylistCreatedEventArgs e) => ReInitializePlaylists();
 
         /// <summary>
         ///     Called when a playlist has been deleted
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistDeleted(object sender, PlaylistDeletedEventArgs e) => ReInitializePlaylists();
+        private void OnPlaylistDeleted(object? sender, PlaylistDeletedEventArgs e) => ReInitializePlaylists();
 
         /// <summary>
         ///     Called when a playlist has been synced to an online map pool
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistSynced(object sender, PlaylistSyncedEventArgs e)
+        private void OnPlaylistSynced(object? sender, PlaylistSyncedEventArgs e)
         {
             PlaylistManager.Selected.Value = e.Playlist;
             ReInitializePlaylists();
@@ -554,7 +554,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnSelectOrderPlaylistsChanged(object sender, BindableValueChangedEventArgs<OrderPlaylistsBy> e)
+        private void OnSelectOrderPlaylistsChanged(object? sender, BindableValueChangedEventArgs<OrderPlaylistsBy> e)
         {
             if (ConfigManager.SelectGroupMapsetsBy.Value != GroupMapsetsBy.Playlists ||
                 SelectScreen.ActiveScrollContainer.Value != SelectScrollContainerType.Playlists)
@@ -596,7 +596,7 @@ namespace Quaver.Shared.Screens.Selection
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void OnPlaylistContainerInitialized(object sender, SelectContainerInitializedEventArgs e)
+        private void OnPlaylistContainerInitialized(object? sender, SelectContainerInitializedEventArgs e)
         {
             if (SelectScreen.ActiveScrollContainer.Value != SelectScrollContainerType.Playlists)
                 return;

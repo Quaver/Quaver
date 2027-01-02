@@ -20,7 +20,7 @@ namespace Quaver.Shared.Screens.MultiplayerLobby.UI.Filter
 
         /// <summary>
         /// </summary>
-        private Sprite SearchIcon { get; set; }
+        private Sprite SearchIcon { get; set; } = null!;
 
         /// <summary>
         /// </summary>

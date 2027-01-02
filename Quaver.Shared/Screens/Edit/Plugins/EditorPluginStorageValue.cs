@@ -6,7 +6,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins;
 public class EditorPluginStorageValue
 {
     public bool IsTable;
-    public object Value;
+    public object Value = null!;
     private readonly Script _script;
 
     public EditorPluginStorageValue(Script script)

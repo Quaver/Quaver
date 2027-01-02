@@ -124,7 +124,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="time"></param>
         /// <param name="timingGroupId"></param>
         /// <returns></returns>
-        public SliderVelocityInfo GetScrollVelocityAt(double time, string timingGroupId = null) =>
+        public SliderVelocityInfo GetScrollVelocityAt(double time, string? timingGroupId = null) =>
             Map.GetScrollVelocityAt(time, timingGroupId ?? EditorPluginUtils.EditScreen.SelectedScrollGroupId);
 
         /// <summary>
@@ -133,7 +133,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// <param name="time"></param>
         /// <param name="timingGroupId"></param>
         /// <returns></returns>
-        public ScrollSpeedFactorInfo GetScrollSpeedFactorAt(double time, string timingGroupId = null) =>
+        public ScrollSpeedFactorInfo GetScrollSpeedFactorAt(double time, string? timingGroupId = null) =>
             Map.GetScrollSpeedFactorAt(time, timingGroupId ?? EditorPluginUtils.EditScreen.SelectedScrollGroupId);
 
         /// <summary>
@@ -141,7 +141,7 @@ namespace Quaver.Shared.Screens.Edit.Plugins
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
-        public TimingGroup GetTimingGroup(string id) => Map.TimingGroups.GetValueOrDefault(id);
+        public TimingGroup GetTimingGroup(string id) => Map.TimingGroups.GetValueOrDefault(id)!;
 
         /// <summary>
         ///     Gets the list of IDs of all timing groups in the map
