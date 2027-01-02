@@ -31,10 +31,28 @@ namespace Quaver.Shared.Skinning.V2
         private static readonly Regex Pattern = new Regex("^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$",
             RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
-        public override bool IsValid(object? value) => value is string text && Pattern.IsMatch(text);
+        public byte MinAlpha { get; set; }
+
+        public bool AllowAlpha => MinAlpha < byte.MaxValue;
+
+        public override bool IsValid(object? value)
+        {
+            if (value is not string text || !Pattern.IsMatch(text))
+                return false;
+
+            if (MinAlpha == 0 || text.Length != 9)
+                return true;
+
+            var alpha = Convert.ToByte(text.Substring(7, 2), 16);
+            return alpha >= MinAlpha;
+        }
 
         public override string FormatErrorMessage(string name) =>
-            $"{name} must use #RRGGBB or #RRGGBBAA format.";
+            MinAlpha == 0
+                ? $"{name} must use #RRGGBB or #RRGGBBAA format."
+                : MinAlpha == byte.MaxValue
+                    ? $"{name} must be opaque (#RRGGBB or #RRGGBBFF)."
+                    : $"{name} alpha must be at least 0x{MinAlpha:X2} ({Math.Round(MinAlpha / 255f * 100)}%).";
     }
 
     [AttributeUsage(AttributeTargets.Property)]

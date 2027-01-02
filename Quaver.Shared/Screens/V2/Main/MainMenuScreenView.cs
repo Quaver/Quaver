@@ -302,11 +302,18 @@ namespace Quaver.Shared.Screens.V2.Main
                 Config.News.BottomOffset = SkinV2MainNewsConfig.DefaultBottomOffset;
             }
 
-            News = new MainMenuNewsCard(Config.News.MaximumWidth, Skin, Config.News)
+            var newsWidth = MathHelper.Clamp(Config.News.MaximumWidth,
+                SkinV2MainNewsConfig.MinMaximumWidth, SkinV2MainNewsConfig.MaxMaximumWidth);
+            News = new MainMenuNewsCard(newsWidth, Skin, Config.News)
             {
                 Parent = SafeArea
             };
-            Config.News.Placement.Apply(News);
+            News.SizeChanged += (sender, args) =>
+            {
+                if (SafeArea != null && !SafeArea.IsDisposed && !News.IsDisposed)
+                    Config.News.Placement.ApplyClamped(News, new Vector2(SafeArea.Width, SafeArea.Height));
+            };
+            Config.News.Placement.ApplyClamped(News, new Vector2(SafeArea.Width, SafeArea.Height));
 
             CustomElements = SkinV2CustomElements.Build(Skin, SafeArea, Config.CustomElements);
 
@@ -319,6 +326,7 @@ namespace Quaver.Shared.Screens.V2.Main
                     PlacementPath = "Screens.Main.Logo.Placement",
                     AnchorContainer = SafeArea,
                     LockLayerToFront = true,
+                    KeepWithinAnchorContainer = true,
                     PlacementBaseOffset = anchor => anchor == Alignment.MidCenter
                         ? new Vector2(0, -(Config.Layout.RowGap + Logo.Height) / 2f)
                         : Vector2.Zero,
@@ -326,8 +334,8 @@ namespace Quaver.Shared.Screens.V2.Main
                     {
                         PropertyPath = "Screens.Main.Logo.Scale",
                         Axis = SkinEditorResizeAxis.Scale,
-                        MinValue = 0.25f,
-                        MaxValue = 2.5f
+                        MinValue = SkinV2MainLogoConfig.MinScale,
+                        MaxValue = SkinV2MainLogoConfig.MaxScale
                     }
                 },
                 new ("main-actions", LocalizationManager.Get("SkinEditor_Component_Actions"), "Screens.Main.Actions", ActionButtons.ToArray())
@@ -343,12 +351,13 @@ namespace Quaver.Shared.Screens.V2.Main
                 {
                     PlacementPath = "Screens.Main.News.Placement",
                     AnchorContainer = SafeArea,
+                    KeepWithinAnchorContainer = true,
                     Resize = new SkinEditorResizeBinding
                     {
                         PropertyPath = "Screens.Main.News.MaximumWidth",
                         Axis = SkinEditorResizeAxis.Width,
-                        MinValue = 320f,
-                        MaxValue = 1200f,
+                        MinValue = SkinV2MainNewsConfig.MinMaximumWidth,
+                        MaxValue = SkinV2MainNewsConfig.MaxMaximumWidth,
                         ApplyLive = (drawable, width) =>
                         {
                             if (drawable is MainMenuNewsCard card)
@@ -799,45 +808,62 @@ namespace Quaver.Shared.Screens.V2.Main
             SafeArea.Position = new ScalableVector2(0, NavigationBarHeight);
             SafeArea.Size = new ScalableVector2(width, Math.Max(1, height - NavigationBarHeight * 2));
 
+            var minLabelButtonWidth = ActionButtons.Count == 0
+                ? SkinV2MainActionsConfig.MinButtonWidth
+                : ActionButtons.Max(button => MathF.Ceiling(
+                    (button.Icon?.Width ?? 0f) +
+                    (button.Icon != null && button.Label != null ? MainActionButton.IconLabelSpacing : 0f) +
+                    (button.Label?.Width ?? 0f) +
+                    MainActionButton.HorizontalPadding * 2f));
+            var minButtonWidth = Math.Max(SkinV2MainActionsConfig.MinButtonWidth, minLabelButtonWidth);
+            var buttonWidth = Math.Min(contentWidth,
+                MathHelper.Clamp(Config.Actions.ButtonWidth, minButtonWidth, SkinV2MainActionsConfig.MaxButtonWidth));
+            var buttonHeight = MathHelper.Clamp(Config.Actions.ButtonHeight,
+                SkinV2MainActionsConfig.MinButtonHeight, SkinV2MainActionsConfig.MaxButtonHeight);
+
             var vertical = Config.Actions.Layout == SkinV2MainActionsLayout.Vertical;
-            var fourColumns = contentWidth >= Config.Actions.FourColumnBreakpoint;
-            var columns = vertical ? 1 : fourColumns ? 4 : 2;
+            int columns;
+            if (vertical)
+                columns = 1;
+            else if (ActionButtons.Count * buttonWidth +
+                     Math.Max(0, ActionButtons.Count - 1) * Config.Actions.Gap <= contentWidth)
+                columns = ActionButtons.Count;
+            else if (2 * buttonWidth + Config.Actions.Gap <= contentWidth)
+                columns = 2;
+            else
+                columns = 1;
             ActionColumns = columns;
 
-            float actionWidth;
-            float actionRowHeight;
-            float basis;
-            if (vertical)
-            {
-                actionWidth = Math.Min(contentWidth, Config.Actions.ButtonWidth);
-                actionRowHeight = ActionButtons.Count * Config.Actions.ButtonHeight +
-                                  Math.Max(0, ActionButtons.Count - 1) * Config.Actions.RowGap;
-                basis = Config.Actions.ButtonHeight;
-            }
-            else
-            {
-                actionWidth = Math.Min(contentWidth, fourColumns ? contentWidth :
-                    Math.Max(Config.Layout.MinimumContentWidth, contentWidth - Config.Actions.TwoColumnMargin));
-                basis = (actionWidth - Config.Actions.Gap * (columns - 1)) / columns;
-                actionRowHeight = fourColumns ? Config.Actions.SingleRowHeight : Config.Actions.WrappedRowHeight;
-            }
+            var rows = Math.Max(1, (ActionButtons.Count + columns - 1) / columns);
+            var actionWidth = vertical
+                ? buttonWidth
+                : Math.Min(contentWidth,
+                    columns * buttonWidth + Math.Max(0, columns - 1) * Config.Actions.Gap + (columns > 1 ? 0.5f : 0f));
+            var actionRowHeight = rows * buttonHeight + Math.Max(0, rows - 1) * Config.Actions.RowGap;
 
             ActionRow.Direction = vertical ? FlexDirection.Column : FlexDirection.Row;
-            ActionRow.Wrap = vertical ? FlexWrap.NoWrap : FlexWrap.Wrap;
+            ActionRow.Wrap = !vertical && rows > 1 ? FlexWrap.Wrap : FlexWrap.NoWrap;
             ActionRow.Rotation = MathHelper.ToRadians(Config.Actions.RotationDegrees);
             ActionRow.Size = new ScalableVector2(actionWidth, actionRowHeight);
+            foreach (var button in ActionButtons)
+                button.Size = new ScalableVector2(buttonWidth, buttonHeight);
             foreach (var options in ActionOptions)
             {
-                options.Basis = basis;
-                options.Grow = vertical ? 0 : 1;
+                options.Basis = vertical ? buttonHeight : buttonWidth;
+                options.Grow = 0;
+                options.Shrink = vertical ? 0 : 1;
             }
 
             var logoTexture = Logo.Image;
-            var logoWidth = Config.Logo.Scale * Math.Min(logoTexture.Width,
+            var logoScale = MathHelper.Clamp(Config.Logo.Scale, SkinV2MainLogoConfig.MinScale, SkinV2MainLogoConfig.MaxScale);
+            var baseLogoWidth = Math.Min(logoTexture.Width,
                 Math.Max(Config.Logo.MinimumWidth,
                     Math.Min(contentWidth - Config.Logo.HorizontalMargin, width * Config.Logo.ViewportWidthRatio)));
+            var logoWidth = logoScale * baseLogoWidth;
             var logoHeight = logoWidth * logoTexture.Height / logoTexture.Width;
-            var maxLogoHeight = Math.Max(1, contentHeight - Config.Layout.RowGap - actionRowHeight);
+            var minLogoHeight = Math.Min(contentHeight,
+                baseLogoWidth * SkinV2MainLogoConfig.MinScale * logoTexture.Height / logoTexture.Width);
+            var maxLogoHeight = Math.Max(minLogoHeight, contentHeight - Config.Layout.RowGap - actionRowHeight);
             if (logoHeight > maxLogoHeight)
             {
                 logoWidth *= maxLogoHeight / logoHeight;
@@ -852,9 +878,12 @@ namespace Quaver.Shared.Screens.V2.Main
             var actionBaseOffsetY = Config.Actions.Placement.Anchor == Alignment.MidCenter
                 ? (Config.Layout.RowGap + actionRowHeight) / 2f
                 : 0;
-            Config.Logo.Placement.Apply(Logo, 0, logoBaseOffsetY);
+            var targetNewsWidth = MathHelper.Clamp(Config.News.MaximumWidth,
+                SkinV2MainNewsConfig.MinMaximumWidth, SkinV2MainNewsConfig.MaxMaximumWidth);
+            News.ApplyWidth(Math.Min(targetNewsWidth, contentWidth - Config.News.HorizontalMargin));
+            Config.Logo.Placement.ApplyClamped(Logo, new Vector2(SafeArea.Width, SafeArea.Height), 0, logoBaseOffsetY);
             Config.Actions.Placement.Apply(ActionRow, 0, actionBaseOffsetY);
-            Config.News.Placement.Apply(News);
+            Config.News.Placement.ApplyClamped(News, new Vector2(SafeArea.Width, SafeArea.Height));
             var layerItems = new List<(Drawable Drawable, SkinV2PlacementConfig Placement)>
             {
                 (ActionRow, Config.Actions.Placement),
@@ -870,7 +899,6 @@ namespace Quaver.Shared.Screens.V2.Main
                 SafeArea.Children.Add(Logo);
             }
 
-            News.ApplyWidth(Math.Min(Config.News.MaximumWidth, contentWidth - Config.News.HorizontalMargin));
             ActionRow.RefreshLayout();
             RefreshCustomElementPlacements();
             UpdateEditorLayout();
@@ -919,6 +947,9 @@ namespace Quaver.Shared.Screens.V2.Main
 
         private sealed class MainActionButton : RoundedButton
         {
+            public const float HorizontalPadding = 16f;
+            public const float IconLabelSpacing = 8f;
+
             private RoundedButton Indicator { get; }
 
             private bool isSelected;
@@ -974,8 +1005,36 @@ namespace Quaver.Shared.Screens.V2.Main
                 };
             }
 
+            public override void Update(GameTime gameTime)
+            {
+                base.Update(gameTime);
+                ApplyTextAlignment();
+            }
+
             protected override bool IsMouseInClickArea() =>
                 SkinEditorOverlay.ContainsScreenPoint(this, MouseManager.CurrentState.Position);
+
+            private void ApplyTextAlignment()
+            {
+                if (Icon == null || Label == null)
+                    return;
+
+                var totalWidth = Icon.Width + IconLabelSpacing + Label.Width;
+                var maxOffset = Math.Max(0f, (Width - totalWidth) / 2f - HorizontalPadding);
+                var groupCenterX = Config.TextAlignment switch
+                {
+                    SkinV2MainActionsTextAlignment.Left => -maxOffset,
+                    SkinV2MainActionsTextAlignment.Right => maxOffset,
+                    _ => 0f
+                };
+
+                var iconX = groupCenterX - totalWidth / 2f + Icon.Width / 2f;
+                var labelX = iconX + Icon.Width / 2f + IconLabelSpacing + Label.Width / 2f;
+                if (Math.Abs(Icon.X - iconX) > 0.001f)
+                    Icon.X = iconX;
+                if (Math.Abs(Label.X - labelX) > 0.001f)
+                    Label.X = labelX;
+            }
 
             private void UpdateVisualState()
             {

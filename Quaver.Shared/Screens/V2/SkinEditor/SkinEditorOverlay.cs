@@ -1495,6 +1495,18 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                 var baseOffset = placementDrag.Target.PlacementBaseOffset?.Invoke(targetAnchor) ?? Vector2.Zero;
                 var roundedOffsetX = MathF.Round(MathHelper.Clamp(rawOffset.X - baseOffset.X, -4096f, 4096f));
                 var roundedOffsetY = MathF.Round(MathHelper.Clamp(rawOffset.Y - baseOffset.Y, -4096f, 4096f));
+                if (placementDrag.Target.KeepWithinAnchorContainer)
+                {
+                    var clampedOffset = SkinV2PlacementConfig.ClampOffsetWithin(
+                        new Vector2(containerRect.Width, containerRect.Height),
+                        new Vector2(placementDrag.StartElementRect.Width, placementDrag.StartElementRect.Height),
+                        targetAnchor,
+                        new Vector2(roundedOffsetX, roundedOffsetY),
+                        baseOffset,
+                        round: true);
+                    roundedOffsetX = clampedOffset.X;
+                    roundedOffsetY = clampedOffset.Y;
+                }
 
                 placementDrag.CurrentAnchor = targetAnchor;
                 placementDrag.CurrentOffsetX = roundedOffsetX;
@@ -1649,8 +1661,25 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (dx == 0f && dy == 0f)
                 return;
 
+            var container = selectedTarget.AnchorContainer ?? drawable.Parent;
+            var baseOffset = selectedTarget.PlacementBaseOffset?.Invoke(placement.Anchor) ?? Vector2.Zero;
             var newOffsetX = MathF.Round(MathHelper.Clamp(placement.OffsetX + dx, -4096f, 4096f));
             var newOffsetY = MathF.Round(MathHelper.Clamp(placement.OffsetY + dy, -4096f, 4096f));
+            if (selectedTarget.KeepWithinAnchorContainer && container != null &&
+                container.ScreenRectangle.Width > 0 && container.ScreenRectangle.Height > 0)
+            {
+                var containerRect = container.ScreenRectangle;
+                var elementRect = drawable.ScreenRectangle;
+                var clampedOffset = SkinV2PlacementConfig.ClampOffsetWithin(
+                    new Vector2(containerRect.Width, containerRect.Height),
+                    new Vector2(elementRect.Width, elementRect.Height),
+                    placement.Anchor,
+                    new Vector2(newOffsetX, newOffsetY),
+                    baseOffset,
+                    round: true);
+                newOffsetX = clampedOffset.X;
+                newOffsetY = clampedOffset.Y;
+            }
             if (newOffsetX == placement.OffsetX && newOffsetY == placement.OffsetY)
                 return;
 
@@ -1662,7 +1691,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             if (!changed)
                 return;
 
-            var container = selectedTarget.AnchorContainer ?? drawable.Parent;
             if (container != null && container != drawable.Parent &&
                 host is ISkinV2CustomElementsHost customNudgeHost &&
                 customNudgeHost.CustomElementsContainer != null)
@@ -1673,7 +1701,6 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
             }
             else
             {
-                var baseOffset = selectedTarget.PlacementBaseOffset?.Invoke(placement.Anchor) ?? Vector2.Zero;
                 drawable.Alignment = placement.Anchor;
                 drawable.Position = new ScalableVector2(baseOffset.X + newOffsetX, baseOffset.Y + newOffsetY);
             }
@@ -2645,7 +2672,8 @@ namespace Quaver.Shared.Screens.V2.SkinEditor
                         CommitText(property, picked);
                         if (!invalidPaths.Contains(property.Path))
                             SetColorSwatchValue(swatch!, SkinV2Color.Parse(picked));
-                    }, property.Path != "Shared.Brand.AccentColor");
+                    }, property.Path != "Shared.Brand.AccentColor" &&
+                       property.Attribute<SkinColorAttribute>()?.AllowAlpha != false);
             }
 
             if (property.IsAssetPath)

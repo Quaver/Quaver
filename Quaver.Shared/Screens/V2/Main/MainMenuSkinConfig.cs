@@ -99,13 +99,16 @@ namespace Quaver.Shared.Screens.V2.Main
 
     public sealed class SkinV2MainLogoConfig
     {
+        public const float MinScale = 0.8f;
+        public const float MaxScale = 1.2f;
+
         [Required, ConfigEditable]
         public SkinV2PlacementConfig Placement { get; set; } = new SkinV2PlacementConfig(Alignment.MidCenter);
 
         [SkinAssetPath]
         public string Image { get; set; } = "";
 
-        [Range(0.25, 2.5)]
+        [Range(MinScale, MaxScale)]
         [ConfigEditable]
         public float Scale { get; set; } = 1;
 
@@ -125,13 +128,28 @@ namespace Quaver.Shared.Screens.V2.Main
         Vertical
     }
 
+    public enum SkinV2MainActionsTextAlignment
+    {
+        Left,
+        Center,
+        Right
+    }
+
     public sealed class SkinV2MainActionsConfig
     {
+        public const float MinButtonWidth = 260f;
+        public const float MaxButtonWidth = 960f;
+        public const float MinButtonHeight = 52f;
+        public const float MaxButtonHeight = 540f;
+
         [Required, ConfigEditable]
         public SkinV2PlacementConfig Placement { get; set; } = new SkinV2PlacementConfig(Alignment.MidCenter);
 
         [ConfigEditable, EnumDataType(typeof(SkinV2MainActionsLayout))]
         public SkinV2MainActionsLayout Layout { get; set; } = SkinV2MainActionsLayout.Horizontal;
+
+        [ConfigEditable, EnumDataType(typeof(SkinV2MainActionsTextAlignment))]
+        public SkinV2MainActionsTextAlignment TextAlignment { get; set; } = SkinV2MainActionsTextAlignment.Center;
 
         [ConfigEditable, Range(-180, 180)]
         public float RotationDegrees { get; set; }
@@ -142,10 +160,10 @@ namespace Quaver.Shared.Screens.V2.Main
         [Range(0, 2048)]
         public float RowGap { get; set; } = SkinV2Spacing.SpacingXl;
 
-        [Range(1, 8192)]
+        [ConfigEditable, Range(MinButtonWidth, MaxButtonWidth)]
         public float ButtonWidth { get; set; } = 340;
 
-        [Range(1, 8192)]
+        [ConfigEditable, Range(MinButtonHeight, MaxButtonHeight)]
         public float ButtonHeight { get; set; } = 64;
 
         [Range(1, 8192)]
@@ -203,14 +221,16 @@ namespace Quaver.Shared.Screens.V2.Main
     {
         public const float DefaultBottomOffset = -127;
         public const float DefaultOffsetY = -57;
+        public const float MinMaximumWidth = 420f;
+        public const float MaxMaximumWidth = 570f;
 
         [Required, ConfigEditable]
         public SkinV2PlacementConfig Placement { get; set; } =
             new SkinV2PlacementConfig(Alignment.BotCenter, 0, DefaultOffsetY);
 
-        [Range(320, 1200)]
+        [Range(MinMaximumWidth, MaxMaximumWidth)]
         [ConfigEditable]
-        public float MaximumWidth { get; set; } = 570;
+        public float MaximumWidth { get; set; } = MaxMaximumWidth;
 
         [Range(1, 8192)]
         public float MinimumWidth { get; set; } = 320;

@@ -1,5 +1,7 @@
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using Microsoft.Xna.Framework;
 using Wobble.Graphics;
 
 namespace Quaver.Shared.Skinning.V2
@@ -43,6 +45,79 @@ namespace Quaver.Shared.Skinning.V2
         {
             drawable.Alignment = Anchor;
             drawable.Position = new ScalableVector2(baseOffsetX + OffsetX, baseOffsetY + OffsetY);
+        }
+
+        /// <summary>
+        ///     Applies this anchor and offset to a drawable while keeping it fully inside <paramref name="containerSize"/>.
+        /// </summary>
+        public void ApplyClamped(Drawable drawable, Vector2 containerSize, float baseOffsetX = 0, float baseOffsetY = 0)
+        {
+            var baseOffset = new Vector2(baseOffsetX, baseOffsetY);
+            var clampedOffset = ClampOffsetWithin(containerSize, new Vector2(drawable.Width, drawable.Height),
+                Anchor, new Vector2(OffsetX, OffsetY), baseOffset);
+
+            drawable.Alignment = Anchor;
+            drawable.Position = new ScalableVector2(baseOffset.X + clampedOffset.X, baseOffset.Y + clampedOffset.Y);
+        }
+
+        /// <summary>
+        ///     Clamps a placement offset so an object remains fully inside its anchor container.
+        /// </summary>
+        public static Vector2 ClampOffsetWithin(Vector2 containerSize, Vector2 objectSize, Alignment anchor,
+            Vector2 offset, Vector2 baseOffset, bool round = false)
+        {
+            var (alignX, alignY) = GetAlignmentScales(anchor);
+
+            return new Vector2(
+                ClampAxis(containerSize.X, objectSize.X, alignX, offset.X, baseOffset.X, round),
+                ClampAxis(containerSize.Y, objectSize.Y, alignY, offset.Y, baseOffset.Y, round));
+        }
+
+        private static float ClampAxis(float containerSize, float objectSize, float alignScale,
+            float offset, float baseOffset, bool round)
+        {
+            var free = containerSize - objectSize;
+            float minPosition;
+            float maxPosition;
+            if (free >= 0)
+            {
+                minPosition = -free * alignScale;
+                maxPosition = free * (1f - alignScale);
+            }
+            else
+            {
+                minPosition = 0f;
+                maxPosition = 0f;
+            }
+
+            var minOffset = minPosition - baseOffset;
+            var maxOffset = maxPosition - baseOffset;
+            if (!round)
+                return MathHelper.Clamp(offset, minOffset, maxOffset);
+
+            var rounded = MathF.Round(offset);
+            var ceilMin = MathF.Ceiling(minOffset);
+            var floorMax = MathF.Floor(maxOffset);
+            return ceilMin <= floorMax
+                ? MathHelper.Clamp(rounded, ceilMin, floorMax)
+                : MathHelper.Clamp(offset, minOffset, maxOffset);
+        }
+
+        private static (float AlignX, float AlignY) GetAlignmentScales(Alignment anchor)
+        {
+            var alignX = anchor switch
+            {
+                Alignment.TopLeft or Alignment.MidLeft or Alignment.BotLeft => 0f,
+                Alignment.TopCenter or Alignment.MidCenter or Alignment.BotCenter => 0.5f,
+                _ => 1f
+            };
+            var alignY = anchor switch
+            {
+                Alignment.TopLeft or Alignment.TopCenter or Alignment.TopRight => 0f,
+                Alignment.MidLeft or Alignment.MidCenter or Alignment.MidRight => 0.5f,
+                _ => 1f
+            };
+            return (alignX, alignY);
         }
 
         /// <summary>
